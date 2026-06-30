@@ -1,0 +1,45 @@
+using Core.Enums;
+
+namespace Application.DTOs.Asset
+{
+    public class AssetDto : BaseDto<int>
+    {
+        public int CatalogItemId { get; set; }
+        public string AssetNumber { get; set; } = string.Empty;
+        public string? SerialNumber { get; set; }
+        public string? Barcode { get; set; }
+        public string? RFID { get; set; }
+        public string? QRCode { get; set; }
+        public int? LocationId { get; set; }
+        public int? CurrentHolderId { get; set; }
+        public AssetStatus Status { get; set; }
+        public Condition Condition { get; set; }
+        
+        // Acquisition
+        public DateTime? AcquisitionDate { get; set; }
+        public decimal? AcquisitionCost { get; set; }
+        public string? Supplier { get; set; }
+        public string? PurchaseOrderNumber { get; set; }
+        
+        // Library-specific
+        public string? CallNumber { get; set; }
+        public string? DeweyDecimal { get; set; }
+        public string? Edition { get; set; }
+        public string? Volume { get; set; }
+        public int? CopyNumber { get; set; }
+        public bool IsReferenceCopy { get; set; }
+        
+        // Maintenance
+        public DateTime? LastInventoryDate { get; set; }
+        public DateTime? LastMaintenanceDate { get; set; }
+        public DateTime? NextMaintenanceDate { get; set; }
+        public string? MaintenanceNotes { get; set; }
+
+        // Navigation (for response)
+        public string? CatalogItemCode { get; set; }
+        public string? CatalogItemTitle { get; set; }
+        public string? LocationName { get; set; }
+        public string? CurrentHolderName { get; set; }
+    }
+}
+

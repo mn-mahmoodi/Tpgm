@@ -1,0 +1,121 @@
+using Application.DTOs.Asset;
+using Application.Interfaces.Warehouse;
+using AutoMapper;
+using Core.Entities;
+using Core.Enums;
+using Core.Interfaces;
+using Core.Specifications;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+
+namespace Application.Services.Warehouse
+{
+    public class AssetService : BaseService<AssetEntity, AssetDto, int>, IAssetService
+    {
+        public AssetService(
+            IRepository<AssetEntity, int> repository,
+            IMapper mapper,
+            ILogger<AssetService> logger)
+            : base(repository, mapper, logger)
+        {
+        }
+
+        public async Task<AssetDto?> GetByAssetNumberAsync(string assetNumber)
+        {
+            var asset = await _repository.Query()
+                .Include(a => a.CatalogItem)
+                .Include(a => a.Location)
+                .Include(a => a.CurrentHolder)
+                    .ThenInclude(m => m!.People)
+                .FirstOrDefaultAsync(a => a.AssetNumber == assetNumber);
+            
+            return asset != null ? _mapper.Map<AssetDto>(asset) : null;
+        }
+
+        public async Task<AssetDto?> GetByBarcodeAsync(string barcode)
+        {
+            var asset = await _repository.Query()
+                .Include(a => a.CatalogItem)
+                .Include(a => a.Location)
+                .FirstOrDefaultAsync(a => a.Barcode == barcode);
+            
+            return asset != null ? _mapper.Map<AssetDto>(asset) : null;
+        }
+
+        public async Task<IEnumerable<AssetDto>> GetByCatalogItemAsync(int catalogItemId)
+        {
+            var assets = await _repository.Query()
+                .Where(a => a.CatalogId == catalogItemId)
+                .Include(a => a.CatalogItem)
+                .Include(a => a.Location)
+                .OrderBy(a => a.AssetNumber)
+                .ToListAsync();
+            
+            return _mapper.Map<IEnumerable<AssetDto>>(assets);
+        }
+
+        public async Task<IEnumerable<AssetDto>> GetByLocationAsync(int locationId)
+        {
+            var assets = await _repository.Query()
+                .Where(a => a.LocationId == locationId)
+                .Include(a => a.CatalogItem)
+                .Include(a => a.Location)
+                .OrderBy(a => a.AssetNumber)
+                .ToListAsync();
+            
+            return _mapper.Map<IEnumerable<AssetDto>>(assets);
+        }
+
+        public async Task<IEnumerable<AssetDto>> GetByStatusAsync(AssetStatus status)
+        {
+            var assets = await _repository.Query()
+                .Where(a => a.StatusId == (int)status)
+                .Include(a => a.CatalogItem)
+                .Include(a => a.Location)
+                .OrderBy(a => a.AssetNumber)
+                .ToListAsync();
+            
+            return _mapper.Map<IEnumerable<AssetDto>>(assets);
+        }
+
+        public async Task<IEnumerable<AssetDto>> GetAvailableAssetsAsync(int catalogItemId)
+        {
+            var assets = await _repository.Query()
+                .Where(a => a.CatalogId == catalogItemId && a.StatusId == (int)AssetStatus.Available)
+                .Include(a => a.CatalogItem)
+                .Include(a => a.Location)
+                .OrderBy(a => a.AssetNumber)
+                .ToListAsync();
+            
+            return _mapper.Map<IEnumerable<AssetDto>>(assets);
+        }
+
+        public async Task<PagedResult<AssetDto>> SearchAsync(string searchTerm, int page = 1, int pageSize = 20)
+        {
+            var query = _repository.Query()
+                .Where(a => a.AssetNumber.Contains(searchTerm) ||
+                           (a.SerialNumber != null && a.SerialNumber.Contains(searchTerm)) ||
+                           (a.Barcode != null && a.Barcode.Contains(searchTerm)) ||
+                           a.CatalogItem.Title.Contains(searchTerm) ||
+                           a.CatalogItem.Code.Contains(searchTerm))
+                .Include(a => a.CatalogItem)
+                .Include(a => a.Location);
+
+            var totalCount = await query.CountAsync();
+            var assets = await query
+                .OrderBy(a => a.AssetNumber)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            return new PagedResult<AssetDto>
+            {
+                Data = _mapper.Map<IEnumerable<AssetDto>>(assets),
+                Page = page,
+                PageSize = pageSize,
+                TotalCount = totalCount
+            };
+        }
+    }
+}
+

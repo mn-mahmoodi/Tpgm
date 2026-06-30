@@ -1,0 +1,135 @@
+# ========================
+# مخصوص دات‌نت و ویژوال استودیو
+# ========================
+
+# پوشه‌های خروجی کامپایل (اجباری برای نادیده‌گیری)
+[Bb]in/
+[Oo]bj/
+[Pp]ackages/
+[Rr]eleases/
+x64/
+x86/
+build/
+
+# فایل‌های مرتبط با پیکربندی کاربر در ویژوال استودیو
+*.user
+*.suo
+*.userosscache
+*.vspscc
+*.vssscc
+*.sln.docstates
+*.cache
+*.bak
+
+# پوشه‌ی ذخیره‌سازی موقت ویژوال استودیو (تنظیمات ماشین محلی)
+.vs/
+
+# فایل‌های راه‌اندازی محلی (Launch Settings) - حاوی پورت‌های شخصی است
+Properties/launchSettings.json
+
+# ========================
+# فایل‌های کانفیگ (تنظیمات) - مخصوص محیط‌های محلی و حساس
+# ========================
+
+# فایل appsettings برای محیط توسعه - معمولا حاوی کلیدهای API یا کانکشن‌استرینگ واقعی است
+appsettings.Development.json
+appsettings.Staging.json
+appsettings.Production.json
+appsettings.*.local.json
+
+# فایل‌های متغیر محیطی
+.env
+*.env
+
+# ========================
+# بسته‌های مدیریت وابستگی (NuGet)
+# ========================
+
+packages/
+*.nupkg
+*.snupkg
+
+# فایل‌های قفل بسته‌ها (اختیاری - معمولا نگه داشته می‌شوند ولی نادیده‌گیری آن بی‌خطر است)
+# packages.lock.json
+
+# ========================
+# فایل‌های دیتابیس محلی (SQLite, SQL Server LocalDB)
+# ========================
+
+*.mdf
+*.ldf
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# ========================
+# فایل‌های مربوط به پوشش تست (Test Coverage)
+# ========================
+
+TestResults/
+*.coverage
+*.trx
+*.TestResults
+
+# ========================
+# فایل‌های باینری، DLL و دیباگ
+# ========================
+
+*.dll
+*.exe
+*.pdb
+*.so
+*.dylib
+*.cache
+*.tmp
+
+# ========================
+# اگر پروژه دارای بخش فرانت‌اند (مثل React, Angular, Vue) است
+# ========================
+
+node_modules/
+wwwroot/lib/
+wwwroot/dist/
+npm-debug.log
+yarn-debug.log*
+yarn-error.log*
+package-lock.json (اختیاری - اگر از npm استفاده می‌کنید، معمولا باید کامیت شود ولی بعضی تیم‌ها نادیده می‌گیرند)
+
+# ========================
+# فایل‌های سیستمی و ادیتورها
+# ========================
+
+# ویندوز
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# مک (MacOS)
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# لینوکس
+*.swp
+*~
+
+# ویژوال استودیو کد (VSCode) - اگر از آن استفاده می‌کنید
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# رایدر (JetBrains Rider)
+.idea/
+*.sln.iml
+
+# ========================
+# سایر موارد متفرقه
+# ========================
+
+# خروجی مستندات (مانند Swagger UI تولیدی)
+/static/
+/content/
