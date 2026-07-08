@@ -6,6 +6,7 @@ using Core.Interfaces;
 using Core.Specifications;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq.Expressions;
 using System.Reflection;
 
@@ -29,29 +30,100 @@ namespace Application.Services
             _logger = logger;
         }
 
+        // ================================
+        //  متدهای اصلی
+        // ================================
+
         public virtual async Task<TDto?> GetByIdAsync(TKey id)
         {
             try
             {
-                var entity = await _repository.GetByIdAsync(id);
-                if (entity == null)
-                    throw new BadRequestException("DeviceType Not Found");
+                var query = _repository.Query();
+                query = ApplyIncludesFromDto(query);
+                var entity = await query.FirstOrDefaultAsync(e => e.Id.Equals(id));
+                                  //.AsSplitQuery()
 
-                //throw new NotFoundException($"Entity '{typeof(TEntity)}' with key '{id}' was not found.");
-               return _mapper.Map<TDto>(entity);
+                if (entity == null)
+                    throw new BadRequestException("Entity Not Found");
+                return _mapper.Map<TDto>(entity);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, $"Entity '{typeof(TEntity)}' with key '{id}' was not found.");
+                _logger.LogError(ex, $"Error getting entity '{typeof(TEntity)}' with key '{id}'.");
                 throw;
             }
         }
 
         public virtual async Task<IEnumerable<TDto>> GetAllAsync()
         {
-            var entities = await _repository.GetAllAsync();
+            var query = _repository.Query();
+            query = ApplyIncludesFromDto(query);
+            var entities = await query.ToListAsync();
             return _mapper.Map<IEnumerable<TDto>>(entities);
         }
+
+        // ================================
+        //  شناسایی و بارگذاری روابط بر اساس Dto
+        // ================================
+
+        /// <summary>
+        /// بارگذاری تمام روابط (از نوع IEnumerable) که در Dto تعریف شده‌اند.
+        /// روابط تو در تو (مثلاً ReportItems.EquipmentStatuses) نیز بارگذاری می‌شوند.
+        /// </summary>
+        protected virtual IQueryable<TEntity> ApplyIncludesFromDto(IQueryable<TEntity> query)
+        {
+            var includePaths = GetIncludePaths(typeof(TDto));
+            foreach (var path in includePaths)
+            {
+                // فقط مسیرهای معتبر را Include کن
+                if (IsValidIncludePath(path))
+                {
+                    query = query.Include(path);
+                }
+                else
+                {
+                    _logger.LogWarning($"Invalid include path '{path}' for entity {typeof(TEntity).Name}. Skipped.");
+                }
+            }
+            return query;
+        }
+
+
+        /// <summary>
+        /// تولید لیستی از مسیرهای نقطه‌دار برای تمام خواص IEnumerable در Dto و زیرمجموعه‌های آن.
+        /// </summary>
+        private List<string> GetIncludePaths(Type dtoType, string currentPath = "")
+        {
+            var paths = new List<string>();
+
+            var collectionProps = dtoType.GetProperties()
+                .Where(p => p.PropertyType.IsGenericType &&
+                            (p.PropertyType.GetGenericTypeDefinition() == typeof(IEnumerable<>) ||
+                             p.PropertyType.GetGenericTypeDefinition() == typeof(ICollection<>) ||
+                             p.PropertyType.GetGenericTypeDefinition() == typeof(List<>)) &&
+                            p.PropertyType != typeof(string))
+                .ToList();
+
+            foreach (var prop in collectionProps)
+            {
+                var path = string.IsNullOrEmpty(currentPath) ? prop.Name : $"{currentPath}.{prop.Name}";
+                paths.Add(path);
+
+                // بارگذاری تو در تو: نوع عنصر را استخراج می‌کنیم
+                var elementType = prop.PropertyType.GetGenericArguments().FirstOrDefault();
+                if (elementType != null)
+                {
+                    // مسیرهای داخلی را نیز اضافه می‌کنیم
+                    paths.AddRange(GetIncludePaths(elementType, path));
+                }
+            }
+
+            return paths;
+        }
+
+        // ================================
+        //  سایر متدهای سرویس (بدون تغییر)
+        // ================================
 
         public virtual async Task<TDto> CreateAsync(TDto dto)
         {
@@ -66,8 +138,6 @@ namespace Application.Services
             var existingEntity = await _repository.GetByIdAsync(id);
             if (existingEntity == null)
                 throw new NotFoundException($"Entity '{typeof(TEntity)}' with key '{id}' was not found.");
-            //throw new EntityNotFoundException(typeof(TEntity).Name, id!);
-
             _mapper.Map(dto, existingEntity);
             _repository.Update(existingEntity);
             await _repository.SaveChangesAsync();
@@ -77,9 +147,7 @@ namespace Application.Services
         {
             var entity = await _repository.GetByIdAsync(id);
             if (entity == null)
-              throw new NotFoundException($"Entity '{typeof(TEntity)}' with key '{id}' was not found.");
-            //throw new EntityNotFoundException(typeof(TEntity).Name, id!);
-
+                throw new NotFoundException($"Entity '{typeof(TEntity)}' with key '{id}' was not found.");
             _repository.Remove(entity);
             await _repository.SaveChangesAsync();
         }
@@ -94,23 +162,17 @@ namespace Application.Services
         {
             var query = _repository.Query();
 
-            // Apply includes
             if (!string.IsNullOrEmpty(parameters.Include))
             {
-                query = ApplyIncludes(query, parameters.Include);
+                foreach (var include in parameters.Include.Split(',', StringSplitOptions.RemoveEmptyEntries))
+                    query = query.Include(include.Trim());
             }
 
-            // Apply filtering
             if (!string.IsNullOrEmpty(parameters.Filter))
-            {
                 query = ApplyFilter(query, parameters.Filter);
-            }
 
-            // Apply sorting
             if (!string.IsNullOrEmpty(parameters.Sort))
-            {
                 query = ApplySorting(query, parameters.Sort);
-            }
 
             var totalCount = await query.CountAsync();
             var entities = await query
@@ -127,20 +189,15 @@ namespace Application.Services
             };
         }
 
-        protected virtual IQueryable<TEntity> ApplyIncludes(IQueryable<TEntity> query, string includeProperties)
-        {
-            foreach (var includeProperty in includeProperties.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
-            {
-                query = query.Include(includeProperty.Trim());
-            }
-            return query;
-        }
+        // ================================
+        //  متدهای کمکی (فیلتر و مرتب‌سازی)
+        // ================================
 
         protected virtual IQueryable<TEntity> ApplyFilter(IQueryable<TEntity> query, string filter)
         {
+            // پیاده‌سازی مشابه قبل
             var properties = typeof(TEntity).GetProperties()
                 .Where(p => p.GetCustomAttribute<AllowFilterAttribute>() != null);
-
             if (!properties.Any()) return query;
 
             var parameter = Expression.Parameter(typeof(TEntity), "x");
@@ -151,7 +208,6 @@ namespace Application.Services
                 var propertyAccess = Expression.Property(parameter, property);
                 var toStringCall = Expression.Call(propertyAccess, "ToString", null, null);
                 var containsMethod = typeof(string).GetMethod("Contains", new[] { typeof(string) });
-
                 if (containsMethod != null)
                 {
                     var containsExpression = Expression.Call(toStringCall, containsMethod, Expression.Constant(filter));
@@ -172,6 +228,7 @@ namespace Application.Services
 
         protected virtual IQueryable<TEntity> ApplySorting(IQueryable<TEntity> query, string sort)
         {
+            // پیاده‌سازی مشابه قبل
             var sortFields = sort.Split(',');
             IOrderedQueryable<TEntity>? orderedQuery = null;
 
@@ -181,7 +238,6 @@ namespace Application.Services
                 var isDescending = field.StartsWith("-");
                 var fieldName = isDescending ? field.Substring(1) : field;
 
-                // Validate sortable property
                 var property = typeof(TEntity).GetProperty(fieldName);
                 if (property?.GetCustomAttribute<AllowSortAttribute>() == null)
                     throw new BadRequestException($"Sorting by '{fieldName}' is not allowed");
@@ -210,5 +266,105 @@ namespace Application.Services
 
             return orderedQuery ?? query;
         }
+
+
+
+        /// <summary>
+        /// بررسی می‌کند که آیا یک مسیر نقطه‌دار در Entity معتبر است یا خیر.
+        /// </summary>
+        private bool IsValidIncludePath(string path)
+        {
+            var parts = path.Split('.');
+            var currentType = typeof(TEntity);
+
+            foreach (var part in parts)
+            {
+                var prop = currentType.GetProperty(part);
+                if (prop == null)
+                    return false;
+
+                // اگر Navigation Property نباشد، نمی‌توانیم ادامه دهیم
+                if (!IsNavigationProperty(prop))
+                    return false;
+
+                // نوع Navigation Property را برای بخش بعدی استخراج می‌کنیم
+                var propType = prop.PropertyType;
+                if (propType.IsGenericType && propType.GetGenericTypeDefinition() == typeof(ICollection<>))
+                {
+                    currentType = propType.GetGenericArguments().First();
+                }
+                else if (propType.IsGenericType && propType.GetGenericTypeDefinition() == typeof(IEnumerable<>))
+                {
+                    currentType = propType.GetGenericArguments().First();
+                }
+                else if (propType.IsClass && propType != typeof(string))
+                {
+                    currentType = propType;
+                }
+                else
+                {
+                    return false; // نوع نامعتبر برای Navigation
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// تشخیص اینکه آیا خاصیت یک Navigation Property است یا خیر (با بررسی وجود ForeignKeyAttribute یا InversePropertyAttribute)
+        /// </summary>
+        private bool IsNavigationProperty(PropertyInfo prop)
+        {
+            // روش ساده: بررسی کنید آیا خاصیت از نوع کلاس (غیر از string) است یا ICollection<T>
+            var propType = prop.PropertyType;
+            if (propType == typeof(string))
+                return false;
+
+            if (propType.IsClass ||
+                (propType.IsGenericType &&
+                 (propType.GetGenericTypeDefinition() == typeof(ICollection<>) ||
+                  propType.GetGenericTypeDefinition() == typeof(IEnumerable<>))))
+            {
+                // بررسی وجود Attributeهای مربوط به Navigation
+                var hasForeignKey = prop.GetCustomAttribute<ForeignKeyAttribute>() != null;
+                var hasInverseProperty = prop.GetCustomAttribute<InversePropertyAttribute>() != null;
+                var hasNotMapped = prop.GetCustomAttribute<NotMappedAttribute>() != null;
+
+                // اگر NotMapped باشد، Navigation نیست
+                if (hasNotMapped)
+                    return false;
+
+                // اگر ForeignKey یا InverseProperty دارد، حتماً Navigation است
+                if (hasForeignKey || hasInverseProperty)
+                    return true;
+
+                // در غیر این صورت، اگر نوع، کلاسی باشد که از BaseEntity ارث‌بری می‌کند، Navigation محسوب می‌شود
+                if (typeof(BaseEntity).IsAssignableFrom(propType) ||
+                    (propType.IsGenericType && typeof(BaseEntity<>).IsAssignableFrom(propType.GetGenericTypeDefinition())))
+                    return true;
+
+                // برای ICollection، نوع داخلی را بررسی می‌کنیم
+                if (propType.IsGenericType && propType.GetGenericTypeDefinition() == typeof(ICollection<>))
+                {
+                    var elementType = propType.GetGenericArguments().First();
+                    if (typeof(BaseEntity).IsAssignableFrom(elementType) ||
+                        typeof(BaseEntity<>).IsAssignableFrom(elementType))
+                        return true;
+                }
+            }
+
+            return false;
+        }
+
+        //این متد قبلا در متد Query استفاده شده بود.
+        protected virtual IQueryable<TEntity> ApplyIncludes(IQueryable<TEntity> query, string includeProperties)
+        {
+            foreach (var includeProperty in includeProperties.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                query = query.Include(includeProperty.Trim());
+            }
+            return query;
+        }
     }
+
 }
