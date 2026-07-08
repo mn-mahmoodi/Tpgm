@@ -235,7 +235,7 @@ namespace Application.Services.Warehouse
 
             return new PagedResult<AssetTransactionDto>
             {
-                Data = _mapper.Map<IEnumerable<AssetTransactionDto>>(transactions),
+                Items = _mapper.Map<List<AssetTransactionDto>>(transactions),
                 Page = page,
                 PageSize = pageSize,
                 TotalCount = totalCount

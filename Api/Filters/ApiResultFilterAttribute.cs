@@ -1,8 +1,8 @@
 ﻿using Core.Specifications;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 
 namespace Api.Configurations
 {
@@ -12,15 +12,44 @@ namespace Api.Configurations
         {
             if (context.Result is OkObjectResult okObjectResult)
             {
-                var apiResult = new ApiResult<object>(true, ApiResultStatusCode.Success, okObjectResult.Value);
-                context.Result = new JsonResult(apiResult) { StatusCode = okObjectResult.StatusCode };
+                var value = okObjectResult.Value;
+
+                // 1. اگر خروجی از نوع ApiResult باشد، آن را بدون تغییر برگردان
+                if (value is ApiResult || value is ApiResult<object> ||
+                    (value is object && value.GetType().IsGenericType &&
+                     value.GetType().GetGenericTypeDefinition() == typeof(ApiResult<>)))
+                {
+                    context.Result = new JsonResult(value)
+                    {
+                        StatusCode = okObjectResult.StatusCode
+                    };
+                    return;
+                }
+
+                // 2. اگر خروجی از نوع ApiListResult باشد، آن را درون data قرار بده
+                if (value is object && value.GetType().IsGenericType &&
+                    value.GetType().GetGenericTypeDefinition() == typeof(ApiListResult<>))
+                {
+                    var apiResult = new ApiResult<object>(true, ApiResultStatusCode.Success, value);
+                    context.Result = new JsonResult(apiResult)
+                    {
+                        StatusCode = okObjectResult.StatusCode
+                    };
+                    return;
+                }
+
+                // 3. در غیر این صورت، هر شیء دیگری را درون data قرار بده
+                var genericResult = new ApiResult<object>(true, ApiResultStatusCode.Success, value);
+                context.Result = new JsonResult(genericResult)
+                {
+                    StatusCode = okObjectResult.StatusCode
+                };
             }
             else if (context.Result is OkResult okResult)
             {
                 var apiResult = new ApiResult(true, ApiResultStatusCode.Success);
                 context.Result = new JsonResult(apiResult) { StatusCode = okResult.StatusCode };
             }
-            //return BadRequest() method create an ObjectResult with StatusCode 400 in recent versions, So the following code has changed a bit.
             else if (context.Result is ObjectResult badRequestObjectResult && badRequestObjectResult.StatusCode == 400)
             {
                 string message = null;
@@ -48,7 +77,6 @@ namespace Api.Configurations
                 if (notFoundObjectResult.Value != null && !(notFoundObjectResult.Value is ProblemDetails))
                     message = notFoundObjectResult.Value.ToString();
 
-                //var apiResult = new ApiResult<object>(false, ApiResultStatusCode.NotFound, notFoundObjectResult.Value);
                 var apiResult = new ApiResult(false, ApiResultStatusCode.NotFound, message);
                 context.Result = new JsonResult(apiResult) { StatusCode = notFoundObjectResult.StatusCode };
             }

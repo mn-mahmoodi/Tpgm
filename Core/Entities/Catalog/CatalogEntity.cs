@@ -38,10 +38,10 @@ namespace Core.Entities
 
         // مدیریت انبار
         public int? PrimaryWarehouseId { get; set; }
-        public int MinStockLevel { get; set; }
-        public int MaxStockLevel { get; set; }
-        public int ReorderPoint { get; set; }
-        public int LeadTimeDays { get; set; }
+        public int? MinStockLevel { get; set; }
+        public int? MaxStockLevel { get; set; }
+        public int? ReorderPoint { get; set; }
+        public int? LeadTimeDays { get; set; }
         public decimal? UnitCost { get; set; }
         public decimal? RetailPrice { get; set; }
 

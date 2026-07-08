@@ -110,7 +110,7 @@ namespace Application.Services.Warehouse
 
             return new PagedResult<AssetDto>
             {
-                Data = _mapper.Map<IEnumerable<AssetDto>>(assets),
+                Items = _mapper.Map<List<AssetDto>>(assets),
                 Page = page,
                 PageSize = pageSize,
                 TotalCount = totalCount

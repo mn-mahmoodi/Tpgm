@@ -255,7 +255,7 @@ namespace Application.Services.Warehouse
 
             return new PagedResult<StockDocumentDto>
             {
-                Data = _mapper.Map<IEnumerable<StockDocumentDto>>(documents),
+                Items = _mapper.Map<List<StockDocumentDto>>(documents),
                 Page = page,
                 PageSize = pageSize,
                 TotalCount = totalCount

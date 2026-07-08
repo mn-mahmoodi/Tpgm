@@ -14,9 +14,8 @@ public static class SwaggerConfiguration
         var securityScheme = new OpenApiSecurityScheme
         {
             Name = "Authorization",
-            Description = "مقدار هدر Authorization را وارد کنید.\n" +
-                          "مثال: Bearer eyJhbGciOiJ...\n\n" +
-                          "نکته: کل مقدار (شامل Bearer) را وارد کنید.",
+            Description = "Authorization \n" +
+                          "Bearer eyJhbGciOiJ...",
             In = ParameterLocation.Header,
             Type = SecuritySchemeType.ApiKey,
             Scheme = "Bearer",

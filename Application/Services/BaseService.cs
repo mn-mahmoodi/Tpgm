@@ -120,7 +120,7 @@ namespace Application.Services
 
             return new PagedResult<TDto>
             {
-                Data = _mapper.Map<IEnumerable<TDto>>(entities),
+                Items = _mapper.Map<List<TDto>>(entities),
                 Page = parameters.Page,
                 PageSize = parameters.PageSize,
                 TotalCount = totalCount

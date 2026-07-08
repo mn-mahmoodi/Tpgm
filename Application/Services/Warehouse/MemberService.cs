@@ -117,7 +117,7 @@ namespace Application.Services.Warehouse
 
             return new PagedResult<MemberDto>
             {
-                Data = _mapper.Map<IEnumerable<MemberDto>>(members),
+                Items = _mapper.Map<List<MemberDto>>(members),
                 Page = page,
                 PageSize = pageSize,
                 TotalCount = totalCount

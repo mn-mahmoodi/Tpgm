@@ -158,7 +158,7 @@ namespace Application.Services.Warehouse
 
             return new PagedResult<LibraryCatalogDto>
             {
-                Data = dtos,
+                Items = dtos,
                 Page = parameters.Page,
                 PageSize = parameters.PageSize,
                 TotalCount = totalCount
@@ -290,7 +290,7 @@ namespace Application.Services.Warehouse
 
             return new PagedResult<LibraryCatalogDto>
             {
-                Data = dtos,
+                Items = dtos,
                 Page = page,
                 PageSize = pageSize,
                 TotalCount = totalCount
