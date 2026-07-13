@@ -34,6 +34,29 @@ namespace Infrastructure.Repositories
 
         public virtual void Update(TEntity entity) => _dbSet.Update(entity);
 
+        public async Task UpdateWithKeyProtectionAsync(TEntity entity, TKey key)
+        {
+            // اگر موجودیت Track نشده است، آن را Attach کنید
+            var entry = _context.Entry(entity);
+            if (entry.State == EntityState.Detached)
+            {
+                _context.Attach(entity);
+                // علامت‌گذاری تمام خواص به‌عنوان Modified
+                entry.State = EntityState.Modified;
+            }
+
+            // اما کلید اصلی را از تغییر محافظت کنید
+            entry.Property(e => e.Id).IsModified = false;
+
+            // اگر کلید اصلی با مقدار ارسالی تطابق ندارد، آن را اصلاح کنید
+            if (!entity.Id.Equals(key))
+            {
+                entity.Id = key;
+            }
+
+            await Task.CompletedTask; // ذخیره‌سازی در خود متد SaveChanges انجام می‌شود
+        }
+
         public virtual void Remove(TEntity entity) => _dbSet.Remove(entity);
 
         public virtual void RemoveRange(IEnumerable<TEntity> entities) => _dbSet.RemoveRange(entities);

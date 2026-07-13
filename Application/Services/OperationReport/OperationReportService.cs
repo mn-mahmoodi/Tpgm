@@ -29,6 +29,7 @@ namespace Application.Services.OperationReport
             _visitRepository = visitRepository;
         }
 
+
         public async Task<IEnumerable<OperationReportDto>> GetByDateRangeAsync(DateTime from, DateTime to)
         {
             var reports = await _repository.Query()
@@ -128,23 +129,131 @@ namespace Application.Services.OperationReport
             {
                 var status = _mapper.Map<EquipmentStatusEntity>(statusDto);
                 status.OperationReportId = entity.Id;
+                status.OperationReportItemId = null;
                 await _equipmentStatusRepository.AddAsync(status);
             }
 
             await _repository.SaveChangesAsync();
+            // بارگذاری مجدد و بازگشت
+            return _mapper.Map<OperationReportDto>(await LoadFullReportAsync(entity.Id));
+        }
 
-            // 4. Return the fully loaded report
-            var created = await _repository.Query()
+        // ===== متد Update با DTO اختصاصی =====
+        public async Task<OperationReportDto> UpdateWithItemsAsync(int id, UpdateOperationReportDto dto)
+        {
+            var existingReport = await LoadFullReportAsync(id);
+            if (existingReport == null)
+                throw new NotFoundException($"OperationReport with id {id} not found.");
+
+            // به‌روزرسانی خواص اصلی
+            _mapper.Map(dto, existingReport);
+
+            // Soft Delete تمام زیرمجموعه‌های قدیمی (بدون Clear)
+            SoftDeleteAllChildren(existingReport);
+
+            // ایجاد آیتم‌های جدید
+            foreach (var itemDto in dto.ReportItems)
+            {
+                var newItem = _mapper.Map<OperationReportItemEntity>(itemDto);
+                newItem.OperationReportId = existingReport.Id;
+                newItem.Id = 0;
+                existingReport.ReportItems.Add(newItem);
+
+                // وضعیت‌های تجهیزات
+                foreach (var eqDto in itemDto.EquipmentStatuses)
+                {
+                    var eq = _mapper.Map<EquipmentStatusEntity>(eqDto);
+                    eq.OperationReportId = existingReport.Id;
+                    eq.OperationReportItemId = newItem.Id;
+                    eq.Id = 0;
+                    newItem.EquipmentStatuses.Add(eq);
+                }
+
+                // بازدیدها
+                foreach (var visitDto in itemDto.OperationVisits)
+                {
+                    var visit = _mapper.Map<OperationVisitEntity>(visitDto);
+                    visit.OperationReportItemId = newItem.Id;
+                    visit.Id = 0;
+                    newItem.OperationVisits.Add(visit);
+                }
+            }
+
+            // GlobalEquipmentStatuses جدید
+            foreach (var globalDto in dto.GlobalEquipmentStatuses)
+            {
+                var global = _mapper.Map<EquipmentStatusEntity>(globalDto);
+                global.OperationReportId = existingReport.Id;
+                global.OperationReportItemId = null;
+                global.Id = 0;
+                existingReport.GlobalEquipmentStatuses.Add(global);
+            }
+
+            // محافظت از کلید اصلی
+           // await _repository.UpdateWithKeyProtectionAsync(existingReport, id);
+
+            // ذخیره‌سازی
+            await _repository.SaveChangesAsync();
+
+            // بارگذاری مجدد و فیلتر کردن آیتم‌های حذف‌شده
+            var loaded = await LoadFullReportAsync(id);
+
+            // فیلتر کردن آیتم‌های حذف‌شده قبل از نگاشت
+            loaded.ReportItems = loaded.ReportItems.Where(i => !i.IsDeleted).ToList();
+            foreach (var item in loaded.ReportItems)
+            {
+                item.EquipmentStatuses = item.EquipmentStatuses.Where(e => !e.IsDeleted).ToList();
+                item.OperationVisits = item.OperationVisits.Where(v => !v.IsDeleted).ToList();
+            }
+            loaded.GlobalEquipmentStatuses = loaded.GlobalEquipmentStatuses.Where(g => !g.IsDeleted).ToList();
+
+            return _mapper.Map<OperationReportDto>(loaded);
+        }
+
+        // ===== متدهای کمکی =====
+        private async Task<OperationReportEntity?> LoadFullReportAsync(int id)
+        {
+            var report = await _repository.Query()
                 .Include(r => r.ShiftType)
                 .Include(r => r.ShiftEngineer)
+                .Include(r => r.ApprovedBy)
                 .Include(r => r.ReportItems)
                     .ThenInclude(i => i.EquipmentStatuses)
                 .Include(r => r.ReportItems)
                     .ThenInclude(i => i.OperationVisits)
                 .Include(r => r.GlobalEquipmentStatuses)
-                .FirstAsync(r => r.Id == entity.Id);
+                .FirstOrDefaultAsync(r => r.Id == id);
 
-            return _mapper.Map<OperationReportDto>(created);
+            if (report != null)
+            {
+                // فیلتر کردن آیتم‌های حذف‌شده
+                report.ReportItems = report.ReportItems.Where(i => !i.IsDeleted).ToList();
+                foreach (var item in report.ReportItems)
+                {
+                    item.EquipmentStatuses = item.EquipmentStatuses.Where(e => !e.IsDeleted).ToList();
+                    item.OperationVisits = item.OperationVisits.Where(v => !v.IsDeleted).ToList();
+                }
+                report.GlobalEquipmentStatuses = report.GlobalEquipmentStatuses.Where(g => !g.IsDeleted).ToList();
+
+                // اگر می‌خواهید OperationReportItemId در globalEquipmentStatuses null باشد، اینجا می‌توانید تنظیم کنید
+                // اما بهتر است در دیتابیس درست ذخیره شود و نیاز به تغییر دستی نباشد.
+            }
+
+            return report;
+        }
+
+        private void SoftDeleteAllChildren(OperationReportEntity report)
+        {
+            foreach (var item in report.ReportItems.ToList())
+            {
+                item.IsDeleted = true;
+                foreach (var eq in item.EquipmentStatuses.ToList())
+                    eq.IsDeleted = true;
+                foreach (var visit in item.OperationVisits.ToList())
+                    visit.IsDeleted = true;
+            }
+            foreach (var global in report.GlobalEquipmentStatuses.ToList())
+                global.IsDeleted = true;
         }
     }
 }

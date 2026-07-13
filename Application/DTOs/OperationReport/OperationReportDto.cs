@@ -56,8 +56,12 @@ namespace Application.DTOs
         public string? VisitTypeName { get; set; }
     }
 
-    // ===== Input DTOs (no BaseDto — client sends only business fields) =====
-    public class CreateOperationReportDto
+
+    // ========================================
+    // کلاس‌های پایه 
+    // ========================================
+
+    public abstract class OperationReportBaseDto
     {
         public int ShiftTypeId { get; set; }
         public int ShiftEngineerId { get; set; }
@@ -65,11 +69,9 @@ namespace Application.DTOs
         public string WorkReport { get; set; } = string.Empty;
         public string NextShiftRemarks { get; set; } = string.Empty;
         public string? Summary { get; set; }
-        public List<CreateOperationReportItemDto> ReportItems { get; set; } = new();
-        public List<CreateEquipmentStatusDto> GlobalEquipmentStatuses { get; set; } = new();
     }
 
-    public class CreateOperationReportItemDto
+    public abstract class OperationReportItemBaseDto
     {
         public int UnitNumber { get; set; }
         public decimal ProductionMW { get; set; }
@@ -79,27 +81,78 @@ namespace Application.DTOs
         public bool SootBlowerAirHeaterDone { get; set; }
         public string? SootBlowerNote { get; set; }
         public string? GeneralNote { get; set; }
-        public List<CreateEquipmentStatusDto> EquipmentStatuses { get; set; } = new();
-        public List<CreateOperationVisitDto> OperationVisits { get; set; } = new();
     }
 
-    public class CreateEquipmentStatusDto
+    public abstract class EquipmentStatusBaseDto
     {
         public int AssetId { get; set; }
         public int EquipmentStatusId { get; set; }
         public string? Remarks { get; set; }
     }
 
-    public class CreateOperationVisitDto
+    public abstract class OperationVisitBaseDto
     {
         public int VisitTypeId { get; set; }
         public bool IsPerformed { get; set; }
         public string? Note { get; set; }
     }
 
+    // ========================================
+    // DTOهای Create
+    // ========================================
+
+    public class CreateOperationReportDto : OperationReportBaseDto
+    {
+        public List<CreateOperationReportItemDto> ReportItems { get; set; } = new();
+        public List<CreateEquipmentStatusDto> GlobalEquipmentStatuses { get; set; } = new();
+    }
+
+    public class CreateOperationReportItemDto : OperationReportItemBaseDto
+    {
+        public List<CreateEquipmentStatusDto> EquipmentStatuses { get; set; } = new();
+        public List<CreateOperationVisitDto> OperationVisits { get; set; } = new();
+    }
+
+    public class CreateEquipmentStatusDto : EquipmentStatusBaseDto { }
+
+    public class CreateOperationVisitDto : OperationVisitBaseDto { }
+
+    // ========================================
+    // DTOهای Update
+    // ========================================
+
+    public class UpdateOperationReportDto : OperationReportBaseDto
+    {
+        public List<UpdateOperationReportItemDto> ReportItems { get; set; } = new();
+        public List<UpdateEquipmentStatusDto> GlobalEquipmentStatuses { get; set; } = new();
+    }
+
+    public class UpdateOperationReportItemDto : OperationReportItemBaseDto
+    {
+        public int Id { get; set; }
+        public List<UpdateEquipmentStatusDto> EquipmentStatuses { get; set; } = new();
+        public List<UpdateOperationVisitDto> OperationVisits { get; set; } = new();
+    }
+
+    public class UpdateEquipmentStatusDto : EquipmentStatusBaseDto
+    {
+        public int Id { get; set; }
+    }
+
+    public class UpdateOperationVisitDto : OperationVisitBaseDto
+    {
+        public int Id { get; set; }
+    }
+
+
+
+
+
     public class OperationReportApproveDto
     {
         public bool IsApproved { get; set; }
         public string? Summary { get; set; }
     }
+
+
 }

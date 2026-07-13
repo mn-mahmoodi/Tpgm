@@ -11,5 +11,6 @@ namespace Application.Interfaces.OperationReport
         Task<IEnumerable<OperationReportDto>> GetPendingApprovalAsync();
         Task<OperationReportDto> ApproveAsync(int id, int approvedById, OperationReportApproveDto approveDto);
         Task<OperationReportDto> CreateWithItemsAsync(CreateOperationReportDto dto);
+        Task<OperationReportDto> UpdateWithItemsAsync(int id, UpdateOperationReportDto dto);
     }
 }

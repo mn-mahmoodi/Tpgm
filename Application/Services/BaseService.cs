@@ -91,9 +91,17 @@ namespace Application.Services
 
         /// <summary>
         /// تولید لیستی از مسیرهای نقطه‌دار برای تمام خواص IEnumerable در Dto و زیرمجموعه‌های آن.
+        /// با استفاده از HashSet برای جلوگیری از حلقه‌های بی‌نهایت (Self-Reference).
         /// </summary>
-        private List<string> GetIncludePaths(Type dtoType, string currentPath = "")
+        private List<string> GetIncludePaths(Type dtoType, string currentPath = "", HashSet<Type>? visitedTypes = null)
         {
+            if (visitedTypes == null)
+                visitedTypes = new HashSet<Type>();
+
+            // اگر این نوع قبلاً پردازش شده باشد، از بازگشت بیشتر جلوگیری می‌کنیم
+            if (!visitedTypes.Add(dtoType))
+                return new List<string>();
+
             var paths = new List<string>();
 
             var collectionProps = dtoType.GetProperties()
@@ -113,8 +121,8 @@ namespace Application.Services
                 var elementType = prop.PropertyType.GetGenericArguments().FirstOrDefault();
                 if (elementType != null)
                 {
-                    // مسیرهای داخلی را نیز اضافه می‌کنیم
-                    paths.AddRange(GetIncludePaths(elementType, path));
+                    // مسیرهای داخلی را نیز اضافه می‌کنیم (با ارسال HashSet به‌روز شده)
+                    paths.AddRange(GetIncludePaths(elementType, path, visitedTypes));
                 }
             }
 
@@ -139,7 +147,16 @@ namespace Application.Services
             if (existingEntity == null)
                 throw new NotFoundException($"Entity '{typeof(TEntity)}' with key '{id}' was not found.");
             _mapper.Map(dto, existingEntity);
-            _repository.Update(existingEntity);
+
+            //// جلوگیری از تغییر Id
+            //var idProperty = typeof(TEntity).GetProperty("Id");
+            //if (idProperty != null && idProperty.CanWrite)
+            //{
+            //    idProperty.SetValue(existingEntity, id);
+            //}
+
+            //_repository.Update(existingEntity);
+            //await _repository.UpdateWithKeyProtectionAsync(existingEntity, id);
             await _repository.SaveChangesAsync();
         }
 

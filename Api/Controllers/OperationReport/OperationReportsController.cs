@@ -49,11 +49,20 @@ namespace Api.Controllers.OperationReport
             return Ok(result);
         }
 
+        // ===== Create =====
         [HttpPost("with-items")]
         public async Task<ActionResult<OperationReportDto>> CreateWithItems([FromBody] CreateOperationReportDto dto)
         {
             var result = await _operationReportService.CreateWithItemsAsync(dto);
             return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
+        }
+
+        // ===== Update =====
+        [HttpPut("{id}/with-items")]
+        public async Task<ActionResult<OperationReportDto>> UpdateWithItems(int id, [FromBody] UpdateOperationReportDto dto)
+        {
+            var result = await _operationReportService.UpdateWithItemsAsync(id, dto);
+            return Ok(result);
         }
     }
 }

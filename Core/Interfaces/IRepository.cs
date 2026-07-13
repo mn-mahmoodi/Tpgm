@@ -11,6 +11,10 @@ namespace Core.Interfaces
         Task AddAsync(TEntity entity);
         Task AddRangeAsync(IEnumerable<TEntity> entities);
         void Update(TEntity entity);
+        /// <summary>
+        /// به‌روزرسانی موجودیت با محافظت از کلید اصلی (جلوگیری از تغییر Id)
+        /// </summary>
+        Task UpdateWithKeyProtectionAsync(TEntity entity, TKey key);
         void Remove(TEntity entity);
         void RemoveRange(IEnumerable<TEntity> entities);
         Task<int> CountAsync(Expression<Func<TEntity, bool>> predicate);
@@ -22,9 +26,9 @@ namespace Core.Interfaces
         Task SoftDeleteAsync(TKey id);
         Task RestoreAsync(TKey id);
         IQueryable<TEntity> QueryWithDeleted();
-    }
 
-    // Specific repository interfaces
+
+    }
 
 
 }

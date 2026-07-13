@@ -84,37 +84,65 @@ namespace Application.Mappings
                 .ForMember(dest => dest.ReportItem, opt => opt.Ignore())
                 .ForMember(dest => dest.VisitType, opt => opt.Ignore());
 
-            // Input DTO mappings (no system fields exposed to client)
+            // ===== Create =====
             CreateMap<CreateOperationReportDto, OperationReportEntity>()
-                .ForMember(dest => dest.ShiftType, opt => opt.Ignore())
-                .ForMember(dest => dest.ShiftEngineer, opt => opt.Ignore())
-                .ForMember(dest => dest.ApprovedBy, opt => opt.Ignore())
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.CreateDate, opt => opt.Ignore())
+                .ForMember(dest => dest.CreatedBy, opt => opt.Ignore())
+                .ForMember(dest => dest.ModifyDate, opt => opt.Ignore())
+                .ForMember(dest => dest.ModifiedBy, opt => opt.Ignore())
                 .ForMember(dest => dest.ReportItems, opt => opt.Ignore())
-                .ForMember(dest => dest.GlobalEquipmentStatuses, opt => opt.Ignore())
-                .ForMember(dest => dest.Attachments, opt => opt.Ignore())
-                .ForMember(dest => dest.IsApproved, opt => opt.Ignore())
-                .ForMember(dest => dest.ApprovedDate, opt => opt.Ignore())
-                .ForMember(dest => dest.ApprovedById, opt => opt.Ignore());
+                .ForMember(dest => dest.GlobalEquipmentStatuses, opt => opt.Ignore());
 
             CreateMap<CreateOperationReportItemDto, OperationReportItemEntity>()
-                .ForMember(dest => dest.OperationReport, opt => opt.Ignore())
-                .ForMember(dest => dest.FuelType, opt => opt.Ignore())
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.OperationReportId, opt => opt.Ignore())
                 .ForMember(dest => dest.EquipmentStatuses, opt => opt.Ignore())
-                .ForMember(dest => dest.OperationVisits, opt => opt.Ignore())
-                .ForMember(dest => dest.OperationReportId, opt => opt.Ignore());
+                .ForMember(dest => dest.OperationVisits, opt => opt.Ignore());
 
             CreateMap<CreateEquipmentStatusDto, EquipmentStatusEntity>()
-                .ForMember(dest => dest.OperationReport, opt => opt.Ignore())
-                .ForMember(dest => dest.OperationReportItem, opt => opt.Ignore())
-                .ForMember(dest => dest.Asset, opt => opt.Ignore())
-                .ForMember(dest => dest.EquipmentStatus, opt => opt.Ignore())
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
                 .ForMember(dest => dest.OperationReportId, opt => opt.Ignore())
                 .ForMember(dest => dest.OperationReportItemId, opt => opt.Ignore());
 
             CreateMap<CreateOperationVisitDto, OperationVisitEntity>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.OperationReportItemId, opt => opt.Ignore())
                 .ForMember(dest => dest.ReportItem, opt => opt.Ignore())
-                .ForMember(dest => dest.VisitType, opt => opt.Ignore())
+                .ForMember(dest => dest.VisitType, opt => opt.Ignore());
+
+            // ===== Update =====
+            CreateMap<UpdateOperationReportDto, OperationReportEntity>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.CreateDate, opt => opt.Ignore())
+                .ForMember(dest => dest.CreatedBy, opt => opt.Ignore())
+                .ForMember(dest => dest.ModifyDate, opt => opt.Ignore())
+                .ForMember(dest => dest.ModifiedBy, opt => opt.Ignore())
+                .ForMember(dest => dest.ReportItems, opt => opt.Ignore())
+                .ForMember(dest => dest.GlobalEquipmentStatuses, opt => opt.Ignore());
+
+            CreateMap<UpdateOperationReportItemDto, OperationReportItemEntity>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.OperationReportId, opt => opt.Ignore())
+                .ForMember(dest => dest.EquipmentStatuses, opt => opt.Ignore())
+                .ForMember(dest => dest.OperationVisits, opt => opt.Ignore());
+
+            CreateMap<UpdateEquipmentStatusDto, EquipmentStatusEntity>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.OperationReportId, opt => opt.Ignore())
                 .ForMember(dest => dest.OperationReportItemId, opt => opt.Ignore());
+
+            CreateMap<UpdateOperationVisitDto, OperationVisitEntity>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.OperationReportItemId, opt => opt.Ignore())
+                .ForMember(dest => dest.ReportItem, opt => opt.Ignore())
+                .ForMember(dest => dest.VisitType, opt => opt.Ignore());
+
+            // ===== Response =====
+            CreateMap<OperationReportEntity, OperationReportDto>();
+            CreateMap<OperationReportItemEntity, OperationReportItemDto>();
+            CreateMap<EquipmentStatusEntity, EquipmentStatusDto>();
+            CreateMap<OperationVisitEntity, OperationVisitDto>();
         }
 
         private void ConfigureWarehouseMappings()
