@@ -6,6 +6,7 @@ using Infrastructure.Configuration;
 using Infrastructure.Configurations;
 using Infrastructure.Data;
 using Infrastructure.Middleware;
+using Infrastructure.Services;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Identity;
@@ -57,6 +58,7 @@ try
     builder.Services.Configure<QuerySettings>(builder.Configuration.GetSection("QuerySettings"));
     builder.Services.Configure<FileStorageSettings>(builder.Configuration.GetSection("FileStorageSettings"));
 
+    builder.Services.Configure<LdapSettings>(builder.Configuration.GetSection("LdapSettings"));
     // Logging
     builder.Logging.ClearProviders();
     builder.Logging.AddNLog();

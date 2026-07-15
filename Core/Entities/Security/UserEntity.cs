@@ -1,4 +1,5 @@
 ﻿
+using Core.Enums;
 using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
 
@@ -13,7 +14,7 @@ namespace Core.Entities
         /// کلید خارجی به People
         /// </summary>
         public int? PeopleId { get; set; }
-
+        public AuthenticationType AuthenticationType { get; set; } = AuthenticationType.Database;
         public bool IsActive { get; set; } = true;
 
         public DateTime? LastLogin { get; set; }

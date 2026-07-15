@@ -2,6 +2,7 @@
 using Application.Interfaces.Auth;
 using AutoMapper;
 using Core.Entities;
+using Core.Enums;
 using Core.Exceptions;
 using Core.Interfaces;
 using Core.Specifications;
@@ -34,7 +35,7 @@ namespace Application.Services
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly IMapper _mapper;
         private const string DEFAULT_CLIENT_ID = "internal";
-
+        private readonly ILdapAuthenticationService _ldapAuthService;
         public AuthService(
             UserManager<UserEntity> userManager,
             SignInManager<UserEntity> signInManager,
@@ -43,6 +44,7 @@ namespace Application.Services
             IPeopleRepository peopleRepository,
             IOptions<JwtSettings> jwtSettings,
             IMapper mapper,
+            ILdapAuthenticationService ldapAuthService,
             ILogger<AuthService> logger,
             IHttpContextAccessor httpContextAccessor)
         {
@@ -53,6 +55,7 @@ namespace Application.Services
             _peopleRepository = peopleRepository;
             _jwtSettings = jwtSettings.Value;
             _mapper = mapper;
+            _ldapAuthService = ldapAuthService;
             _logger = logger;
             _httpContextAccessor = httpContextAccessor;
         }
@@ -60,10 +63,29 @@ namespace Application.Services
         public async Task<LoginResponseDto> LoginAsync(LoginRequestDto loginRequest)
         {
             var user = await _userManager.FindByNameAsync(loginRequest.Username);
-            if (user == null || !await _userManager.CheckPasswordAsync(user, loginRequest.Password))
-                throw new BadRequestException("Invalid username or password");
+            if (user == null)
+                throw new BadRequestException("Invalid username or password.");
             if (!user.IsActive)
                 throw new BadRequestException("Account is deactivated");
+
+            bool isPasswordValid = false;
+            if (user.AuthenticationType == AuthenticationType.LDAP)
+            {
+                // احراز هویت از طریق LDAP
+                isPasswordValid = await _ldapAuthService.ValidateCredentialsAsync(loginRequest.Username, loginRequest.Password);
+                if (!isPasswordValid)
+                {
+                    _logger.LogWarning("LDAP authentication failed for user: {Username}", loginRequest.Username);
+                    throw new BadRequestException("Invalid username or password.");
+                }
+            }
+            else
+            {
+                // احراز هویت داخلی (دیتابیس)
+                isPasswordValid = await _userManager.CheckPasswordAsync(user, loginRequest.Password);
+                if (!isPasswordValid)
+                    throw new BadRequestException("Invalid username or password.");
+            }
 
             user.LastLogin = DateTime.UtcNow;
             await _userManager.UpdateAsync(user);

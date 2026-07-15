@@ -36,4 +36,11 @@ namespace Core.Enums
         Asset,              // Assets and equipment
         Other               // Other catalog types
     }
+
+    public enum AuthenticationType
+    {
+        Database = 600,   // احراز هویت داخلی (دیتابیس)
+        LDAP = 601        // احراز هویت از طریق Active Directory
+    }
+
 }
