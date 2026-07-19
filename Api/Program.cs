@@ -83,6 +83,7 @@ try
     var uploadsPath = Path.Combine(app.Environment.ContentRootPath, storageSettings.BaseUploadPath);
     EnsureUploadDirectoriesExist(uploadsPath, storageSettings, logger);
 
+
     app.UseStaticFiles(); // default wwwroot
     app.UseStaticFiles(new StaticFileOptions
     {
@@ -102,7 +103,7 @@ try
     app.UseAuthorization();
 
     // Health check endpoint
-    app.MapHealthChecks("/api/health", new HealthCheckOptions
+    app.MapHealthChecks("health", new HealthCheckOptions
     {
         ResponseWriter = async (context, report) =>
         {
@@ -118,6 +119,7 @@ try
     });
 
     app.MapControllers();
+    // هدایت درخواست‌های مسیرهای Angular به index.html
     app.MapFallbackToFile("index.html");
 
     // ========== 5. Seeding data (development only) ==========
