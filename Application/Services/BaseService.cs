@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using AutoMapper.QueryableExtensions;
 using Core.Attributes;
 using Core.Entities;
 using Core.Exceptions;
@@ -54,12 +55,39 @@ namespace Application.Services
             }
         }
 
+        public virtual async Task<TDto?> GetByIdAsyncWithProjectTo(TKey id)
+        {
+            try
+            {
+                var query = _repository.Query();
+                var dto = await query
+                    .Where(e => e.Id.Equals(id))
+                    .ProjectTo<TDto>(_mapper.ConfigurationProvider)
+                    .FirstOrDefaultAsync();
+                return dto;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, $"Error getting entity '{typeof(TEntity)}' with key '{id}'.");
+                throw;
+            }
+        }
+
         public virtual async Task<IEnumerable<TDto>> GetAllAsync()
         {
             var query = _repository.Query();
             query = ApplyIncludesFromDto(query);
             var entities = await query.ToListAsync();
             return _mapper.Map<IEnumerable<TDto>>(entities);
+        }
+
+        public virtual async Task<IEnumerable<TDto>> GetAllAsyncWithProjectTo()
+        {
+            var query = _repository.Query();
+            var dtos = await query
+                .ProjectTo<TDto>(_mapper.ConfigurationProvider)
+                .ToListAsync();
+            return dtos;
         }
 
         // ================================
@@ -71,6 +99,103 @@ namespace Application.Services
         /// روابط تو در تو (مثلاً ReportItems.EquipmentStatuses) نیز بارگذاری می‌شوند.
         /// </summary>
         protected virtual IQueryable<TEntity> ApplyIncludesFromDto(IQueryable<TEntity> query)
+        {
+            var includePaths = new List<string>();
+
+            // 1. مسیرهای مجموعه‌ها (همان روش قبلی)
+            includePaths.AddRange(GetCollectionIncludePaths(typeof(TDto)));
+
+            // 2. مسیرهای ناوبری تک‌ارزش بر اساس فیلدهای Id
+            includePaths.AddRange(GetSingleNavigationPaths(typeof(TDto)));
+
+            // 3. اعمال Includeها
+            foreach (var path in includePaths.Distinct())
+            {
+                if (IsValidIncludePath(path))
+                {
+                    query = query.Include(path);
+                }
+                else
+                {
+                    _logger.LogWarning($"Invalid include path '{path}' for entity {typeof(TEntity).Name}. Skipped.");
+                }
+            }
+
+            return query;
+        }
+
+        /// <summary>
+        /// استخراج مسیرهای Include برای خواص مجموعه (IEnumerable) از DTO
+        /// </summary>
+        private List<string> GetCollectionIncludePaths(Type dtoType, string currentPath = "", HashSet<Type>? visitedTypes = null)
+        {
+            // همان متد قبلی GetIncludePaths
+            if (visitedTypes == null)
+                visitedTypes = new HashSet<Type>();
+
+            if (!visitedTypes.Add(dtoType))
+                return new List<string>();
+
+            var paths = new List<string>();
+
+            var collectionProps = dtoType.GetProperties()
+                .Where(p => p.PropertyType.IsGenericType &&
+                            (p.PropertyType.GetGenericTypeDefinition() == typeof(IEnumerable<>) ||
+                             p.PropertyType.GetGenericTypeDefinition() == typeof(ICollection<>) ||
+                             p.PropertyType.GetGenericTypeDefinition() == typeof(List<>)) &&
+                            p.PropertyType != typeof(string))
+                .ToList();
+
+            foreach (var prop in collectionProps)
+            {
+                var path = string.IsNullOrEmpty(currentPath) ? prop.Name : $"{currentPath}.{prop.Name}";
+                paths.Add(path);
+
+                var elementType = prop.PropertyType.GetGenericArguments().FirstOrDefault();
+                if (elementType != null)
+                {
+                    paths.AddRange(GetCollectionIncludePaths(elementType, path, visitedTypes));
+                }
+            }
+
+            return paths;
+        }
+
+        /// <summary>
+        /// استخراج مسیرهای Include برای ناوبری‌های تک‌ارزش (مثلاً ShiftEngineer) بر اساس فیلدهای Id در DTO
+        /// </summary>
+        private List<string> GetSingleNavigationPaths(Type dtoType)
+        {
+            var paths = new List<string>();
+            var entityType = typeof(TEntity);
+
+            // همه خواص از نوع int یا int? که به Id ختم می‌شوند (به جز Id اصلی)
+            var idProperties = dtoType.GetProperties()
+                .Where(p => (p.PropertyType == typeof(int) || p.PropertyType == typeof(int?)) &&
+                            p.Name.EndsWith("Id") &&
+                            p.Name != "Id")
+                .ToList();
+
+            foreach (var idProp in idProperties)
+            {
+                // نام ناوبری احتمالی: ShiftEngineerId → ShiftEngineer
+                var navName = idProp.Name.Substring(0, idProp.Name.Length - 2); // حذف "Id"
+                var navProperty = entityType.GetProperty(navName);
+
+                if (navProperty != null &&
+                    navProperty.PropertyType.IsClass &&
+                    navProperty.PropertyType != typeof(string) &&
+                    !typeof(IEnumerable<>).IsAssignableFrom(navProperty.PropertyType) &&
+                    !navProperty.PropertyType.IsGenericType) // ناوبری تک‌ارزش
+                {
+                    paths.Add(navName);
+                }
+            }
+
+            return paths;
+        }
+
+        protected virtual IQueryable<TEntity> ApplyIncludesFromDto0000000(IQueryable<TEntity> query)
         {
             var includePaths = GetIncludePaths(typeof(TDto));
             foreach (var path in includePaths)
@@ -176,6 +301,32 @@ namespace Application.Services
         }
 
         public virtual async Task<PagedResult<TDto>> QueryAsync(QueryParameters parameters)
+        {
+            var query = _repository.Query();
+
+            // اعمال فیلتر و مرتب‌سازی
+            if (!string.IsNullOrEmpty(parameters.Filter))
+                query = ApplyFilter(query, parameters.Filter);
+            if (!string.IsNullOrEmpty(parameters.Sort))
+                query = ApplySorting(query, parameters.Sort);
+
+            var totalCount = await query.CountAsync();
+            var dtos = await query
+                .Skip((parameters.Page - 1) * parameters.PageSize)
+                .Take(parameters.PageSize)
+                .ProjectTo<TDto>(_mapper.ConfigurationProvider)
+                .ToListAsync();
+
+            return new PagedResult<TDto>
+            {
+                Items = dtos,
+                Page = parameters.Page,
+                PageSize = parameters.PageSize,
+                TotalCount = totalCount
+            };
+        }
+
+        public virtual async Task<PagedResult<TDto>> QueryAsync000000(QueryParameters parameters)
         {
             var query = _repository.Query();
 

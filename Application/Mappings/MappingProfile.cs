@@ -50,6 +50,7 @@ namespace Application.Mappings
             CreateMap<OperationReportEntity, OperationReportDto>()
                 .ForMember(dest => dest.ShiftTypeName, opt => opt.MapFrom(src => src.ShiftType != null ? src.ShiftType.Name : null))
                 .ForMember(dest => dest.ShiftEngineerName, opt => opt.MapFrom(src => src.ShiftEngineer != null ? src.ShiftEngineer.UserName : null));
+
             CreateMap<OperationReportDto, OperationReportEntity>()
                 .ForMember(dest => dest.ShiftType, opt => opt.Ignore())
                 .ForMember(dest => dest.ShiftEngineer, opt => opt.Ignore())
@@ -139,7 +140,7 @@ namespace Application.Mappings
                 .ForMember(dest => dest.VisitType, opt => opt.Ignore());
 
             // ===== Response =====
-            CreateMap<OperationReportEntity, OperationReportDto>();
+
             CreateMap<OperationReportItemEntity, OperationReportItemDto>();
             CreateMap<EquipmentStatusEntity, EquipmentStatusDto>();
             CreateMap<OperationVisitEntity, OperationVisitDto>();

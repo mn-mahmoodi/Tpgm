@@ -16,6 +16,7 @@ namespace Core.Entities
         /// <summary>
         /// مهندس شیفت (کاربر مسئول)
         /// </summary>
+        [ForeignKey(nameof(ShiftEngineerId))]
         public int ShiftEngineerId { get; set; }
 
         /// <summary>
@@ -55,6 +56,7 @@ namespace Core.Entities
 
         // ===== روابط =====
         public virtual SystemEnumEntity ShiftType { get; set; } = null!;
+        [ForeignKey("ShiftEngineerId")]
         public virtual UserEntity ShiftEngineer { get; set; } = null!;
         public virtual UserEntity? ApprovedBy { get; set; }
 

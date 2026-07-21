@@ -1,3 +1,5 @@
+using Core.Entities;
+
 namespace Application.DTOs
 {
     // ===== Output DTOs (inherit BaseDto for response) =====
