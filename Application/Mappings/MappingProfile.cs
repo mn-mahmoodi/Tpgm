@@ -36,6 +36,9 @@ namespace Application.Mappings
             CreateMap<HSERecordEntity, HSERecordDto>();
             CreateMap<HSERecordDto, HSERecordEntity>();
 
+            CreateMap<LocationEntity, LocationDto>();
+            CreateMap<LocationDto, LocationEntity>();
+
             CreateMap<AttachmentDto, AttachmentEntity>();
 
             // ========== OPERATION REPORT MAPPINGS ==========
