@@ -1,5 +1,5 @@
 using Api.Controllers;
-using Application.DTOs.Library;
+using Application.DTOs.Catalog;
 using Application.DTOs.Warehouse;
 using Application.Interfaces.Warehouse;
 using Core.Entities;

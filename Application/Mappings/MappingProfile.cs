@@ -1,6 +1,7 @@
 ﻿using Application.DTOs;
 using Application.DTOs.Asset;
 using Application.DTOs.Auth;
+using Application.DTOs.Catalog;
 using Application.DTOs.Common;
 using Application.DTOs.HSE;
 using Application.DTOs.Library;
