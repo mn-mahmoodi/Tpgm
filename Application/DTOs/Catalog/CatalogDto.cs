@@ -3,7 +3,7 @@ using Core.Enums;
 
 namespace Application.DTOs.Catalog
 {
-    public class LibraryCatalogDto : BaseDto<int>
+    public class CatalogDto : BaseDto<int>
     {
         // Identification
         public string Code { get; set; } = string.Empty;
@@ -14,6 +14,7 @@ namespace Application.DTOs.Catalog
         // Classification
         public int CategoryId { get; set; }
         public int? SubCategoryId { get; set; }
+        public int EntryTypeId { get; set; }
         public EntryType EntryType { get; set; }
         public CirculationMode CirculationMode { get; set; }
 

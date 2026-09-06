@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Api.Controllers.Library
 {
     [Route("api/fines")]
-    public class FinesController : BaseController<FineEntity, FineDto, int>
+    public class FinesController : BaseController<FineEntity, FineDto, FineDto, int>
     {
         private readonly IFineService _fineService;
 

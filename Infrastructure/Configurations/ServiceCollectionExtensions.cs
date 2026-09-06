@@ -4,8 +4,10 @@ using System.Security.Claims;
 using System.Text;
 using Application.Interfaces.Auth;
 using Application.Interfaces.Common;
+using Application.Interfaces.OperationReport;
 using Application.Services;
 using Application.Services.Common;
+using Application.Services.OperationReport;
 using Core.Entities;
 using Core.Interfaces;
 using Core.Specifications;
@@ -77,8 +79,8 @@ public static class ServiceCollectionExtensions
     /// </summary>
     public static IServiceCollection AddApplicationServices(this IServiceCollection services)
     {
-        // Generic service (BaseService) - still in Application layer
-        services.AddScoped(typeof(IService<,,>), typeof(BaseService<,,>));
+        // Generic services (CQRS pattern)
+        services.AddScoped(typeof(IService<,,,>), typeof(BaseService<,,,>));
 
         // Specific application services (these should not directly depend on DbContext)
         services.AddScoped<IAttachmentService, AttachmentService>();
@@ -94,6 +96,10 @@ public static class ServiceCollectionExtensions
 
         // OperationReport services
         RegisterOperationReportServices(services);
+
+        // OperationReport CQRS services
+        services.AddScoped<IOperationReportQueryService, OperationReportQueryService>();
+        services.AddScoped<IOperationReportCommandService, OperationReportCommandService>();
 
         return services;
     }

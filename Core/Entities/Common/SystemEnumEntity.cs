@@ -100,5 +100,7 @@ namespace Core.Entities
         public const string HSEClearanceStatus = "HSEClearanceStatus";
         public const string DocumentType = "DocumentType";
         public const string AuthenticationType = "AuthenticationType";
+        public const string AssetAttributeType = "AssetAttributeType";
+        public const string ReportRequirementType = "ReportRequirementType";
     }
 }

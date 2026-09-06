@@ -21,6 +21,22 @@ namespace Application.DTOs
         public List<EquipmentStatusDto> GlobalEquipmentStatuses { get; set; } = new();
     }
 
+    public class OperationReportListDto : BaseDto<int>
+    {
+        public int ShiftTypeId { get; set; }
+        public int ShiftEngineerId { get; set; }
+        public DateTime ReportDate { get; set; }
+        public string WorkReport { get; set; } = string.Empty;
+        public string NextShiftRemarks { get; set; } = string.Empty;
+        public string? Summary { get; set; }
+        public string? ShiftTypeName { get; set; }
+        public string? ShiftEngineerName { get; set; }
+        public bool IsApproved { get; set; }
+        public DateTime? ApprovedDate { get; set; }
+        public int? ApprovedById { get; set; }
+        public string? ApprovedByName { get; set; }
+    }
+
     public class OperationReportItemDto : BaseDto<int>
     {
         public int OperationReportId { get; set; }

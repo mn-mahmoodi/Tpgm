@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Api.Controllers.Common
 {
     [Route("api/fiscal-years")]
-    public class FiscalYearsController : BaseController<FiscalYearEntity, FiscalYearDto, int>
+    public class FiscalYearsController : BaseController<FiscalYearEntity, FiscalYearDto, FiscalYearDto, int>
     {
         private readonly IFiscalYearService _fiscalYearService;
 

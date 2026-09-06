@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Application.Services.Warehouse
 {
-    public class FiscalYearService : BaseService<FiscalYearEntity, FiscalYearDto, int>, IFiscalYearService
+    public class FiscalYearService : BaseService<FiscalYearEntity, FiscalYearDto, FiscalYearDto, int>, IFiscalYearService
     {
         public FiscalYearService(
             IRepository<FiscalYearEntity, int> repository,

@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Api.Controllers.Library
 {
     [Route("api/borrowing-policies")]
-    public class BorrowingPoliciesController : BaseController<BorrowingPolicyEntity, BorrowingPolicyDto, int>
+    public class BorrowingPoliciesController : BaseController<BorrowingPolicyEntity, BorrowingPolicyDto, BorrowingPolicyDto, int>
     {
         private readonly IBorrowingPolicyService _policyService;
 

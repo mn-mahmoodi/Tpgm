@@ -1,5 +1,6 @@
 using Api.Controllers;
 using Application.DTOs;
+using Application.DTOs.OperationReport;
 using Application.Interfaces.OperationReport;
 using Core.Entities;
 using Microsoft.AspNetCore.Mvc;
@@ -7,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Api.Controllers.OperationReport
 {
     [Route("api/equipment-statuses")]
-    public class EquipmentStatusController : BaseController<EquipmentStatusEntity, EquipmentStatusDto, int>
+    public class EquipmentStatusController : BaseController<EquipmentStatusEntity, EquipmentStatusDto, EquipmentStatusDto, int>
     {
         private readonly IEquipmentStatusService _equipmentStatusService;
 
@@ -37,6 +38,20 @@ namespace Api.Controllers.OperationReport
         public async Task<ActionResult<IEnumerable<EquipmentStatusDto>>> GetGlobalStatuses(int reportId)
         {
             var result = await _equipmentStatusService.GetGlobalStatusesAsync(reportId);
+            return Ok(result);
+        }
+
+        [HttpGet("assets/global")]
+        public async Task<ActionResult<IEnumerable<OperationReportAttributeDto>>> GetGlobalAssets()
+        {
+            var result = await _equipmentStatusService.GetGlobalAssetsAsync();
+            return Ok(result);
+        }
+
+        [HttpGet("assets/unit/{unitNumber}")]
+        public async Task<ActionResult<IEnumerable<OperationReportAttributeDto>>> GetUnitAssets(int unitNumber)
+        {
+            var result = await _equipmentStatusService.GetUnitAssetsAsync(unitNumber);
             return Ok(result);
         }
     }

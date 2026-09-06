@@ -6,7 +6,7 @@ using Core.Specifications;
 
 namespace Application.Interfaces.Warehouse
 {
-    public interface IAssetService : IService<AssetEntity, AssetDto, int>
+    public interface IAssetService : IService<AssetEntity, AssetDto, AssetDto, int>
     {
         Task<AssetDto?> GetByAssetNumberAsync(string assetNumber);
         Task<AssetDto?> GetByBarcodeAsync(string barcode);

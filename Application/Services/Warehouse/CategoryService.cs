@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Application.Services.Warehouse
 {
-    public class CategoryService : BaseService<CatalogCategoryEntity, WarehouseCatalogCategoryDto, int>, ICategoryService
+    public class CategoryService : BaseService<CatalogCategoryEntity, WarehouseCatalogCategoryDto, WarehouseCatalogCategoryDto, int>, ICategoryService
     {
         public CategoryService(
             IRepository<CatalogCategoryEntity, int> repository,

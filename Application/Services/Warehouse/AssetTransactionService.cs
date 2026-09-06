@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Application.Services.Warehouse
 {
-    public class AssetTransactionService : BaseService<AssetTransactionEntity, AssetTransactionDto, int>, IAssetTransactionService
+    public class AssetTransactionService : BaseService<AssetTransactionEntity, AssetTransactionDto, AssetTransactionDto, int>, IAssetTransactionService
     {
         private readonly IRepository<AssetEntity, int> _assetRepository;
         private readonly IRepository<MemberEntity, int> _memberRepository;

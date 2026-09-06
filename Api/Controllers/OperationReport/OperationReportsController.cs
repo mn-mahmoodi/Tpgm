@@ -1,43 +1,135 @@
-using Api.Controllers;
+using Api.Configurations;
 using Application.DTOs;
 using Application.Interfaces.OperationReport;
 using Core.Entities;
+using Core.Specifications;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Controllers.OperationReport
 {
+    [ApiController]
     [Route("api/operation-reports")]
-    public class OperationReportsController : BaseController<OperationReportEntity, OperationReportDto, int>
+    [Authorize]
+    [ApiResultFilter]
+    public class OperationReportsController : ControllerBase
     {
-        private readonly IOperationReportService _operationReportService;
+        private readonly IOperationReportQueryService _queryService;
+        private readonly IOperationReportCommandService _commandService;
 
         public OperationReportsController(
-            IOperationReportService service,
-            ILogger<OperationReportsController> logger)
-            : base(service, logger)
+            IOperationReportQueryService queryService,
+            IOperationReportCommandService commandService)
         {
-            _operationReportService = service;
+            _queryService = queryService;
+            _commandService = commandService;
+        }
+
+        // ===== Read =====
+
+        [HttpGet]
+        public virtual async Task<ActionResult<ApiListResult<OperationReportListDto>>> GetAll([FromQuery] QueryParameters? parameters = null)
+        {
+            try
+            {
+                PagedResult<OperationReportListDto> result;
+                bool usePagination = parameters != null && (
+                    parameters.PageSize != 20 ||
+                    parameters.Page != 1 ||
+                    !string.IsNullOrEmpty(parameters.Search) ||
+                    !string.IsNullOrEmpty(parameters.Filter) ||
+                    !string.IsNullOrEmpty(parameters.Sort) ||
+                    !string.IsNullOrEmpty(parameters.Include)
+                );
+
+                if (usePagination)
+                {
+                    if (parameters!.Page <= 0) parameters.Page = 1;
+                    if (parameters.PageSize <= 0) parameters.PageSize = 20;
+                    result = await _queryService.QueryAsync(parameters);
+                }
+                else
+                {
+                    var allItems = await _queryService.GetAllAsync();
+                    var itemsList = allItems.ToList();
+                    result = new PagedResult<OperationReportListDto>
+                    {
+                        Items = itemsList,
+                        Page = 1,
+                        PageSize = itemsList.Count > 0 ? itemsList.Count : 1,
+                        TotalCount = itemsList.Count
+                    };
+                }
+
+                var listResult = new ApiListResult<OperationReportListDto>(
+                    result.Items,
+                    result.Page,
+                    result.PageSize,
+                    result.TotalCount
+                );
+
+                return Ok(listResult);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, ApiListResult<OperationReportListDto>.Error(
+                    ApiResultStatusCode.ServerError,
+                    "خطا در دریافت اطلاعات"
+                ));
+            }
+        }
+
+        [HttpGet("{id}")]
+        public async Task<ActionResult<OperationReportDto>> GetById(int id)
+        {
+            var result = await _queryService.GetByIdAsync(id);
+            if (result == null)
+                return NotFound();
+            return Ok(result);
         }
 
         [HttpGet("by-date-range")]
         public async Task<ActionResult<IEnumerable<OperationReportDto>>> GetByDateRange(
             [FromQuery] DateTime from, [FromQuery] DateTime to)
         {
-            var result = await _operationReportService.GetByDateRangeAsync(from, to);
+            var result = await _queryService.GetByDateRangeAsync(from, to);
             return Ok(result);
         }
 
         [HttpGet("by-shift-engineer/{engineerId}")]
         public async Task<ActionResult<IEnumerable<OperationReportDto>>> GetByShiftEngineer(int engineerId)
         {
-            var result = await _operationReportService.GetByShiftEngineerAsync(engineerId);
+            var result = await _queryService.GetByShiftEngineerAsync(engineerId);
             return Ok(result);
         }
 
         [HttpGet("pending-approval")]
         public async Task<ActionResult<IEnumerable<OperationReportDto>>> GetPendingApproval()
         {
-            var result = await _operationReportService.GetPendingApprovalAsync();
+            var result = await _queryService.GetPendingApprovalAsync();
+            return Ok(result);
+        }
+
+        [HttpGet("previous-remarks/{currentId}")]
+        public async Task<ActionResult<string>> GetPreviousNextShiftRemarks(int currentId)
+        {
+            var result = await _queryService.GetPreviousNextShiftRemarksAsync(currentId);
+            return Ok(result);
+        }
+
+        // ===== Write =====
+
+        [HttpPost("with-items")]
+        public async Task<ActionResult<OperationReportDto>> CreateWithItems([FromBody] CreateOperationReportDto dto)
+        {
+            var result = await _commandService.CreateWithItemsAsync(dto);
+            return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
+        }
+
+        [HttpPut("{id}/with-items")]
+        public async Task<ActionResult<OperationReportDto>> UpdateWithItems(int id, [FromBody] UpdateOperationReportDto dto)
+        {
+            var result = await _commandService.UpdateWithItemsAsync(id, dto);
             return Ok(result);
         }
 
@@ -45,24 +137,22 @@ namespace Api.Controllers.OperationReport
         public async Task<ActionResult<OperationReportDto>> Approve(int id, [FromBody] OperationReportApproveDto approveDto)
         {
             var currentUserId = int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "0");
-            var result = await _operationReportService.ApproveAsync(id, currentUserId, approveDto);
+            var result = await _commandService.ApproveAsync(id, currentUserId, approveDto);
             return Ok(result);
         }
 
-        // ===== Create =====
-        [HttpPost("with-items")]
-        public async Task<ActionResult<OperationReportDto>> CreateWithItems([FromBody] CreateOperationReportDto dto)
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(int id)
         {
-            var result = await _operationReportService.CreateWithItemsAsync(dto);
-            return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
+            await _commandService.DeleteAsync(id);
+            return NoContent();
         }
 
-        // ===== Update =====
-        [HttpPut("{id}/with-items")]
-        public async Task<ActionResult<OperationReportDto>> UpdateWithItems(int id, [FromBody] UpdateOperationReportDto dto)
+        [HttpDelete("{id}/soft")]
+        public async Task<IActionResult> SoftDelete(int id)
         {
-            var result = await _operationReportService.UpdateWithItemsAsync(id, dto);
-            return Ok(result);
+            await _commandService.SoftDeleteAsync(id);
+            return NoContent();
         }
     }
 }

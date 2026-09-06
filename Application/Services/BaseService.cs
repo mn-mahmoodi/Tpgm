@@ -13,18 +13,19 @@ using System.Reflection;
 
 namespace Application.Services
 {
-    public class BaseService<TEntity, TDto, TKey> : IService<TEntity, TDto, TKey>
+    public class BaseService<TEntity, TDto, ListDto, TKey> : IService<TEntity, TDto, ListDto, TKey>
         where TEntity : BaseEntity<TKey>
         where TDto : class
+        where ListDto : class
     {
         protected readonly IRepository<TEntity, TKey> _repository;
         protected readonly IMapper _mapper;
-        protected readonly ILogger<BaseService<TEntity, TDto, TKey>> _logger;
+        protected readonly ILogger<BaseService<TEntity, TDto, ListDto, TKey>> _logger;
 
         public BaseService(
             IRepository<TEntity, TKey> repository,
             IMapper mapper,
-            ILogger<BaseService<TEntity, TDto, TKey>> logger)
+            ILogger<BaseService<TEntity, TDto, ListDto, TKey>> logger)
         {
             _repository = repository;
             _mapper = mapper;
@@ -73,19 +74,19 @@ namespace Application.Services
             }
         }
 
-        public virtual async Task<IEnumerable<TDto>> GetAllAsync()
+        public virtual async Task<IEnumerable<ListDto>> GetAllAsync()
         {
             var query = _repository.Query();
-            query = ApplyIncludesFromDto(query);
+            query = ApplyIncludesFromDto(query, typeof(ListDto));
             var entities = await query.ToListAsync();
-            return _mapper.Map<IEnumerable<TDto>>(entities);
+            return _mapper.Map<IEnumerable<ListDto>>(entities);
         }
 
-        public virtual async Task<IEnumerable<TDto>> GetAllAsyncWithProjectTo()
+        public virtual async Task<IEnumerable<ListDto>> GetAllAsyncWithProjectTo()
         {
             var query = _repository.Query();
             var dtos = await query
-                .ProjectTo<TDto>(_mapper.ConfigurationProvider)
+                .ProjectTo<ListDto>(_mapper.ConfigurationProvider)
                 .ToListAsync();
             return dtos;
         }
@@ -100,13 +101,18 @@ namespace Application.Services
         /// </summary>
         protected virtual IQueryable<TEntity> ApplyIncludesFromDto(IQueryable<TEntity> query)
         {
+            return ApplyIncludesFromDto(query, typeof(TDto));
+        }
+
+        private IQueryable<TEntity> ApplyIncludesFromDto(IQueryable<TEntity> query, Type dtoType)
+        {
             var includePaths = new List<string>();
 
             // 1. مسیرهای مجموعه‌ها (همان روش قبلی)
-            includePaths.AddRange(GetCollectionIncludePaths(typeof(TDto)));
+            includePaths.AddRange(GetCollectionIncludePaths(dtoType));
 
             // 2. مسیرهای ناوبری تک‌ارزش بر اساس فیلدهای Id
-            includePaths.AddRange(GetSingleNavigationPaths(typeof(TDto)));
+            includePaths.AddRange(GetSingleNavigationPaths(dtoType));
 
             // 3. اعمال Includeها
             foreach (var path in includePaths.Distinct())
@@ -300,7 +306,7 @@ namespace Application.Services
             await _repository.SaveChangesAsync();
         }
 
-        public virtual async Task<PagedResult<TDto>> QueryAsync(QueryParameters parameters)
+        public virtual async Task<PagedResult<ListDto>> QueryAsync(QueryParameters parameters)
         {
             var query = _repository.Query();
 
@@ -314,10 +320,10 @@ namespace Application.Services
             var dtos = await query
                 .Skip((parameters.Page - 1) * parameters.PageSize)
                 .Take(parameters.PageSize)
-                .ProjectTo<TDto>(_mapper.ConfigurationProvider)
+                .ProjectTo<ListDto>(_mapper.ConfigurationProvider)
                 .ToListAsync();
 
-            return new PagedResult<TDto>
+            return new PagedResult<ListDto>
             {
                 Items = dtos,
                 Page = parameters.Page,

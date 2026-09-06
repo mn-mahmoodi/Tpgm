@@ -142,4 +142,38 @@ namespace Infrastructure.Data.Configurations
             builder.HasQueryFilter(e => !e.IsDeleted);
         }
     }
+
+    public class OperationReportAttributeConfiguration : IEntityTypeConfiguration<OperationReportAttributeEntity>
+    {
+        public void Configure(EntityTypeBuilder<OperationReportAttributeEntity> builder)
+        {
+            builder.HasKey(e => e.Id);
+
+            builder.Property(e => e.Remarks).HasMaxLength(500);
+
+            builder.HasIndex(e => e.RequirementTypeId);
+            builder.HasIndex(e => e.AssetId);
+            builder.HasIndex(e => e.UnitNumber);
+            builder.HasIndex(e => e.AllowedStatusId);
+
+            builder.HasOne(e => e.RequirementType)
+                .WithMany()
+                .HasForeignKey(e => e.RequirementTypeId)
+                .OnDelete(DeleteBehavior.Restrict)
+                .IsRequired();
+
+            builder.HasOne(e => e.Asset)
+                .WithMany()
+                .HasForeignKey(e => e.AssetId)
+                .OnDelete(DeleteBehavior.Restrict)
+                .IsRequired();
+
+            builder.HasOne(e => e.AllowedStatus)
+                .WithMany()
+                .HasForeignKey(e => e.AllowedStatusId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasQueryFilter(e => !e.IsDeleted);
+        }
+    }
 }

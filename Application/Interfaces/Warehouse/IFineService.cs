@@ -5,7 +5,7 @@ using Core.Interfaces;
 
 namespace Application.Interfaces.Warehouse
 {
-    public interface IFineService : IService<FineEntity, FineDto, int>
+    public interface IFineService : IService<FineEntity, FineDto, FineDto, int>
     {
         Task<IEnumerable<FineDto>> GetByMemberAsync(int memberId);
         Task<IEnumerable<FineDto>> GetUnpaidByMemberAsync(int memberId);

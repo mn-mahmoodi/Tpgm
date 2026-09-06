@@ -4,7 +4,7 @@ using Core.Interfaces;
 
 namespace Application.Interfaces.Warehouse
 {
-    public interface IFiscalYearService : IService<FiscalYearEntity, FiscalYearDto, int>
+    public interface IFiscalYearService : IService<FiscalYearEntity, FiscalYearDto, FiscalYearDto, int>
     {
         Task<FiscalYearDto?> GetActiveAsync();
         Task<FiscalYearDto?> GetByYearAsync(int year);

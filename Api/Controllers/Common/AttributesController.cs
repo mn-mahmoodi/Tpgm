@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Api.Controllers.Common
 {
     [Route("api/attributes")]
-    public class AttributesController : BaseController<AttributeEntity, AttributeDto, int>
+    public class AttributesController : BaseController<AttributeEntity, AttributeDto, AttributeDto, int>
     {
         private readonly IAttributeService _attributeService;
 

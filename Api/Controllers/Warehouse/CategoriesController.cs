@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Api.Controllers.Warehouse
 {
     [Route("api/categories")]
-    public class CategoriesController : BaseController<CatalogCategoryEntity, WarehouseCatalogCategoryDto, int>
+    public class CategoriesController : BaseController<CatalogCategoryEntity, WarehouseCatalogCategoryDto, WarehouseCatalogCategoryDto, int>
     {
         private readonly ICategoryService _categoryService;
 

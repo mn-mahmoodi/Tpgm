@@ -4,7 +4,7 @@ using Core.Interfaces;
 
 namespace Application.Interfaces.Warehouse
 {
-    public interface ICategoryService : IService<CatalogCategoryEntity, WarehouseCatalogCategoryDto, int>
+    public interface ICategoryService : IService<CatalogCategoryEntity, WarehouseCatalogCategoryDto, WarehouseCatalogCategoryDto, int>
     {
         Task<IEnumerable<WarehouseCatalogCategoryDto>> GetHierarchyAsync();
         Task<IEnumerable<WarehouseCatalogCategoryDto>> GetRootCategoriesAsync();

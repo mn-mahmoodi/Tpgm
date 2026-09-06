@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Application.Services.Warehouse
 {
-    public class BorrowingPolicyService : BaseService<BorrowingPolicyEntity, BorrowingPolicyDto, int>, IBorrowingPolicyService
+    public class BorrowingPolicyService : BaseService<BorrowingPolicyEntity, BorrowingPolicyDto, BorrowingPolicyDto, int>, IBorrowingPolicyService
     {
         private readonly IRepository<CatalogEntity, int> _catalogItemRepository;
 

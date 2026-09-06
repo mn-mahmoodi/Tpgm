@@ -23,6 +23,59 @@ namespace Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Core.Entities.AssetAttributeEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AssetId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AttributeTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AttributeValueId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifyDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssetId");
+
+                    b.HasIndex("AttributeTypeId");
+
+                    b.HasIndex("AttributeValueId");
+
+                    b.ToTable("AssetAttributes");
+                });
+
             modelBuilder.Entity("Core.Entities.AssetEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -947,17 +1000,17 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("IsObsolete")
                         .HasColumnType("bit");
 
-                    b.Property<int>("LeadTimeDays")
+                    b.Property<int?>("LeadTimeDays")
                         .HasColumnType("int");
 
                     b.Property<string>("Material")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
-                    b.Property<int>("MaxStockLevel")
+                    b.Property<int?>("MaxStockLevel")
                         .HasColumnType("int");
 
-                    b.Property<int>("MinStockLevel")
+                    b.Property<int?>("MinStockLevel")
                         .HasColumnType("int");
 
                     b.Property<int?>("ModifiedBy")
@@ -972,7 +1025,7 @@ namespace Infrastructure.Migrations
                     b.Property<int?>("PrimaryWarehouseId")
                         .HasColumnType("int");
 
-                    b.Property<int>("ReorderPoint")
+                    b.Property<int?>("ReorderPoint")
                         .HasColumnType("int");
 
                     b.Property<string>("ReplacementCode")
@@ -2615,6 +2668,69 @@ namespace Infrastructure.Migrations
                     b.ToTable("OAuth2RefreshTokens");
                 });
 
+            modelBuilder.Entity("Core.Entities.OperationReportAttributeEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AllowedStatusId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AssetId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifyDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("RequirementTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("UnitNumber")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VisitTypeId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AllowedStatusId");
+
+                    b.HasIndex("AssetId");
+
+                    b.HasIndex("RequirementTypeId");
+
+                    b.HasIndex("UnitNumber");
+
+                    b.HasIndex("VisitTypeId");
+
+                    b.ToTable("OperationReportAttributes");
+                });
+
             modelBuilder.Entity("Core.Entities.OperationReportEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -4118,6 +4234,9 @@ namespace Infrastructure.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("int");
 
+                    b.Property<int>("AuthenticationType")
+                        .HasColumnType("int");
+
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
@@ -5084,6 +5203,33 @@ namespace Infrastructure.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("Core.Entities.AssetAttributeEntity", b =>
+                {
+                    b.HasOne("Core.Entities.AssetEntity", "Asset")
+                        .WithMany("Attributes")
+                        .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.SystemEnumEntity", "AttributeType")
+                        .WithMany()
+                        .HasForeignKey("AttributeTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.SystemEnumEntity", "AttributeValue")
+                        .WithMany()
+                        .HasForeignKey("AttributeValueId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Asset");
+
+                    b.Navigation("AttributeType");
+
+                    b.Navigation("AttributeValue");
+                });
+
             modelBuilder.Entity("Core.Entities.AssetEntity", b =>
                 {
                     b.HasOne("Core.Entities.CatalogEntity", "CatalogItem")
@@ -5908,6 +6054,40 @@ namespace Infrastructure.Migrations
                     b.Navigation("People");
 
                     b.Navigation("Status");
+                });
+
+            modelBuilder.Entity("Core.Entities.OperationReportAttributeEntity", b =>
+                {
+                    b.HasOne("Core.Entities.SystemEnumEntity", "AllowedStatus")
+                        .WithMany()
+                        .HasForeignKey("AllowedStatusId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.AssetEntity", "Asset")
+                        .WithMany()
+                        .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.SystemEnumEntity", "RequirementType")
+                        .WithMany()
+                        .HasForeignKey("RequirementTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.SystemEnumEntity", "VisitType")
+                        .WithMany()
+                        .HasForeignKey("VisitTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AllowedStatus");
+
+                    b.Navigation("Asset");
+
+                    b.Navigation("RequirementType");
+
+                    b.Navigation("VisitType");
                 });
 
             modelBuilder.Entity("Core.Entities.OperationReportEntity", b =>
@@ -6855,6 +7035,8 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Core.Entities.AssetEntity", b =>
                 {
+                    b.Navigation("Attributes");
+
                     b.Navigation("MaintenanceRecords");
 
                     b.Navigation("MaintenanceSchedules");

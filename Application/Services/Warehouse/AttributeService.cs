@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Application.Services.Warehouse
 {
-    public class AttributeService : BaseService<AttributeEntity, AttributeDto, int>, IAttributeService
+    public class AttributeService : BaseService<AttributeEntity, AttributeDto, AttributeDto, int>, IAttributeService
     {
         public AttributeService(
             IRepository<AttributeEntity, int> repository,

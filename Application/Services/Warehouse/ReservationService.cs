@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Application.Services.Warehouse
 {
-    public class ReservationService : BaseService<ReservationEntity, ReservationDto, int>, IReservationService
+    public class ReservationService : BaseService<ReservationEntity, ReservationDto, ReservationDto, int>, IReservationService
     {
         public ReservationService(
             IRepository<ReservationEntity, int> repository,

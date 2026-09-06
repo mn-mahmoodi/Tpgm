@@ -5,7 +5,7 @@ using Core.Interfaces;
 
 namespace Application.Interfaces.Warehouse
 {
-    public interface IReservationService : IService<ReservationEntity, ReservationDto, int>
+    public interface IReservationService : IService<ReservationEntity, ReservationDto, ReservationDto, int>
     {
         Task<IEnumerable<ReservationDto>> GetByMemberAsync(int memberId);
         Task<IEnumerable<ReservationDto>> GetByCatalogItemAsync(int catalogItemId);

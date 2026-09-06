@@ -13,23 +13,24 @@ namespace Api.Controllers
     [Route("api/[controller]")]
     [Authorize]
     [ApiResultFilter]
-    public abstract class BaseController<TEntity, TDto, TKey> : ControllerBase
+    public abstract class BaseController<TEntity, TDto, ListDto, TKey> : ControllerBase
         where TEntity : BaseEntity<TKey>
         where TDto : class
+        where ListDto : class
     {
-        protected readonly IService<TEntity, TDto, TKey> _service;
-        protected readonly ILogger<BaseController<TEntity, TDto, TKey>> _logger;
+        protected readonly IService<TEntity, TDto, ListDto, TKey> _service;
+        protected readonly ILogger<BaseController<TEntity, TDto, ListDto, TKey>> _logger;
 
         protected BaseController(
-            IService<TEntity, TDto, TKey> service,
-            ILogger<BaseController<TEntity, TDto, TKey>> logger)
+            IService<TEntity, TDto, ListDto, TKey> service,
+            ILogger<BaseController<TEntity, TDto, ListDto, TKey>> logger)
         {
             _service = service;
             _logger = logger;
         }
 
         [HttpGet]
-        public virtual async Task<ActionResult<ApiListResult<TDto>>> GetAll([FromQuery] QueryParameters? parameters = null)
+        public virtual async Task<ActionResult<ApiListResult<ListDto>>> GetAll([FromQuery] QueryParameters? parameters = null)
         {
             bool usePagination = parameters != null && (
                 parameters.PageSize != 20 ||
@@ -42,7 +43,7 @@ namespace Api.Controllers
 
             try
             {
-                PagedResult<TDto> result;
+                PagedResult<ListDto> result;
                 if (usePagination)
                 {
                     if (parameters!.Page <= 0) parameters.Page = 1;
@@ -53,7 +54,7 @@ namespace Api.Controllers
                 {
                     var allItems = await _service.GetAllAsync();
                     var itemsList = allItems.ToList();
-                    result = new PagedResult<TDto>
+                    result = new PagedResult<ListDto>
                     {
                         Items = itemsList,
                         Page = 1,
@@ -62,7 +63,7 @@ namespace Api.Controllers
                     };
                 }
 
-                var listResult = new ApiListResult<TDto>(
+                var listResult = new ApiListResult<ListDto>(
                     result.Items,
                     result.Page,
                     result.PageSize,
@@ -117,12 +118,12 @@ namespace Api.Controllers
         }
 
         [HttpGet("query")]
-        public virtual async Task<ActionResult<ApiListResult<TDto>>> Query([FromQuery] QueryParameters parameters)
+        public virtual async Task<ActionResult<ApiListResult<ListDto>>> Query([FromQuery] QueryParameters parameters)
         {
             try
             {
                 var result = await _service.QueryAsync(parameters);
-                var listResult = new ApiListResult<TDto>(
+                var listResult = new ApiListResult<ListDto>(
                     result.Items,
                     result.Page,
                     result.PageSize,

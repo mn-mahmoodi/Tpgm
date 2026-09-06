@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Application.Services.Warehouse
 {
-    public class AssetService : BaseService<AssetEntity, AssetDto, int>, IAssetService
+    public class AssetService : BaseService<AssetEntity, AssetDto, AssetDto, int>, IAssetService
     {
         public AssetService(
             IRepository<AssetEntity, int> repository,

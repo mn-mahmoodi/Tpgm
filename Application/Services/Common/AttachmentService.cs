@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Application.Services.Common
 {
-    public class AttachmentService : BaseService<AttachmentEntity, AttachmentDto, int>, IAttachmentService
+    public class AttachmentService : BaseService<AttachmentEntity, AttachmentDto, AttachmentDto, int>, IAttachmentService
     {
         private readonly IRepository<AttachmentEntity, int> _attachmentRepository;
 

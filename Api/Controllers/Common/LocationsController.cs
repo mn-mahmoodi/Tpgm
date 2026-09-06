@@ -11,11 +11,11 @@ using Microsoft.AspNetCore.Mvc;
 namespace Api.Controllers.Common
 {
     [Route("api/locations")]
-    public class LocationsController : BaseController<LocationEntity, LocationDto, int>
+    public class LocationsController : BaseController<LocationEntity, LocationDto, LocationDto, int>
     {
-        private readonly IService<LocationEntity, LocationDto, int> _locationService;
+        private readonly IService<LocationEntity, LocationDto, LocationDto, int> _locationService;
         public LocationsController(
-            IService<LocationEntity, LocationDto, int> locationService,
+            IService<LocationEntity, LocationDto, LocationDto, int> locationService,
             ILogger<LocationsController> logger)
             : base(locationService, logger)
         {

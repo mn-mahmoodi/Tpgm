@@ -4,7 +4,7 @@ using Core.Interfaces;
 
 namespace Application.Interfaces.Warehouse
 {
-    public interface IStockBalanceService : IService<InventoryBalanceEntity, StockBalanceDto, int>
+    public interface IStockBalanceService : IService<InventoryBalanceEntity, StockBalanceDto, StockBalanceDto, int>
     {
         Task<IEnumerable<StockBalanceDto>> GetByWarehouseAsync(int warehouseId);
         Task<IEnumerable<StockBalanceDto>> GetByCatalogItemAsync(int catalogItemId);

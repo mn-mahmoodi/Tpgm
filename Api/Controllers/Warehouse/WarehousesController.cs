@@ -12,13 +12,13 @@ namespace Api.Controllers.Warehouse;
 [ApiController]
 [Route("api/[controller]")]
 [Authorize]
-public class WarehousesController : BaseController<WarehouseEntity, WarehouseDto, int>
+public class WarehousesController : BaseController<WarehouseEntity, WarehouseDto, WarehouseDto, int>
 {
     private readonly IWarehouseService _warehouseService;
 
     public WarehousesController(
         IWarehouseService warehouseService,
-        ILogger<BaseController<WarehouseEntity, WarehouseDto, int>> logger)
+        ILogger<BaseController<WarehouseEntity, WarehouseDto, WarehouseDto, int>> logger)
         : base(warehouseService, logger)
     {
         _warehouseService = warehouseService;

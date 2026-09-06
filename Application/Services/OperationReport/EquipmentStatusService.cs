@@ -1,4 +1,6 @@
 using Application.DTOs;
+using Application.DTOs.Common;
+using Application.DTOs.OperationReport;
 using Application.Interfaces.OperationReport;
 using AutoMapper;
 using Core.Entities;
@@ -8,14 +10,21 @@ using Microsoft.Extensions.Logging;
 
 namespace Application.Services.OperationReport
 {
-    public class EquipmentStatusService : BaseService<EquipmentStatusEntity, EquipmentStatusDto, int>, IEquipmentStatusService
+    public class EquipmentStatusService : BaseService<EquipmentStatusEntity, EquipmentStatusDto, EquipmentStatusDto, int>, IEquipmentStatusService
     {
+        private readonly IRepository<OperationReportAttributeEntity, int> _attributeRepository;
+        private readonly IRepository<SystemEnumEntity, int> _systemEnumRepository;
+
         public EquipmentStatusService(
             IRepository<EquipmentStatusEntity, int> repository,
+            IRepository<OperationReportAttributeEntity, int> attributeRepository,
+            IRepository<SystemEnumEntity, int> systemEnumRepository,
             IMapper mapper,
             ILogger<EquipmentStatusService> logger)
             : base(repository, mapper, logger)
         {
+            _attributeRepository = attributeRepository;
+            _systemEnumRepository = systemEnumRepository;
         }
 
         public async Task<IEnumerable<EquipmentStatusDto>> GetByReportAsync(int operationReportId)
@@ -53,6 +62,85 @@ namespace Application.Services.OperationReport
                 .ToListAsync();
 
             return _mapper.Map<IEnumerable<EquipmentStatusDto>>(statuses);
+        }
+
+        public async Task<IEnumerable<SystemEnumDto>> GetAllowedStatusesAsync(int assetId)
+        {
+            var attribute = await _attributeRepository.Query()
+                .AsNoTracking()
+                .FirstOrDefaultAsync(a => a.AssetId == assetId && a.IsActive && a.AllowedStatusId != null);
+
+            if (attribute == null)
+                return Enumerable.Empty<SystemEnumDto>();
+
+            var children = await _systemEnumRepository.Query()
+                .AsNoTracking()
+                .Where(e => e.ParentId == attribute.AllowedStatusId && e.IsActive)
+                .OrderBy(e => e.DisplayOrder)
+                .ToListAsync();
+
+            return _mapper.Map<IEnumerable<SystemEnumDto>>(children);
+        }
+
+        public async Task<IEnumerable<OperationReportAttributeDto>> GetGlobalAssetsAsync()
+        {
+            var attributes = await _attributeRepository.Query()
+                .AsNoTracking()
+                .Include(a => a.RequirementType)
+                .Include(a => a.Asset)
+                    .ThenInclude(a => a.CatalogItem)
+                .Include(a => a.AllowedStatus)
+                .Where(a => a.IsActive && a.UnitNumber == null)
+                .OrderBy(a => a.DisplayOrder)
+                .ToListAsync();
+
+            return await MapWithAllowedStatusOptionsAsync(attributes);
+        }
+
+        public async Task<IEnumerable<OperationReportAttributeDto>> GetUnitAssetsAsync(int unitNumber)
+        {
+            var attributes = await _attributeRepository.Query()
+                .AsNoTracking()
+                .Include(a => a.RequirementType)
+                .Include(a => a.Asset)
+                    .ThenInclude(a => a.CatalogItem)
+                .Include(a => a.AllowedStatus)
+                .Where(a => a.IsActive && a.UnitNumber == unitNumber)
+                .OrderBy(a => a.DisplayOrder)
+                .ToListAsync();
+
+            return await MapWithAllowedStatusOptionsAsync(attributes);
+        }
+
+        private async Task<IEnumerable<OperationReportAttributeDto>> MapWithAllowedStatusOptionsAsync(List<OperationReportAttributeEntity> attributes)
+        {
+            var allowedStatusIds = attributes
+                .Where(a => a.AllowedStatusId != null)
+                .Select(a => a.AllowedStatusId!.Value)
+                .Distinct()
+                .ToList();
+
+            var allChildren = await _systemEnumRepository.Query()
+                .AsNoTracking()
+                .Where(e => allowedStatusIds.Contains(e.ParentId ?? 0) && e.IsActive)
+                .OrderBy(e => e.DisplayOrder)
+                .ToListAsync();
+
+            var childrenByParentId = allChildren
+                .GroupBy(e => e.ParentId)
+                .ToDictionary(g => g.Key!.Value, g => g.ToList());
+
+            var dtos = _mapper.Map<List<OperationReportAttributeDto>>(attributes);
+
+            foreach (var dto in dtos)
+            {
+                if (dto.AllowedStatusId != null && childrenByParentId.TryGetValue(dto.AllowedStatusId.Value, out var children))
+                    dto.AllowedStatusOptions = _mapper.Map<List<SystemEnumDto>>(children);
+                else
+                    dto.AllowedStatusOptions = new List<SystemEnumDto>();
+            }
+
+            return dtos;
         }
     }
 }

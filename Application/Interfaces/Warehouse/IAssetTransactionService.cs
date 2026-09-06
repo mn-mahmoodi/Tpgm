@@ -6,7 +6,7 @@ using Core.Specifications;
 
 namespace Application.Interfaces.Warehouse
 {
-    public interface IAssetTransactionService : IService<AssetTransactionEntity, AssetTransactionDto, int>
+    public interface IAssetTransactionService : IService<AssetTransactionEntity, AssetTransactionDto, AssetTransactionDto, int>
     {
         Task<IEnumerable<AssetTransactionDto>> GetByAssetAsync(int assetId);
         Task<IEnumerable<AssetTransactionDto>> GetByMemberAsync(int memberId);

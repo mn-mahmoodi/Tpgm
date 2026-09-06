@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Api.Controllers.Library
 {
     [Route("api/members")]
-    public class MembersController : BaseController<MemberEntity, MemberDto, int>
+    public class MembersController : BaseController<MemberEntity, MemberDto, MemberDto, int>
     {
         private readonly IMemberService _memberService;
 

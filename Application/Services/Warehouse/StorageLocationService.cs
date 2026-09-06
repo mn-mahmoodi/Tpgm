@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Application.Services.Warehouse
 {
-    public class StorageLocationService : BaseService<LocationEntity, StorageLocationDto, int>, IStorageLocationService
+    public class StorageLocationService : BaseService<LocationEntity, StorageLocationDto, StorageLocationDto, int>, IStorageLocationService
     {
         public StorageLocationService(
             IRepository<LocationEntity, int> repository,

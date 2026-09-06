@@ -9,17 +9,21 @@ using Microsoft.Extensions.Logging;
 
 namespace Application.Services.OperationReport
 {
-    public class OperationReportService : BaseService<OperationReportEntity, OperationReportDto, int>, IOperationReportService
+    public class OperationReportService : BaseService<OperationReportEntity, OperationReportDto, OperationReportListDto, int>, IOperationReportService
     {
         private readonly IRepository<OperationReportItemEntity, int> _itemRepository;
         private readonly IRepository<EquipmentStatusEntity, int> _equipmentStatusRepository;
         private readonly IRepository<OperationVisitEntity, int> _visitRepository;
+        private readonly IRepository<OperationReportAttributeEntity, int> _attributeRepository;
+        private readonly IRepository<SystemEnumEntity, int> _systemEnumRepository;
 
         public OperationReportService(
             IRepository<OperationReportEntity, int> repository,
             IRepository<OperationReportItemEntity, int> itemRepository,
             IRepository<EquipmentStatusEntity, int> equipmentStatusRepository,
             IRepository<OperationVisitEntity, int> visitRepository,
+            IRepository<OperationReportAttributeEntity, int> attributeRepository,
+            IRepository<SystemEnumEntity, int> systemEnumRepository,
             IMapper mapper,
             ILogger<OperationReportService> logger)
             : base(repository, mapper, logger)
@@ -27,6 +31,8 @@ namespace Application.Services.OperationReport
             _itemRepository = itemRepository;
             _equipmentStatusRepository = equipmentStatusRepository;
             _visitRepository = visitRepository;
+            _attributeRepository = attributeRepository;
+            _systemEnumRepository = systemEnumRepository;
         }
 
 
@@ -91,8 +97,166 @@ namespace Application.Services.OperationReport
             return _mapper.Map<OperationReportDto>(entity);
         }
 
+        public async Task<string?> GetPreviousNextShiftRemarksAsync(int currentId)
+        {
+            OperationReportEntity? previous;
+
+            if (currentId == 0)
+            {
+                previous = await _repository.Query()
+                    .AsNoTracking()
+                    .OrderByDescending(r => r.Id)
+                    .FirstOrDefaultAsync();
+            }
+            else
+            {
+                previous = await _repository.Query()
+                    .AsNoTracking()
+                    .Where(r => r.Id < currentId)
+                    .OrderByDescending(r => r.Id)
+                    .FirstOrDefaultAsync();
+            }
+
+            return previous?.NextShiftRemarks;
+        }
+
+        public  async Task<IEnumerable<OperationReportListDto>> GetAll2Async()
+        {
+            var query = _repository.Query();
+            var entities = await query.ToListAsync();
+            return _mapper.Map<IEnumerable<OperationReportListDto>>(entities);
+            /*
+            var reports = await _repository.Query()
+                .AsNoTracking()
+                .Include(r => r.ShiftType)
+                .Include(r => r.ShiftEngineer)
+                .Include(r => r.ApprovedBy)
+                .OrderByDescending(r => r.ReportDate)
+                .ToListAsync();
+
+            if (!reports.Any())
+                return Enumerable.Empty<OperationReportListDto>();
+
+            var reportIds = reports.Select(r => r.Id).ToList();
+
+            var allItems = await _itemRepository.Query()
+                .AsNoTracking()
+                .Where(i => reportIds.Contains(i.OperationReportId) && !i.IsDeleted)
+                .ToListAsync();
+
+            var itemIds = allItems.Select(i => i.Id).ToList();
+
+            var allEquipmentStatuses = await _equipmentStatusRepository.Query()
+                .AsNoTracking()
+                .Where(e => reportIds.Contains(e.OperationReportId) && !e.IsDeleted)
+                .Include(e => e.Asset)
+                    .ThenInclude(a => a.CatalogItem)
+                .Include(e => e.EquipmentStatus)
+                .ToListAsync();
+
+            var allVisits = await _visitRepository.Query()
+                .AsNoTracking()
+                .Where(v => itemIds.Contains(v.OperationReportItemId) && !v.IsDeleted)
+                .Include(v => v.VisitType)
+                .ToListAsync();
+
+            return reports.Select(report =>
+            {
+                var dto = _mapper.Map<OperationReportDto>(report);
+
+                dto.ReportItems = allItems
+                    .Where(i => i.OperationReportId == report.Id)
+                    .Select(i =>
+                    {
+                        var itemDto = _mapper.Map<OperationReportItemDto>(i);
+                        itemDto.EquipmentStatuses = allEquipmentStatuses
+                            .Where(e => e.OperationReportItemId == i.Id)
+                            .Select(e => _mapper.Map<EquipmentStatusDto>(e))
+                            .ToList();
+                        itemDto.OperationVisits = allVisits
+                            .Where(v => v.OperationReportItemId == i.Id)
+                            .Select(v => _mapper.Map<OperationVisitDto>(v))
+                            .ToList();
+                        return itemDto;
+                    })
+                    .ToList();
+
+                dto.GlobalEquipmentStatuses = allEquipmentStatuses
+                    .Where(e => e.OperationReportId == report.Id && e.OperationReportItemId == null)
+                    .Select(e => _mapper.Map<EquipmentStatusDto>(e))
+                    .ToList();
+
+                return dto;
+            }).ToList();
+            */
+        }
+
+        public override async Task<OperationReportDto?> GetByIdAsync(int id)
+        {
+            var report = await _repository.Query()
+                .AsNoTracking()
+                .Include(r => r.ShiftType)
+                .Include(r => r.ShiftEngineer)
+                .Include(r => r.ApprovedBy)
+                .FirstOrDefaultAsync(r => r.Id == id);
+
+            if (report == null)
+                return null;
+
+            var items = await _itemRepository.Query()
+                .AsNoTracking()
+                .Where(i => i.OperationReportId == id && !i.IsDeleted)
+                .ToListAsync();
+
+            var itemIds = items.Select(i => i.Id).ToList();
+
+            var equipmentStatuses = await _equipmentStatusRepository.Query()
+                .AsNoTracking()
+                .Where(e => e.OperationReportId == id && !e.IsDeleted)
+                .Include(e => e.Asset)
+                    .ThenInclude(a => a.CatalogItem)
+                .Include(e => e.EquipmentStatus)
+                .ToListAsync();
+
+            var visits = await _visitRepository.Query()
+                .AsNoTracking()
+                .Where(v => itemIds.Contains(v.OperationReportItemId) && !v.IsDeleted)
+                .Include(v => v.VisitType)
+                .ToListAsync();
+
+            var dto = _mapper.Map<OperationReportDto>(report);
+
+            dto.ReportItems = items.Select(item =>
+            {
+                var itemDto = _mapper.Map<OperationReportItemDto>(item);
+                itemDto.EquipmentStatuses = equipmentStatuses
+                    .Where(e => e.OperationReportItemId == item.Id)
+                    .Select(e => _mapper.Map<EquipmentStatusDto>(e))
+                    .ToList();
+                itemDto.OperationVisits = visits
+                    .Where(v => v.OperationReportItemId == item.Id)
+                    .Select(v => _mapper.Map<OperationVisitDto>(v))
+                    .ToList();
+                return itemDto;
+            }).ToList();
+
+            dto.GlobalEquipmentStatuses = equipmentStatuses
+                .Where(e => e.OperationReportItemId == null)
+                .Select(e => _mapper.Map<EquipmentStatusDto>(e))
+                .ToList();
+
+            return dto;
+        }
+
         public async Task<OperationReportDto> CreateWithItemsAsync(CreateOperationReportDto dto)
         {
+            // 0. Validate equipment statuses against allowed statuses before saving
+            var allStatuses = new List<EquipmentStatusEntity>();
+            foreach (var itemDto in dto.ReportItems)
+                allStatuses.AddRange(itemDto.EquipmentStatuses.Select(s => _mapper.Map<EquipmentStatusEntity>(s)));
+            allStatuses.AddRange(dto.GlobalEquipmentStatuses.Select(s => _mapper.Map<EquipmentStatusEntity>(s)));
+            //await ValidateEquipmentStatusesAsync(allStatuses);
+
             // 1. Map and save the report header
             var entity = _mapper.Map<OperationReportEntity>(dto);
             await _repository.AddAsync(entity);
@@ -144,6 +308,13 @@ namespace Application.Services.OperationReport
             var existingReport = await LoadFullReportAsync(id);
             if (existingReport == null)
                 throw new NotFoundException($"OperationReport with id {id} not found.");
+
+            // Validate equipment statuses against allowed statuses before saving
+            var allStatuses = new List<EquipmentStatusEntity>();
+            foreach (var itemDto in dto.ReportItems)
+                allStatuses.AddRange(itemDto.EquipmentStatuses.Select(s => _mapper.Map<EquipmentStatusEntity>(s)));
+            allStatuses.AddRange(dto.GlobalEquipmentStatuses.Select(s => _mapper.Map<EquipmentStatusEntity>(s)));
+            //await ValidateEquipmentStatusesAsync(allStatuses);
 
             // به‌روزرسانی خواص اصلی
             _mapper.Map(dto, existingReport);
@@ -211,6 +382,32 @@ namespace Application.Services.OperationReport
         }
 
         // ===== متدهای کمکی =====
+        private async Task ValidateEquipmentStatusesAsync(IEnumerable<EquipmentStatusEntity> statuses)
+        {
+            var assetIds = statuses.Select(s => s.AssetId).Distinct().ToList();
+            var attributes = await _attributeRepository.Query()
+                .AsNoTracking()
+                .Where(a => assetIds.Contains((int)a.AssetId) && a.IsActive && a.AllowedStatusId != null)
+                .ToListAsync();
+
+            var allowedStatusParentIds = attributes.Select(a => a.AllowedStatusId!.Value).Distinct().ToList();
+            var allowedChildStatuses = await _systemEnumRepository.Query()
+                .AsNoTracking()
+                .Where(e => allowedStatusParentIds.Contains(e.ParentId ?? 0) && e.IsActive)
+                .ToListAsync();
+
+            foreach (var status in statuses)
+            {
+                var attribute = attributes.FirstOrDefault(a => a.AssetId == status.AssetId);
+                if (attribute == null)
+                    throw new LogicException($"تنظیمات وضعیت تجهیز برای دارایی با شناسه {status.AssetId} یافت نشد");
+
+                var isAllowed = allowedChildStatuses.Any(s => s.ParentId == attribute.AllowedStatusId && s.Id == status.EquipmentStatusId);
+                if (!isAllowed)
+                    throw new LogicException($"وضعیت تجهیز با شناسه {status.EquipmentStatusId} برای دارایی با شناسه {status.AssetId} مجاز نیست");
+            }
+        }
+
         private async Task<OperationReportEntity?> LoadFullReportAsync(int id)
         {
             var report = await _repository.Query()

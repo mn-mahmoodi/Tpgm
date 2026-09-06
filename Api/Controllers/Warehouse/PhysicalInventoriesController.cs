@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Api.Controllers.Warehouse
 {
     [Route("api/physical-inventories")]
-    public class PhysicalInventoriesController : BaseController<PhysicalInventoryEntity, PhysicalInventoryDto, int>
+    public class PhysicalInventoriesController : BaseController<PhysicalInventoryEntity, PhysicalInventoryDto, PhysicalInventoryDto, int>
     {
         private readonly IPhysicalInventoryService _inventoryService;
 

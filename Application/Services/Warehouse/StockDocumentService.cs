@@ -12,7 +12,7 @@ using System.Collections.Generic;
 
 namespace Application.Services.Warehouse
 {
-    public class StockDocumentService : BaseService<StockDocumentEntity, StockDocumentDto, int>, IStockDocumentService
+    public class StockDocumentService : BaseService<StockDocumentEntity, StockDocumentDto, StockDocumentDto, int>, IStockDocumentService
     {
         public StockDocumentService(
             IRepository<StockDocumentEntity, int> repository,

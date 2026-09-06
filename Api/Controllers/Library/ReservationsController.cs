@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Api.Controllers.Library
 {
     [Route("api/reservations")]
-    public class ReservationsController : BaseController<ReservationEntity, ReservationDto, int>
+    public class ReservationsController : BaseController<ReservationEntity, ReservationDto, ReservationDto, int>
     {
         private readonly IReservationService _reservationService;
 

@@ -6,7 +6,7 @@ using Core.Specifications;
 
 namespace Application.Interfaces.Warehouse
 {
-    public interface IMemberService : IService<MemberEntity, MemberDto, int>
+    public interface IMemberService : IService<MemberEntity, MemberDto, MemberDto, int>
     {
         Task<MemberDto?> GetByMemberNumberAsync(string memberNumber);
         Task<IEnumerable<MemberDto>> GetByTypeAsync(MemberType memberType);

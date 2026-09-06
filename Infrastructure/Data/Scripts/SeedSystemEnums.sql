@@ -212,6 +212,69 @@ VALUES
 -- Add remaining enum values...
 -- (For brevity, I'm showing the pattern. The full script would include all 300+ values)
 
+-- =====================================================
+-- PART 3: ASSET ATTRIBUTES & REQUIREMENTS (Dynamic Asset Filtering)
+-- =====================================================
+
+-- 1) Root: AssetAttributeType (انواع ویژگی‌های دارایی)
+INSERT INTO SystemEnums (Id, ParentId, Code, Name, Title, DisplayOrder, IsActive, IsSystem, CreateDate, CreatedBy, IsDeleted)
+VALUES
+  (9000, NULL, 'AssetAttributeType', 'Asset Attribute Type', 'Type of Asset Attribute', 33, 1, 1, GETUTCDATE(), 'System', 0);
+
+-- 2) AssetAttributeType values (types of attributes)
+INSERT INTO SystemEnums (Id, ParentId, Code, Name, Title, DisplayOrder, IsActive, IsSystem, CreateDate, CreatedBy, IsDeleted)
+VALUES
+  (9001, 9000, 'EquipmentGroup', 'Equipment Group', 'گروه تجهیزات', 1, 1, 1, GETUTCDATE(), 'System', 0),
+  (9002, 9000, 'UnitArea', 'Unit Area', 'ناحیه/واحد', 2, 1, 1, GETUTCDATE(), 'System', 0),
+  (9003, 9000, 'Criticality', 'Criticality', 'حساسیت تجهیز', 3, 1, 1, GETUTCDATE(), 'System', 0),
+  (9004, 9000, 'AssetSystem', 'Asset System', 'سیستم/سامانه', 4, 1, 1, GETUTCDATE(), 'System', 0);
+
+-- 3) Root + values: EquipmentGroup (گروه تجهیزات)
+INSERT INTO SystemEnums (Id, ParentId, Code, Name, Title, DisplayOrder, IsActive, IsSystem, CreateDate, CreatedBy, IsDeleted)
+VALUES
+  (9050, NULL, 'EquipmentGroup', 'Equipment Group', 'گروه تجهیزات', 34, 1, 1, GETUTCDATE(), 'System', 0);
+INSERT INTO SystemEnums (Id, ParentId, Code, Name, Title, DisplayOrder, IsActive, IsSystem, CreateDate, CreatedBy, IsDeleted)
+VALUES
+  (9051, 9050, 'Boiler', 'Boiler', 'بویلر', 1, 1, 1, GETUTCDATE(), 'System', 0),
+  (9052, 9050, 'Turbine', 'Turbine', 'توربین', 2, 1, 1, GETUTCDATE(), 'System', 0),
+  (9053, 9050, 'Generator', 'Generator', 'ژنراتور', 3, 1, 1, GETUTCDATE(), 'System', 0),
+  (9054, 9050, 'Pump', 'Pump', 'پمپ', 4, 1, 1, GETUTCDATE(), 'System', 0),
+  (9055, 9050, 'Compressor', 'Compressor', 'کمپرسور', 5, 1, 1, GETUTCDATE(), 'System', 0),
+  (9056, 9050, 'HeatExchanger', 'Heat Exchanger', 'مبدل حرارتی', 6, 1, 1, GETUTCDATE(), 'System', 0);
+
+-- 4) Root + values: UnitArea (ناحیه/واحد)
+INSERT INTO SystemEnums (Id, ParentId, Code, Name, Title, DisplayOrder, IsActive, IsSystem, CreateDate, CreatedBy, IsDeleted)
+VALUES
+  (9100, NULL, 'UnitArea', 'Unit Area', 'ناحیه/واحد', 35, 1, 1, GETUTCDATE(), 'System', 0);
+INSERT INTO SystemEnums (Id, ParentId, Code, Name, Title, DisplayOrder, IsActive, IsSystem, CreateDate, CreatedBy, IsDeleted)
+VALUES
+  (9101, 9100, 'Unit1', 'Unit 1', 'واحد ۱', 1, 1, 1, GETUTCDATE(), 'System', 0),
+  (9102, 9100, 'Unit2', 'Unit 2', 'واحد ۲', 2, 1, 1, GETUTCDATE(), 'System', 0),
+  (9103, 9100, 'Unit3', 'Unit 3', 'واحد ۳', 3, 1, 1, GETUTCDATE(), 'System', 0),
+  (9104, 9100, 'Unit4', 'Unit 4', 'واحد ۴', 4, 1, 1, GETUTCDATE(), 'System', 0);
+
+-- 5) Root + values: Criticality (حساسیت تجهیز)
+INSERT INTO SystemEnums (Id, ParentId, Code, Name, Title, DisplayOrder, IsActive, IsSystem, CreateDate, CreatedBy, IsDeleted)
+VALUES
+  (9200, NULL, 'Criticality', 'Criticality', 'حساسیت تجهیز', 36, 1, 1, GETUTCDATE(), 'System', 0);
+INSERT INTO SystemEnums (Id, ParentId, Code, Name, Title, DisplayOrder, IsActive, IsSystem, BadgeColor, CreateDate, CreatedBy, IsDeleted)
+VALUES
+  (9201, 9200, 'Critical', 'Critical', 'بحرانی', 1, 1, 1, 'danger', GETUTCDATE(), 'System', 0),
+  (9202, 9200, 'High', 'High', 'بالا', 2, 1, 1, 'warning', GETUTCDATE(), 'System', 0),
+  (9203, 9200, 'Normal', 'Normal', 'عادی', 3, 1, 1, 'success', GETUTCDATE(), 'System', 0),
+  (9204, 9200, 'Low', 'Low', 'پایین', 4, 1, 1, 'secondary', GETUTCDATE(), 'System', 0);
+
+-- 6) Root: ReportRequirementType (انواع نیازمندی/زمینه استفاده از دارایی‌ها در فرم‌ها و گزارش‌ها)
+INSERT INTO SystemEnums (Id, ParentId, Code, Name, Title, DisplayOrder, IsActive, IsSystem, CreateDate, CreatedBy, IsDeleted)
+VALUES
+  (9300, NULL, 'ReportRequirementType', 'Report Requirement Type', 'نوع نیازمندی گزارش برای انتخاب دارایی‌ها', 37, 1, 1, GETUTCDATE(), 'System', 0);
+
+-- 7) ReportRequirementType values (زمینه‌های استفاده دارایی‌ها در فرم‌ها/گزارش‌ها)
+INSERT INTO SystemEnums (Id, ParentId, Code, Name, Title, DisplayOrder, IsActive, IsSystem, CreateDate, CreatedBy, IsDeleted)
+VALUES
+  (9301, 9300, 'OperationDailyReportGlobal', 'Operation Daily Report (Global)', 'گزارش روزانه بهره‌برداری – تجهیزات سراسری (globalEquipmentStatuses)', 1, 1, 1, GETUTCDATE(), 'System', 0),
+  (9302, 9300, 'OperationDailyReportUnit', 'Operation Daily Report (Unit)', 'گزارش روزانه بهره‌برداری – تجهیزات واحد (equipmentStatuses در reportItems)', 2, 1, 1, GETUTCDATE(), 'System', 0);
+
 SET IDENTITY_INSERT SystemEnums OFF;
 
 -- =====================================================

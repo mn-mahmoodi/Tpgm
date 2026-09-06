@@ -5,7 +5,7 @@ using Application.DTOs.Catalog;
 using Application.DTOs.Common;
 using Application.DTOs.HSE;
 using Application.DTOs.Library;
-
+using Application.DTOs.OperationReport;
 using Application.DTOs.Warehouse;
 using AutoMapper;
 using Core.Entities;
@@ -45,6 +45,9 @@ namespace Application.Mappings
             // ========== OPERATION REPORT MAPPINGS ==========
             ConfigureOperationReportMappings();
 
+            // ========== ASSET MAPPINGS ==========
+            ConfigureAssetMappings();
+
             // ========== WAREHOUSE MAPPINGS ==========
             ConfigureWarehouseMappings();
         }
@@ -52,6 +55,10 @@ namespace Application.Mappings
         private void ConfigureOperationReportMappings()
         {
             CreateMap<OperationReportEntity, OperationReportDto>()
+                .ForMember(dest => dest.ShiftTypeName, opt => opt.MapFrom(src => src.ShiftType != null ? src.ShiftType.Name : null))
+                .ForMember(dest => dest.ShiftEngineerName, opt => opt.MapFrom(src => src.ShiftEngineer != null ? src.ShiftEngineer.UserName : null));
+
+            CreateMap<OperationReportEntity, OperationReportListDto>()
                 .ForMember(dest => dest.ShiftTypeName, opt => opt.MapFrom(src => src.ShiftType != null ? src.ShiftType.Name : null))
                 .ForMember(dest => dest.ShiftEngineerName, opt => opt.MapFrom(src => src.ShiftEngineer != null ? src.ShiftEngineer.UserName : null));
 
@@ -143,11 +150,38 @@ namespace Application.Mappings
                 .ForMember(dest => dest.ReportItem, opt => opt.Ignore())
                 .ForMember(dest => dest.VisitType, opt => opt.Ignore());
 
-            // ===== Response =====
+// ===== Response =====
 
             CreateMap<OperationReportItemEntity, OperationReportItemDto>();
-            CreateMap<EquipmentStatusEntity, EquipmentStatusDto>();
+            CreateMap<EquipmentStatusEntity, EquipmentStatusDto>()
+                .ForMember(dest => dest.EquipmentStatusName, opt => opt.MapFrom(src => src.EquipmentStatus != null ? src.EquipmentStatus.Name : null));
             CreateMap<OperationVisitEntity, OperationVisitDto>();
+
+            // ===== OperationReportAttribute =====
+            CreateMap<OperationReportAttributeEntity, OperationReportAttributeDto>()
+                .ForMember(dest => dest.RequirementTypeName, opt => opt.MapFrom(src => src.RequirementType != null ? src.RequirementType.Name : null))
+                .ForMember(dest => dest.AssetNumber, opt => opt.MapFrom(src => src.Asset != null ? src.Asset.AssetNumber : null))
+                .ForMember(dest => dest.AssetName, opt => opt.MapFrom(src => src.Asset != null && src.Asset.CatalogItem != null ? src.Asset.CatalogItem.Title : null))
+                .ForMember(dest => dest.AllowedStatusName, opt => opt.MapFrom(src => src.AllowedStatus != null ? src.AllowedStatus.Name : null));
+            CreateMap<OperationReportAttributeDto, OperationReportAttributeEntity>()
+                .ForMember(dest => dest.RequirementType, opt => opt.Ignore())
+                .ForMember(dest => dest.Asset, opt => opt.Ignore())
+                .ForMember(dest => dest.VisitType, opt => opt.Ignore())
+                .ForMember(dest => dest.AllowedStatus, opt => opt.Ignore());
+        }
+
+        private void ConfigureAssetMappings()
+        {
+            CreateMap<AssetAttributeEntity, AssetAttributeDto>()
+                .ForMember(dest => dest.AssetName, opt => opt.MapFrom(src => src.Asset != null && src.Asset.CatalogItem != null ? src.Asset.CatalogItem.Title : (src.Asset != null ? src.Asset.AssetNumber : null)))
+                .ForMember(dest => dest.AssetNumber, opt => opt.MapFrom(src => src.Asset != null ? src.Asset.AssetNumber : null))
+                .ForMember(dest => dest.AttributeTypeName, opt => opt.MapFrom(src => src.AttributeType != null ? src.AttributeType.Name : null))
+                .ForMember(dest => dest.AttributeValueName, opt => opt.MapFrom(src => src.AttributeValue != null ? src.AttributeValue.Name : null));
+            CreateMap<AssetAttributeDto, AssetAttributeEntity>()
+                .ForMember(dest => dest.Asset, opt => opt.Ignore())
+                .ForMember(dest => dest.AttributeType, opt => opt.Ignore())
+                .ForMember(dest => dest.AttributeValue, opt => opt.Ignore());
+
         }
 
         private void ConfigureWarehouseMappings()
@@ -179,11 +213,11 @@ namespace Application.Mappings
                 .ForMember(dest => dest.Assets, opt => opt.Ignore());
 
             // CatalogItem mappings
-            CreateMap<CatalogEntity, LibraryCatalogDto>()
+            CreateMap<CatalogEntity, CatalogDto>()
                 .ForMember(dest => dest.CategoryName, opt => opt.MapFrom(src => src.Category != null ? src.Category.Name : null))
                 .ForMember(dest => dest.SubCategoryName, opt => opt.MapFrom(src => src.SubCategory != null ? src.SubCategory.Name : null))
                 .ForMember(dest => dest.AttributeValues, opt => opt.MapFrom(src => src.AttributeValues));
-            CreateMap<LibraryCatalogDto, CatalogEntity>()
+            CreateMap<CatalogDto, CatalogEntity>()
                 .ForMember(dest => dest.Category, opt => opt.Ignore())
                 .ForMember(dest => dest.SubCategory, opt => opt.Ignore())
                 .ForMember(dest => dest.AttributeValues, opt => opt.Ignore())

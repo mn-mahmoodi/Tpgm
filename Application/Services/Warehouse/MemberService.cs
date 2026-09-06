@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Application.Services.Warehouse
 {
-    public class MemberService : BaseService<MemberEntity, MemberDto, int>, IMemberService
+    public class MemberService : BaseService<MemberEntity, MemberDto, MemberDto, int>, IMemberService
     {
         public MemberService(
             IRepository<MemberEntity, int> repository,

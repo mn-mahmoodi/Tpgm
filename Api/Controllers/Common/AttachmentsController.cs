@@ -12,7 +12,7 @@ using Microsoft.Extensions.Options;
 namespace Api.Controllers.Common
 {
     [Route("api/attachments")]
-    public class AttachmentsController : BaseController<AttachmentEntity, AttachmentDto, int>
+    public class AttachmentsController : BaseController<AttachmentEntity, AttachmentDto, AttachmentDto, int>
     {
         private readonly IAttachmentService _attachmentService;
         private readonly FileStorageSettings _fileStorageSettings;

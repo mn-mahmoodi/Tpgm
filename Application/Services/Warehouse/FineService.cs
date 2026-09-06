@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Application.Services.Warehouse
 {
-    public class FineService : BaseService<FineEntity, FineDto, int>, IFineService
+    public class FineService : BaseService<FineEntity, FineDto, FineDto, int>, IFineService
     {
         public FineService(
             IRepository<FineEntity, int> repository,

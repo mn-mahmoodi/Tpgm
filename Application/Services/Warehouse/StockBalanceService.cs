@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Application.Services.Warehouse
 {
-    public class StockBalanceService : BaseService<InventoryBalanceEntity, StockBalanceDto, int>, IStockBalanceService
+    public class StockBalanceService : BaseService<InventoryBalanceEntity, StockBalanceDto, StockBalanceDto, int>, IStockBalanceService
     {
         public StockBalanceService(
             IRepository<InventoryBalanceEntity, int> repository,

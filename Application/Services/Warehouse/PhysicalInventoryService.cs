@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Application.Services.Warehouse
 {
-    public class PhysicalInventoryService : BaseService<PhysicalInventoryEntity, PhysicalInventoryDto, int>, IPhysicalInventoryService
+    public class PhysicalInventoryService : BaseService<PhysicalInventoryEntity, PhysicalInventoryDto, PhysicalInventoryDto, int>, IPhysicalInventoryService
     {
         public PhysicalInventoryService(
             IRepository<PhysicalInventoryEntity, int> repository,

@@ -68,6 +68,9 @@ namespace Core.Entities
 
         // روابط جدید برای سرویس‌ها
         public virtual ICollection<MaintenanceScheduleAssetEntity> MaintenanceSchedules { get; set; } = new List<MaintenanceScheduleAssetEntity>();
+
+        // ویژگی‌های پویا (AssetAttribute)
+        public virtual ICollection<AssetAttributeEntity> Attributes { get; set; } = new List<AssetAttributeEntity>();
     }
 
 

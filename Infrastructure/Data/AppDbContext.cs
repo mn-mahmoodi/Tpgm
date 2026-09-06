@@ -23,6 +23,7 @@ namespace Infrastructure.Data
         // ===== DbSet =====
         //Asset
         public DbSet<AssetEntity> Assets => Set<AssetEntity>();
+        public DbSet<AssetAttributeEntity> AssetAttributes => Set<AssetAttributeEntity>();
         public DbSet<AssetTransactionEntity> AssetTransactions => Set<AssetTransactionEntity>();
         public DbSet<AssetTaggingEntity> AssetTags => Set<AssetTaggingEntity>();
         //Catalog
@@ -50,6 +51,7 @@ namespace Infrastructure.Data
         public DbSet<MaintenanceScheduleEntity> MaintenanceSchedules => Set<MaintenanceScheduleEntity>();
         //OperationReport
         public DbSet<EquipmentStatusEntity> EquipmentStatus => Set<EquipmentStatusEntity>();
+        public DbSet<OperationReportAttributeEntity> OperationReportAttributes => Set<OperationReportAttributeEntity>();
         public DbSet<OperationReportEntity> OperationReports => Set<OperationReportEntity>();
         public DbSet<OperationReportItemEntity> OperationReportItems => Set<OperationReportItemEntity>();
         public DbSet<OperationVisitEntity> OperationVisits => Set<OperationVisitEntity>();
@@ -111,6 +113,7 @@ namespace Infrastructure.Data
 
             // ===== پیکربندی‌های موجود =====
             modelBuilder.ApplyConfiguration(new AssetConfiguration());
+            modelBuilder.ApplyConfiguration(new AssetAttributeConfiguration());
             modelBuilder.ApplyConfiguration(new AssetTransactionConfiguration());
             modelBuilder.ApplyConfiguration(new AssetTaggingConfiguration());
             //Catalog
@@ -141,6 +144,7 @@ namespace Infrastructure.Data
             modelBuilder.ApplyConfiguration(new OperationReportConfiguration());
             modelBuilder.ApplyConfiguration(new OperationReportItemConfiguration());
             modelBuilder.ApplyConfiguration(new OperationVisitConfiguration());
+            modelBuilder.ApplyConfiguration(new OperationReportAttributeConfiguration());
             //Requisition
             modelBuilder.ApplyConfiguration(new MaterialRequisitionConfiguration());
             modelBuilder.ApplyConfiguration(new MaterialRequisitionItemConfiguration());

@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Api.Controllers.Warehouse
 {
     [Route("api/catalog-items")]
-    public class CatalogItemsController : BaseController<CatalogEntity, LibraryCatalogDto, int>
+    public class CatalogItemsController : BaseController<CatalogEntity, CatalogDto, CatalogDto, int>
     {
         private readonly ICatalogItemService _catalogItemService;
         private readonly IRepository<StockDocumentEntity, int> _stockDocumentRepository;
@@ -34,7 +34,7 @@ namespace Api.Controllers.Warehouse
         }
 
         [HttpGet("by-code/{code}")]
-        public async Task<ActionResult<LibraryCatalogDto>> GetByCode(string code)
+        public async Task<ActionResult<CatalogDto>> GetByCode(string code)
         {
             var result = await _catalogItemService.GetByCodeAsync(code);
             if (result == null)
@@ -43,35 +43,42 @@ namespace Api.Controllers.Warehouse
         }
 
         [HttpGet("by-category/{categoryId}")]
-        public async Task<ActionResult<IEnumerable<LibraryCatalogDto>>> GetByCategory(int categoryId)
+        public async Task<ActionResult<IEnumerable<CatalogDto>>> GetByCategory(int categoryId)
         {
             var result = await _catalogItemService.GetByCategoryAsync(categoryId);
             return Ok(result);
         }
 
+        [HttpGet("by-entry-type/{entryTypeId}")]
+        public async Task<ActionResult<IEnumerable<CatalogDto>>> GetByEntryType(int entryTypeId)
+        {
+            var result = await _catalogItemService.GetByEntryTypeAsync(entryTypeId);
+            return Ok(result);
+        }
+
         [HttpGet("active")]
-        public async Task<ActionResult<IEnumerable<LibraryCatalogDto>>> GetActive()
+        public async Task<ActionResult<IEnumerable<CatalogDto>>> GetActive()
         {
             var result = await _catalogItemService.GetActiveItemsAsync();
             return Ok(result);
         }
 
         [HttpGet("low-stock")]
-        public async Task<ActionResult<IEnumerable<LibraryCatalogDto>>> GetLowStock()
+        public async Task<ActionResult<IEnumerable<CatalogDto>>> GetLowStock()
         {
             var result = await _catalogItemService.GetLowStockItemsAsync();
             return Ok(result);
         }
 
         [HttpGet("search")]
-        public async Task<ActionResult<PagedResult<LibraryCatalogDto>>> Search([FromQuery] string term, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
+        public async Task<ActionResult<PagedResult<CatalogDto>>> Search([FromQuery] string term, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
         {
             var result = await _catalogItemService.SearchAsync(term, pageSize, pageSize);
             return Ok(result);
         }
 
         [HttpPost]
-        public override async Task<ActionResult<LibraryCatalogDto>> Create([FromBody] LibraryCatalogDto dto)
+        public override async Task<ActionResult<CatalogDto>> Create([FromBody] CatalogDto dto)
         {
             _logger.LogInformation($"Create called - CategoryId: {dto.CategoryId}");
             
@@ -238,7 +245,7 @@ namespace Api.Controllers.Warehouse
         }
 
         [HttpPut("{id}")]
-        public override async Task<IActionResult> Update(int id, [FromBody] LibraryCatalogDto dto)
+        public override async Task<IActionResult> Update(int id, [FromBody] CatalogDto dto)
         {
             _logger.LogInformation($"Update called for item {id}");
             _logger.LogInformation($"DTO CategoryId: {dto.CategoryId}");

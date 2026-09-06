@@ -1,0 +1,14 @@
+using Application.DTOs;
+using Core.Entities;
+using Core.Interfaces;
+
+namespace Application.Interfaces.OperationReport
+{
+    public interface IOperationReportQueryService : IReadService<OperationReportEntity, OperationReportListDto, OperationReportDto, int>
+    {
+        Task<IEnumerable<OperationReportDto>> GetByDateRangeAsync(DateTime from, DateTime to);
+        Task<IEnumerable<OperationReportDto>> GetByShiftEngineerAsync(int shiftEngineerId);
+        Task<IEnumerable<OperationReportDto>> GetPendingApprovalAsync();
+        Task<string?> GetPreviousNextShiftRemarksAsync(int currentId);
+    }
+}

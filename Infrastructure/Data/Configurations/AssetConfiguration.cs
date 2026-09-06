@@ -145,4 +145,38 @@ namespace Infrastructure.Data.Configurations
             builder.HasQueryFilter(e => !e.IsDeleted);
         }
     }
+
+    public class AssetAttributeConfiguration : IEntityTypeConfiguration<AssetAttributeEntity>
+    {
+        public void Configure(EntityTypeBuilder<AssetAttributeEntity> builder)
+        {
+            builder.HasKey(e => e.Id);
+
+            builder.Property(e => e.Remarks).HasMaxLength(500);
+
+            builder.HasIndex(e => e.AssetId);
+            builder.HasIndex(e => e.AttributeTypeId);
+            builder.HasIndex(e => e.AttributeValueId);
+
+            builder.HasOne(e => e.Asset)
+                .WithMany(a => a.Attributes)
+                .HasForeignKey(e => e.AssetId)
+                .OnDelete(DeleteBehavior.Restrict)
+                .IsRequired();
+
+            builder.HasOne(e => e.AttributeType)
+                .WithMany()
+                .HasForeignKey(e => e.AttributeTypeId)
+                .OnDelete(DeleteBehavior.Restrict)
+                .IsRequired();
+
+            builder.HasOne(e => e.AttributeValue)
+                .WithMany()
+                .HasForeignKey(e => e.AttributeValueId)
+                .OnDelete(DeleteBehavior.Restrict)
+                .IsRequired();
+
+            builder.HasQueryFilter(e => !e.IsDeleted);
+        }
+    }
 }

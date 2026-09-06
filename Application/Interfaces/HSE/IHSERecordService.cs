@@ -6,7 +6,7 @@ using Core.Interfaces;
 
 namespace Application.Interfaces.HSE;
 
-public interface IHSERecordService : IService<HSERecordEntity, HSERecordDto, int>
+public interface IHSERecordService : IService<HSERecordEntity, HSERecordDto, HSERecordDto, int>
 {
     Task<IEnumerable<WarehouseDto>> GetActiveWarehousesAsync();
     Task<IEnumerable<WarehouseDto>> GetByTypeAsync(WarehouseType warehouseType);

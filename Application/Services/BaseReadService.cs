@@ -1,0 +1,257 @@
+using System.Reflection;
+using AutoMapper;
+using AutoMapper.QueryableExtensions;
+using Core.Entities;
+using Core.Interfaces;
+using Core.Specifications;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+
+namespace Application.Services
+{
+    public abstract class BaseReadService<TEntity, TListDto, TDetailDto, TKey> : IReadService<TEntity, TListDto, TDetailDto, TKey>
+        where TEntity : BaseEntity<TKey>
+        where TListDto : class
+        where TDetailDto : class
+    {
+        protected readonly IRepository<TEntity, TKey> _repository;
+        protected readonly IMapper _mapper;
+        protected readonly ILogger _logger;
+
+        protected BaseReadService(
+            IRepository<TEntity, TKey> repository,
+            IMapper mapper,
+            ILogger logger)
+        {
+            _repository = repository;
+            _mapper = mapper;
+            _logger = logger;
+        }
+
+        public virtual async Task<TDetailDto?> GetByIdAsync(TKey id)
+        {
+            try
+            {
+                var query = _repository.Query();
+                query = ApplyIncludesFromDto(query, typeof(TDetailDto));
+                var entity = await query.FirstOrDefaultAsync(e => e.Id.Equals(id));
+
+                if (entity == null)
+                    return null;
+
+                return _mapper.Map<TDetailDto>(entity);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, $"Error getting entity '{typeof(TEntity)}' with key '{id}'.");
+                throw;
+            }
+        }
+
+        public virtual async Task<IEnumerable<TListDto>> GetAllAsync()
+        {
+            var query = _repository.Query().AsNoTracking();
+            return await query.ProjectTo<TListDto>(_mapper.ConfigurationProvider).ToListAsync();
+        }
+
+        public virtual async Task<PagedResult<TListDto>> QueryAsync(QueryParameters parameters)
+        {
+            var query = _repository.Query().AsNoTracking();
+
+            if (!string.IsNullOrEmpty(parameters.Filter))
+                query = ApplyFilter(query, parameters.Filter);
+            if (!string.IsNullOrEmpty(parameters.Sort))
+                query = ApplySorting(query, parameters.Sort);
+
+            var totalCount = await query.CountAsync();
+            var dtos = await query
+                .Skip((parameters.Page - 1) * parameters.PageSize)
+                .Take(parameters.PageSize)
+                .ProjectTo<TListDto>(_mapper.ConfigurationProvider)
+                .ToListAsync();
+
+            return new PagedResult<TListDto>
+            {
+                Items = dtos,
+                Page = parameters.Page,
+                PageSize = parameters.PageSize,
+                TotalCount = totalCount
+            };
+        }
+
+        // ================================
+        //  Include helpers (reused from BaseService)
+        // ================================
+
+        protected virtual IQueryable<TEntity> ApplyIncludesFromDto(IQueryable<TEntity> query, Type dtoType)
+        {
+            var includePaths = new List<string>();
+            includePaths.AddRange(GetCollectionIncludePaths(dtoType));
+            includePaths.AddRange(GetSingleNavigationPaths(dtoType));
+
+            foreach (var path in includePaths.Distinct())
+            {
+                if (IsValidIncludePath(path))
+                    query = query.Include(path);
+                else
+                    _logger.LogWarning($"Invalid include path '{path}' for entity {typeof(TEntity).Name}. Skipped.");
+            }
+
+            return query;
+        }
+
+        private List<string> GetCollectionIncludePaths(Type dtoType, string currentPath = "", HashSet<Type>? visitedTypes = null)
+        {
+            if (visitedTypes == null)
+                visitedTypes = new HashSet<Type>();
+            if (!visitedTypes.Add(dtoType))
+                return new List<string>();
+
+            var paths = new List<string>();
+            var collectionProps = dtoType.GetProperties()
+                .Where(p => p.PropertyType.IsGenericType &&
+                            (p.PropertyType.GetGenericTypeDefinition() == typeof(IEnumerable<>) ||
+                             p.PropertyType.GetGenericTypeDefinition() == typeof(ICollection<>) ||
+                             p.PropertyType.GetGenericTypeDefinition() == typeof(List<>)) &&
+                            p.PropertyType != typeof(string))
+                .ToList();
+
+            foreach (var prop in collectionProps)
+            {
+                var path = string.IsNullOrEmpty(currentPath) ? prop.Name : $"{currentPath}.{prop.Name}";
+                paths.Add(path);
+                var elementType = prop.PropertyType.GetGenericArguments().FirstOrDefault();
+                if (elementType != null)
+                    paths.AddRange(GetCollectionIncludePaths(elementType, path, visitedTypes));
+            }
+
+            return paths;
+        }
+
+        private List<string> GetSingleNavigationPaths(Type dtoType)
+        {
+            var paths = new List<string>();
+            var entityType = typeof(TEntity);
+            var idProperties = dtoType.GetProperties()
+                .Where(p => (p.PropertyType == typeof(int) || p.PropertyType == typeof(int?)) &&
+                            p.Name.EndsWith("Id") && p.Name != "Id")
+                .ToList();
+
+            foreach (var idProp in idProperties)
+            {
+                var navName = idProp.Name.Substring(0, idProp.Name.Length - 2);
+                var navProperty = entityType.GetProperty(navName);
+                if (navProperty != null &&
+                    navProperty.PropertyType.IsClass &&
+                    navProperty.PropertyType != typeof(string) &&
+                    !typeof(IEnumerable<>).IsAssignableFrom(navProperty.PropertyType) &&
+                    !navProperty.PropertyType.IsGenericType)
+                {
+                    paths.Add(navName);
+                }
+            }
+
+            return paths;
+        }
+
+        private bool IsValidIncludePath(string path)
+        {
+            var parts = path.Split('.');
+            var currentType = typeof(TEntity);
+
+            foreach (var part in parts)
+            {
+                var prop = currentType.GetProperty(part);
+                if (prop == null) return false;
+
+                var propType = prop.PropertyType;
+                if (propType.IsGenericType && propType.GetGenericTypeDefinition() == typeof(ICollection<>))
+                    currentType = propType.GetGenericArguments().First();
+                else if (propType.IsGenericType && propType.GetGenericTypeDefinition() == typeof(IEnumerable<>))
+                    currentType = propType.GetGenericArguments().First();
+                else if (propType.IsClass && propType != typeof(string))
+                    currentType = propType;
+                else
+                    return false;
+            }
+
+            return true;
+        }
+
+        // ================================
+        //  Filter and Sort helpers
+        // ================================
+
+        protected virtual IQueryable<TEntity> ApplyFilter(IQueryable<TEntity> query, string filter)
+        {
+            var properties = typeof(TEntity).GetProperties()
+                .Where(p => p.GetCustomAttribute<Core.Attributes.AllowFilterAttribute>() != null);
+            if (!properties.Any()) return query;
+
+            var parameter = System.Linq.Expressions.Expression.Parameter(typeof(TEntity), "x");
+            System.Linq.Expressions.Expression? combinedExpression = null;
+
+            foreach (var property in properties)
+            {
+                var propertyAccess = System.Linq.Expressions.Expression.Property(parameter, property);
+                var toStringCall = System.Linq.Expressions.Expression.Call(propertyAccess, "ToString", null, null);
+                var containsMethod = typeof(string).GetMethod("Contains", new[] { typeof(string) });
+                if (containsMethod != null)
+                {
+                    var containsExpression = System.Linq.Expressions.Expression.Call(toStringCall, containsMethod, System.Linq.Expressions.Expression.Constant(filter));
+                    combinedExpression = combinedExpression == null
+                        ? containsExpression
+                        : System.Linq.Expressions.Expression.OrElse(combinedExpression, containsExpression);
+                }
+            }
+
+            if (combinedExpression != null)
+            {
+                var lambda = System.Linq.Expressions.Expression.Lambda<Func<TEntity, bool>>(combinedExpression, parameter);
+                query = query.Where(lambda);
+            }
+
+            return query;
+        }
+
+        protected virtual IQueryable<TEntity> ApplySorting(IQueryable<TEntity> query, string sort)
+        {
+            var sortFields = sort.Split(',');
+            IOrderedQueryable<TEntity>? orderedQuery = null;
+
+            for (int i = 0; i < sortFields.Length; i++)
+            {
+                var field = sortFields[i].Trim();
+                var isDescending = field.StartsWith("-");
+                var fieldName = isDescending ? field.Substring(1) : field;
+
+                var property = typeof(TEntity).GetProperty(fieldName);
+                if (property?.GetCustomAttribute<Core.Attributes.AllowSortAttribute>() == null)
+                    throw new Core.Exceptions.BadRequestException($"Sorting by '{fieldName}' is not allowed");
+
+                var parameter = System.Linq.Expressions.Expression.Parameter(typeof(TEntity), "x");
+                var propertyAccess = System.Linq.Expressions.Expression.Property(parameter, property);
+                var lambda = System.Linq.Expressions.Expression.Lambda(propertyAccess, parameter);
+
+                if (i == 0)
+                {
+                    var methodName = isDescending ? "OrderByDescending" : "OrderBy";
+                    var resultExpression = System.Linq.Expressions.Expression.Call(typeof(Queryable), methodName,
+                        new[] { typeof(TEntity), property.PropertyType },
+                        query.Expression, System.Linq.Expressions.Expression.Quote(lambda));
+                    orderedQuery = (IOrderedQueryable<TEntity>)query.Provider.CreateQuery<TEntity>(resultExpression);
+                }
+                else
+                {
+                    var methodName = isDescending ? "ThenByDescending" : "ThenBy";
+                    var resultExpression = System.Linq.Expressions.Expression.Call(typeof(Queryable), methodName,
+                        new[] { typeof(TEntity), property.PropertyType },
+                        orderedQuery!.Expression, System.Linq.Expressions.Expression.Quote(lambda));
+                    orderedQuery = (IOrderedQueryable<TEntity>)orderedQuery.Provider.CreateQuery<TEntity>(resultExpression);
+                }
+            }
+
+            return orderedQuery ?? query;
+        }
+    }
+}

@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Api.Controllers.Warehouse
 {
     [Route("api/storage-locations")]
-    public class StorageLocationsController : BaseController<LocationEntity, StorageLocationDto, int>
+    public class StorageLocationsController : BaseController<LocationEntity, StorageLocationDto, StorageLocationDto, int>
     {
         private readonly IStorageLocationService _locationService;
 

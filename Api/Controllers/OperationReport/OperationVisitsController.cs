@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Api.Controllers.OperationReport
 {
     [Route("api/operation-visits")]
-    public class OperationVisitsController : BaseController<OperationVisitEntity, OperationVisitDto, int>
+    public class OperationVisitsController : BaseController<OperationVisitEntity, OperationVisitDto, OperationVisitDto, int>
     {
         private readonly IOperationVisitService _operationVisitService;
 

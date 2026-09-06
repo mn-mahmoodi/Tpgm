@@ -4,7 +4,7 @@ using Core.Interfaces;
 
 namespace Application.Interfaces.OperationReport
 {
-    public interface IOperationVisitService : IService<OperationVisitEntity, OperationVisitDto, int>
+    public interface IOperationVisitService : IService<OperationVisitEntity, OperationVisitDto, OperationVisitDto, int>
     {
         Task<IEnumerable<OperationVisitDto>> GetByReportItemAsync(int operationReportItemId);
     }

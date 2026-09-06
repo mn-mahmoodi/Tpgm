@@ -15,12 +15,12 @@ namespace Api.Controllers.HSE;
 [ApiController]
 [Route("api/[controller]")]
 [Authorize]
-public class HSERecordsController : BaseController<HSERecordEntity, HSERecordDto, int>
+public class HSERecordsController : BaseController<HSERecordEntity, HSERecordDto, HSERecordDto, int>
 {
     //private readonly IHSERecordService _hseRecordService;
-    private readonly IService<HSERecordEntity, HSERecordDto, int> _hseRecordService;
+    private readonly IService<HSERecordEntity, HSERecordDto, HSERecordDto, int> _hseRecordService;
     public HSERecordsController(
-        IService<HSERecordEntity, HSERecordDto, int> hseRecordService,
+        IService<HSERecordEntity, HSERecordDto, HSERecordDto, int> hseRecordService,
         ILogger<HSERecordsController> logger)
         : base(hseRecordService, logger)
     {

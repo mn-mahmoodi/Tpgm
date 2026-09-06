@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Api.Controllers.OperationReport
 {
     [Route("api/operation-report-items")]
-    public class OperationReportItemsController : BaseController<OperationReportItemEntity, OperationReportItemDto, int>
+    public class OperationReportItemsController : BaseController<OperationReportItemEntity, OperationReportItemDto, OperationReportItemDto, int>
     {
         private readonly IOperationReportItemService _operationReportItemService;
 

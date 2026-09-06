@@ -5,7 +5,7 @@ using Core.Entities;
 
 namespace Application.Interfaces.Warehouse;
 
-public interface IWarehouseService : IService<WarehouseEntity, WarehouseDto, int>
+public interface IWarehouseService : IService<WarehouseEntity, WarehouseDto, WarehouseDto, int>
 {
     Task<IEnumerable<WarehouseDto>> GetActiveWarehousesAsync();
     Task<IEnumerable<WarehouseDto>> GetByTypeAsync(WarehouseType warehouseType);

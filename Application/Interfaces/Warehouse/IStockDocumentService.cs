@@ -6,7 +6,7 @@ using Core.Specifications;
 
 namespace Application.Interfaces.Warehouse
 {
-    public interface IStockDocumentService : IService<StockDocumentEntity, StockDocumentDto, int>
+    public interface IStockDocumentService : IService<StockDocumentEntity, StockDocumentDto, StockDocumentDto, int>
     {
         Task<StockDocumentDto?> GetByDocumentNumberAsync(string documentNumber);
         Task<IEnumerable<StockDocumentDto>> GetByTypeAsync(StockDocumentType documentType);

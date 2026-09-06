@@ -9,12 +9,12 @@ using Microsoft.Extensions.Logging;
 
 namespace Application.Services.Warehouse;
 
-public class WarehouseService : BaseService<WarehouseEntity, WarehouseDto, int>, IWarehouseService
+public class WarehouseService : BaseService<WarehouseEntity, WarehouseDto, WarehouseDto, int>, IWarehouseService
 {
     public WarehouseService(
         IRepository<WarehouseEntity, int> repository,
         IMapper mapper,
-        ILogger<BaseService<WarehouseEntity, WarehouseDto, int>> logger)
+        ILogger<BaseService<WarehouseEntity, WarehouseDto, WarehouseDto, int>> logger)
         : base(repository, mapper, logger)
     {
     }

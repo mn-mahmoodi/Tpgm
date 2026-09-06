@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Api.Controllers.Warehouse
 {
     [Route("api/stock-balances")]
-    public class StockBalancesController : BaseController<InventoryBalanceEntity, StockBalanceDto, int>
+    public class StockBalancesController : BaseController<InventoryBalanceEntity, StockBalanceDto, StockBalanceDto, int>
     {
         private readonly IStockBalanceService _stockBalanceService;
 

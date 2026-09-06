@@ -5,7 +5,7 @@ using Core.Interfaces;
 
 namespace Application.Interfaces.Warehouse
 {
-    public interface IPhysicalInventoryService : IService<PhysicalInventoryEntity, PhysicalInventoryDto, int>
+    public interface IPhysicalInventoryService : IService<PhysicalInventoryEntity, PhysicalInventoryDto, PhysicalInventoryDto, int>
     {
         Task<PhysicalInventoryDto?> GetByInventoryNumberAsync(string inventoryNumber);
         Task<IEnumerable<PhysicalInventoryDto>> GetByWarehouseAsync(int warehouseId);

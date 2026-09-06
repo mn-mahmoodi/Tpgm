@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Application.Services.OperationReport
 {
-    public class OperationVisitService : BaseService<OperationVisitEntity, OperationVisitDto, int>, IOperationVisitService
+    public class OperationVisitService : BaseService<OperationVisitEntity, OperationVisitDto, OperationVisitDto, int>, IOperationVisitService
     {
         public OperationVisitService(
             IRepository<OperationVisitEntity, int> repository,

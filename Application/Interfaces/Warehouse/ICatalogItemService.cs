@@ -6,13 +6,14 @@ using Core.Specifications;
 
 namespace Application.Interfaces.Warehouse
 {
-    public interface ICatalogItemService : IService<CatalogEntity, LibraryCatalogDto, int>
+    public interface ICatalogItemService : IService<CatalogEntity, CatalogDto, CatalogDto, int>
     {
-        Task<LibraryCatalogDto?> GetByCodeAsync(string code);
-        Task<IEnumerable<LibraryCatalogDto>> GetByCategoryAsync(int categoryId);
-        Task<IEnumerable<LibraryCatalogDto>> GetActiveItemsAsync();
-        Task<IEnumerable<LibraryCatalogDto>> GetLowStockItemsAsync();
-        Task<PagedResult<LibraryCatalogDto>> SearchAsync(string searchTerm, int page = 1, int pageSize = 20);
+        Task<CatalogDto?> GetByCodeAsync(string code);
+        Task<IEnumerable<CatalogDto>> GetByCategoryAsync(int categoryId);
+        Task<IEnumerable<CatalogDto>> GetByEntryTypeAsync(int entryTypeId);
+        Task<IEnumerable<CatalogDto>> GetActiveItemsAsync();
+        Task<IEnumerable<CatalogDto>> GetLowStockItemsAsync();
+        Task<PagedResult<CatalogDto>> SearchAsync(string searchTerm, int page = 1, int pageSize = 20);
     }
 }
 

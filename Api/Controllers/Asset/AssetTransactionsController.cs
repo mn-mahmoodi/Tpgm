@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Api.Controllers.Asset
 {
     [Route("api/asset-transactions")]
-    public class AssetTransactionsController : BaseController<AssetTransactionEntity, AssetTransactionDto, int>
+    public class AssetTransactionsController : BaseController<AssetTransactionEntity, AssetTransactionDto, AssetTransactionDto, int>
     {
         private readonly IAssetTransactionService _transactionService;
 
