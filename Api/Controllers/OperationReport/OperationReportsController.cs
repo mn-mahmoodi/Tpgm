@@ -117,6 +117,13 @@ namespace Api.Controllers.OperationReport
             return Ok(result);
         }
 
+        [HttpGet("exists")]
+        public async Task<IActionResult> Exists([FromQuery] int shiftTypeId, [FromQuery] DateTime reportDate)
+        {
+            var exists = await _queryService.ExistsAsync(shiftTypeId, reportDate);
+            return Ok(new { isSuccess = true, data = exists });
+        }
+
         // ===== Write =====
 
         [HttpPost("with-items")]

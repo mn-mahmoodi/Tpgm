@@ -81,7 +81,7 @@ namespace Application.Mappings
                 .ForMember(dest => dest.OperationVisits, opt => opt.Ignore());
 
             CreateMap<EquipmentStatusEntity, EquipmentStatusDto>()
-                .ForMember(dest => dest.AssetName, opt => opt.MapFrom(src => src.Asset != null && src.Asset.CatalogItem != null ? src.Asset.CatalogItem.Title : src.Asset.AssetNumber))
+                .ForMember(dest => dest.AssetName, opt => opt.MapFrom(src => src.Asset != null && src.Asset.CatalogItem != null ? src.Asset.CatalogItem.Title + " " + src.Asset.Title : src.Asset.AssetNumber))
                 .ForMember(dest => dest.AssetNumber, opt => opt.MapFrom(src => src.Asset != null ? src.Asset.AssetNumber : null))
                 .ForMember(dest => dest.EquipmentStatusName, opt => opt.MapFrom(src => src.EquipmentStatus != null ? src.EquipmentStatus.Name : null));
             CreateMap<EquipmentStatusDto, EquipmentStatusEntity>()
@@ -161,7 +161,7 @@ namespace Application.Mappings
             CreateMap<OperationReportAttributeEntity, OperationReportAttributeDto>()
                 .ForMember(dest => dest.RequirementTypeName, opt => opt.MapFrom(src => src.RequirementType != null ? src.RequirementType.Name : null))
                 .ForMember(dest => dest.AssetNumber, opt => opt.MapFrom(src => src.Asset != null ? src.Asset.AssetNumber : null))
-                .ForMember(dest => dest.AssetName, opt => opt.MapFrom(src => src.Asset != null && src.Asset.CatalogItem != null ? src.Asset.CatalogItem.Title : null))
+                .ForMember(dest => dest.AssetName, opt => opt.MapFrom(src => src.Asset != null && src.Asset.CatalogItem != null ? src.Asset.CatalogItem.Title + " " + src.Asset.Title : null))
                 .ForMember(dest => dest.AllowedStatusName, opt => opt.MapFrom(src => src.AllowedStatus != null ? src.AllowedStatus.Name : null));
             CreateMap<OperationReportAttributeDto, OperationReportAttributeEntity>()
                 .ForMember(dest => dest.RequirementType, opt => opt.Ignore())
@@ -173,7 +173,7 @@ namespace Application.Mappings
         private void ConfigureAssetMappings()
         {
             CreateMap<AssetAttributeEntity, AssetAttributeDto>()
-                .ForMember(dest => dest.AssetName, opt => opt.MapFrom(src => src.Asset != null && src.Asset.CatalogItem != null ? src.Asset.CatalogItem.Title : (src.Asset != null ? src.Asset.AssetNumber : null)))
+                .ForMember(dest => dest.AssetName, opt => opt.MapFrom(src => src.Asset != null && src.Asset.CatalogItem != null ? src.Asset.CatalogItem.Title + " " + src.Asset.Title : (src.Asset != null ? src.Asset.AssetNumber : null)))
                 .ForMember(dest => dest.AssetNumber, opt => opt.MapFrom(src => src.Asset != null ? src.Asset.AssetNumber : null))
                 .ForMember(dest => dest.AttributeTypeName, opt => opt.MapFrom(src => src.AttributeType != null ? src.AttributeType.Name : null))
                 .ForMember(dest => dest.AttributeValueName, opt => opt.MapFrom(src => src.AttributeValue != null ? src.AttributeValue.Name : null));
@@ -218,8 +218,11 @@ namespace Application.Mappings
                 .ForMember(dest => dest.SubCategoryName, opt => opt.MapFrom(src => src.SubCategory != null ? src.SubCategory.Name : null))
                 .ForMember(dest => dest.AttributeValues, opt => opt.MapFrom(src => src.AttributeValues));
             CreateMap<CatalogDto, CatalogEntity>()
+                .ForMember(dest => dest.EntryType, opt => opt.Ignore())
+                .ForMember(dest => dest.CirculationMode, opt => opt.Ignore())
                 .ForMember(dest => dest.Category, opt => opt.Ignore())
                 .ForMember(dest => dest.SubCategory, opt => opt.Ignore())
+                .ForMember(dest => dest.PrimaryWarehouse, opt => opt.Ignore())
                 .ForMember(dest => dest.AttributeValues, opt => opt.Ignore())
                 .ForMember(dest => dest.Assets, opt => opt.Ignore())
                 .ForMember(dest => dest.InventoryBalances, opt => opt.Ignore())

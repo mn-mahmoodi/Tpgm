@@ -138,6 +138,10 @@ namespace Application.Services.OperationReport
                     dto.AllowedStatusOptions = _mapper.Map<List<SystemEnumDto>>(children);
                 else
                     dto.AllowedStatusOptions = new List<SystemEnumDto>();
+
+                var attr = attributes.FirstOrDefault(a => a.Id == dto.Id);
+                if (attr?.Asset != null)
+                    dto.CurrentStatusId = attr.Asset.StatusId;
             }
 
             return dtos;

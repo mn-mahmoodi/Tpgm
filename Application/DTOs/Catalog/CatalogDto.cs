@@ -16,6 +16,7 @@ namespace Application.DTOs.Catalog
         public int? SubCategoryId { get; set; }
         public int EntryTypeId { get; set; }
         public EntryType EntryType { get; set; }
+        public int CirculationModeId { get; set; }
         public CirculationMode CirculationMode { get; set; }
 
         // Physical Properties

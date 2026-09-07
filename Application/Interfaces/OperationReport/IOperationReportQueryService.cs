@@ -10,5 +10,6 @@ namespace Application.Interfaces.OperationReport
         Task<IEnumerable<OperationReportDto>> GetByShiftEngineerAsync(int shiftEngineerId);
         Task<IEnumerable<OperationReportDto>> GetPendingApprovalAsync();
         Task<string?> GetPreviousNextShiftRemarksAsync(int currentId);
+        Task<bool> ExistsAsync(int shiftTypeId, DateTime reportDate);
     }
 }

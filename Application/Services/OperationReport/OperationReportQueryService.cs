@@ -150,5 +150,12 @@ namespace Application.Services.OperationReport
 
             return previous?.NextShiftRemarks;
         }
+
+        public async Task<bool> ExistsAsync(int shiftTypeId, DateTime reportDate)
+        {
+            return await _repository.Query()
+                .AsNoTracking()
+                .AnyAsync(r => r.ShiftTypeId == shiftTypeId && r.ReportDate.Date == reportDate.Date && !r.IsDeleted);
+        }
     }
 }

@@ -30,12 +30,9 @@ namespace Core.Enums
 
     public enum CirculationMode
     {
-        Consumable,        // Issued, not returned (warehouse)
-        Returnable,        // Borrowed, must return (library)
-        ReferenceOnly,     // Cannot leave premises
-        Restricted,        // Special approval needed
-        NonCirculating,    // Never leaves (archives)
-        DigitalLicense     // Digital access license
+        Consumable=1010,        // Issued, not returned (warehouse)
+        Returnable=1011,        // Borrowed, must return (library)
+        ReferenceOnly=1012     // Cannot leave premises
     }
 
 

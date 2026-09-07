@@ -18,6 +18,7 @@ namespace Application.DTOs.OperationReport
         public string? AssetNumber { get; set; }
         public string? AssetName { get; set; }
         public string? AllowedStatusName { get; set; }
+        public int? CurrentStatusId { get; set; }
         public List<SystemEnumDto>? AllowedStatusOptions { get; set; }
     }
 }

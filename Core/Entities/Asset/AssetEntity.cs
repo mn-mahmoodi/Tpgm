@@ -11,6 +11,7 @@ namespace Core.Entities
         // شناسه
         public int CatalogId { get; set; }
         public string AssetNumber { get; set; } = string.Empty;
+        public string Title { get; set; } = string.Empty;
         public string? SerialNumber { get; set; }
         public string? Barcode { get; set; }
         public string? RFID { get; set; }

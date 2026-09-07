@@ -16,6 +16,7 @@ namespace Application.Services.OperationReport
         private readonly IRepository<OperationVisitEntity, int> _visitRepository;
         private readonly IRepository<OperationReportAttributeEntity, int> _attributeRepository;
         private readonly IRepository<SystemEnumEntity, int> _systemEnumRepository;
+        private readonly IRepository<AssetEntity, int> _assetRepository;
 
         public OperationReportCommandService(
             IRepository<OperationReportEntity, int> repository,
@@ -24,6 +25,7 @@ namespace Application.Services.OperationReport
             IRepository<OperationVisitEntity, int> visitRepository,
             IRepository<OperationReportAttributeEntity, int> attributeRepository,
             IRepository<SystemEnumEntity, int> systemEnumRepository,
+            IRepository<AssetEntity, int> assetRepository,
             IMapper mapper,
             ILogger<OperationReportCommandService> logger)
             : base(repository, mapper, logger)
@@ -33,6 +35,7 @@ namespace Application.Services.OperationReport
             _visitRepository = visitRepository;
             _attributeRepository = attributeRepository;
             _systemEnumRepository = systemEnumRepository;
+            _assetRepository = assetRepository;
         }
 
         public async Task<OperationReportDto> ApproveAsync(int id, int approvedById, OperationReportApproveDto approveDto)
@@ -97,6 +100,9 @@ namespace Application.Services.OperationReport
 
             await _repository.SaveChangesAsync();
 
+            // 4. بروزرسانی StatusId دارایی‌ها
+            await UpdateAssetStatusesAsync(dto.ReportItems, dto.GlobalEquipmentStatuses);
+
             // بارگذاری مجدد و بازگشت
             return _mapper.Map<OperationReportDto>(await LoadFullReportAsync(entity.Id));
         }
@@ -153,6 +159,9 @@ namespace Application.Services.OperationReport
 
             await _repository.SaveChangesAsync();
 
+            // بروزرسانی StatusId دارایی‌ها
+            await UpdateAssetStatusesAsync(dto.ReportItems, dto.GlobalEquipmentStatuses);
+
             // بارگذاری مجدد و فیلتر کردن آیتم‌های حذف‌شده
             var loaded = await LoadFullReportAsync(id);
 
@@ -194,6 +203,53 @@ namespace Application.Services.OperationReport
             }
 
             return report;
+        }
+
+        private async Task UpdateAssetStatusesAsync(
+            List<CreateOperationReportItemDto> reportItems,
+            List<CreateEquipmentStatusDto> globalEquipmentStatuses)
+        {
+            var assetStatusMap = new Dictionary<int, int>();
+
+            foreach (var itemDto in reportItems)
+                foreach (var statusDto in itemDto.EquipmentStatuses)
+                    assetStatusMap[statusDto.AssetId] = statusDto.EquipmentStatusId;
+
+            foreach (var statusDto in globalEquipmentStatuses)
+                assetStatusMap[statusDto.AssetId] = statusDto.EquipmentStatusId;
+
+            await ApplyAssetStatusUpdatesAsync(assetStatusMap);
+        }
+
+        private async Task UpdateAssetStatusesAsync(
+            List<UpdateOperationReportItemDto> reportItems,
+            List<UpdateEquipmentStatusDto> globalEquipmentStatuses)
+        {
+            var assetStatusMap = new Dictionary<int, int>();
+
+            foreach (var itemDto in reportItems)
+                foreach (var statusDto in itemDto.EquipmentStatuses)
+                    assetStatusMap[statusDto.AssetId] = statusDto.EquipmentStatusId;
+
+            foreach (var statusDto in globalEquipmentStatuses)
+                assetStatusMap[statusDto.AssetId] = statusDto.EquipmentStatusId;
+
+            await ApplyAssetStatusUpdatesAsync(assetStatusMap);
+        }
+
+        private async Task ApplyAssetStatusUpdatesAsync(Dictionary<int, int> assetStatusMap)
+        {
+            foreach (var kvp in assetStatusMap)
+            {
+                var asset = await _assetRepository.GetByIdAsync(kvp.Key);
+                if (asset != null)
+                {
+                    asset.StatusId = kvp.Value;
+                    _assetRepository.Update(asset);
+                }
+            }
+
+            await _repository.SaveChangesAsync();
         }
 
         private void SoftDeleteAllChildren(OperationReportEntity report)

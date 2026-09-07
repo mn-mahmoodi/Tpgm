@@ -203,6 +203,10 @@ namespace Infrastructure.Migrations
                     b.Property<string>("TechnicalSpecs")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Volume")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
@@ -2713,7 +2717,7 @@ namespace Infrastructure.Migrations
                     b.Property<int?>("UnitNumber")
                         .HasColumnType("int");
 
-                    b.Property<int>("VisitTypeId")
+                    b.Property<int?>("VisitTypeId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -6077,9 +6081,7 @@ namespace Infrastructure.Migrations
 
                     b.HasOne("Core.Entities.SystemEnumEntity", "VisitType")
                         .WithMany()
-                        .HasForeignKey("VisitTypeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("VisitTypeId");
 
                     b.Navigation("AllowedStatus");
 
