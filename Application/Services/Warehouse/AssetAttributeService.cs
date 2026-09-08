@@ -25,7 +25,7 @@ namespace Application.Services.Warehouse
                 .Where(a => a.AssetId == assetId)
                 .Include(a => a.AttributeType)
                 .Include(a => a.AttributeValue)
-                .Include(a => a.Asset).ThenInclude(a => a.CatalogItem)
+                .Include(a => a.Asset).ThenInclude(a => a.Catalog)
                 .OrderBy(a => a.DisplayOrder)
                 .ToListAsync();
 
@@ -39,7 +39,7 @@ namespace Application.Services.Warehouse
                 .Where(a => a.AttributeTypeId == attributeTypeId)
                 .Include(a => a.AttributeType)
                 .Include(a => a.AttributeValue)
-                .Include(a => a.Asset).ThenInclude(a => a.CatalogItem)
+                .Include(a => a.Asset).ThenInclude(a => a.Catalog)
                 .OrderBy(a => a.AssetId)
                 .ThenBy(a => a.DisplayOrder)
                 .ToListAsync();

@@ -308,24 +308,24 @@ namespace Application.Services
 
         public virtual async Task<PagedResult<ListDto>> QueryAsync(QueryParameters parameters)
         {
-            var query = _repository.Query();
+            var query = _repository.Query().AsNoTracking();
 
             // اعمال فیلتر و مرتب‌سازی
             if (!string.IsNullOrEmpty(parameters.Filter))
                 query = ApplyFilter(query, parameters.Filter);
             if (!string.IsNullOrEmpty(parameters.Sort))
                 query = ApplySorting(query, parameters.Sort);
+            query = ApplyIncludesFromDto(query, typeof(ListDto));
 
             var totalCount = await query.CountAsync();
-            var dtos = await query
+            var entities = await query
                 .Skip((parameters.Page - 1) * parameters.PageSize)
                 .Take(parameters.PageSize)
-                .ProjectTo<ListDto>(_mapper.ConfigurationProvider)
                 .ToListAsync();
 
             return new PagedResult<ListDto>
             {
-                Items = dtos,
+                Items = _mapper.Map<List<ListDto>>(entities),
                 Page = parameters.Page,
                 PageSize = parameters.PageSize,
                 TotalCount = totalCount

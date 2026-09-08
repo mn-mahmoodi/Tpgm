@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Application.Services.Warehouse
 {
-    public class AssetService : BaseService<AssetEntity, AssetDto, AssetDto, int>, IAssetService
+    public class AssetService : BaseService<AssetEntity, AssetDto, AssetListDto, int>, IAssetService
     {
         public AssetService(
             IRepository<AssetEntity, int> repository,
@@ -23,7 +23,7 @@ namespace Application.Services.Warehouse
         public async Task<AssetDto?> GetByAssetNumberAsync(string assetNumber)
         {
             var asset = await _repository.Query()
-                .Include(a => a.CatalogItem)
+                .Include(a => a.Catalog)
                 .Include(a => a.Location)
                 .Include(a => a.CurrentHolder)
                     .ThenInclude(m => m!.People)
@@ -35,7 +35,7 @@ namespace Application.Services.Warehouse
         public async Task<AssetDto?> GetByBarcodeAsync(string barcode)
         {
             var asset = await _repository.Query()
-                .Include(a => a.CatalogItem)
+                .Include(a => a.Catalog)
                 .Include(a => a.Location)
                 .FirstOrDefaultAsync(a => a.Barcode == barcode);
             
@@ -46,7 +46,7 @@ namespace Application.Services.Warehouse
         {
             var assets = await _repository.Query()
                 .Where(a => a.CatalogId == catalogItemId)
-                .Include(a => a.CatalogItem)
+                .Include(a => a.Catalog)
                 .Include(a => a.Location)
                 .OrderBy(a => a.AssetNumber)
                 .ToListAsync();
@@ -58,7 +58,7 @@ namespace Application.Services.Warehouse
         {
             var assets = await _repository.Query()
                 .Where(a => a.LocationId == locationId)
-                .Include(a => a.CatalogItem)
+                .Include(a => a.Catalog)
                 .Include(a => a.Location)
                 .OrderBy(a => a.AssetNumber)
                 .ToListAsync();
@@ -70,7 +70,7 @@ namespace Application.Services.Warehouse
         {
             var assets = await _repository.Query()
                 .Where(a => a.StatusId == (int)status)
-                .Include(a => a.CatalogItem)
+                .Include(a => a.Catalog)
                 .Include(a => a.Location)
                 .OrderBy(a => a.AssetNumber)
                 .ToListAsync();
@@ -82,7 +82,7 @@ namespace Application.Services.Warehouse
         {
             var assets = await _repository.Query()
                 .Where(a => a.CatalogId == catalogItemId && a.StatusId == (int)AssetStatus.Available)
-                .Include(a => a.CatalogItem)
+                .Include(a => a.Catalog)
                 .Include(a => a.Location)
                 .OrderBy(a => a.AssetNumber)
                 .ToListAsync();
@@ -96,9 +96,9 @@ namespace Application.Services.Warehouse
                 .Where(a => a.AssetNumber.Contains(searchTerm) ||
                            (a.SerialNumber != null && a.SerialNumber.Contains(searchTerm)) ||
                            (a.Barcode != null && a.Barcode.Contains(searchTerm)) ||
-                           a.CatalogItem.Title.Contains(searchTerm) ||
-                           a.CatalogItem.Code.Contains(searchTerm))
-                .Include(a => a.CatalogItem)
+                           a.Catalog.Title.Contains(searchTerm) ||
+                           a.Catalog.Code.Contains(searchTerm))
+                .Include(a => a.Catalog)
                 .Include(a => a.Location);
 
             var totalCount = await query.CountAsync();

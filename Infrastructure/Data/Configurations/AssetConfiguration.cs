@@ -28,7 +28,7 @@ namespace Infrastructure.Data.Configurations
             builder.Property(e => e.MaintenanceNotes).HasMaxLength(1000);
             builder.Property(e => e.AcquisitionCost).HasPrecision(18, 2);
 
-            builder.HasOne(e => e.CatalogItem)
+            builder.HasOne(e => e.Catalog)
                 .WithMany(e => e.Assets)
                 .HasForeignKey(e => e.CatalogId)
                 .OnDelete(DeleteBehavior.Restrict)

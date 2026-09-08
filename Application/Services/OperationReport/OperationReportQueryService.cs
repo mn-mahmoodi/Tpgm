@@ -51,7 +51,7 @@ namespace Application.Services.OperationReport
                 .AsNoTracking()
                 .Where(e => e.OperationReportId == id && !e.IsDeleted)
                 .Include(e => e.Asset)
-                    .ThenInclude(a => a.CatalogItem)
+                    .ThenInclude(a => a.Catalog)
                 .Include(e => e.EquipmentStatus)
                 .ToListAsync();
 

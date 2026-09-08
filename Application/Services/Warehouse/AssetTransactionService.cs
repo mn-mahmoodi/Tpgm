@@ -32,7 +32,7 @@ namespace Application.Services.Warehouse
         {
             var transactions = await _repository.Query()
                 .Where(t => t.PhysicalAssetId == assetId)
-                .Include(t => t.Asset).ThenInclude(a => a.CatalogItem)
+                .Include(t => t.Asset).ThenInclude(a => a.Catalog)
                 .Include(t => t.Member).ThenInclude(m => m.People)
                 .OrderByDescending(t => t.TransactionDate)
                 .ToListAsync();
@@ -44,7 +44,7 @@ namespace Application.Services.Warehouse
         {
             var transactions = await _repository.Query()
                 .Where(t => t.MemberId == memberId)
-                .Include(t => t.Asset).ThenInclude(a => a.CatalogItem)
+                .Include(t => t.Asset).ThenInclude(a => a.Catalog)
                 .Include(t => t.Member).ThenInclude(m => m.People)
                 .OrderByDescending(t => t.TransactionDate)
                 .ToListAsync();
@@ -56,7 +56,7 @@ namespace Application.Services.Warehouse
         {
             var transactions = await _repository.Query()
                 .Where(t => t.MemberId == memberId && t.StatusId == (int)TransactionStatus.Active)
-                .Include(t => t.Asset).ThenInclude(a => a.CatalogItem)
+                .Include(t => t.Asset).ThenInclude(a => a.Catalog)
                 .Include(t => t.Member).ThenInclude(m => m.People)
                 .OrderBy(t => t.DueDate)
                 .ToListAsync();
@@ -68,7 +68,7 @@ namespace Application.Services.Warehouse
         {
             var transactions = await _repository.Query()
                 .Where(t => t.StatusId == (int)status)
-                .Include(t => t.Asset).ThenInclude(a => a.CatalogItem)
+                .Include(t => t.Asset).ThenInclude(a => a.Catalog)
                 .Include(t => t.Member).ThenInclude(m => m.People)
                 .OrderByDescending(t => t.TransactionDate)
                 .ToListAsync();
@@ -82,7 +82,7 @@ namespace Application.Services.Warehouse
                 .Where(t => t.StatusId == (int)TransactionStatus.Active && 
                            t.DueDate != null && 
                            t.DueDate < DateTime.UtcNow)
-                .Include(t => t.Asset).ThenInclude(a => a.CatalogItem)
+                .Include(t => t.Asset).ThenInclude(a => a.Catalog)
                 .Include(t => t.Member).ThenInclude(m => m.People)
                 .OrderBy(t => t.DueDate)
                 .ToListAsync();
@@ -94,7 +94,7 @@ namespace Application.Services.Warehouse
         {
             var transaction = await _repository.Query()
                 .Where(t => t.PhysicalAssetId == assetId && t.StatusId == (int)TransactionStatus.Active)
-                .Include(t => t.Asset).ThenInclude(a => a.CatalogItem)
+                .Include(t => t.Asset).ThenInclude(a => a.Catalog)
                 .Include(t => t.Member).ThenInclude(m => m.People)
                 .FirstOrDefaultAsync();
             
@@ -223,7 +223,7 @@ namespace Application.Services.Warehouse
         {
             var query = _repository.Query()
                 .Where(t => t.PhysicalAssetId == assetId)
-                .Include(t => t.Asset).ThenInclude(a => a.CatalogItem)
+                .Include(t => t.Asset).ThenInclude(a => a.Catalog)
                 .Include(t => t.Member).ThenInclude(m => m.People)
                 .OrderByDescending(t => t.TransactionDate);
 

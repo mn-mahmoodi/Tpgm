@@ -56,7 +56,7 @@ namespace Core.Entities
         public int? ServiceCounter { get; set; }          // تعداد دفعات سرویس
 
         // ===== روابط =====
-        public virtual CatalogEntity CatalogItem { get; set; } = null!;
+        public virtual CatalogEntity Catalog { get; set; } = null!;
         public virtual LocationEntity? Location { get; set; }
         public virtual MemberEntity? CurrentHolder { get; set; }
         public virtual SystemEnumEntity Status { get; set; } = null!;

@@ -4,7 +4,7 @@ namespace Application.DTOs.Asset
 {
     public class AssetDto : BaseDto<int>
     {
-        public int CatalogItemId { get; set; }
+        public int CatalogId { get; set; }
         public string AssetNumber { get; set; } = string.Empty;
         public string Title { get; set; } = string.Empty;
         public string? SerialNumber { get; set; }
@@ -14,7 +14,9 @@ namespace Application.DTOs.Asset
         public int? LocationId { get; set; }
         public int? CurrentHolderId { get; set; }
         public AssetStatus Status { get; set; }
+        public int StatusId { get; set; }
         public Condition Condition { get; set; }
+        public int ConditionId { get; set; }
         
         // Acquisition
         public DateTime? AcquisitionDate { get; set; }
@@ -38,9 +40,26 @@ namespace Application.DTOs.Asset
 
         // Navigation (for response)
         public string? CatalogItemCode { get; set; }
-        public string? CatalogItemTitle { get; set; }
+        public string CatalogTitle { get; set; } = string.Empty;
         public string? LocationName { get; set; }
         public string? CurrentHolderName { get; set; }
     }
+
+    public class AssetListDto : BaseDto<int>
+    {
+        public int CatalogId { get; set; }
+        public string AssetNumber { get; set; } = string.Empty;
+        public string Title { get; set; } = string.Empty;
+        public string? SerialNumber { get; set; }
+        public int? LocationId { get; set; }
+        public int? CurrentHolderId { get; set; }
+        public AssetStatus Status { get; set; }
+        public int StatusId { get; set; }
+        public Condition Condition { get; set; }
+        public int ConditionId { get; set; }
+        public DateTime? AcquisitionDate { get; set; }
+        public string CatalogTitle { get; set; } = string.Empty;
+    }
+
 }
 
