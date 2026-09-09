@@ -1,6 +1,5 @@
 using System.Reflection;
 using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Core.Entities;
 using Core.Interfaces;
 using Core.Specifications;
@@ -50,33 +49,52 @@ namespace Application.Services
 
         public virtual async Task<IEnumerable<TListDto>> GetAllAsync()
         {
-            var query = _repository.Query().AsNoTracking();
-            return await query.ProjectTo<TListDto>(_mapper.ConfigurationProvider).ToListAsync();
+            try
+            {
+                var query = _repository.Query().AsNoTracking();
+                query = ApplyIncludesFromDto(query, typeof(TListDto));
+                var entities = await query.ToListAsync();
+                return _mapper.Map<IEnumerable<TListDto>>(entities);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, $"Error getting all entities '{typeof(TEntity)}'.");
+                throw;
+            }
         }
 
         public virtual async Task<PagedResult<TListDto>> QueryAsync(QueryParameters parameters)
         {
-            var query = _repository.Query().AsNoTracking();
-
-            if (!string.IsNullOrEmpty(parameters.Filter))
-                query = ApplyFilter(query, parameters.Filter);
-            if (!string.IsNullOrEmpty(parameters.Sort))
-                query = ApplySorting(query, parameters.Sort);
-
-            var totalCount = await query.CountAsync();
-            var dtos = await query
-                .Skip((parameters.Page - 1) * parameters.PageSize)
-                .Take(parameters.PageSize)
-                .ProjectTo<TListDto>(_mapper.ConfigurationProvider)
-                .ToListAsync();
-
-            return new PagedResult<TListDto>
+            try
             {
-                Items = dtos,
-                Page = parameters.Page,
-                PageSize = parameters.PageSize,
-                TotalCount = totalCount
-            };
+                var query = _repository.Query().AsNoTracking();
+
+                if (!string.IsNullOrEmpty(parameters.Filter))
+                    query = ApplyFilter(query, parameters.Filter);
+                if (!string.IsNullOrEmpty(parameters.Sort))
+                    query = ApplySorting(query, parameters.Sort);
+
+                query = ApplyIncludesFromDto(query, typeof(TListDto));
+
+                var totalCount = await query.CountAsync();
+                var entities = await query
+                    .Skip((parameters.Page - 1) * parameters.PageSize)
+                    .Take(parameters.PageSize)
+                    .ToListAsync();
+
+                return new PagedResult<TListDto>
+                {
+                    Items = _mapper.Map<List<TListDto>>(entities),
+                    Page = parameters.Page,
+                    PageSize = parameters.PageSize,
+                    TotalCount = totalCount
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, $"Error querying entities '{typeof(TEntity)}'.");
+                throw;
+            }
         }
 
         // ================================

@@ -94,10 +94,10 @@ public static class ServiceCollectionExtensions
         // Warehouse services (auto-register using reflection)
         RegisterWarehouseServices(services);
 
-        // OperationReport services
-        RegisterOperationReportServices(services);
+        // OperationReport sub-services (Item, Visit, EquipmentStatus)
+        RegisterOperationReportSubServices(services);
 
-        // OperationReport CQRS services
+        // OperationReport CQRS services (Query + Command)
         services.AddScoped<IOperationReportQueryService, OperationReportQueryService>();
         services.AddScoped<IOperationReportCommandService, OperationReportCommandService>();
 
@@ -130,15 +130,23 @@ public static class ServiceCollectionExtensions
     }
 
     /// <summary>
-    /// Registers all OperationReport services using reflection
+    /// Registers OperationReport sub-services (Item, Visit, EquipmentStatus) using reflection
     /// </summary>
-    private static void RegisterOperationReportServices(IServiceCollection services)
+    private static void RegisterOperationReportSubServices(IServiceCollection services)
     {
         var interfaceNamespace = "Application.Interfaces.OperationReport";
         var serviceNamespace = "Application.Services.OperationReport";
 
+        // Exclude CQRS interfaces (they are registered explicitly)
+        var excludedInterfaces = new HashSet<string>
+        {
+            "IOperationReportQueryService",
+            "IOperationReportCommandService"
+        };
+
         var interfaceTypes = Assembly.Load("Application").GetTypes()
-            .Where(t => t.IsInterface && t.Namespace == interfaceNamespace && t.Name.StartsWith("I"))
+            .Where(t => t.IsInterface && t.Namespace == interfaceNamespace && t.Name.StartsWith("I")
+                        && !excludedInterfaces.Contains(t.Name))
             .ToList();
 
         var serviceTypes = Assembly.Load("Application").GetTypes()

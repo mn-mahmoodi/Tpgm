@@ -10,11 +10,11 @@ namespace Application.Interfaces.Warehouse
     {
         Task<AssetDto?> GetByAssetNumberAsync(string assetNumber);
         Task<AssetDto?> GetByBarcodeAsync(string barcode);
-        Task<IEnumerable<AssetDto>> GetByCatalogItemAsync(int catalogItemId);
-        Task<IEnumerable<AssetDto>> GetByLocationAsync(int locationId);
-        Task<IEnumerable<AssetDto>> GetByStatusAsync(AssetStatus status);
-        Task<IEnumerable<AssetDto>> GetAvailableAssetsAsync(int catalogItemId);
-        Task<PagedResult<AssetDto>> SearchAsync(string searchTerm, int page = 1, int pageSize = 20);
+        Task<IEnumerable<AssetListDto>> GetByCatalogItemAsync(int catalogItemId);
+        Task<IEnumerable<AssetListDto>> GetByLocationAsync(int locationId);
+        Task<IEnumerable<AssetListDto>> GetByStatusAsync(AssetStatus status);
+        Task<IEnumerable<AssetListDto>> GetAvailableAssetsAsync(int catalogItemId);
+        Task<PagedResult<AssetListDto>> SearchAsync(string searchTerm, int page = 1, int pageSize = 20);
     }
 }
 

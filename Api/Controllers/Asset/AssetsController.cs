@@ -40,35 +40,35 @@ namespace Api.Controllers.Asset
         }
 
         [HttpGet("by-catalog-item/{catalogItemId}")]
-        public async Task<ActionResult<IEnumerable<AssetDto>>> GetByCatalogItem(int catalogItemId)
+        public async Task<ActionResult<IEnumerable<AssetListDto>>> GetByCatalogItem(int catalogItemId)
         {
             var result = await _assetService.GetByCatalogItemAsync(catalogItemId);
             return Ok(result);
         }
 
         [HttpGet("by-location/{locationId}")]
-        public async Task<ActionResult<IEnumerable<AssetDto>>> GetByLocation(int locationId)
+        public async Task<ActionResult<IEnumerable<AssetListDto>>> GetByLocation(int locationId)
         {
             var result = await _assetService.GetByLocationAsync(locationId);
             return Ok(result);
         }
 
         [HttpGet("by-status/{status}")]
-        public async Task<ActionResult<IEnumerable<AssetDto>>> GetByStatus(AssetStatus status)
+        public async Task<ActionResult<IEnumerable<AssetListDto>>> GetByStatus(AssetStatus status)
         {
             var result = await _assetService.GetByStatusAsync(status);
             return Ok(result);
         }
 
         [HttpGet("available/{catalogItemId}")]
-        public async Task<ActionResult<IEnumerable<AssetDto>>> GetAvailable(int catalogItemId)
+        public async Task<ActionResult<IEnumerable<AssetListDto>>> GetAvailable(int catalogItemId)
         {
             var result = await _assetService.GetAvailableAssetsAsync(catalogItemId);
             return Ok(result);
         }
 
         [HttpGet("search")]
-        public async Task<ActionResult<PagedResult<AssetDto>>> Search([FromQuery] string term, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
+        public async Task<ActionResult<PagedResult<AssetListDto>>> Search([FromQuery] string term, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
         {
             var result = await _assetService.SearchAsync(term, page, pageSize);
             return Ok(result);

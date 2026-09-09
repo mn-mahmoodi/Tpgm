@@ -42,7 +42,7 @@ namespace Application.Services.Warehouse
             return asset != null ? _mapper.Map<AssetDto>(asset) : null;
         }
 
-        public async Task<IEnumerable<AssetDto>> GetByCatalogItemAsync(int catalogItemId)
+        public async Task<IEnumerable<AssetListDto>> GetByCatalogItemAsync(int catalogItemId)
         {
             var assets = await _repository.Query()
                 .Where(a => a.CatalogId == catalogItemId)
@@ -51,10 +51,10 @@ namespace Application.Services.Warehouse
                 .OrderBy(a => a.AssetNumber)
                 .ToListAsync();
             
-            return _mapper.Map<IEnumerable<AssetDto>>(assets);
+            return _mapper.Map<IEnumerable<AssetListDto>>(assets);
         }
 
-        public async Task<IEnumerable<AssetDto>> GetByLocationAsync(int locationId)
+        public async Task<IEnumerable<AssetListDto>> GetByLocationAsync(int locationId)
         {
             var assets = await _repository.Query()
                 .Where(a => a.LocationId == locationId)
@@ -63,10 +63,10 @@ namespace Application.Services.Warehouse
                 .OrderBy(a => a.AssetNumber)
                 .ToListAsync();
             
-            return _mapper.Map<IEnumerable<AssetDto>>(assets);
+            return _mapper.Map<IEnumerable<AssetListDto>>(assets);
         }
 
-        public async Task<IEnumerable<AssetDto>> GetByStatusAsync(AssetStatus status)
+        public async Task<IEnumerable<AssetListDto>> GetByStatusAsync(AssetStatus status)
         {
             var assets = await _repository.Query()
                 .Where(a => a.StatusId == (int)status)
@@ -75,10 +75,10 @@ namespace Application.Services.Warehouse
                 .OrderBy(a => a.AssetNumber)
                 .ToListAsync();
             
-            return _mapper.Map<IEnumerable<AssetDto>>(assets);
+            return _mapper.Map<IEnumerable<AssetListDto>>(assets);
         }
 
-        public async Task<IEnumerable<AssetDto>> GetAvailableAssetsAsync(int catalogItemId)
+        public async Task<IEnumerable<AssetListDto>> GetAvailableAssetsAsync(int catalogItemId)
         {
             var assets = await _repository.Query()
                 .Where(a => a.CatalogId == catalogItemId && a.StatusId == (int)AssetStatus.Available)
@@ -87,10 +87,10 @@ namespace Application.Services.Warehouse
                 .OrderBy(a => a.AssetNumber)
                 .ToListAsync();
             
-            return _mapper.Map<IEnumerable<AssetDto>>(assets);
+            return _mapper.Map<IEnumerable<AssetListDto>>(assets);
         }
 
-        public async Task<PagedResult<AssetDto>> SearchAsync(string searchTerm, int page = 1, int pageSize = 20)
+        public async Task<PagedResult<AssetListDto>> SearchAsync(string searchTerm, int page = 1, int pageSize = 20)
         {
             var query = _repository.Query()
                 .Where(a => a.AssetNumber.Contains(searchTerm) ||
@@ -108,9 +108,9 @@ namespace Application.Services.Warehouse
                 .Take(pageSize)
                 .ToListAsync();
 
-            return new PagedResult<AssetDto>
+            return new PagedResult<AssetListDto>
             {
-                Items = _mapper.Map<List<AssetDto>>(assets),
+                Items = _mapper.Map<List<AssetListDto>>(assets),
                 Page = page,
                 PageSize = pageSize,
                 TotalCount = totalCount
