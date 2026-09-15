@@ -3,6 +3,7 @@ using Application.Interfaces.OperationReport;
 using AutoMapper;
 using Core.Entities;
 using Core.Interfaces;
+using Core.Specifications;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -28,12 +29,59 @@ namespace Application.Services.OperationReport
             _visitRepository = visitRepository;
         }
 
+        public override async Task<IEnumerable<OperationReportListDto>> GetAllAsync()
+        {
+            var query = _repository.Query()
+                .AsNoTracking()
+                .Include(r => r.ShiftType)
+                .Include(r => r.ShiftEngineer)
+                    .ThenInclude(se => se.People)
+                .Include(r => r.ApprovedBy)
+                .OrderByDescending(r => r.ReportDate);
+
+            var entities = await query.ToListAsync();
+            return _mapper.Map<IEnumerable<OperationReportListDto>>(entities);
+        }
+
+        public override async Task<PagedResult<OperationReportListDto>> QueryAsync(QueryParameters parameters)
+        {
+            IQueryable<OperationReportEntity> query = _repository.Query()
+                .AsNoTracking()
+                .Include(r => r.ShiftType)
+                .Include(r => r.ShiftEngineer)
+                    .ThenInclude(se => se.People)
+                .Include(r => r.ApprovedBy);
+
+            if (!string.IsNullOrEmpty(parameters.Filter))
+                query = ApplyFilter(query, parameters.Filter);
+
+            query = query.OrderByDescending(r => r.ReportDate);
+
+            if (!string.IsNullOrEmpty(parameters.Sort))
+                query = ApplySorting(query, parameters.Sort);
+
+            var totalCount = await query.CountAsync();
+            var entities = await query
+                .Skip((parameters.Page - 1) * parameters.PageSize)
+                .Take(parameters.PageSize)
+                .ToListAsync();
+
+            return new PagedResult<OperationReportListDto>
+            {
+                Items = _mapper.Map<List<OperationReportListDto>>(entities),
+                Page = parameters.Page,
+                PageSize = parameters.PageSize,
+                TotalCount = totalCount
+            };
+        }
+
         public override async Task<OperationReportDto?> GetByIdAsync(int id)
         {
             var report = await _repository.Query()
                 .AsNoTracking()
                 .Include(r => r.ShiftType)
                 .Include(r => r.ShiftEngineer)
+                    .ThenInclude(se => se.People)
                 .Include(r => r.ApprovedBy)
                 .FirstOrDefaultAsync(r => r.Id == id);
 
