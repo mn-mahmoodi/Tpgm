@@ -7,9 +7,9 @@ namespace Application.DTOs.Common
 {
     public class AttachmentDto : BaseDto<int>
     {
-        public ReferenceType ReferenceType { get; set; }
+        public int ReferenceTypeId { get; set; }
         public int ReferenceId { get; set; }
-        public AttachmentType AttachmentType { get; set; }
+        public int AttachmentTypeId { get; set; }
         public string FileUrl { get; set; } = string.Empty;
         public string? ThumbnailUrl { get; set; }
         public string? FileName { get; set; }

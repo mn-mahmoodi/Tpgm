@@ -2,6 +2,7 @@
 using Core.Entities;
 using Core.Interfaces;
 using Infrastructure.Data.Configurations;
+using Infrastructure.Data.SeedData;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -47,8 +48,10 @@ namespace Infrastructure.Data
         public DbSet<MaintenanceChecklistItemEntity> MaintenanceChecklistItems => Set<MaintenanceChecklistItemEntity>();
         public DbSet<MaintenanceChecklistResultEntity> MaintenanceChecklistResults => Set<MaintenanceChecklistResultEntity>();
         public DbSet<MaintenanceHSERequirementEntity> MaintenanceHSERequirements => Set<MaintenanceHSERequirementEntity>();
+        public DbSet<MaintenancePermitRequirementEntity> MaintenancePermitRequirements => Set<MaintenancePermitRequirementEntity>();
         public DbSet<MaintenanceScheduleAssetEntity> MaintenanceScheduleAssets => Set<MaintenanceScheduleAssetEntity>();
         public DbSet<MaintenanceScheduleEntity> MaintenanceSchedules => Set<MaintenanceScheduleEntity>();
+        public DbSet<IsolationCertificateEntity> IsolationCertificates => Set<IsolationCertificateEntity>();
         //OperationReport
         public DbSet<EquipmentStatusEntity> EquipmentStatus => Set<EquipmentStatusEntity>();
         public DbSet<OperationReportAttributeEntity> OperationReportAttributes => Set<OperationReportAttributeEntity>();
@@ -139,6 +142,8 @@ namespace Infrastructure.Data
             modelBuilder.ApplyConfiguration(new MaintenanceHSERequirementConfiguration());
             modelBuilder.ApplyConfiguration(new MaintenanceScheduleAssetConfiguration());
             modelBuilder.ApplyConfiguration(new MaintenanceScheduleConfiguration());
+            modelBuilder.ApplyConfiguration(new MaintenancePermitRequirementConfiguration());
+            modelBuilder.ApplyConfiguration(new IsolationCertificateConfiguration());
             //OperationReport
             modelBuilder.ApplyConfiguration(new EquipmentStatusConfiguration());
             modelBuilder.ApplyConfiguration(new OperationReportConfiguration());
@@ -189,6 +194,9 @@ namespace Infrastructure.Data
             modelBuilder.ApplyConfiguration(new ReservationConfiguration());
             modelBuilder.ApplyConfiguration(new RenewalConfiguration());
             modelBuilder.ApplyConfiguration(new BorrowingPolicyConfiguration());
+
+            // ===== Seed Data for Maintenance and HSE =====
+            modelBuilder.SeedMaintenanceAndHseData();
 
 
             // ===== فیلتر نرم‌حذف برای همه موجودیت‌ها =====

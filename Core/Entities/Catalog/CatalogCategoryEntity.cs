@@ -37,5 +37,6 @@ namespace Core.Entities
         public virtual CatalogCategoryEntity? Parent { get; set; }
         public virtual ICollection<CatalogCategoryEntity> Children { get; set; } = new List<CatalogCategoryEntity>();
         public virtual ICollection<CatalogEntity> CatalogItems { get; set; } = new List<CatalogEntity>();
+        public virtual ICollection<MaintenanceActivityEntity> MaintenanceActivities { get; set; } = new List<MaintenanceActivityEntity>();
     }
 }

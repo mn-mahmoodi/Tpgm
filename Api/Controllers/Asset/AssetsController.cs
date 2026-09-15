@@ -1,6 +1,7 @@
 using Api.Controllers;
 using Application.DTOs.Asset;
 using Application.Interfaces.Warehouse;
+using Application.Services.Maintenance;
 using Core.Entities;
 using Core.Enums;
 using Core.Specifications;
@@ -12,13 +13,16 @@ namespace Api.Controllers.Asset
     public class AssetsController : BaseController<AssetEntity, AssetDto, AssetListDto, int>
     {
         private readonly IAssetService _assetService;
+        private readonly IMaintenanceActivitySyncService _syncService;
 
         public AssetsController(
             IAssetService service,
+            IMaintenanceActivitySyncService syncService,
             ILogger<AssetsController> logger)
             : base(service, logger)
         {
             _assetService = service;
+            _syncService = syncService;
         }
 
         [HttpGet("by-asset-number/{assetNumber}")]
@@ -72,6 +76,27 @@ namespace Api.Controllers.Asset
         {
             var result = await _assetService.SearchAsync(term, page, pageSize);
             return Ok(result);
+        }
+
+        [HttpPost]
+        public override async Task<ActionResult<AssetDto>> Create([FromBody] AssetDto dto)
+        {
+            var result = await base.Create(dto);
+
+            if (result.Value != null)
+            {
+                try
+                {
+                    await _syncService.SyncCatalogToAssetAsync(result.Value.Id);
+                    _logger.LogInformation($"Synced catalog activities to asset {result.Value.Id}");
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, $"Error syncing catalog activities to asset {result.Value.Id}");
+                }
+            }
+
+            return result;
         }
     }
 }

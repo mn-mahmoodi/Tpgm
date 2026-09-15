@@ -5,31 +5,37 @@ namespace Application.DTOs
     // ===== Output DTOs (inherit BaseDto for response) =====
     public class OperationReportDto : BaseDto<int>
     {
-        public int ShiftTypeId { get; set; }
+        public int ShiftId { get; set; }
+        public int? ShiftTypeId { get; set; }
         public int ShiftEngineerId { get; set; }
         public DateTime ReportDate { get; set; }
         public string WorkReport { get; set; } = string.Empty;
         public string NextShiftRemarks { get; set; } = string.Empty;
         public string? Summary { get; set; }
+        public string? ShiftName { get; set; }
         public string? ShiftTypeName { get; set; }
         public string? ShiftEngineerName { get; set; }
         public bool IsApproved { get; set; }
         public DateTime? ApprovedDate { get; set; }
         public int? ApprovedById { get; set; }
         public string? ApprovedByName { get; set; }
+        public int? MealCount { get; set; }
+        public string? OutsideCalls { get; set; }
         public List<OperationReportItemDto> ReportItems { get; set; } = new();
         public List<EquipmentStatusDto> GlobalEquipmentStatuses { get; set; } = new();
     }
 
     public class OperationReportListDto : BaseDto<int>
     {
-        public int ShiftTypeId { get; set; }
+        public int ShiftId { get; set; }
+        public int? ShiftTypeId { get; set; }
         public int ShiftEngineerId { get; set; }
         public DateTime ReportDate { get; set; }
         public string WorkReport { get; set; } = string.Empty;
         public string NextShiftRemarks { get; set; } = string.Empty;
         public string? Summary { get; set; }
         public string? ShiftTypeName { get; set; }
+        public string? ShiftName { get; set; }
         public string? ShiftEngineerName { get; set; }
         public bool IsApproved { get; set; }
         public DateTime? ApprovedDate { get; set; }
@@ -81,12 +87,15 @@ namespace Application.DTOs
 
     public abstract class OperationReportBaseDto
     {
-        public int ShiftTypeId { get; set; }
+        public int ShiftId { get; set; }
+        public int? ShiftTypeId { get; set; }
         public int ShiftEngineerId { get; set; }
         public DateTime ReportDate { get; set; }
         public string WorkReport { get; set; } = string.Empty;
         public string NextShiftRemarks { get; set; } = string.Empty;
         public string? Summary { get; set; }
+        public int? MealCount { get; set; }
+        public string? OutsideCalls { get; set; }
     }
 
     public abstract class OperationReportItemBaseDto

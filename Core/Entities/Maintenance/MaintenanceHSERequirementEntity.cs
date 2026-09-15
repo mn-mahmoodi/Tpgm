@@ -13,6 +13,9 @@ namespace Core.Entities
         // اگر برای یک دسته تعریف شده باشد
         public int? CategoryId { get; set; }
 
+        // اگر برای یک فعالیت خاص تعریف شده باشد
+        public int? MaintenanceActivityId { get; set; }
+
         // نوع فعالیت نگهداری (از SystemEnumTypes.MaintenanceType)
         public int MaintenanceTypeId { get; set; }
 
@@ -34,9 +37,12 @@ namespace Core.Entities
         // اولویت قاعده (در صورت تطابق چند قاعده، اولویت بالاتر انتخاب می‌شود)
         public int Priority { get; set; }
 
+        public bool IsActive { get; set; } = true;
+
         // روابط
         public virtual CatalogEntity? Catalog { get; set; }
         public virtual CatalogCategoryEntity? Category { get; set; }
+        public virtual MaintenanceActivityEntity? MaintenanceActivity { get; set; }
         public virtual SystemEnumEntity MaintenanceType { get; set; } = null!;
         public virtual SystemEnumEntity? HSEClearanceType { get; set; }
     }

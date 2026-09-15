@@ -5,6 +5,7 @@ using Application.DTOs.Catalog;
 using Application.DTOs.Common;
 using Application.DTOs.HSE;
 using Application.DTOs.Library;
+using Application.DTOs.Maintenance;
 using Application.DTOs.OperationReport;
 using Application.DTOs.Warehouse;
 using AutoMapper;
@@ -28,20 +29,24 @@ namespace Application.Mappings
                 .ForMember(dest => dest.FirstName, opt => opt.MapFrom(src => src.People != null ? src.People.Name : string.Empty))
                 .ForMember(dest => dest.LastName, opt => opt.MapFrom(src => src.People != null ? src.People.LastName : string.Empty))
                 .ForMember(dest => dest.Roles, opt => opt.Ignore()); // Roles are handled separately via UserManager
-            
+
             // UserRegisterDto is handled directly in AuthService using UserManager, no mapping needed
 
-            // Attachment mappings - FIXED
-            CreateMap<AttachmentEntity, AttachmentDto>()
-                .ForMember(dest => dest.FileUrl, opt => opt.MapFrom(src => $"/api/attachments/{src.Id}/download"));
+            // Attachment mappings
+            CreateMap<AttachmentEntity, AttachmentDto>();
+                //.ForMember(dest => dest.FileUrl, opt => opt.MapFrom(src => $"/api/attachments/{src.Id}/download"));
+
+            CreateMap<AttachmentDto, AttachmentEntity>()
+                .ForMember(dest => dest.ReferenceTypeId, opt => opt.MapFrom(src => src.ReferenceTypeId))
+                .ForMember(dest => dest.AttachmentTypeId, opt => opt.MapFrom(src => src.AttachmentTypeId))
+                .ForMember(dest => dest.ReferenceType, opt => opt.Ignore())
+                .ForMember(dest => dest.AttachmentType, opt => opt.Ignore());
 
             CreateMap<HSERecordEntity, HSERecordDto>();
             CreateMap<HSERecordDto, HSERecordEntity>();
 
             CreateMap<LocationEntity, LocationDto>();
             CreateMap<LocationDto, LocationEntity>();
-
-            CreateMap<AttachmentDto, AttachmentEntity>();
 
             // ========== OPERATION REPORT MAPPINGS ==========
             ConfigureOperationReportMappings();
@@ -57,10 +62,12 @@ namespace Application.Mappings
         {
             CreateMap<OperationReportEntity, OperationReportDto>()
                 .ForMember(dest => dest.ShiftTypeName, opt => opt.MapFrom(src => src.ShiftType != null ? src.ShiftType.Name : null))
+                .ForMember(dest => dest.ShiftName, opt => opt.MapFrom(src => src.Shift != null ? src.Shift.Name : null))
                 .ForMember(dest => dest.ShiftEngineerName, opt => opt.MapFrom(src => src.ShiftEngineer != null ? src.ShiftEngineer.UserName : null));
 
             CreateMap<OperationReportEntity, OperationReportListDto>()
                 .ForMember(dest => dest.ShiftTypeName, opt => opt.MapFrom(src => src.ShiftType != null ? src.ShiftType.Name : null))
+                .ForMember(dest => dest.ShiftName, opt => opt.MapFrom(src => src.Shift != null ? src.Shift.Name : null))
                 .ForMember(dest => dest.ShiftEngineerName, opt => opt.MapFrom(src => src.ShiftEngineer != null ? src.ShiftEngineer.UserName : null));
 
             CreateMap<OperationReportDto, OperationReportEntity>()
@@ -242,6 +249,36 @@ namespace Application.Mappings
             CreateMap<CatalogAttributeValueDto, CatalogAttributeValueEntity>()
                 .ForMember(dest => dest.CatalogItem, opt => opt.Ignore())
                 .ForMember(dest => dest.Attribute, opt => opt.Ignore());
+
+            // MaintenanceActivity mappings
+            CreateMap<MaintenanceActivityEntity, MaintenanceActivityDto>()
+                .ForMember(dest => dest.ActivityTypeName, opt => opt.MapFrom(src => src.ActivityType != null ? src.ActivityType.Title : null))
+                .ForMember(dest => dest.TaskTypeName, opt => opt.MapFrom(src => src.TaskType != null ? src.TaskType.Title : null))
+                .ForMember(dest => dest.CriticalityName, opt => opt.MapFrom(src => src.Criticality != null ? src.Criticality.Title : null))
+                .ForMember(dest => dest.TriggerTypeName, opt => opt.MapFrom(src => src.TriggerType != null ? src.TriggerType.Title : null))
+                .ForMember(dest => dest.RiskLevelName, opt => opt.MapFrom(src => src.RiskLevel != null ? src.RiskLevel.Title : null))
+                .ForMember(dest => dest.SourceActivityName, opt => opt.MapFrom(src => src.SourceActivity != null ? src.SourceActivity.Name : null))
+                .ForMember(dest => dest.SourceLevel, opt => opt.MapFrom(src =>
+                    src.CatalogCategoryId.HasValue ? "Category" :
+                    src.CatalogId.HasValue ? "Catalog" :
+                    src.AssetId.HasValue ? "Asset" : null));
+            CreateMap<MaintenanceActivityDto, MaintenanceActivityEntity>()
+                .ForMember(dest => dest.Schedule, opt => opt.Ignore())
+                .ForMember(dest => dest.CatalogCategory, opt => opt.Ignore())
+                .ForMember(dest => dest.Catalog, opt => opt.Ignore())
+                .ForMember(dest => dest.Asset, opt => opt.Ignore())
+                .ForMember(dest => dest.SourceActivity, opt => opt.Ignore())
+                .ForMember(dest => dest.ActivityType, opt => opt.Ignore())
+                .ForMember(dest => dest.TaskType, opt => opt.Ignore())
+                .ForMember(dest => dest.TriggerType, opt => opt.Ignore())
+                .ForMember(dest => dest.Criticality, opt => opt.Ignore())
+                .ForMember(dest => dest.RequiredSkillLevel, opt => opt.Ignore())
+                .ForMember(dest => dest.ExecutionLevel, opt => opt.Ignore())
+                .ForMember(dest => dest.RiskLevel, opt => opt.Ignore())
+                .ForMember(dest => dest.InheritedActivities, opt => opt.Ignore())
+                .ForMember(dest => dest.ChecklistItems, opt => opt.Ignore())
+                .ForMember(dest => dest.PermitRequirements, opt => opt.Ignore())
+                .ForMember(dest => dest.HSERequirements, opt => opt.Ignore());
 
             // Asset mappings
             CreateMap<AssetEntity, AssetDto>()

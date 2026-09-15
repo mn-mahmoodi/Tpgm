@@ -4,9 +4,11 @@ using System.Security.Claims;
 using System.Text;
 using Application.Interfaces.Auth;
 using Application.Interfaces.Common;
+using Application.Interfaces.Maintenance;
 using Application.Interfaces.OperationReport;
 using Application.Services;
 using Application.Services.Common;
+using Application.Services.Maintenance;
 using Application.Services.OperationReport;
 using Core.Entities;
 using Core.Interfaces;
@@ -90,6 +92,10 @@ public static class ServiceCollectionExtensions
 
         // IPermissionService is implemented in Application, but uses repositories
         services.AddScoped<IPermissionService, PermissionService>();
+
+        // Maintenance services
+        services.AddScoped<IMaintenanceActivityService, MaintenanceActivityService>();
+        services.AddScoped<IMaintenanceActivitySyncService, MaintenanceActivitySyncService>();
 
         // Warehouse services (auto-register using reflection)
         RegisterWarehouseServices(services);

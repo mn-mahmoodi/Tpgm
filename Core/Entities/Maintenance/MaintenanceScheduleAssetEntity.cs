@@ -14,6 +14,7 @@ namespace Core.Entities
         public DateTime? LastServiceDate { get; set; }
         public decimal? LastOperatingHours { get; set; }
         public DateTime? NextServiceDate { get; set; }
+        public bool IsCustomized { get; set; }
 
         public virtual MaintenanceScheduleEntity Schedule { get; set; } = null!;
         public virtual AssetEntity Asset { get; set; } = null!;

@@ -87,6 +87,7 @@ namespace Core.Entities
         public const string SkillLevel = "SkillLevel";
         public const string WorkOrderReason = "WorkOrderReason";
         public const string FuelType = "FuelType";
+        public const string OperationShift = "OperationShift";
         public const string ShiftType = "ShiftType";
         public const string EquipmentStatus = "EquipmentStatus";
         public const string VisitType = "VisitType";
@@ -102,5 +103,16 @@ namespace Core.Entities
         public const string AuthenticationType = "AuthenticationType";
         public const string AssetAttributeType = "AssetAttributeType";
         public const string ReportRequirementType = "ReportRequirementType";
+        // ==== انواع جدید برای نگهداری و HSE ====
+        public const string MaintenanceActivityType = "MaintenanceActivityType";
+        public const string MaintenanceTriggerType = "MaintenanceTriggerType";
+        public const string MaintenanceCriticality = "MaintenanceCriticality";
+        public const string MaintenanceExecutionLevel = "MaintenanceExecutionLevel";
+        public const string PermitType = "PermitType";
+        public const string RiskLevel = "RiskLevel";
+        public const string IsolationType = "IsolationType";
+        public const string IsolationStatus = "IsolationStatus";
+        public const string GasTestType = "GasTestType";
+        public const string MaintenanceTaskType = "MaintenanceTaskType";
     }
 }

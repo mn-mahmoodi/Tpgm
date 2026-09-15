@@ -4,6 +4,7 @@ using Application.Interfaces.Common;
 using Core.Entities;
 using Core.Enums;
 using Infrastructure.Configurations;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -35,10 +36,10 @@ namespace Api.Controllers.Common
         [HttpPost("Upload")]
         [Consumes("multipart/form-data")]
         public async Task<ActionResult<AttachmentDto>> UploadAttachment(
-            ReferenceType referenceType,
-            int referenceId,
+            [FromForm] int referenceTypeId,
+            [FromForm] int referenceId,
             IFormFile file,
-            [FromForm] AttachmentType attachmentType,
+            [FromForm] int attachmentTypeId,
             [FromForm] string? title,
             [FromForm] string? description,
             [FromForm] string? altText,
@@ -48,24 +49,14 @@ namespace Api.Controllers.Common
             {
                 return BadRequest("No file provided");
             }
-            /*
-            if (string.IsNullOrEmpty(attachmentType))
-            {
-                return BadRequest("Attachment type is required");
-            }
-            
-            if (!Enum.TryParse<AttachmentType>(attachmentType, true, out var attachmentTypeEnum))
-            {
-                return BadRequest($"Invalid attachment type: {attachmentType}");
-            }
-            */
-            var fileUrl = await SaveFileAsync(file,referenceType, attachmentType);
+
+            var fileUrl = await SaveFileAsync(file, referenceTypeId, attachmentTypeId, referenceId);
 
             var attachment = new AttachmentDto
             {
-                ReferenceType = referenceType,
+                ReferenceTypeId = referenceTypeId,
                 ReferenceId = referenceId,
-                AttachmentType = attachmentType,
+                AttachmentTypeId = attachmentTypeId,
                 FileUrl = fileUrl,
                 FileName = file.FileName,
                 MimeType = file.ContentType,
@@ -77,8 +68,7 @@ namespace Api.Controllers.Common
                 SortOrder = 0
             };
 
-            // Save attachment to database via service
-            var savedAttachments = await _attachmentService.AddAttachmentsAsync( referenceType, referenceId , new List<AttachmentDto> { attachment });
+            var savedAttachments = await _attachmentService.AddAttachmentsAsync(referenceTypeId, referenceId, new List<AttachmentDto> { attachment });
 
             return Ok(savedAttachments.FirstOrDefault());
         }
@@ -88,7 +78,7 @@ namespace Api.Controllers.Common
         /// Get all attachments for a referenceId
         /// </summary>
         [HttpGet("GetAttachments")]
-        public async Task<ActionResult<IEnumerable<AttachmentDto>>> GetAttachments(ReferenceType referenceType, int referenceId)
+        public async Task<ActionResult<IEnumerable<AttachmentDto>>> GetAttachments(int referenceType, int referenceId)
         {
             var attachments = await _attachmentService.GetAttachmentsAsync(referenceType, referenceId);
             return Ok(attachments);
@@ -104,38 +94,100 @@ namespace Api.Controllers.Common
             return NoContent();
         }
 
-        private async Task<string> SaveFileAsync(IFormFile file, ReferenceType referenceType, AttachmentType fileType)
+        /// <summary>
+        /// دریافت محتوای فایل پیوست (برای نمایش تصویر در Frontend)
+        /// </summary>
+        [HttpGet("{id}/content")]
+        [AllowAnonymous]
+        [ResponseCache(Duration = 3600, Location = ResponseCacheLocation.Any)]
+        public async Task<IActionResult> GetContent(int id)
+        {
+            var dto = await _service.GetByIdAsync(id);
+            if (dto == null) return NotFound();
+
+            var uploadPath = _fileStorageSettings.GetAttachmentsFullPath(_environment.ContentRootPath);
+            var fileName = Path.GetFileName(dto.FileUrl);
+            var filePath = Path.Combine(uploadPath, fileName);
+
+            if (!System.IO.File.Exists(filePath))
+                return NotFound(new { message = "File not found on disk" });
+
+            var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read);
+            return File(stream, dto.MimeType ?? "application/octet-stream", enableRangeProcessing: true);
+        }
+
+        /// <summary>
+        /// دریافت تصویر بندانگشتی (یا فایل اصلی اگر بندانگشتی نباشد)
+        /// </summary>
+        [HttpGet("{id}/thumbnail")]
+        [AllowAnonymous]
+        [ResponseCache(Duration = 3600, Location = ResponseCacheLocation.Any)]
+        public async Task<IActionResult> GetThumbnail(int id)
+        {
+            var dto = await _service.GetByIdAsync(id);
+            if (dto == null) return NotFound();
+
+            var uploadPath = _fileStorageSettings.GetAttachmentsFullPath(_environment.ContentRootPath);
+            var serveFile = !string.IsNullOrEmpty(dto.ThumbnailUrl) ? dto.ThumbnailUrl : dto.FileUrl;
+            var fileName = Path.GetFileName(serveFile);
+            var filePath = Path.Combine(uploadPath, fileName);
+
+            if (!System.IO.File.Exists(filePath))
+                return NotFound();
+
+            var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read);
+            return File(stream, dto.MimeType ?? "application/octet-stream");
+        }
+
+        /// <summary>
+        /// تنظیم یک پیوست به عنوان تصویر اصلی
+        /// </summary>
+        [HttpPatch("{id}/set-primary")]
+        public async Task<IActionResult> SetPrimary(int id)
+        {
+            var dto = await _service.GetByIdAsync(id);
+            if (dto == null) return NotFound();
+
+            await _attachmentService.SetPrimaryAttachmentAsync(dto.ReferenceTypeId, dto.ReferenceId, id);
+            return Ok(new { success = true });
+        }
+
+        /// <summary>
+        /// دریافت لیست پیوست‌های یک موجودیت
+        /// </summary>
+        [HttpGet("by-reference")]
+        public async Task<IActionResult> GetByReference([FromQuery] int referenceType, [FromQuery] int referenceId)
+        {
+            var attachments = await _attachmentService.GetAttachmentsAsync(referenceType, referenceId);
+            return Ok(attachments);
+        }
+
+        private async Task<string> SaveFileAsync(IFormFile file, int referenceType, int attachmentType, int referenceId)
         {
             try
             {
                 var uploadPath = _fileStorageSettings.GetAttachmentsFullPath(_environment.ContentRootPath);
 
-                // Create directory if it doesn't exist
                 if (!Directory.Exists(uploadPath))
                 {
                     Directory.CreateDirectory(uploadPath);
                 }
 
-                // Generate unique filename
                 var extension = Path.GetExtension(file.FileName);
-                //var uniqueFileName = $"{fileType}_{Guid.NewGuid()}{extension}";
-                string fileTypeName = Enum.GetName(typeof(ReferenceType), referenceType) + "_"+ Enum.GetName(typeof(AttachmentType), fileType);
-                var uniqueFileName = $"{fileTypeName}_{Guid.NewGuid()}{extension}";
+                var uniqueFileName = $"{referenceType}_{attachmentType}_{referenceId}_{Guid.NewGuid()}{extension}";
                 
                 var filePath = Path.Combine(uploadPath, uniqueFileName);
 
-                // Save file
                 using (var stream = new FileStream(filePath, FileMode.Create))
                 {
                     await file.CopyToAsync(stream);
                 }
 
-                // Return relative URL
                 return $"/{_fileStorageSettings.BaseUploadPath}/{_fileStorageSettings.AttachmentsPath}/{uniqueFileName}";
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, $"Error saving {fileType} file");
+                _logger.LogError(ex, $"Error saving file");
                 throw;
             }
         }

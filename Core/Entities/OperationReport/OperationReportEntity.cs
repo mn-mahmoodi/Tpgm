@@ -9,9 +9,14 @@ namespace Core.Entities
     public class OperationReportEntity : BaseEntity
     {
         /// <summary>
-        /// نوع شیفت (A, B, C, D, E)
+        /// شیفت عملیاتی (A, B, C, D, E)
         /// </summary>
-        public int ShiftTypeId { get; set; }   // SystemEnumTypes.ShiftType
+        public int ShiftId { get; set; }
+
+        /// <summary>
+        /// نوع شیفت (روزکار، عصرکار، شب کار)
+        /// </summary>
+        public int? ShiftTypeId { get; set; }
 
         /// <summary>
         /// مهندس شیفت (کاربر مسئول)
@@ -40,6 +45,16 @@ namespace Core.Entities
         public string? Summary { get; set; }
 
         /// <summary>
+        /// تعداد غذای مصرفی شیفت
+        /// </summary>
+        public int? MealCount { get; set; }
+
+        /// <summary>
+        /// تماس‌های تلفنی خارج از ساعت اداری
+        /// </summary>
+        public string? OutsideCalls { get; set; }
+
+        /// <summary>
         /// وضعیت تأیید (برای مدیر بهره‌برداری)
         /// </summary>
         public bool IsApproved { get; set; } = false;
@@ -56,6 +71,8 @@ namespace Core.Entities
 
         // ===== روابط =====
         public virtual SystemEnumEntity ShiftType { get; set; } = null!;
+        [ForeignKey("ShiftId")]
+        public virtual SystemEnumEntity Shift { get; set; } = null!;
         [ForeignKey("ShiftEngineerId")]
         public virtual UserEntity ShiftEngineer { get; set; } = null!;
         public virtual UserEntity? ApprovedBy { get; set; }

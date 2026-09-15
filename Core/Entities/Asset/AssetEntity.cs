@@ -72,6 +72,7 @@ namespace Core.Entities
 
         // ویژگی‌های پویا (AssetAttribute)
         public virtual ICollection<AssetAttributeEntity> Attributes { get; set; } = new List<AssetAttributeEntity>();
+        public virtual ICollection<MaintenanceActivityEntity> MaintenanceActivities { get; set; } = new List<MaintenanceActivityEntity>();
     }
 
 

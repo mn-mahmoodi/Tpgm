@@ -29,6 +29,11 @@ namespace Core.Entities
         public bool IsActive { get; set; } = true;
         public int? LeadTimeDays { get; set; }
 
+        // ===== وراثت =====
+        public int? SourceScheduleId { get; set; }
+        public bool IsInherited { get; set; }
+        public bool IsOverridden { get; set; }
+
         public virtual SystemEnumEntity MaintenanceType { get; set; } = null!;
         public virtual SystemEnumEntity ScheduleType { get; set; } = null!;
         public virtual CatalogEntity? Catalog { get; set; }
@@ -39,5 +44,6 @@ namespace Core.Entities
 
         // ← اضافه: لیست WorkOrderهای ایجاد شده از این برنامه
         public virtual ICollection<WorkOrderEntity> WorkOrders { get; set; } = new List<WorkOrderEntity>();
+        public virtual MaintenanceScheduleEntity? SourceSchedule { get; set; }
     }
 }

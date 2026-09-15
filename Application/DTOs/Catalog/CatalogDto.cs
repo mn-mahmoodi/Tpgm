@@ -66,6 +66,9 @@ namespace Application.DTOs.Catalog
         public DateTime? ObsoleteDate { get; set; }
         public string? ReplacementCode { get; set; }
 
+        // Extended Metadata (maintenance activities, etc.)
+        public string? ExtendedMetadataJson { get; set; }
+
         // Navigation (for response)
         public string? CategoryName { get; set; }
         public string? SubCategoryName { get; set; }

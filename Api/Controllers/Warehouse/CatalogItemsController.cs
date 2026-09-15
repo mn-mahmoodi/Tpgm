@@ -2,6 +2,7 @@ using Api.Controllers;
 using Application.DTOs.Catalog;
 using Application.DTOs.Warehouse;
 using Application.Interfaces.Warehouse;
+using Application.Services.Maintenance;
 using Core.Entities;
 using Core.Enums;
 using Core.Interfaces;
@@ -15,12 +16,14 @@ namespace Api.Controllers.Warehouse
     public class CatalogItemsController : BaseController<CatalogEntity, CatalogDto, CatalogDto, int>
     {
         private readonly ICatalogItemService _catalogItemService;
+        private readonly IMaintenanceActivitySyncService _syncService;
         private readonly IRepository<StockDocumentEntity, int> _stockDocumentRepository;
         private readonly IRepository<StockDocumentItemEntity, int> _stockDocumentItemRepository;
         private readonly IRepository<FiscalYearEntity, int> _fiscalYearRepository;
 
         public CatalogItemsController(
             ICatalogItemService service,
+            IMaintenanceActivitySyncService syncService,
             ILogger<CatalogItemsController> logger,
             IRepository<StockDocumentEntity, int> stockDocumentRepository,
             IRepository<StockDocumentItemEntity, int> stockDocumentItemRepository,
@@ -28,6 +31,7 @@ namespace Api.Controllers.Warehouse
             : base(service, logger)
         {
             _catalogItemService = service;
+            _syncService = syncService;
             _stockDocumentRepository = stockDocumentRepository;
             _stockDocumentItemRepository = stockDocumentItemRepository;
             _fiscalYearRepository = fiscalYearRepository;
@@ -90,6 +94,17 @@ namespace Api.Controllers.Warehouse
             
             // Create the catalog item
             var result = await _service.CreateAsync(dto);
+
+            // Sync maintenance activities from parent category
+            try
+            {
+                await _syncService.SyncCategoryToCatalogAsync(result.Id);
+                _logger.LogInformation($"Synced category activities to catalog {result.Id}");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, $"Error syncing category activities to catalog {result.Id}");
+            }
             
             // Create initial inventory if primary warehouse and initial quantity are specified
             if (dto.PrimaryWarehouseId.HasValue && dto.InitialQuantity.HasValue && dto.InitialQuantity.Value > 0)

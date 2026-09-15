@@ -1512,8 +1512,27 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime?>("ExpiryDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("FireWatchPersonId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("GasTestCompleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("GasTestDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("GasTestResults")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
+
+                    b.Property<bool>("IsSIMOPSConflict")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("IsolationCertificateId")
+                        .HasColumnType("int");
 
                     b.Property<int?>("ModifiedBy")
                         .HasColumnType("int");
@@ -1521,11 +1540,24 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime?>("ModifyDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("PermitRequirementId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Remarks")
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
                     b.Property<int?>("RequestedById")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("RescuePlanApproved")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("SIMOPSResolution")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int?>("StandbyPersonId")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("StartDate")
@@ -1545,11 +1577,21 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("ExpiryDate");
 
+                    b.HasIndex("FireWatchPersonId");
+
+                    b.HasIndex("IsolationCertificateId");
+
+                    b.HasIndex("PermitRequirementId");
+
                     b.HasIndex("RequestedById");
+
+                    b.HasIndex("StandbyPersonId");
 
                     b.HasIndex("StatusId");
 
                     b.HasIndex("WorkOrderId");
+
+                    b.HasIndex("WorkOrderId", "StatusId");
 
                     b.ToTable("HSEClearances");
                 });
@@ -1731,6 +1773,91 @@ namespace Infrastructure.Migrations
                     b.ToTable("InventoryBalances");
                 });
 
+            modelBuilder.Entity("Core.Entities.IsolationCertificateEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CertificateNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("DeIsolatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("IsolatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("IsolationMethod")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("IsolationPoint")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("IsolationTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifyDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int?>("RequestedById")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StatusId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("VerifiedById")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("VerifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("WorkOrderId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CertificateNumber")
+                        .IsUnique();
+
+                    b.HasIndex("IsolationTypeId");
+
+                    b.HasIndex("RequestedById");
+
+                    b.HasIndex("StatusId");
+
+                    b.HasIndex("VerifiedById");
+
+                    b.HasIndex("WorkOrderId");
+
+                    b.HasIndex("WorkOrderId", "StatusId");
+
+                    b.ToTable("IsolationCertificates");
+                });
+
             modelBuilder.Entity("Core.Entities.LocationEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -1815,24 +1942,89 @@ namespace Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AcceptanceCriteria")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ActivityCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int?>("ActivityTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("AssetId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CatalogCategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CatalogId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ConditionCriteria")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Consumables")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
                     b.Property<int>("CreatedBy")
                         .HasColumnType("int");
 
+                    b.Property<int?>("CrewSize")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CriticalityId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Description")
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("EstimatedDurationMinutes")
                         .HasColumnType("int");
 
+                    b.Property<int?>("ExecutionLevelId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("HSENotes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int?>("IntervalCycles")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("IntervalDays")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("IntervalHours")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("IntervalMonths")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<int>("MaintenanceScheduleId")
+                    b.Property<bool>("IsInherited")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsOverridden")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("IsolationNotes")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int?>("MaintenanceScheduleId")
                         .HasColumnType("int");
+
+                    b.Property<string>("MeasuringInstruments")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("ModifiedBy")
                         .HasColumnType("int");
@@ -1845,21 +2037,123 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<string>("ProcedureSteps")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ReferenceDocument")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("RequiredPPE")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("RequiredSkillLevelId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RequiredTools")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("RequiresConfinedSpacePermit")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("RequiresElectricalIsolation")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("RequiresElectricalIsolationPermit")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("RequiresExcavationPermit")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("RequiresFireWatch")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("RequiresGasTesting")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("RequiresHeightPermit")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("RequiresHotWorkPermit")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("RequiresJSA")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("RequiresLiftingPermit")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("RequiresMechanicalIsolation")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("RequiresProcessIsolation")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("RequiresRadiographyPermit")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("RequiresRescuePlan")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("RequiresSimulation")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("RequiresStandbyPerson")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("RiskLevelId")
                         .HasColumnType("int");
 
                     b.Property<int>("SortOrder")
                         .HasColumnType("int");
 
+                    b.Property<int?>("SourceActivityId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SpareParts")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SpecialTools")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TaskTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TriggerTypeId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("MaintenanceScheduleId");
+                    b.HasIndex("ActivityTypeId");
+
+                    b.HasIndex("CatalogCategoryId");
+
+                    b.HasIndex("CatalogId");
+
+                    b.HasIndex("CriticalityId");
+
+                    b.HasIndex("ExecutionLevelId");
+
+                    b.HasIndex("IsActive");
 
                     b.HasIndex("RequiredSkillLevelId");
 
-                    b.HasIndex("SortOrder");
+                    b.HasIndex("RiskLevelId");
 
-                    b.ToTable("MaintenanceActivities");
+                    b.HasIndex("SourceActivityId");
+
+                    b.HasIndex("TaskTypeId");
+
+                    b.HasIndex("TriggerTypeId");
+
+                    b.HasIndex("AssetId", "IsActive");
+
+                    b.HasIndex("MaintenanceScheduleId", "IsActive");
+
+                    b.ToTable("MaintenanceActivities", t =>
+                        {
+                            t.HasCheckConstraint("CK_MaintenanceActivity_OneOwner", "(CASE WHEN MaintenanceScheduleId IS NULL THEN 0 ELSE 1 END +  CASE WHEN CatalogCategoryId IS NULL THEN 0 ELSE 1 END +  CASE WHEN CatalogId IS NULL THEN 0 ELSE 1 END +  CASE WHEN AssetId IS NULL THEN 0 ELSE 1 END) <= 1");
+                        });
                 });
 
             modelBuilder.Entity("Core.Entities.MaintenanceChecklistItemEntity", b =>
@@ -2013,8 +2307,14 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("HSEInformationRequired")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
+
+                    b.Property<int?>("MaintenanceActivityId")
+                        .HasColumnType("int");
 
                     b.Property<int>("MaintenanceTypeId")
                         .HasColumnType("int");
@@ -2039,11 +2339,73 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("HSEClearanceTypeId");
 
+                    b.HasIndex("MaintenanceActivityId");
+
                     b.HasIndex("MaintenanceTypeId");
 
                     b.HasIndex("Priority");
 
                     b.ToTable("MaintenanceHSERequirements");
+                });
+
+            modelBuilder.Entity("Core.Entities.MaintenancePermitRequirementEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Condition")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsMandatory")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("MaintenanceActivityId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifyDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PermitTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("RequiresFireWatch")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("RequiresGasTest")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("RequiresStandbyPerson")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("ValidityHours")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MaintenanceActivityId");
+
+                    b.HasIndex("PermitTypeId");
+
+                    b.ToTable("MaintenancePermitRequirements");
                 });
 
             modelBuilder.Entity("Core.Entities.MaintenanceScheduleAssetEntity", b =>
@@ -2062,6 +2424,9 @@ namespace Infrastructure.Migrations
 
                     b.Property<int>("CreatedBy")
                         .HasColumnType("int");
+
+                    b.Property<bool>("IsCustomized")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -2141,6 +2506,12 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsInherited")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsOverridden")
+                        .HasColumnType("bit");
+
                     b.Property<int?>("LeadTimeDays")
                         .HasColumnType("int");
 
@@ -2164,6 +2535,9 @@ namespace Infrastructure.Migrations
                     b.Property<int>("ScheduleTypeId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("SourceScheduleId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CatalogId");
@@ -2177,6 +2551,8 @@ namespace Infrastructure.Migrations
                     b.HasIndex("Name");
 
                     b.HasIndex("ScheduleTypeId");
+
+                    b.HasIndex("SourceScheduleId");
 
                     b.ToTable("MaintenanceSchedules");
                 });
@@ -2761,6 +3137,9 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<int?>("MealCount")
+                        .HasColumnType("int");
+
                     b.Property<int?>("ModifiedBy")
                         .HasColumnType("int");
 
@@ -2772,13 +3151,19 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(4000)
                         .HasColumnType("nvarchar(4000)");
 
+                    b.Property<string>("OutsideCalls")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("ReportDate")
                         .HasColumnType("datetime2");
 
                     b.Property<int>("ShiftEngineerId")
                         .HasColumnType("int");
 
-                    b.Property<int>("ShiftTypeId")
+                    b.Property<int>("ShiftId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ShiftTypeId")
                         .HasColumnType("int");
 
                     b.Property<string>("Summary")
@@ -2799,6 +3184,8 @@ namespace Infrastructure.Migrations
                     b.HasIndex("ReportDate");
 
                     b.HasIndex("ShiftEngineerId");
+
+                    b.HasIndex("ShiftId");
 
                     b.HasIndex("ShiftTypeId");
 
@@ -4067,6 +4454,902 @@ namespace Infrastructure.Migrations
                     b.HasIndex("ParentId");
 
                     b.ToTable("SystemEnums");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 5001,
+                            Code = 1,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 500,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "PermitType",
+                            Title = "نوع پرمیت"
+                        },
+                        new
+                        {
+                            Id = 5101,
+                            Code = 1,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 1,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "HotWork",
+                            ParentId = 5001,
+                            Title = "پرمیت کار گرم"
+                        },
+                        new
+                        {
+                            Id = 5102,
+                            Code = 2,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 2,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "ColdWork",
+                            ParentId = 5001,
+                            Title = "پرمیت کار سرد"
+                        },
+                        new
+                        {
+                            Id = 5103,
+                            Code = 3,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 3,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "ConfinedSpace",
+                            ParentId = 5001,
+                            Title = "ورود به فضای بسته"
+                        },
+                        new
+                        {
+                            Id = 5104,
+                            Code = 4,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 4,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "WorkingAtHeight",
+                            ParentId = 5001,
+                            Title = "کار در ارتفاع"
+                        },
+                        new
+                        {
+                            Id = 5105,
+                            Code = 5,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 5,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "ElectricalIsolation",
+                            ParentId = 5001,
+                            Title = "ایزوله الکتریکی"
+                        },
+                        new
+                        {
+                            Id = 5106,
+                            Code = 6,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 6,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Radiography",
+                            ParentId = 5001,
+                            Title = "پرتونگاری صنعتی"
+                        },
+                        new
+                        {
+                            Id = 5107,
+                            Code = 7,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 7,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Excavation",
+                            ParentId = 5001,
+                            Title = "حفاری"
+                        },
+                        new
+                        {
+                            Id = 5108,
+                            Code = 8,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 8,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Lifting",
+                            ParentId = 5001,
+                            Title = "باربرداری"
+                        },
+                        new
+                        {
+                            Id = 5201,
+                            Code = 1,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 501,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "RiskLevel",
+                            Title = "سطح ریسک"
+                        },
+                        new
+                        {
+                            Id = 5211,
+                            Code = 1,
+                            Color = "#28a745",
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 1,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Low",
+                            ParentId = 5201,
+                            Title = "کم"
+                        },
+                        new
+                        {
+                            Id = 5212,
+                            Code = 2,
+                            Color = "#ffc107",
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 2,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Medium",
+                            ParentId = 5201,
+                            Title = "متوسط"
+                        },
+                        new
+                        {
+                            Id = 5213,
+                            Code = 3,
+                            Color = "#fd7e14",
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 3,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "High",
+                            ParentId = 5201,
+                            Title = "بالا"
+                        },
+                        new
+                        {
+                            Id = 5214,
+                            Code = 4,
+                            Color = "#dc3545",
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 4,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Critical",
+                            ParentId = 5201,
+                            Title = "بحرانی"
+                        },
+                        new
+                        {
+                            Id = 5301,
+                            Code = 1,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 502,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "IsolationType",
+                            Title = "نوع ایزولاسیون"
+                        },
+                        new
+                        {
+                            Id = 5311,
+                            Code = 1,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 1,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Electrical",
+                            ParentId = 5301,
+                            Title = "ایزوله الکتریکی"
+                        },
+                        new
+                        {
+                            Id = 5312,
+                            Code = 2,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 2,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Mechanical",
+                            ParentId = 5301,
+                            Title = "ایزوله مکانیکی"
+                        },
+                        new
+                        {
+                            Id = 5313,
+                            Code = 3,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 3,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Process",
+                            ParentId = 5301,
+                            Title = "ایزوله فرآیندی"
+                        },
+                        new
+                        {
+                            Id = 5401,
+                            Code = 1,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 503,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "IsolationStatus",
+                            Title = "وضعیت ایزولاسیون"
+                        },
+                        new
+                        {
+                            Id = 5411,
+                            Code = 1,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 1,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Requested",
+                            ParentId = 5401,
+                            Title = "درخواست‌شده"
+                        },
+                        new
+                        {
+                            Id = 5412,
+                            Code = 2,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 2,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Applied",
+                            ParentId = 5401,
+                            Title = "اعمال‌شده"
+                        },
+                        new
+                        {
+                            Id = 5413,
+                            Code = 3,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 3,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Verified",
+                            ParentId = 5401,
+                            Title = "تأییدشده"
+                        },
+                        new
+                        {
+                            Id = 5414,
+                            Code = 4,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 4,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Removed",
+                            ParentId = 5401,
+                            Title = "رفع‌شده"
+                        },
+                        new
+                        {
+                            Id = 5501,
+                            Code = 1,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 504,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "GasTestType",
+                            Title = "نوع تست گاز"
+                        },
+                        new
+                        {
+                            Id = 5511,
+                            Code = 1,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 1,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "O2",
+                            ParentId = 5501,
+                            Title = "اکسیژن"
+                        },
+                        new
+                        {
+                            Id = 5512,
+                            Code = 2,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 2,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "LEL",
+                            ParentId = 5501,
+                            Title = "حد پایین انفجار"
+                        },
+                        new
+                        {
+                            Id = 5513,
+                            Code = 3,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 3,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "H2S",
+                            ParentId = 5501,
+                            Title = "سولفید هیدروژن"
+                        },
+                        new
+                        {
+                            Id = 5514,
+                            Code = 4,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 4,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "CO",
+                            ParentId = 5501,
+                            Title = "مونوکسید کربن"
+                        },
+                        new
+                        {
+                            Id = 5601,
+                            Code = 1,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 505,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "MaintenanceActivityType",
+                            Title = "نوع فعالیت نگهداری"
+                        },
+                        new
+                        {
+                            Id = 5611,
+                            Code = 1,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 1,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "PM",
+                            ParentId = 5601,
+                            Title = "نگهداری پیشگیرانه"
+                        },
+                        new
+                        {
+                            Id = 5612,
+                            Code = 2,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 2,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "CBM",
+                            ParentId = 5601,
+                            Title = "نگهداری مبتنی بر وضعیت"
+                        },
+                        new
+                        {
+                            Id = 5613,
+                            Code = 3,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 3,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Inspection",
+                            ParentId = 5601,
+                            Title = "بازرسی"
+                        },
+                        new
+                        {
+                            Id = 5614,
+                            Code = 4,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 4,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Overhaul",
+                            ParentId = 5601,
+                            Title = "اورهال"
+                        },
+                        new
+                        {
+                            Id = 5615,
+                            Code = 5,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 5,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Calibration",
+                            ParentId = 5601,
+                            Title = "کالیبراسیون"
+                        },
+                        new
+                        {
+                            Id = 5616,
+                            Code = 6,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 6,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Predictive",
+                            ParentId = 5601,
+                            Title = "پیشگویانه"
+                        },
+                        new
+                        {
+                            Id = 5701,
+                            Code = 1,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 506,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "MaintenanceTriggerType",
+                            Title = "نوع محرک نگهداری"
+                        },
+                        new
+                        {
+                            Id = 5711,
+                            Code = 1,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 1,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Time",
+                            ParentId = 5701,
+                            Title = "زمانی"
+                        },
+                        new
+                        {
+                            Id = 5712,
+                            Code = 2,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 2,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "OperatingHours",
+                            ParentId = 5701,
+                            Title = "ساعت کارکرد"
+                        },
+                        new
+                        {
+                            Id = 5713,
+                            Code = 3,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 3,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Cycles",
+                            ParentId = 5701,
+                            Title = "تعداد سیکل"
+                        },
+                        new
+                        {
+                            Id = 5714,
+                            Code = 4,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 4,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Condition",
+                            ParentId = 5701,
+                            Title = "شرطی"
+                        },
+                        new
+                        {
+                            Id = 5715,
+                            Code = 5,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 5,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Event",
+                            ParentId = 5701,
+                            Title = "رویدادی"
+                        },
+                        new
+                        {
+                            Id = 5801,
+                            Code = 1,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 507,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "MaintenanceCriticality",
+                            Title = "اهمیت نگهداری"
+                        },
+                        new
+                        {
+                            Id = 5811,
+                            Code = 1,
+                            Color = "#dc3545",
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 1,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Critical",
+                            ParentId = 5801,
+                            Title = "بحرانی"
+                        },
+                        new
+                        {
+                            Id = 5812,
+                            Code = 2,
+                            Color = "#fd7e14",
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 2,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Important",
+                            ParentId = 5801,
+                            Title = "مهم"
+                        },
+                        new
+                        {
+                            Id = 5813,
+                            Code = 3,
+                            Color = "#28a745",
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 3,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Normal",
+                            ParentId = 5801,
+                            Title = "عادی"
+                        },
+                        new
+                        {
+                            Id = 5814,
+                            Code = 4,
+                            Color = "#6c757d",
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 4,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Low",
+                            ParentId = 5801,
+                            Title = "کم"
+                        },
+                        new
+                        {
+                            Id = 5901,
+                            Code = 1,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 508,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "MaintenanceExecutionLevel",
+                            Title = "سطح اجرای نگهداری"
+                        },
+                        new
+                        {
+                            Id = 5911,
+                            Code = 1,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 1,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Operator",
+                            ParentId = 5901,
+                            Title = "اپراتور"
+                        },
+                        new
+                        {
+                            Id = 5912,
+                            Code = 2,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 2,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Technician",
+                            ParentId = 5901,
+                            Title = "تکنسین"
+                        },
+                        new
+                        {
+                            Id = 5913,
+                            Code = 3,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 3,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Specialist",
+                            ParentId = 5901,
+                            Title = "متخصص"
+                        },
+                        new
+                        {
+                            Id = 5914,
+                            Code = 4,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 4,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "OEM",
+                            ParentId = 5901,
+                            Title = "سازنده"
+                        },
+                        new
+                        {
+                            Id = 5920,
+                            Code = 1,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 509,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "MaintenanceTaskType",
+                            Title = "نوع کار اجرایی"
+                        },
+                        new
+                        {
+                            Id = 5921,
+                            Code = 1,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 1,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "VisualInspection",
+                            ParentId = 5920,
+                            Title = "بازرسی بصری"
+                        },
+                        new
+                        {
+                            Id = 5922,
+                            Code = 2,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 2,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "OilChange",
+                            ParentId = 5920,
+                            Title = "تعویض روغن"
+                        },
+                        new
+                        {
+                            Id = 5923,
+                            Code = 3,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 3,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Greasing",
+                            ParentId = 5920,
+                            Title = "روغن‌کاری"
+                        },
+                        new
+                        {
+                            Id = 5924,
+                            Code = 4,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 4,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Cleaning",
+                            ParentId = 5920,
+                            Title = "تمیزکاری"
+                        },
+                        new
+                        {
+                            Id = 5925,
+                            Code = 5,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 5,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "FilterReplacement",
+                            ParentId = 5920,
+                            Title = "تعویض فیلتر"
+                        },
+                        new
+                        {
+                            Id = 5926,
+                            Code = 6,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 6,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "BeltReplacement",
+                            ParentId = 5920,
+                            Title = "تعویض تسمه"
+                        },
+                        new
+                        {
+                            Id = 5927,
+                            Code = 7,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 7,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Calibration",
+                            ParentId = 5920,
+                            Title = "کالیبراسیون"
+                        },
+                        new
+                        {
+                            Id = 5928,
+                            Code = 8,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 8,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Alignment",
+                            ParentId = 5920,
+                            Title = "بالانس و تراز"
+                        },
+                        new
+                        {
+                            Id = 5929,
+                            Code = 9,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 9,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Tightening",
+                            ParentId = 5920,
+                            Title = "سفت‌کاری"
+                        },
+                        new
+                        {
+                            Id = 5930,
+                            Code = 10,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 10,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "LeakTest",
+                            ParentId = 5920,
+                            Title = "تست نشتی"
+                        },
+                        new
+                        {
+                            Id = 5931,
+                            Code = 11,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 11,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Sampling",
+                            ParentId = 5920,
+                            Title = "نمونه‌برداری"
+                        },
+                        new
+                        {
+                            Id = 5932,
+                            Code = 12,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 12,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "Overhaul",
+                            ParentId = 5920,
+                            Title = "اورهال"
+                        });
                 });
 
             modelBuilder.Entity("Core.Entities.TicketEntity", b =>
@@ -5236,7 +6519,7 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Core.Entities.AssetEntity", b =>
                 {
-                    b.HasOne("Core.Entities.CatalogEntity", "CatalogItem")
+                    b.HasOne("Core.Entities.CatalogEntity", "Catalog")
                         .WithMany("Assets")
                         .HasForeignKey("CatalogId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -5264,7 +6547,7 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("CatalogItem");
+                    b.Navigation("Catalog");
 
                     b.Navigation("Condition");
 
@@ -5689,9 +6972,29 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Core.Entities.UserEntity", "FireWatchPerson")
+                        .WithMany()
+                        .HasForeignKey("FireWatchPersonId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.IsolationCertificateEntity", "IsolationCertificate")
+                        .WithMany("HSEClearances")
+                        .HasForeignKey("IsolationCertificateId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.MaintenancePermitRequirementEntity", "PermitRequirement")
+                        .WithMany()
+                        .HasForeignKey("PermitRequirementId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.UserEntity", "RequestedBy")
                         .WithMany()
                         .HasForeignKey("RequestedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.UserEntity", "StandbyPerson")
+                        .WithMany()
+                        .HasForeignKey("StandbyPersonId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Core.Entities.SystemEnumEntity", "Status")
@@ -5701,7 +7004,7 @@ namespace Infrastructure.Migrations
                         .IsRequired();
 
                     b.HasOne("Core.Entities.WorkOrderEntity", "WorkOrder")
-                        .WithMany()
+                        .WithMany("HSEClearances")
                         .HasForeignKey("WorkOrderId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -5710,7 +7013,15 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("ClearanceType");
 
+                    b.Navigation("FireWatchPerson");
+
+                    b.Navigation("IsolationCertificate");
+
+                    b.Navigation("PermitRequirement");
+
                     b.Navigation("RequestedBy");
+
+                    b.Navigation("StandbyPerson");
 
                     b.Navigation("Status");
 
@@ -5783,6 +7094,47 @@ namespace Infrastructure.Migrations
                     b.Navigation("Warehouse");
                 });
 
+            modelBuilder.Entity("Core.Entities.IsolationCertificateEntity", b =>
+                {
+                    b.HasOne("Core.Entities.SystemEnumEntity", "IsolationType")
+                        .WithMany()
+                        .HasForeignKey("IsolationTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "RequestedBy")
+                        .WithMany()
+                        .HasForeignKey("RequestedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.SystemEnumEntity", "Status")
+                        .WithMany()
+                        .HasForeignKey("StatusId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "VerifiedBy")
+                        .WithMany()
+                        .HasForeignKey("VerifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.WorkOrderEntity", "WorkOrder")
+                        .WithMany("IsolationCertificates")
+                        .HasForeignKey("WorkOrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("IsolationType");
+
+                    b.Navigation("RequestedBy");
+
+                    b.Navigation("Status");
+
+                    b.Navigation("VerifiedBy");
+
+                    b.Navigation("WorkOrder");
+                });
+
             modelBuilder.Entity("Core.Entities.LocationEntity", b =>
                 {
                     b.HasOne("Core.Entities.LocationEntity", "Parent")
@@ -5814,13 +7166,89 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Core.Entities.MaintenanceActivityEntity", b =>
                 {
+                    b.HasOne("Core.Entities.SystemEnumEntity", "ActivityType")
+                        .WithMany()
+                        .HasForeignKey("ActivityTypeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.AssetEntity", "Asset")
+                        .WithMany("MaintenanceActivities")
+                        .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.CatalogCategoryEntity", "CatalogCategory")
+                        .WithMany("MaintenanceActivities")
+                        .HasForeignKey("CatalogCategoryId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.CatalogEntity", "Catalog")
+                        .WithMany("MaintenanceActivities")
+                        .HasForeignKey("CatalogId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.SystemEnumEntity", "Criticality")
+                        .WithMany()
+                        .HasForeignKey("CriticalityId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.SystemEnumEntity", "ExecutionLevel")
+                        .WithMany()
+                        .HasForeignKey("ExecutionLevelId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.MaintenanceScheduleEntity", "Schedule")
                         .WithMany("Activities")
                         .HasForeignKey("MaintenanceScheduleId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.SystemEnumEntity", "RequiredSkillLevel")
+                        .WithMany()
+                        .HasForeignKey("RequiredSkillLevelId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.SystemEnumEntity", "RiskLevel")
+                        .WithMany()
+                        .HasForeignKey("RiskLevelId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.MaintenanceActivityEntity", "SourceActivity")
+                        .WithMany("InheritedActivities")
+                        .HasForeignKey("SourceActivityId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.SystemEnumEntity", "TaskType")
+                        .WithMany()
+                        .HasForeignKey("TaskTypeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.SystemEnumEntity", "TriggerType")
+                        .WithMany()
+                        .HasForeignKey("TriggerTypeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("ActivityType");
+
+                    b.Navigation("Asset");
+
+                    b.Navigation("Catalog");
+
+                    b.Navigation("CatalogCategory");
+
+                    b.Navigation("Criticality");
+
+                    b.Navigation("ExecutionLevel");
+
+                    b.Navigation("RequiredSkillLevel");
+
+                    b.Navigation("RiskLevel");
 
                     b.Navigation("Schedule");
+
+                    b.Navigation("SourceActivity");
+
+                    b.Navigation("TaskType");
+
+                    b.Navigation("TriggerType");
                 });
 
             modelBuilder.Entity("Core.Entities.MaintenanceChecklistItemEntity", b =>
@@ -5884,6 +7312,11 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("HSEClearanceTypeId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Core.Entities.MaintenanceActivityEntity", "MaintenanceActivity")
+                        .WithMany("HSERequirements")
+                        .HasForeignKey("MaintenanceActivityId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.SystemEnumEntity", "MaintenanceType")
                         .WithMany()
                         .HasForeignKey("MaintenanceTypeId")
@@ -5896,7 +7329,28 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("HSEClearanceType");
 
+                    b.Navigation("MaintenanceActivity");
+
                     b.Navigation("MaintenanceType");
+                });
+
+            modelBuilder.Entity("Core.Entities.MaintenancePermitRequirementEntity", b =>
+                {
+                    b.HasOne("Core.Entities.MaintenanceActivityEntity", "Activity")
+                        .WithMany("PermitRequirements")
+                        .HasForeignKey("MaintenanceActivityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.SystemEnumEntity", "PermitType")
+                        .WithMany()
+                        .HasForeignKey("PermitTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Activity");
+
+                    b.Navigation("PermitType");
                 });
 
             modelBuilder.Entity("Core.Entities.MaintenanceScheduleAssetEntity", b =>
@@ -5942,6 +7396,11 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Core.Entities.MaintenanceScheduleEntity", "SourceSchedule")
+                        .WithMany()
+                        .HasForeignKey("SourceScheduleId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Catalog");
 
                     b.Navigation("Category");
@@ -5949,6 +7408,8 @@ namespace Infrastructure.Migrations
                     b.Navigation("MaintenanceType");
 
                     b.Navigation("ScheduleType");
+
+                    b.Navigation("SourceSchedule");
                 });
 
             modelBuilder.Entity("Core.Entities.MaterialRequisitionEntity", b =>
@@ -6105,13 +7566,20 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Core.Entities.SystemEnumEntity", "ShiftType")
+                    b.HasOne("Core.Entities.SystemEnumEntity", "Shift")
                         .WithMany()
-                        .HasForeignKey("ShiftTypeId")
+                        .HasForeignKey("ShiftId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Core.Entities.SystemEnumEntity", "ShiftType")
+                        .WithMany()
+                        .HasForeignKey("ShiftTypeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("ApprovedBy");
+
+                    b.Navigation("Shift");
 
                     b.Navigation("ShiftEngineer");
 
@@ -7039,6 +8507,8 @@ namespace Infrastructure.Migrations
                 {
                     b.Navigation("Attributes");
 
+                    b.Navigation("MaintenanceActivities");
+
                     b.Navigation("MaintenanceRecords");
 
                     b.Navigation("MaintenanceSchedules");
@@ -7067,6 +8537,8 @@ namespace Infrastructure.Migrations
                     b.Navigation("CatalogItems");
 
                     b.Navigation("Children");
+
+                    b.Navigation("MaintenanceActivities");
                 });
 
             modelBuilder.Entity("Core.Entities.CatalogEntity", b =>
@@ -7080,6 +8552,8 @@ namespace Infrastructure.Migrations
                     b.Navigation("BorrowingPolicies");
 
                     b.Navigation("InventoryBalances");
+
+                    b.Navigation("MaintenanceActivities");
                 });
 
             modelBuilder.Entity("Core.Entities.CommentEntity", b =>
@@ -7096,6 +8570,11 @@ namespace Infrastructure.Migrations
                     b.Navigation("StockDocuments");
                 });
 
+            modelBuilder.Entity("Core.Entities.IsolationCertificateEntity", b =>
+                {
+                    b.Navigation("HSEClearances");
+                });
+
             modelBuilder.Entity("Core.Entities.LocationEntity", b =>
                 {
                     b.Navigation("Assets");
@@ -7110,6 +8589,12 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Core.Entities.MaintenanceActivityEntity", b =>
                 {
                     b.Navigation("ChecklistItems");
+
+                    b.Navigation("HSERequirements");
+
+                    b.Navigation("InheritedActivities");
+
+                    b.Navigation("PermitRequirements");
                 });
 
             modelBuilder.Entity("Core.Entities.MaintenanceScheduleEntity", b =>
@@ -7224,6 +8709,10 @@ namespace Infrastructure.Migrations
                     b.Navigation("Attachments");
 
                     b.Navigation("ChecklistResults");
+
+                    b.Navigation("HSEClearances");
+
+                    b.Navigation("IsolationCertificates");
 
                     b.Navigation("Parts");
 

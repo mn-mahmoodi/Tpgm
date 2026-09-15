@@ -14,11 +14,17 @@ namespace Infrastructure.Data.Configurations
             builder.Property(e => e.NextShiftRemarks).HasMaxLength(4000);
             builder.Property(e => e.Summary).HasMaxLength(2000);
 
+            builder.HasIndex(e => e.ShiftId);
             builder.HasIndex(e => e.ShiftTypeId);
             builder.HasIndex(e => e.ShiftEngineerId);
             builder.HasIndex(e => e.ApprovedById);
             builder.HasIndex(e => e.ReportDate);
             builder.HasIndex(e => e.IsApproved);
+
+            builder.HasOne(e => e.Shift)
+                .WithMany()
+                .HasForeignKey(e => e.ShiftId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(e => e.ShiftType)
                 .WithMany()

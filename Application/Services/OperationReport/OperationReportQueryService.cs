@@ -155,7 +155,7 @@ namespace Application.Services.OperationReport
         {
             return await _repository.Query()
                 .AsNoTracking()
-                .AnyAsync(r => r.ShiftTypeId == shiftTypeId && r.ReportDate.Date == reportDate.Date && !r.IsDeleted);
+                .AnyAsync(r => r.ShiftId == shiftTypeId && r.ReportDate.Date == reportDate.Date && !r.IsDeleted);
         }
     }
 }
