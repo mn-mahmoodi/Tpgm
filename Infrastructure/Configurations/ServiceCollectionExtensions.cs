@@ -191,6 +191,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPermissionRepository, PermissionRepository>();   // فقط اینجا ثبت شود
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddMemoryCache();
+        services.AddScoped<ICaptchaService, CaptchaService>();
         return services;
     }
 

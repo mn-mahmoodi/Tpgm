@@ -33,6 +33,7 @@ namespace Application.Services.OperationReport
         {
             var query = _repository.Query()
                 .AsNoTracking()
+                .Include(r => r.Shift)
                 .Include(r => r.ShiftType)
                 .Include(r => r.ShiftEngineer)
                     .ThenInclude(se => se.People)
@@ -47,6 +48,7 @@ namespace Application.Services.OperationReport
         {
             IQueryable<OperationReportEntity> query = _repository.Query()
                 .AsNoTracking()
+                .Include(r => r.Shift)
                 .Include(r => r.ShiftType)
                 .Include(r => r.ShiftEngineer)
                     .ThenInclude(se => se.People)

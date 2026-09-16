@@ -37,6 +37,9 @@ namespace Application.DTOs
         public string? ShiftTypeName { get; set; }
         public string? ShiftName { get; set; }
         public string? ShiftEngineerName { get; set; }
+        public string? ShiftTitle { get; set; }
+        public string? ShiftTypeTitle { get; set; }
+        public string? ShiftFullTitle { get; set; }
         public bool IsApproved { get; set; }
         public DateTime? ApprovedDate { get; set; }
         public int? ApprovedById { get; set; }

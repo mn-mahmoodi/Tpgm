@@ -68,6 +68,9 @@ namespace Application.Mappings
             CreateMap<OperationReportEntity, OperationReportListDto>()
                 .ForMember(dest => dest.ShiftTypeName, opt => opt.MapFrom(src => src.ShiftType != null ? src.ShiftType.Name : null))
                 .ForMember(dest => dest.ShiftName, opt => opt.MapFrom(src => src.Shift != null ? src.Shift.Name : null))
+                .ForMember(dest => dest.ShiftTypeTitle, opt => opt.MapFrom(src => src.ShiftType != null ? src.ShiftType.Title : null))
+                .ForMember(dest => dest.ShiftTitle, opt => opt.MapFrom(src => src.Shift != null ? src.Shift.Title : null))
+                .ForMember(dest => dest.ShiftFullTitle, opt => opt.MapFrom(src => src.Shift != null ? src.Shift.Title + ' ' + src.ShiftType.Title : null))
                 .ForMember(dest => dest.ShiftEngineerName, opt => opt.MapFrom(src => src.ShiftEngineer != null && src.ShiftEngineer.People != null ? src.ShiftEngineer.People.Name + " " + src.ShiftEngineer.People.LastName : src.ShiftEngineer != null ? src.ShiftEngineer.UserName : null));
 
             CreateMap<OperationReportDto, OperationReportEntity>()
