@@ -86,6 +86,7 @@ public static class ServiceCollectionExtensions
 
         // Specific application services (these should not directly depend on DbContext)
         services.AddScoped<IAttachmentService, AttachmentService>();
+        services.AddScoped<IAttachmentInheritanceService, AttachmentInheritanceService>();
         services.AddScoped<ILdapAuthenticationService, LdapAuthenticationService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IOAuth2Service, OAuth2Service>();

@@ -54,5 +54,12 @@ namespace Api.Controllers.OperationReport
             var result = await _equipmentStatusService.GetUnitAssetsAsync(unitNumber);
             return Ok(result);
         }
+
+        [HttpGet("visit-types")]
+        public async Task<ActionResult<IEnumerable<OperationReportAttributeDto>>> GetVisitTypes()
+        {
+            var result = await _equipmentStatusService.GetVisitTypeAttributesAsync();
+            return Ok(result);
+        }
     }
 }

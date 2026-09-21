@@ -79,6 +79,7 @@ namespace Application.Mappings
                 .ForMember(dest => dest.ApprovedBy, opt => opt.Ignore())
                 .ForMember(dest => dest.ReportItems, opt => opt.Ignore())
                 .ForMember(dest => dest.GlobalEquipmentStatuses, opt => opt.Ignore())
+                .ForMember(dest => dest.GlobalOperationVisits, opt => opt.Ignore())
                 .ForMember(dest => dest.Attachments, opt => opt.Ignore());
 
             CreateMap<OperationReportItemEntity, OperationReportItemDto>()
@@ -107,6 +108,9 @@ namespace Application.Mappings
                 .ForMember(dest => dest.ReportItem, opt => opt.Ignore())
                 .ForMember(dest => dest.VisitType, opt => opt.Ignore());
 
+            CreateMap<OperationVisitEntity, GlobalOperationVisitDto>()
+                .ForMember(dest => dest.VisitTypeName, opt => opt.MapFrom(src => src.VisitType != null ? src.VisitType.Name : null));
+
             // ===== Create =====
             CreateMap<CreateOperationReportDto, OperationReportEntity>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore())
@@ -115,7 +119,8 @@ namespace Application.Mappings
                 .ForMember(dest => dest.ModifyDate, opt => opt.Ignore())
                 .ForMember(dest => dest.ModifiedBy, opt => opt.Ignore())
                 .ForMember(dest => dest.ReportItems, opt => opt.Ignore())
-                .ForMember(dest => dest.GlobalEquipmentStatuses, opt => opt.Ignore());
+                .ForMember(dest => dest.GlobalEquipmentStatuses, opt => opt.Ignore())
+                .ForMember(dest => dest.GlobalOperationVisits, opt => opt.Ignore());
 
             CreateMap<CreateOperationReportItemDto, OperationReportItemEntity>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore())
@@ -130,6 +135,7 @@ namespace Application.Mappings
 
             CreateMap<CreateOperationVisitDto, OperationVisitEntity>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.OperationReportId, opt => opt.Ignore())
                 .ForMember(dest => dest.OperationReportItemId, opt => opt.Ignore())
                 .ForMember(dest => dest.ReportItem, opt => opt.Ignore())
                 .ForMember(dest => dest.VisitType, opt => opt.Ignore());
@@ -142,7 +148,8 @@ namespace Application.Mappings
                 .ForMember(dest => dest.ModifyDate, opt => opt.Ignore())
                 .ForMember(dest => dest.ModifiedBy, opt => opt.Ignore())
                 .ForMember(dest => dest.ReportItems, opt => opt.Ignore())
-                .ForMember(dest => dest.GlobalEquipmentStatuses, opt => opt.Ignore());
+                .ForMember(dest => dest.GlobalEquipmentStatuses, opt => opt.Ignore())
+                .ForMember(dest => dest.GlobalOperationVisits, opt => opt.Ignore());
 
             CreateMap<UpdateOperationReportItemDto, OperationReportItemEntity>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore())
@@ -157,6 +164,7 @@ namespace Application.Mappings
 
             CreateMap<UpdateOperationVisitDto, OperationVisitEntity>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.OperationReportId, opt => opt.Ignore())
                 .ForMember(dest => dest.OperationReportItemId, opt => opt.Ignore())
                 .ForMember(dest => dest.ReportItem, opt => opt.Ignore())
                 .ForMember(dest => dest.VisitType, opt => opt.Ignore());

@@ -37,8 +37,8 @@ namespace Core.Entities
 
         // ===== روابط =====
         public virtual SystemEnumEntity RequirementType { get; set; } = null!;
-        public virtual AssetEntity Asset { get; set; } = null!;
-        public virtual SystemEnumEntity VisitType { get; set; } = null!;
+        public virtual AssetEntity? Asset { get; set; } = null!;
+        public virtual SystemEnumEntity? VisitType { get; set; } = null!;
         public virtual SystemEnumEntity? AllowedStatus { get; set; }
 
     }

@@ -31,6 +31,12 @@ namespace Core.Entities
         public string? Description { get; set; }
         public string? Tags { get; set; }
 
+        // ===== Inheritance =====
+        public int? SourceAttachmentId { get; set; }
+        public int? OwnerType { get; set; }  // 0=Original, 1=CatalogOwned, 2=AssetOwned
+        public bool IsInherited { get; set; }
+        public bool IsOverridden { get; set; }
+
         public virtual SystemEnumEntity ReferenceType { get; set; } = null!;
         public virtual SystemEnumEntity AttachmentType { get; set; } = null!;
 

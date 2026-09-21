@@ -38,6 +38,12 @@ namespace Infrastructure.Data.Configurations
             builder.HasIndex(e => e.AttachmentTypeId);
             builder.HasIndex(e => e.IsPrimary);
 
+            builder.Property(e => e.SourceAttachmentId).IsRequired(false);
+            builder.Property(e => e.OwnerType).IsRequired(false);
+            builder.Property(e => e.IsInherited).HasDefaultValue(false);
+            builder.Property(e => e.IsOverridden).HasDefaultValue(false);
+            builder.HasIndex(e => e.SourceAttachmentId);
+
             builder.HasOne(e => e.ReferenceType)
                 .WithMany()
                 .HasForeignKey(e => e.ReferenceTypeId)

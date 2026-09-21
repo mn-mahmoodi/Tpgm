@@ -102,6 +102,11 @@ namespace Infrastructure.Data
         public DbSet<ReservationEntity> Reservations => Set<ReservationEntity>();
         public DbSet<RenewalEntity> Renewals => Set<RenewalEntity>();
         public DbSet<BorrowingPolicyEntity> BorrowingPolicies => Set<BorrowingPolicyEntity>();
+        //DynamicReport
+        public DbSet<ReportFieldDefinitionEntity> ReportFieldDefinitions => Set<ReportFieldDefinitionEntity>();
+        public DbSet<ReportFieldValueEntity> ReportFieldValues => Set<ReportFieldValueEntity>();
+        public DbSet<ReportActivityDefinitionEntity> ReportActivityDefinitions => Set<ReportActivityDefinitionEntity>();
+        public DbSet<ReportActivityResultEntity> ReportActivityResults => Set<ReportActivityResultEntity>();
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -194,6 +199,39 @@ namespace Infrastructure.Data
             modelBuilder.ApplyConfiguration(new ReservationConfiguration());
             modelBuilder.ApplyConfiguration(new RenewalConfiguration());
             modelBuilder.ApplyConfiguration(new BorrowingPolicyConfiguration());
+            //DynamicReport
+            modelBuilder.Entity<ReportFieldDefinitionEntity>(entity =>
+            {
+                entity.HasIndex(e => e.FieldKey).IsUnique();
+                entity.HasIndex(e => new { e.ScopeId, e.UnitNumber, e.IsActive });
+                entity.Property(e => e.FieldKey).HasMaxLength(100).IsRequired();
+                entity.Property(e => e.Title).HasMaxLength(200).IsRequired();
+                entity.HasOne(e => e.FieldType).WithMany().HasForeignKey(e => e.FieldTypeId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.Scope).WithMany().HasForeignKey(e => e.ScopeId).OnDelete(DeleteBehavior.Restrict);
+            });
+            modelBuilder.Entity<ReportFieldValueEntity>(entity =>
+            {
+                entity.HasIndex(e => new { e.OperationReportId, e.FieldDefinitionId });
+                entity.HasIndex(e => new { e.OperationReportItemId, e.FieldDefinitionId });
+                entity.HasOne(e => e.OperationReport).WithMany(r => r.DynamicFieldValues).HasForeignKey(e => e.OperationReportId).OnDelete(DeleteBehavior.Cascade);
+                entity.HasOne(e => e.OperationReportItem).WithMany(i => i.DynamicFieldValues).HasForeignKey(e => e.OperationReportItemId).OnDelete(DeleteBehavior.NoAction);
+                entity.HasOne(e => e.FieldDefinition).WithMany(d => d.Values).HasForeignKey(e => e.FieldDefinitionId).OnDelete(DeleteBehavior.Restrict);
+            });
+            modelBuilder.Entity<ReportActivityDefinitionEntity>(entity =>
+            {
+                entity.HasIndex(e => e.ActivityKey).IsUnique();
+                entity.Property(e => e.ActivityKey).HasMaxLength(100).IsRequired();
+                entity.Property(e => e.Title).HasMaxLength(200).IsRequired();
+                entity.HasOne(e => e.ActivityType).WithMany().HasForeignKey(e => e.ActivityTypeId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.Scope).WithMany().HasForeignKey(e => e.ScopeId).OnDelete(DeleteBehavior.Restrict);
+            });
+            modelBuilder.Entity<ReportActivityResultEntity>(entity =>
+            {
+                entity.HasIndex(e => new { e.OperationReportId, e.ActivityDefinitionId });
+                entity.HasOne(e => e.OperationReport).WithMany(r => r.DynamicActivities).HasForeignKey(e => e.OperationReportId).OnDelete(DeleteBehavior.Cascade);
+                entity.HasOne(e => e.OperationReportItem).WithMany(i => i.DynamicActivities).HasForeignKey(e => e.OperationReportItemId).OnDelete(DeleteBehavior.NoAction);
+                entity.HasOne(e => e.ActivityDefinition).WithMany(d => d.Results).HasForeignKey(e => e.ActivityDefinitionId).OnDelete(DeleteBehavior.Restrict);
+            });
 
             // ===== Seed Data for Maintenance and HSE =====
             modelBuilder.SeedMaintenanceAndHseData();

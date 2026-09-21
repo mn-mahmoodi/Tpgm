@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
+#pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
+
 namespace Infrastructure.Migrations
 {
     /// <inheritdoc />
@@ -260,6 +262,7 @@ namespace Infrastructure.Migrations
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     PeopleId = table.Column<int>(type: "int", nullable: true),
+                    AuthenticationType = table.Column<int>(type: "int", nullable: false),
                     IsActive = table.Column<bool>(type: "bit", nullable: false),
                     LastLogin = table.Column<DateTime>(type: "datetime2", nullable: true),
                     RefreshToken = table.Column<string>(type: "nvarchar(max)", nullable: true),
@@ -594,12 +597,15 @@ namespace Infrastructure.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    ShiftTypeId = table.Column<int>(type: "int", nullable: false),
+                    ShiftId = table.Column<int>(type: "int", nullable: false),
+                    ShiftTypeId = table.Column<int>(type: "int", nullable: true),
                     ShiftEngineerId = table.Column<int>(type: "int", nullable: false),
                     ReportDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     WorkReport = table.Column<string>(type: "nvarchar(4000)", maxLength: 4000, nullable: false),
                     NextShiftRemarks = table.Column<string>(type: "nvarchar(4000)", maxLength: 4000, nullable: false),
                     Summary = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
+                    MealCount = table.Column<int>(type: "int", nullable: true),
+                    OutsideCalls = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     IsApproved = table.Column<bool>(type: "bit", nullable: false),
                     ApprovedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     ApprovedById = table.Column<int>(type: "int", nullable: true),
@@ -612,6 +618,12 @@ namespace Infrastructure.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_OperationReports", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_OperationReports_SystemEnums_ShiftId",
+                        column: x => x.ShiftId,
+                        principalTable: "SystemEnums",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_OperationReports_SystemEnums_ShiftTypeId",
                         column: x => x.ShiftTypeId,
@@ -730,10 +742,10 @@ namespace Infrastructure.Migrations
                     TrackBatchNumbers = table.Column<bool>(type: "bit", nullable: false),
                     TrackExpiryDates = table.Column<bool>(type: "bit", nullable: false),
                     PrimaryWarehouseId = table.Column<int>(type: "int", nullable: true),
-                    MinStockLevel = table.Column<int>(type: "int", nullable: false),
-                    MaxStockLevel = table.Column<int>(type: "int", nullable: false),
-                    ReorderPoint = table.Column<int>(type: "int", nullable: false),
-                    LeadTimeDays = table.Column<int>(type: "int", nullable: false),
+                    MinStockLevel = table.Column<int>(type: "int", nullable: true),
+                    MaxStockLevel = table.Column<int>(type: "int", nullable: true),
+                    ReorderPoint = table.Column<int>(type: "int", nullable: true),
+                    LeadTimeDays = table.Column<int>(type: "int", nullable: true),
                     UnitCost = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: true),
                     RetailPrice = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: true),
                     IsActive = table.Column<bool>(type: "bit", nullable: false),
@@ -1078,56 +1090,6 @@ namespace Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "MaintenanceHSERequirements",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    CatalogId = table.Column<int>(type: "int", nullable: true),
-                    CategoryId = table.Column<int>(type: "int", nullable: true),
-                    MaintenanceTypeId = table.Column<int>(type: "int", nullable: false),
-                    RequiresHSEClearance = table.Column<bool>(type: "bit", nullable: false),
-                    HSEInformationRequired = table.Column<bool>(type: "bit", nullable: false),
-                    HSEClearanceTypeId = table.Column<int>(type: "int", nullable: true),
-                    DefaultExpiryHours = table.Column<int>(type: "int", nullable: true),
-                    ConditionsDescription = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
-                    Priority = table.Column<int>(type: "int", nullable: false),
-                    CreateDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CreatedBy = table.Column<int>(type: "int", nullable: false),
-                    ModifyDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    ModifiedBy = table.Column<int>(type: "int", nullable: true),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_MaintenanceHSERequirements", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_MaintenanceHSERequirements_CatalogCategories_CategoryId",
-                        column: x => x.CategoryId,
-                        principalTable: "CatalogCategories",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_MaintenanceHSERequirements_Catalogs_CatalogId",
-                        column: x => x.CatalogId,
-                        principalTable: "Catalogs",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_MaintenanceHSERequirements_SystemEnums_HSEClearanceTypeId",
-                        column: x => x.HSEClearanceTypeId,
-                        principalTable: "SystemEnums",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_MaintenanceHSERequirements_SystemEnums_MaintenanceTypeId",
-                        column: x => x.MaintenanceTypeId,
-                        principalTable: "SystemEnums",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "MaintenanceSchedules",
                 columns: table => new
                 {
@@ -1146,6 +1108,9 @@ namespace Infrastructure.Migrations
                     FixedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     IsActive = table.Column<bool>(type: "bit", nullable: false),
                     LeadTimeDays = table.Column<int>(type: "int", nullable: true),
+                    SourceScheduleId = table.Column<int>(type: "int", nullable: true),
+                    IsInherited = table.Column<bool>(type: "bit", nullable: false),
+                    IsOverridden = table.Column<bool>(type: "bit", nullable: false),
                     CreateDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     CreatedBy = table.Column<int>(type: "int", nullable: false),
                     ModifyDate = table.Column<DateTime>(type: "datetime2", nullable: true),
@@ -1165,6 +1130,12 @@ namespace Infrastructure.Migrations
                         name: "FK_MaintenanceSchedules_Catalogs_CatalogId",
                         column: x => x.CatalogId,
                         principalTable: "Catalogs",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_MaintenanceSchedules_MaintenanceSchedules_SourceScheduleId",
+                        column: x => x.SourceScheduleId,
+                        principalTable: "MaintenanceSchedules",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
@@ -1323,6 +1294,7 @@ namespace Infrastructure.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     CatalogId = table.Column<int>(type: "int", nullable: false),
                     AssetNumber = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    Title = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     SerialNumber = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     Barcode = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     RFID = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
@@ -1568,7 +1540,8 @@ namespace Infrastructure.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    OperationReportItemId = table.Column<int>(type: "int", nullable: false),
+                    OperationReportId = table.Column<int>(type: "int", nullable: false),
+                    OperationReportItemId = table.Column<int>(type: "int", nullable: true),
                     VisitTypeId = table.Column<int>(type: "int", nullable: false),
                     IsPerformed = table.Column<bool>(type: "bit", nullable: false),
                     Note = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
@@ -1588,38 +1561,15 @@ namespace Infrastructure.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
+                        name: "FK_OperationVisits_OperationReports_OperationReportId",
+                        column: x => x.OperationReportId,
+                        principalTable: "OperationReports",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
                         name: "FK_OperationVisits_SystemEnums_VisitTypeId",
                         column: x => x.VisitTypeId,
                         principalTable: "SystemEnums",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "MaintenanceActivities",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    MaintenanceScheduleId = table.Column<int>(type: "int", nullable: false),
-                    Name = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
-                    Description = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
-                    EstimatedDurationMinutes = table.Column<int>(type: "int", nullable: true),
-                    RequiredSkillLevelId = table.Column<int>(type: "int", nullable: true),
-                    SortOrder = table.Column<int>(type: "int", nullable: false),
-                    CreateDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CreatedBy = table.Column<int>(type: "int", nullable: false),
-                    ModifyDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    ModifiedBy = table.Column<int>(type: "int", nullable: true),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_MaintenanceActivities", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_MaintenanceActivities_MaintenanceSchedules_MaintenanceScheduleId",
-                        column: x => x.MaintenanceScheduleId,
-                        principalTable: "MaintenanceSchedules",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -1686,6 +1636,47 @@ namespace Infrastructure.Migrations
                         name: "FK_MaterialRequisitions_Warehouses_WarehouseId",
                         column: x => x.WarehouseId,
                         principalTable: "Warehouses",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AssetAttributes",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    AssetId = table.Column<int>(type: "int", nullable: false),
+                    AttributeTypeId = table.Column<int>(type: "int", nullable: false),
+                    AttributeValueId = table.Column<int>(type: "int", nullable: false),
+                    Remarks = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    DisplayOrder = table.Column<int>(type: "int", nullable: false),
+                    CreateDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<int>(type: "int", nullable: false),
+                    ModifyDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ModifiedBy = table.Column<int>(type: "int", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AssetAttributes", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_AssetAttributes_Assets_AssetId",
+                        column: x => x.AssetId,
+                        principalTable: "Assets",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_AssetAttributes_SystemEnums_AttributeTypeId",
+                        column: x => x.AttributeTypeId,
+                        principalTable: "SystemEnums",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_AssetAttributes_SystemEnums_AttributeValueId",
+                        column: x => x.AttributeValueId,
+                        principalTable: "SystemEnums",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -1939,6 +1930,149 @@ namespace Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "MaintenanceActivities",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    MaintenanceScheduleId = table.Column<int>(type: "int", nullable: true),
+                    CatalogCategoryId = table.Column<int>(type: "int", nullable: true),
+                    CatalogId = table.Column<int>(type: "int", nullable: true),
+                    AssetId = table.Column<int>(type: "int", nullable: true),
+                    Name = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    ActivityCode = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    Description = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    EstimatedDurationMinutes = table.Column<int>(type: "int", nullable: true),
+                    RequiredSkillLevelId = table.Column<int>(type: "int", nullable: true),
+                    ExecutionLevelId = table.Column<int>(type: "int", nullable: true),
+                    CrewSize = table.Column<int>(type: "int", nullable: true),
+                    SortOrder = table.Column<int>(type: "int", nullable: false),
+                    ActivityTypeId = table.Column<int>(type: "int", nullable: true),
+                    TaskTypeId = table.Column<int>(type: "int", nullable: true),
+                    CriticalityId = table.Column<int>(type: "int", nullable: true),
+                    TriggerTypeId = table.Column<int>(type: "int", nullable: true),
+                    IntervalHours = table.Column<int>(type: "int", nullable: true),
+                    IntervalDays = table.Column<int>(type: "int", nullable: true),
+                    IntervalMonths = table.Column<int>(type: "int", nullable: true),
+                    IntervalCycles = table.Column<int>(type: "int", nullable: true),
+                    ConditionCriteria = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    RequiresElectricalIsolation = table.Column<bool>(type: "bit", nullable: false),
+                    RequiresMechanicalIsolation = table.Column<bool>(type: "bit", nullable: false),
+                    RequiresProcessIsolation = table.Column<bool>(type: "bit", nullable: false),
+                    RequiresSimulation = table.Column<bool>(type: "bit", nullable: false),
+                    IsolationNotes = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    RequiresHotWorkPermit = table.Column<bool>(type: "bit", nullable: false),
+                    RequiresConfinedSpacePermit = table.Column<bool>(type: "bit", nullable: false),
+                    RequiresHeightPermit = table.Column<bool>(type: "bit", nullable: false),
+                    RequiresExcavationPermit = table.Column<bool>(type: "bit", nullable: false),
+                    RequiresRadiographyPermit = table.Column<bool>(type: "bit", nullable: false),
+                    RequiresLiftingPermit = table.Column<bool>(type: "bit", nullable: false),
+                    RequiresElectricalIsolationPermit = table.Column<bool>(type: "bit", nullable: false),
+                    RequiresGasTesting = table.Column<bool>(type: "bit", nullable: false),
+                    RequiresFireWatch = table.Column<bool>(type: "bit", nullable: false),
+                    RequiresStandbyPerson = table.Column<bool>(type: "bit", nullable: false),
+                    RequiresRescuePlan = table.Column<bool>(type: "bit", nullable: false),
+                    RequiresJSA = table.Column<bool>(type: "bit", nullable: false),
+                    RiskLevelId = table.Column<int>(type: "int", nullable: true),
+                    HSENotes = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
+                    RequiredTools = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    SpecialTools = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    MeasuringInstruments = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    RequiredPPE = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Consumables = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    SpareParts = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ReferenceDocument = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    ProcedureSteps = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    AcceptanceCriteria = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    SourceActivityId = table.Column<int>(type: "int", nullable: true),
+                    IsInherited = table.Column<bool>(type: "bit", nullable: false),
+                    IsOverridden = table.Column<bool>(type: "bit", nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    CreateDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<int>(type: "int", nullable: false),
+                    ModifyDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ModifiedBy = table.Column<int>(type: "int", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_MaintenanceActivities", x => x.Id);
+                    table.CheckConstraint("CK_MaintenanceActivity_OneOwner", "(CASE WHEN MaintenanceScheduleId IS NULL THEN 0 ELSE 1 END +  CASE WHEN CatalogCategoryId IS NULL THEN 0 ELSE 1 END +  CASE WHEN CatalogId IS NULL THEN 0 ELSE 1 END +  CASE WHEN AssetId IS NULL THEN 0 ELSE 1 END) <= 1");
+                    table.ForeignKey(
+                        name: "FK_MaintenanceActivities_Assets_AssetId",
+                        column: x => x.AssetId,
+                        principalTable: "Assets",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_MaintenanceActivities_CatalogCategories_CatalogCategoryId",
+                        column: x => x.CatalogCategoryId,
+                        principalTable: "CatalogCategories",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_MaintenanceActivities_Catalogs_CatalogId",
+                        column: x => x.CatalogId,
+                        principalTable: "Catalogs",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_MaintenanceActivities_MaintenanceActivities_SourceActivityId",
+                        column: x => x.SourceActivityId,
+                        principalTable: "MaintenanceActivities",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_MaintenanceActivities_MaintenanceSchedules_MaintenanceScheduleId",
+                        column: x => x.MaintenanceScheduleId,
+                        principalTable: "MaintenanceSchedules",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_MaintenanceActivities_SystemEnums_ActivityTypeId",
+                        column: x => x.ActivityTypeId,
+                        principalTable: "SystemEnums",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_MaintenanceActivities_SystemEnums_CriticalityId",
+                        column: x => x.CriticalityId,
+                        principalTable: "SystemEnums",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_MaintenanceActivities_SystemEnums_ExecutionLevelId",
+                        column: x => x.ExecutionLevelId,
+                        principalTable: "SystemEnums",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_MaintenanceActivities_SystemEnums_RequiredSkillLevelId",
+                        column: x => x.RequiredSkillLevelId,
+                        principalTable: "SystemEnums",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_MaintenanceActivities_SystemEnums_RiskLevelId",
+                        column: x => x.RiskLevelId,
+                        principalTable: "SystemEnums",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_MaintenanceActivities_SystemEnums_TaskTypeId",
+                        column: x => x.TaskTypeId,
+                        principalTable: "SystemEnums",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_MaintenanceActivities_SystemEnums_TriggerTypeId",
+                        column: x => x.TriggerTypeId,
+                        principalTable: "SystemEnums",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "MaintenanceScheduleAssets",
                 columns: table => new
                 {
@@ -1949,6 +2083,7 @@ namespace Infrastructure.Migrations
                     LastServiceDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     LastOperatingHours = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
                     NextServiceDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    IsCustomized = table.Column<bool>(type: "bit", nullable: false),
                     CreateDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     CreatedBy = table.Column<int>(type: "int", nullable: false),
                     ModifyDate = table.Column<DateTime>(type: "datetime2", nullable: true),
@@ -1970,6 +2105,54 @@ namespace Infrastructure.Migrations
                         principalTable: "MaintenanceSchedules",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "OperationReportAttributes",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    RequirementTypeId = table.Column<int>(type: "int", nullable: false),
+                    AssetId = table.Column<int>(type: "int", nullable: true),
+                    VisitTypeId = table.Column<int>(type: "int", nullable: true),
+                    UnitNumber = table.Column<int>(type: "int", nullable: true),
+                    AllowedStatusId = table.Column<int>(type: "int", nullable: true),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    DisplayOrder = table.Column<int>(type: "int", nullable: false),
+                    Remarks = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    CreateDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<int>(type: "int", nullable: false),
+                    ModifyDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ModifiedBy = table.Column<int>(type: "int", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_OperationReportAttributes", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_OperationReportAttributes_Assets_AssetId",
+                        column: x => x.AssetId,
+                        principalTable: "Assets",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_OperationReportAttributes_SystemEnums_AllowedStatusId",
+                        column: x => x.AllowedStatusId,
+                        principalTable: "SystemEnums",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_OperationReportAttributes_SystemEnums_RequirementTypeId",
+                        column: x => x.RequirementTypeId,
+                        principalTable: "SystemEnums",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_OperationReportAttributes_SystemEnums_VisitTypeId",
+                        column: x => x.VisitTypeId,
+                        principalTable: "SystemEnums",
+                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
@@ -2148,35 +2331,6 @@ namespace Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "MaintenanceChecklistItems",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    MaintenanceActivityId = table.Column<int>(type: "int", nullable: false),
-                    Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
-                    ExpectedValue = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
-                    Unit = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    IsMandatory = table.Column<bool>(type: "bit", nullable: false),
-                    SortOrder = table.Column<int>(type: "int", nullable: false),
-                    CreateDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CreatedBy = table.Column<int>(type: "int", nullable: false),
-                    ModifyDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    ModifiedBy = table.Column<int>(type: "int", nullable: true),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_MaintenanceChecklistItems", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_MaintenanceChecklistItems_MaintenanceActivities_MaintenanceActivityId",
-                        column: x => x.MaintenanceActivityId,
-                        principalTable: "MaintenanceActivities",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "MaterialRequisitionItems",
                 columns: table => new
                 {
@@ -2306,6 +2460,131 @@ namespace Infrastructure.Migrations
                         name: "FK_Renewals_Members_RenewedById",
                         column: x => x.RenewedById,
                         principalTable: "Members",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "MaintenanceChecklistItems",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    MaintenanceActivityId = table.Column<int>(type: "int", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
+                    ExpectedValue = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    Unit = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    IsMandatory = table.Column<bool>(type: "bit", nullable: false),
+                    SortOrder = table.Column<int>(type: "int", nullable: false),
+                    CreateDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<int>(type: "int", nullable: false),
+                    ModifyDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ModifiedBy = table.Column<int>(type: "int", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_MaintenanceChecklistItems", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_MaintenanceChecklistItems_MaintenanceActivities_MaintenanceActivityId",
+                        column: x => x.MaintenanceActivityId,
+                        principalTable: "MaintenanceActivities",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "MaintenanceHSERequirements",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    CatalogId = table.Column<int>(type: "int", nullable: true),
+                    CategoryId = table.Column<int>(type: "int", nullable: true),
+                    MaintenanceActivityId = table.Column<int>(type: "int", nullable: true),
+                    MaintenanceTypeId = table.Column<int>(type: "int", nullable: false),
+                    RequiresHSEClearance = table.Column<bool>(type: "bit", nullable: false),
+                    HSEInformationRequired = table.Column<bool>(type: "bit", nullable: false),
+                    HSEClearanceTypeId = table.Column<int>(type: "int", nullable: true),
+                    DefaultExpiryHours = table.Column<int>(type: "int", nullable: true),
+                    ConditionsDescription = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
+                    Priority = table.Column<int>(type: "int", nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    CreateDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<int>(type: "int", nullable: false),
+                    ModifyDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ModifiedBy = table.Column<int>(type: "int", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_MaintenanceHSERequirements", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_MaintenanceHSERequirements_CatalogCategories_CategoryId",
+                        column: x => x.CategoryId,
+                        principalTable: "CatalogCategories",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_MaintenanceHSERequirements_Catalogs_CatalogId",
+                        column: x => x.CatalogId,
+                        principalTable: "Catalogs",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_MaintenanceHSERequirements_MaintenanceActivities_MaintenanceActivityId",
+                        column: x => x.MaintenanceActivityId,
+                        principalTable: "MaintenanceActivities",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_MaintenanceHSERequirements_SystemEnums_HSEClearanceTypeId",
+                        column: x => x.HSEClearanceTypeId,
+                        principalTable: "SystemEnums",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_MaintenanceHSERequirements_SystemEnums_MaintenanceTypeId",
+                        column: x => x.MaintenanceTypeId,
+                        principalTable: "SystemEnums",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "MaintenancePermitRequirements",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    MaintenanceActivityId = table.Column<int>(type: "int", nullable: false),
+                    PermitTypeId = table.Column<int>(type: "int", nullable: false),
+                    IsMandatory = table.Column<bool>(type: "bit", nullable: false),
+                    Condition = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    ValidityHours = table.Column<int>(type: "int", nullable: true),
+                    RequiresGasTest = table.Column<bool>(type: "bit", nullable: false),
+                    RequiresFireWatch = table.Column<bool>(type: "bit", nullable: false),
+                    RequiresStandbyPerson = table.Column<bool>(type: "bit", nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    CreateDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<int>(type: "int", nullable: false),
+                    ModifyDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ModifiedBy = table.Column<int>(type: "int", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_MaintenancePermitRequirements", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_MaintenancePermitRequirements_MaintenanceActivities_MaintenanceActivityId",
+                        column: x => x.MaintenanceActivityId,
+                        principalTable: "MaintenanceActivities",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_MaintenancePermitRequirements_SystemEnums_PermitTypeId",
+                        column: x => x.PermitTypeId,
+                        principalTable: "SystemEnums",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -2485,6 +2764,10 @@ namespace Infrastructure.Migrations
                     AltText = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
                     Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                     Tags = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    SourceAttachmentId = table.Column<int>(type: "int", nullable: true),
+                    OwnerType = table.Column<int>(type: "int", nullable: true),
+                    IsInherited = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    IsOverridden = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
                     CatalogEntityId = table.Column<int>(type: "int", nullable: true),
                     CommentEntityId = table.Column<int>(type: "int", nullable: true),
                     OperationReportEntityId = table.Column<int>(type: "int", nullable: true),
@@ -2539,21 +2822,23 @@ namespace Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "HSEClearances",
+                name: "IsolationCertificates",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     WorkOrderId = table.Column<int>(type: "int", nullable: false),
-                    ClearanceTypeId = table.Column<int>(type: "int", nullable: false),
-                    StartDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    ExpiryDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    CertificateNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    IsolationTypeId = table.Column<int>(type: "int", nullable: false),
+                    IsolationPoint = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
+                    IsolationMethod = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    IsolatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    DeIsolatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     StatusId = table.Column<int>(type: "int", nullable: false),
-                    Conditions = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
                     RequestedById = table.Column<int>(type: "int", nullable: true),
-                    ApprovedById = table.Column<int>(type: "int", nullable: true),
-                    ApprovedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    Remarks = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
+                    VerifiedById = table.Column<int>(type: "int", nullable: true),
+                    VerifiedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Notes = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
                     CreateDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     CreatedBy = table.Column<int>(type: "int", nullable: false),
                     ModifyDate = table.Column<DateTime>(type: "datetime2", nullable: true),
@@ -2562,33 +2847,33 @@ namespace Infrastructure.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_HSEClearances", x => x.Id);
+                    table.PrimaryKey("PK_IsolationCertificates", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_HSEClearances_SystemEnums_ClearanceTypeId",
-                        column: x => x.ClearanceTypeId,
+                        name: "FK_IsolationCertificates_SystemEnums_IsolationTypeId",
+                        column: x => x.IsolationTypeId,
                         principalTable: "SystemEnums",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_HSEClearances_SystemEnums_StatusId",
+                        name: "FK_IsolationCertificates_SystemEnums_StatusId",
                         column: x => x.StatusId,
                         principalTable: "SystemEnums",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_HSEClearances_Users_ApprovedById",
-                        column: x => x.ApprovedById,
-                        principalTable: "Users",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_HSEClearances_Users_RequestedById",
+                        name: "FK_IsolationCertificates_Users_RequestedById",
                         column: x => x.RequestedById,
                         principalTable: "Users",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_HSEClearances_WorkOrders_WorkOrderId",
+                        name: "FK_IsolationCertificates_Users_VerifiedById",
+                        column: x => x.VerifiedById,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_IsolationCertificates_WorkOrders_WorkOrderId",
                         column: x => x.WorkOrderId,
                         principalTable: "WorkOrders",
                         principalColumn: "Id",
@@ -2701,6 +2986,97 @@ namespace Infrastructure.Migrations
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_WorkOrderTasks_WorkOrders_WorkOrderId",
+                        column: x => x.WorkOrderId,
+                        principalTable: "WorkOrders",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "HSEClearances",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    WorkOrderId = table.Column<int>(type: "int", nullable: false),
+                    ClearanceTypeId = table.Column<int>(type: "int", nullable: false),
+                    StartDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ExpiryDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    StatusId = table.Column<int>(type: "int", nullable: false),
+                    Conditions = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
+                    RequestedById = table.Column<int>(type: "int", nullable: true),
+                    ApprovedById = table.Column<int>(type: "int", nullable: true),
+                    ApprovedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Remarks = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
+                    PermitRequirementId = table.Column<int>(type: "int", nullable: true),
+                    IsolationCertificateId = table.Column<int>(type: "int", nullable: true),
+                    GasTestCompleted = table.Column<bool>(type: "bit", nullable: false),
+                    GasTestDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    GasTestResults = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
+                    IsSIMOPSConflict = table.Column<bool>(type: "bit", nullable: false),
+                    SIMOPSResolution = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    FireWatchPersonId = table.Column<int>(type: "int", nullable: true),
+                    StandbyPersonId = table.Column<int>(type: "int", nullable: true),
+                    RescuePlanApproved = table.Column<bool>(type: "bit", nullable: false),
+                    CreateDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<int>(type: "int", nullable: false),
+                    ModifyDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ModifiedBy = table.Column<int>(type: "int", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_HSEClearances", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_HSEClearances_IsolationCertificates_IsolationCertificateId",
+                        column: x => x.IsolationCertificateId,
+                        principalTable: "IsolationCertificates",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_HSEClearances_MaintenancePermitRequirements_PermitRequirementId",
+                        column: x => x.PermitRequirementId,
+                        principalTable: "MaintenancePermitRequirements",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_HSEClearances_SystemEnums_ClearanceTypeId",
+                        column: x => x.ClearanceTypeId,
+                        principalTable: "SystemEnums",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_HSEClearances_SystemEnums_StatusId",
+                        column: x => x.StatusId,
+                        principalTable: "SystemEnums",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_HSEClearances_Users_ApprovedById",
+                        column: x => x.ApprovedById,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_HSEClearances_Users_FireWatchPersonId",
+                        column: x => x.FireWatchPersonId,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_HSEClearances_Users_RequestedById",
+                        column: x => x.RequestedById,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_HSEClearances_Users_StandbyPersonId",
+                        column: x => x.StandbyPersonId,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_HSEClearances_WorkOrders_WorkOrderId",
                         column: x => x.WorkOrderId,
                         principalTable: "WorkOrders",
                         principalColumn: "Id",
@@ -3180,10 +3556,96 @@ namespace Infrastructure.Migrations
                         onDelete: ReferentialAction.Restrict);
                 });
 
+            migrationBuilder.InsertData(
+                table: "SystemEnums",
+                columns: new[] { "Id", "BadgeColor", "Code", "Color", "CreateDate", "CreatedBy", "Description", "DisplayOrder", "Icon", "IsActive", "IsDeleted", "IsSystem", "LocalizationKey", "Metadata", "ModifiedBy", "ModifyDate", "Name", "ParentId", "Title" },
+                values: new object[,]
+                {
+                    { 5001, null, 1, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 500, null, true, false, true, null, null, null, null, "PermitType", null, "نوع پرمیت" },
+                    { 5201, null, 1, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 501, null, true, false, true, null, null, null, null, "RiskLevel", null, "سطح ریسک" },
+                    { 5301, null, 1, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 502, null, true, false, true, null, null, null, null, "IsolationType", null, "نوع ایزولاسیون" },
+                    { 5401, null, 1, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 503, null, true, false, true, null, null, null, null, "IsolationStatus", null, "وضعیت ایزولاسیون" },
+                    { 5501, null, 1, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 504, null, true, false, true, null, null, null, null, "GasTestType", null, "نوع تست گاز" },
+                    { 5601, null, 1, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 505, null, true, false, true, null, null, null, null, "MaintenanceActivityType", null, "نوع فعالیت نگهداری" },
+                    { 5701, null, 1, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 506, null, true, false, true, null, null, null, null, "MaintenanceTriggerType", null, "نوع محرک نگهداری" },
+                    { 5801, null, 1, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 507, null, true, false, true, null, null, null, null, "MaintenanceCriticality", null, "اهمیت نگهداری" },
+                    { 5901, null, 1, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 508, null, true, false, true, null, null, null, null, "MaintenanceExecutionLevel", null, "سطح اجرای نگهداری" },
+                    { 5920, null, 1, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 509, null, true, false, true, null, null, null, null, "MaintenanceTaskType", null, "نوع کار اجرایی" },
+                    { 5101, null, 1, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 1, null, true, false, true, null, null, null, null, "HotWork", 5001, "پرمیت کار گرم" },
+                    { 5102, null, 2, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 2, null, true, false, true, null, null, null, null, "ColdWork", 5001, "پرمیت کار سرد" },
+                    { 5103, null, 3, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 3, null, true, false, true, null, null, null, null, "ConfinedSpace", 5001, "ورود به فضای بسته" },
+                    { 5104, null, 4, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 4, null, true, false, true, null, null, null, null, "WorkingAtHeight", 5001, "کار در ارتفاع" },
+                    { 5105, null, 5, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 5, null, true, false, true, null, null, null, null, "ElectricalIsolation", 5001, "ایزوله الکتریکی" },
+                    { 5106, null, 6, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 6, null, true, false, true, null, null, null, null, "Radiography", 5001, "پرتونگاری صنعتی" },
+                    { 5107, null, 7, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 7, null, true, false, true, null, null, null, null, "Excavation", 5001, "حفاری" },
+                    { 5108, null, 8, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 8, null, true, false, true, null, null, null, null, "Lifting", 5001, "باربرداری" },
+                    { 5211, null, 1, "#28a745", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 1, null, true, false, true, null, null, null, null, "Low", 5201, "کم" },
+                    { 5212, null, 2, "#ffc107", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 2, null, true, false, true, null, null, null, null, "Medium", 5201, "متوسط" },
+                    { 5213, null, 3, "#fd7e14", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 3, null, true, false, true, null, null, null, null, "High", 5201, "بالا" },
+                    { 5214, null, 4, "#dc3545", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 4, null, true, false, true, null, null, null, null, "Critical", 5201, "بحرانی" },
+                    { 5311, null, 1, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 1, null, true, false, true, null, null, null, null, "Electrical", 5301, "ایزوله الکتریکی" },
+                    { 5312, null, 2, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 2, null, true, false, true, null, null, null, null, "Mechanical", 5301, "ایزوله مکانیکی" },
+                    { 5313, null, 3, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 3, null, true, false, true, null, null, null, null, "Process", 5301, "ایزوله فرآیندی" },
+                    { 5411, null, 1, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 1, null, true, false, true, null, null, null, null, "Requested", 5401, "درخواست‌شده" },
+                    { 5412, null, 2, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 2, null, true, false, true, null, null, null, null, "Applied", 5401, "اعمال‌شده" },
+                    { 5413, null, 3, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 3, null, true, false, true, null, null, null, null, "Verified", 5401, "تأییدشده" },
+                    { 5414, null, 4, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 4, null, true, false, true, null, null, null, null, "Removed", 5401, "رفع‌شده" },
+                    { 5511, null, 1, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 1, null, true, false, true, null, null, null, null, "O2", 5501, "اکسیژن" },
+                    { 5512, null, 2, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 2, null, true, false, true, null, null, null, null, "LEL", 5501, "حد پایین انفجار" },
+                    { 5513, null, 3, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 3, null, true, false, true, null, null, null, null, "H2S", 5501, "سولفید هیدروژن" },
+                    { 5514, null, 4, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 4, null, true, false, true, null, null, null, null, "CO", 5501, "مونوکسید کربن" },
+                    { 5611, null, 1, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 1, null, true, false, true, null, null, null, null, "PM", 5601, "نگهداری پیشگیرانه" },
+                    { 5612, null, 2, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 2, null, true, false, true, null, null, null, null, "CBM", 5601, "نگهداری مبتنی بر وضعیت" },
+                    { 5613, null, 3, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 3, null, true, false, true, null, null, null, null, "Inspection", 5601, "بازرسی" },
+                    { 5614, null, 4, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 4, null, true, false, true, null, null, null, null, "Overhaul", 5601, "اورهال" },
+                    { 5615, null, 5, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 5, null, true, false, true, null, null, null, null, "Calibration", 5601, "کالیبراسیون" },
+                    { 5616, null, 6, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 6, null, true, false, true, null, null, null, null, "Predictive", 5601, "پیشگویانه" },
+                    { 5711, null, 1, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 1, null, true, false, true, null, null, null, null, "Time", 5701, "زمانی" },
+                    { 5712, null, 2, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 2, null, true, false, true, null, null, null, null, "OperatingHours", 5701, "ساعت کارکرد" },
+                    { 5713, null, 3, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 3, null, true, false, true, null, null, null, null, "Cycles", 5701, "تعداد سیکل" },
+                    { 5714, null, 4, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 4, null, true, false, true, null, null, null, null, "Condition", 5701, "شرطی" },
+                    { 5715, null, 5, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 5, null, true, false, true, null, null, null, null, "Event", 5701, "رویدادی" },
+                    { 5811, null, 1, "#dc3545", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 1, null, true, false, true, null, null, null, null, "Critical", 5801, "بحرانی" },
+                    { 5812, null, 2, "#fd7e14", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 2, null, true, false, true, null, null, null, null, "Important", 5801, "مهم" },
+                    { 5813, null, 3, "#28a745", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 3, null, true, false, true, null, null, null, null, "Normal", 5801, "عادی" },
+                    { 5814, null, 4, "#6c757d", new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 4, null, true, false, true, null, null, null, null, "Low", 5801, "کم" },
+                    { 5911, null, 1, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 1, null, true, false, true, null, null, null, null, "Operator", 5901, "اپراتور" },
+                    { 5912, null, 2, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 2, null, true, false, true, null, null, null, null, "Technician", 5901, "تکنسین" },
+                    { 5913, null, 3, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 3, null, true, false, true, null, null, null, null, "Specialist", 5901, "متخصص" },
+                    { 5914, null, 4, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 4, null, true, false, true, null, null, null, null, "OEM", 5901, "سازنده" },
+                    { 5921, null, 1, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 1, null, true, false, true, null, null, null, null, "VisualInspection", 5920, "بازرسی بصری" },
+                    { 5922, null, 2, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 2, null, true, false, true, null, null, null, null, "OilChange", 5920, "تعویض روغن" },
+                    { 5923, null, 3, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 3, null, true, false, true, null, null, null, null, "Greasing", 5920, "روغن‌کاری" },
+                    { 5924, null, 4, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 4, null, true, false, true, null, null, null, null, "Cleaning", 5920, "تمیزکاری" },
+                    { 5925, null, 5, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 5, null, true, false, true, null, null, null, null, "FilterReplacement", 5920, "تعویض فیلتر" },
+                    { 5926, null, 6, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 6, null, true, false, true, null, null, null, null, "BeltReplacement", 5920, "تعویض تسمه" },
+                    { 5927, null, 7, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 7, null, true, false, true, null, null, null, null, "Calibration", 5920, "کالیبراسیون" },
+                    { 5928, null, 8, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 8, null, true, false, true, null, null, null, null, "Alignment", 5920, "بالانس و تراز" },
+                    { 5929, null, 9, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 9, null, true, false, true, null, null, null, null, "Tightening", 5920, "سفت‌کاری" },
+                    { 5930, null, 10, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 10, null, true, false, true, null, null, null, null, "LeakTest", 5920, "تست نشتی" },
+                    { 5931, null, 11, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 11, null, true, false, true, null, null, null, null, "Sampling", 5920, "نمونه‌برداری" },
+                    { 5932, null, 12, null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), 0, null, 12, null, true, false, true, null, null, null, null, "Overhaul", 5920, "اورهال" }
+                });
+
             migrationBuilder.CreateIndex(
                 name: "IX_AspNetUserLogins_UserId",
                 table: "AspNetUserLogins",
                 column: "UserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AssetAttributes_AssetId",
+                table: "AssetAttributes",
+                column: "AssetId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AssetAttributes_AttributeTypeId",
+                table: "AssetAttributes",
+                column: "AttributeTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AssetAttributes_AttributeValueId",
+                table: "AssetAttributes",
+                column: "AttributeValueId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Assets_AssetNumber",
@@ -3340,6 +3802,11 @@ namespace Infrastructure.Migrations
                 name: "IX_Attachments_ReferenceTypeId",
                 table: "Attachments",
                 column: "ReferenceTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Attachments_SourceAttachmentId",
+                table: "Attachments",
+                column: "SourceAttachmentId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Attachments_TicketEntityId",
@@ -3568,9 +4035,29 @@ namespace Infrastructure.Migrations
                 column: "ExpiryDate");
 
             migrationBuilder.CreateIndex(
+                name: "IX_HSEClearances_FireWatchPersonId",
+                table: "HSEClearances",
+                column: "FireWatchPersonId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_HSEClearances_IsolationCertificateId",
+                table: "HSEClearances",
+                column: "IsolationCertificateId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_HSEClearances_PermitRequirementId",
+                table: "HSEClearances",
+                column: "PermitRequirementId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_HSEClearances_RequestedById",
                 table: "HSEClearances",
                 column: "RequestedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_HSEClearances_StandbyPersonId",
+                table: "HSEClearances",
+                column: "StandbyPersonId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_HSEClearances_StatusId",
@@ -3581,6 +4068,11 @@ namespace Infrastructure.Migrations
                 name: "IX_HSEClearances_WorkOrderId",
                 table: "HSEClearances",
                 column: "WorkOrderId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_HSEClearances_WorkOrderId_StatusId",
+                table: "HSEClearances",
+                columns: new[] { "WorkOrderId", "StatusId" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_HSERecords_ApprovedByManagerId",
@@ -3637,6 +4129,42 @@ namespace Infrastructure.Migrations
                 filter: "[BatchNumber] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
+                name: "IX_IsolationCertificates_CertificateNumber",
+                table: "IsolationCertificates",
+                column: "CertificateNumber",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_IsolationCertificates_IsolationTypeId",
+                table: "IsolationCertificates",
+                column: "IsolationTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_IsolationCertificates_RequestedById",
+                table: "IsolationCertificates",
+                column: "RequestedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_IsolationCertificates_StatusId",
+                table: "IsolationCertificates",
+                column: "StatusId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_IsolationCertificates_VerifiedById",
+                table: "IsolationCertificates",
+                column: "VerifiedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_IsolationCertificates_WorkOrderId",
+                table: "IsolationCertificates",
+                column: "WorkOrderId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_IsolationCertificates_WorkOrderId_StatusId",
+                table: "IsolationCertificates",
+                columns: new[] { "WorkOrderId", "StatusId" });
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Locations_ParentId",
                 table: "Locations",
                 column: "ParentId");
@@ -3659,9 +4187,44 @@ namespace Infrastructure.Migrations
                 filter: "[WarehouseId] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
-                name: "IX_MaintenanceActivities_MaintenanceScheduleId",
+                name: "IX_MaintenanceActivities_ActivityTypeId",
                 table: "MaintenanceActivities",
-                column: "MaintenanceScheduleId");
+                column: "ActivityTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MaintenanceActivities_AssetId_IsActive",
+                table: "MaintenanceActivities",
+                columns: new[] { "AssetId", "IsActive" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MaintenanceActivities_CatalogCategoryId",
+                table: "MaintenanceActivities",
+                column: "CatalogCategoryId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MaintenanceActivities_CatalogId",
+                table: "MaintenanceActivities",
+                column: "CatalogId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MaintenanceActivities_CriticalityId",
+                table: "MaintenanceActivities",
+                column: "CriticalityId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MaintenanceActivities_ExecutionLevelId",
+                table: "MaintenanceActivities",
+                column: "ExecutionLevelId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MaintenanceActivities_IsActive",
+                table: "MaintenanceActivities",
+                column: "IsActive");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MaintenanceActivities_MaintenanceScheduleId_IsActive",
+                table: "MaintenanceActivities",
+                columns: new[] { "MaintenanceScheduleId", "IsActive" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_MaintenanceActivities_RequiredSkillLevelId",
@@ -3669,9 +4232,24 @@ namespace Infrastructure.Migrations
                 column: "RequiredSkillLevelId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_MaintenanceActivities_SortOrder",
+                name: "IX_MaintenanceActivities_RiskLevelId",
                 table: "MaintenanceActivities",
-                column: "SortOrder");
+                column: "RiskLevelId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MaintenanceActivities_SourceActivityId",
+                table: "MaintenanceActivities",
+                column: "SourceActivityId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MaintenanceActivities_TaskTypeId",
+                table: "MaintenanceActivities",
+                column: "TaskTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MaintenanceActivities_TriggerTypeId",
+                table: "MaintenanceActivities",
+                column: "TriggerTypeId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_MaintenanceChecklistItems_MaintenanceActivityId",
@@ -3724,6 +4302,11 @@ namespace Infrastructure.Migrations
                 column: "HSEClearanceTypeId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_MaintenanceHSERequirements_MaintenanceActivityId",
+                table: "MaintenanceHSERequirements",
+                column: "MaintenanceActivityId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_MaintenanceHSERequirements_MaintenanceTypeId",
                 table: "MaintenanceHSERequirements",
                 column: "MaintenanceTypeId");
@@ -3732,6 +4315,16 @@ namespace Infrastructure.Migrations
                 name: "IX_MaintenanceHSERequirements_Priority",
                 table: "MaintenanceHSERequirements",
                 column: "Priority");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MaintenancePermitRequirements_MaintenanceActivityId",
+                table: "MaintenancePermitRequirements",
+                column: "MaintenanceActivityId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MaintenancePermitRequirements_PermitTypeId",
+                table: "MaintenancePermitRequirements",
+                column: "PermitTypeId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_MaintenanceScheduleAssets_AssetId",
@@ -3783,6 +4376,11 @@ namespace Infrastructure.Migrations
                 name: "IX_MaintenanceSchedules_ScheduleTypeId",
                 table: "MaintenanceSchedules",
                 column: "ScheduleTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MaintenanceSchedules_SourceScheduleId",
+                table: "MaintenanceSchedules",
+                column: "SourceScheduleId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_MaterialRequisitionItems_CatalogId",
@@ -3891,6 +4489,31 @@ namespace Infrastructure.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_OperationReportAttributes_AllowedStatusId",
+                table: "OperationReportAttributes",
+                column: "AllowedStatusId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OperationReportAttributes_AssetId",
+                table: "OperationReportAttributes",
+                column: "AssetId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OperationReportAttributes_RequirementTypeId",
+                table: "OperationReportAttributes",
+                column: "RequirementTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OperationReportAttributes_UnitNumber",
+                table: "OperationReportAttributes",
+                column: "UnitNumber");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OperationReportAttributes_VisitTypeId",
+                table: "OperationReportAttributes",
+                column: "VisitTypeId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_OperationReportItems_FuelTypeId",
                 table: "OperationReportItems",
                 column: "FuelTypeId");
@@ -3926,9 +4549,19 @@ namespace Infrastructure.Migrations
                 column: "ShiftEngineerId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_OperationReports_ShiftId",
+                table: "OperationReports",
+                column: "ShiftId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_OperationReports_ShiftTypeId",
                 table: "OperationReports",
                 column: "ShiftTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OperationVisits_OperationReportId",
+                table: "OperationVisits",
+                column: "OperationReportId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_OperationVisits_OperationReportItemId",
@@ -4590,6 +5223,9 @@ namespace Infrastructure.Migrations
                 name: "AspNetUserTokens");
 
             migrationBuilder.DropTable(
+                name: "AssetAttributes");
+
+            migrationBuilder.DropTable(
                 name: "AssetTaggings");
 
             migrationBuilder.DropTable(
@@ -4641,6 +5277,9 @@ namespace Infrastructure.Migrations
                 name: "OAuth2RefreshTokens");
 
             migrationBuilder.DropTable(
+                name: "OperationReportAttributes");
+
+            migrationBuilder.DropTable(
                 name: "OperationVisits");
 
             migrationBuilder.DropTable(
@@ -4687,6 +5326,12 @@ namespace Infrastructure.Migrations
 
             migrationBuilder.DropTable(
                 name: "Attributes");
+
+            migrationBuilder.DropTable(
+                name: "IsolationCertificates");
+
+            migrationBuilder.DropTable(
+                name: "MaintenancePermitRequirements");
 
             migrationBuilder.DropTable(
                 name: "MaintenanceChecklistItems");

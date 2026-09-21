@@ -88,9 +88,18 @@ namespace Core.Entities
         public virtual ICollection<EquipmentStatusEntity> GlobalEquipmentStatuses { get; set; } = new List<EquipmentStatusEntity>();
 
         /// <summary>
+        /// بازدیدهای مستقل از واحد (global) – از طریق OperationVisitEntity با OperationReportItemId = null
+        /// </summary>
+        public virtual ICollection<OperationVisitEntity> GlobalOperationVisits { get; set; } = new List<OperationVisitEntity>();
+
+        /// <summary>
         /// پیوست‌های گزارش (از جدول عمومی AttachmentEntity)
         /// </summary>
         public virtual ICollection<AttachmentEntity> Attachments { get; set; } = new List<AttachmentEntity>();
+
+        // ===== فیلدهای پویا =====
+        public virtual ICollection<ReportFieldValueEntity> DynamicFieldValues { get; set; } = new List<ReportFieldValueEntity>();
+        public virtual ICollection<ReportActivityResultEntity> DynamicActivities { get; set; } = new List<ReportActivityResultEntity>();
     }
 
 }

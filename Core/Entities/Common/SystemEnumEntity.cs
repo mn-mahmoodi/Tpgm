@@ -114,5 +114,9 @@ namespace Core.Entities
         public const string IsolationStatus = "IsolationStatus";
         public const string GasTestType = "GasTestType";
         public const string MaintenanceTaskType = "MaintenanceTaskType";
+        // ==== انواع جدید برای سیستم گزارش پویا ====
+        public const string ReportFieldType = "ReportFieldType";
+        public const string ReportFieldScope = "ReportFieldScope";
+        public const string ReportActivityType = "ReportActivityType";
     }
 }

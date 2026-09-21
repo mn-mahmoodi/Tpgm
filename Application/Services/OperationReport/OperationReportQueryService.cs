@@ -107,7 +107,7 @@ namespace Application.Services.OperationReport
 
             var visits = await _visitRepository.Query()
                 .AsNoTracking()
-                .Where(v => itemIds.Contains(v.OperationReportItemId) && !v.IsDeleted)
+                .Where(v => v.OperationReportId == id && !v.IsDeleted)
                 .Include(v => v.VisitType)
                 .ToListAsync();
 
@@ -130,6 +130,11 @@ namespace Application.Services.OperationReport
             dto.GlobalEquipmentStatuses = equipmentStatuses
                 .Where(e => e.OperationReportItemId == null)
                 .Select(e => _mapper.Map<EquipmentStatusDto>(e))
+                .ToList();
+
+            dto.GlobalOperationVisits = visits
+                .Where(v => v.OperationReportItemId == null)
+                .Select(v => _mapper.Map<GlobalOperationVisitDto>(v))
                 .ToList();
 
             return dto;

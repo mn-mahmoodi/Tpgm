@@ -473,6 +473,16 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsInherited")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<bool>("IsOverridden")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
                     b.Property<bool>("IsPrimary")
                         .HasColumnType("bit");
 
@@ -489,6 +499,9 @@ namespace Infrastructure.Migrations
                     b.Property<int?>("OperationReportEntityId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("OwnerType")
+                        .HasColumnType("int");
+
                     b.Property<int>("ReferenceId")
                         .HasColumnType("int");
 
@@ -496,6 +509,9 @@ namespace Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SourceAttachmentId")
                         .HasColumnType("int");
 
                     b.Property<string>("Tags")
@@ -533,6 +549,8 @@ namespace Infrastructure.Migrations
                     b.HasIndex("ReferenceId");
 
                     b.HasIndex("ReferenceTypeId");
+
+                    b.HasIndex("SourceAttachmentId");
 
                     b.HasIndex("TicketEntityId");
 
@@ -3059,7 +3077,7 @@ namespace Infrastructure.Migrations
                     b.Property<int?>("AllowedStatusId")
                         .HasColumnType("int");
 
-                    b.Property<int>("AssetId")
+                    b.Property<int?>("AssetId")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("CreateDate")
@@ -3285,13 +3303,18 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
-                    b.Property<int>("OperationReportItemId")
+                    b.Property<int>("OperationReportId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("OperationReportItemId")
                         .HasColumnType("int");
 
                     b.Property<int>("VisitTypeId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OperationReportId");
 
                     b.HasIndex("OperationReportItemId");
 
@@ -7531,8 +7554,7 @@ namespace Infrastructure.Migrations
                     b.HasOne("Core.Entities.AssetEntity", "Asset")
                         .WithMany()
                         .HasForeignKey("AssetId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Core.Entities.SystemEnumEntity", "RequirementType")
                         .WithMany()
@@ -7607,17 +7629,24 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Core.Entities.OperationVisitEntity", b =>
                 {
+                    b.HasOne("Core.Entities.OperationReportEntity", "OperationReport")
+                        .WithMany("GlobalOperationVisits")
+                        .HasForeignKey("OperationReportId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Core.Entities.OperationReportItemEntity", "ReportItem")
                         .WithMany("OperationVisits")
                         .HasForeignKey("OperationReportItemId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Core.Entities.SystemEnumEntity", "VisitType")
                         .WithMany()
                         .HasForeignKey("VisitTypeId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("OperationReport");
 
                     b.Navigation("ReportItem");
 
@@ -8629,6 +8658,8 @@ namespace Infrastructure.Migrations
                     b.Navigation("Attachments");
 
                     b.Navigation("GlobalEquipmentStatuses");
+
+                    b.Navigation("GlobalOperationVisits");
 
                     b.Navigation("ReportItems");
                 });

@@ -24,6 +24,12 @@ namespace Application.DTOs.Common
         public string? AltText { get; set; }
         public string? Description { get; set; }
         public string? Tags { get; set; }
+
+        // ===== Inheritance =====
+        public int? SourceAttachmentId { get; set; }
+        public int? OwnerType { get; set; }
+        public bool IsInherited { get; set; }
+        public bool IsOverridden { get; set; }
     }
 
 }

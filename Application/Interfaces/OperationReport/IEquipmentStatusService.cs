@@ -14,5 +14,6 @@ namespace Application.Interfaces.OperationReport
         Task<IEnumerable<SystemEnumDto>> GetAllowedStatusesAsync(int assetId);
         Task<IEnumerable<OperationReportAttributeDto>> GetGlobalAssetsAsync();
         Task<IEnumerable<OperationReportAttributeDto>> GetUnitAssetsAsync(int unitNumber);
+        Task<IEnumerable<OperationReportAttributeDto>> GetVisitTypeAttributesAsync();
     }
 }

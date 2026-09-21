@@ -162,6 +162,26 @@ namespace Api.Controllers.Common
             return Ok(attachments);
         }
 
+        /// <summary>
+        /// دریافت پیوست‌های دارایی (شامل ارث‌بری از کاتالوگ)
+        /// </summary>
+        [HttpGet("asset/{assetId}")]
+        public async Task<IActionResult> GetAssetAttachments(int assetId, [FromServices] IAttachmentInheritanceService inheritanceService)
+        {
+            var attachments = await inheritanceService.GetAssetAttachmentsAsync(assetId);
+            return Ok(attachments);
+        }
+
+        /// <summary>
+        /// تغییر وضعیت override یک پیوست ارث‌بری شده
+        /// </summary>
+        [HttpPatch("{id}/toggle-override")]
+        public async Task<IActionResult> ToggleOverride(int id, [FromServices] IAttachmentInheritanceService inheritanceService)
+        {
+            await inheritanceService.ToggleOverrideAsync(id);
+            return Ok(new { success = true });
+        }
+
         private async Task<string> SaveFileAsync(IFormFile file, int referenceType, int attachmentType, int referenceId)
         {
             try

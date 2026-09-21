@@ -23,6 +23,7 @@ namespace Application.DTOs
         public string? OutsideCalls { get; set; }
         public List<OperationReportItemDto> ReportItems { get; set; } = new();
         public List<EquipmentStatusDto> GlobalEquipmentStatuses { get; set; } = new();
+        public List<GlobalOperationVisitDto> GlobalOperationVisits { get; set; } = new();
     }
 
     public class OperationReportListDto : BaseDto<int>
@@ -60,6 +61,16 @@ namespace Application.DTOs
         public string? FuelTypeName { get; set; }
         public List<EquipmentStatusDto> EquipmentStatuses { get; set; } = new();
         public List<OperationVisitDto> OperationVisits { get; set; } = new();
+    }
+
+    public class GlobalOperationVisitDto : BaseDto<int>
+    {
+        public int OperationReportId { get; set; }
+        public int? OperationReportItemId { get; set; }
+        public int VisitTypeId { get; set; }
+        public bool IsPerformed { get; set; }
+        public string? Note { get; set; }
+        public string? VisitTypeName { get; set; }
     }
 
     public class EquipmentStatusDto : BaseDto<int>
@@ -135,6 +146,7 @@ namespace Application.DTOs
     {
         public List<CreateOperationReportItemDto> ReportItems { get; set; } = new();
         public List<CreateEquipmentStatusDto> GlobalEquipmentStatuses { get; set; } = new();
+        public List<CreateOperationVisitDto> GlobalOperationVisits { get; set; } = new();
     }
 
     public class CreateOperationReportItemDto : OperationReportItemBaseDto
@@ -155,6 +167,7 @@ namespace Application.DTOs
     {
         public List<UpdateOperationReportItemDto> ReportItems { get; set; } = new();
         public List<UpdateEquipmentStatusDto> GlobalEquipmentStatuses { get; set; } = new();
+        public List<UpdateOperationVisitDto> GlobalOperationVisits { get; set; } = new();
     }
 
     public class UpdateOperationReportItemDto : OperationReportItemBaseDto

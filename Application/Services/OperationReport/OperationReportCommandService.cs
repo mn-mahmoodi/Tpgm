@@ -84,6 +84,7 @@ namespace Application.Services.OperationReport
                 foreach (var visitDto in itemDto.OperationVisits)
                 {
                     var visit = _mapper.Map<OperationVisitEntity>(visitDto);
+                    visit.OperationReportId = entity.Id;
                     visit.OperationReportItemId = item.Id;
                     await _visitRepository.AddAsync(visit);
                 }
@@ -96,6 +97,15 @@ namespace Application.Services.OperationReport
                 status.OperationReportId = entity.Id;
                 status.OperationReportItemId = null;
                 await _equipmentStatusRepository.AddAsync(status);
+            }
+
+            // 3b. Create global visits (not tied to a specific unit)
+            foreach (var visitDto in dto.GlobalOperationVisits)
+            {
+                var visit = _mapper.Map<OperationVisitEntity>(visitDto);
+                visit.OperationReportId = entity.Id;
+                visit.OperationReportItemId = null;
+                await _visitRepository.AddAsync(visit);
             }
 
             await _repository.SaveChangesAsync();
@@ -157,6 +167,16 @@ namespace Application.Services.OperationReport
                 existingReport.GlobalEquipmentStatuses.Add(global);
             }
 
+            // GlobalOperationVisits جدید
+            foreach (var globalVisitDto in dto.GlobalOperationVisits)
+            {
+                var globalVisit = _mapper.Map<OperationVisitEntity>(globalVisitDto);
+                globalVisit.OperationReportId = existingReport.Id;
+                globalVisit.OperationReportItemId = null;
+                globalVisit.Id = 0;
+                existingReport.GlobalOperationVisits.Add(globalVisit);
+            }
+
             await _repository.SaveChangesAsync();
 
             // بروزرسانی StatusId دارایی‌ها
@@ -172,6 +192,7 @@ namespace Application.Services.OperationReport
                 item.OperationVisits = item.OperationVisits.Where(v => !v.IsDeleted).ToList();
             }
             loaded.GlobalEquipmentStatuses = loaded.GlobalEquipmentStatuses.Where(g => !g.IsDeleted).ToList();
+            loaded.GlobalOperationVisits = loaded.GlobalOperationVisits.Where(g => !g.IsDeleted).ToList();
 
             return _mapper.Map<OperationReportDto>(loaded);
         }
@@ -189,6 +210,7 @@ namespace Application.Services.OperationReport
                 .Include(r => r.ReportItems)
                     .ThenInclude(i => i.OperationVisits)
                 .Include(r => r.GlobalEquipmentStatuses)
+                .Include(r => r.GlobalOperationVisits)
                 .FirstOrDefaultAsync(r => r.Id == id);
 
             if (report != null)
@@ -200,6 +222,7 @@ namespace Application.Services.OperationReport
                     item.OperationVisits = item.OperationVisits.Where(v => !v.IsDeleted).ToList();
                 }
                 report.GlobalEquipmentStatuses = report.GlobalEquipmentStatuses.Where(g => !g.IsDeleted).ToList();
+                report.GlobalOperationVisits = report.GlobalOperationVisits.Where(g => !g.IsDeleted).ToList();
             }
 
             return report;
@@ -264,6 +287,8 @@ namespace Application.Services.OperationReport
             }
             foreach (var global in report.GlobalEquipmentStatuses.ToList())
                 global.IsDeleted = true;
+            foreach (var globalVisit in report.GlobalOperationVisits.ToList())
+                globalVisit.IsDeleted = true;
         }
     }
 }

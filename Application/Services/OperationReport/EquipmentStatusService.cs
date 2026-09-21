@@ -90,7 +90,7 @@ namespace Application.Services.OperationReport
                 .Include(a => a.Asset)
                     .ThenInclude(a => a.Catalog)
                 .Include(a => a.AllowedStatus)
-                .Where(a => a.IsActive && a.UnitNumber == null)
+                .Where(a => a.IsActive && a.UnitNumber == null && a.RequirementTypeId == 1510 && a.AssetId != null)
                 .OrderBy(a => a.DisplayOrder)
                 .ToListAsync();
 
@@ -105,11 +105,35 @@ namespace Application.Services.OperationReport
                 .Include(a => a.Asset)
                     .ThenInclude(a => a.Catalog)
                 .Include(a => a.AllowedStatus)
-                .Where(a => a.IsActive && a.UnitNumber == unitNumber)
+                .Where(a => a.IsActive && a.UnitNumber == unitNumber && a.RequirementTypeId == 1510 && a.AssetId != null)
                 .OrderBy(a => a.DisplayOrder)
                 .ToListAsync();
 
             return await MapWithAllowedStatusOptionsAsync(attributes);
+        }
+
+        public async Task<IEnumerable<OperationReportAttributeDto>> GetVisitTypeAttributesAsync()
+        {
+
+            var attributes = await _attributeRepository.Query()
+                .AsNoTracking()
+                .Include(a => a.RequirementType)
+                .Include(a => a.VisitType)
+                .Where(a => a.IsActive && a.VisitTypeId != null)
+                .OrderBy(a => a.DisplayOrder)
+                .ToListAsync();
+
+
+            var dtos = _mapper.Map<List<OperationReportAttributeDto>>(attributes);
+
+            foreach (var dto in dtos)
+            {
+                var attr = attributes.FirstOrDefault(a => a.Id == dto.Id);
+                if (attr?.VisitType != null)
+                    dto.VisitTypeName = attr.VisitType.Name;
+            }
+
+            return dtos;
         }
 
         private async Task<IEnumerable<OperationReportAttributeDto>> MapWithAllowedStatusOptionsAsync(List<OperationReportAttributeEntity> attributes)

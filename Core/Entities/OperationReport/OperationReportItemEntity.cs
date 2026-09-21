@@ -64,5 +64,9 @@ namespace Core.Entities
         /// بازدیدهای انجام‌شده برای این واحد
         /// </summary>
         public virtual ICollection<OperationVisitEntity> OperationVisits { get; set; } = new List<OperationVisitEntity>();
+
+        // ===== فیلدهای پویا =====
+        public virtual ICollection<ReportFieldValueEntity> DynamicFieldValues { get; set; } = new List<ReportFieldValueEntity>();
+        public virtual ICollection<ReportActivityResultEntity> DynamicActivities { get; set; } = new List<ReportActivityResultEntity>();
     }
 }

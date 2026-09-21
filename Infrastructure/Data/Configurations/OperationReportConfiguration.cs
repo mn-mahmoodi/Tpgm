@@ -132,8 +132,14 @@ namespace Infrastructure.Data.Configurations
 
             builder.Property(e => e.Note).HasMaxLength(500);
 
+            builder.HasIndex(e => e.OperationReportId);
             builder.HasIndex(e => e.OperationReportItemId);
             builder.HasIndex(e => e.VisitTypeId);
+
+            builder.HasOne(e => e.OperationReport)
+                .WithMany(r => r.GlobalOperationVisits)
+                .HasForeignKey(e => e.OperationReportId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(e => e.ReportItem)
                 .WithMany(i => i.OperationVisits)
@@ -171,8 +177,7 @@ namespace Infrastructure.Data.Configurations
             builder.HasOne(e => e.Asset)
                 .WithMany()
                 .HasForeignKey(e => e.AssetId)
-                .OnDelete(DeleteBehavior.Restrict)
-                .IsRequired();
+                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(e => e.AllowedStatus)
                 .WithMany()
