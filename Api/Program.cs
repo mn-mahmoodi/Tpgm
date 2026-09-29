@@ -1,10 +1,14 @@
 using Api.Configuration;
 using Application.Mappings;
+using Application.Services.Asset;
+using Application.Services.Maintenance;
+using Application.Services.OperationReport;
 using Core.Entities;
 using Core.Interfaces;
 using Infrastructure.Configuration;
 using Infrastructure.Configurations;
 using Infrastructure.Data;
+using Infrastructure.Data.Seed;
 using Infrastructure.Middleware;
 using Infrastructure.Services;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -54,6 +58,16 @@ try
 
     // AutoMapper
     builder.Services.AddAutoMapper(typeof(MappingProfile));
+
+    // Operation Report Services
+    builder.Services.AddScoped<IOperationReportAttributeService, OperationReportAttributeService>();
+    builder.Services.AddScoped<IOperationReportTypeService, OperationReportTypeService>();
+
+    // Maintenance Services
+    builder.Services.AddScoped<IMaintenanceActivityResultService, MaintenanceActivityResultService>();
+
+    // Asset Services
+    builder.Services.AddScoped<IAssetStatusService, AssetStatusService>();
 
     builder.Services.Configure<QuerySettings>(builder.Configuration.GetSection("QuerySettings"));
     builder.Services.Configure<FileStorageSettings>(builder.Configuration.GetSection("FileStorageSettings"));
@@ -127,6 +141,12 @@ try
     {
         await DbInitializer.SeedDefaultUserAsync(app.Services);
         await DbInitializer.SeedDefaultOAuth2ClientAsync(app.Services);
+
+        using (var scope = app.Services.CreateScope())
+        {
+            var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            await SystemEnumSeeder.SeedReportSystemEnumsAsync(dbContext);
+        }
     }
 
     logger.Info("Application started successfully");

@@ -1,25 +1,113 @@
-using Application.DTOs.Common;
+using System.ComponentModel.DataAnnotations;
 
 namespace Application.DTOs.OperationReport
 {
-    public class OperationReportAttributeDto : BaseDto<int>
+    public class OperationReportAttributeDto : BaseDto
     {
         public int RequirementTypeId { get; set; }
-        public int? AssetId { get; set; }
-        public int? VisitTypeId { get; set; }   // SystemEnumTypes.VisitType
-        public int? UnitNumber { get; set; }
-        public int? AllowedStatusId { get; set; }
-        public bool IsActive { get; set; }
-        public int DisplayOrder { get; set; }
-        public string? Remarks { get; set; }
-
-        // Navigation (for response)
         public string? RequirementTypeName { get; set; }
-        public string? AssetNumber { get; set; }
+        public int ScopeId { get; set; }
+        public string? ScopeName { get; set; }
+        public int? AssetId { get; set; }
         public string? AssetName { get; set; }
-        public string? AllowedStatusName { get; set; }
+        public int? VisitTypeId { get; set; }
         public string? VisitTypeName { get; set; }
-        public int? CurrentStatusId { get; set; }
-        public List<SystemEnumDto>? AllowedStatusOptions { get; set; }
+        public int? UnitNumber { get; set; }
+        public int? DepartmentId { get; set; }
+        public string? DepartmentName { get; set; }
+        public string AttributeKey { get; set; } = "";
+        public string Title { get; set; } = "";
+        public string? Description { get; set; }
+        public string? Icon { get; set; }
+
+        public int? FieldTypeId { get; set; }
+        public string? FieldTypeName { get; set; }
+        public string? DefaultValue { get; set; }
+        public string? Unit { get; set; }
+        public decimal? MinValue { get; set; }
+        public decimal? MaxValue { get; set; }
+        public decimal? Step { get; set; }
+        public int? MaxLength { get; set; }
+        public string? EnumTypeName { get; set; }
+        public bool AllowMultipleValues { get; set; }
+        public bool IsRequired { get; set; }
+        public bool IsReadOnly { get; set; }
+        public string? Placeholder { get; set; }
+        public string? HelpText { get; set; }
+
+        public int? MaintenanceActivityId { get; set; }
+        public string? MaintenanceActivityName { get; set; }
+        public bool RequiresPerformedFlag { get; set; }
+        public bool RequiresNote { get; set; }
+        public bool RequiresDuration { get; set; }
+        public bool RequiresNumericValue { get; set; }
+        public bool RequiresTime { get; set; }
+        public bool RequiresDoer { get; set; }
+        public string? NumericFieldLabel { get; set; }
+        public string? NumericFieldUnit { get; set; }
+
+        public int? AllowedStatusId { get; set; }
+        public string? AllowedStatusName { get; set; }
+
+        public int? ReportTypeId { get; set; }
+        public string? ReportTypeName { get; set; }
+        public string? DisplayGroup { get; set; }
+        public int DisplayOrder { get; set; }
+        public bool IsActive { get; set; }
+        public string? VisibilityConditionJson { get; set; }
+        public string? Remarks { get; set; }
+    }
+
+    public class CreateOperationReportAttributeDto
+    {
+        public int RequirementTypeId { get; set; }
+        public int ScopeId { get; set; }
+        public int? AssetId { get; set; }
+        public int? VisitTypeId { get; set; }
+        public int? UnitNumber { get; set; }
+        public int? DepartmentId { get; set; }
+
+        [Required, MaxLength(100)]
+        public string AttributeKey { get; set; } = "";
+
+        [Required, MaxLength(200)]
+        public string Title { get; set; } = "";
+
+        [MaxLength(1000)]
+        public string? Description { get; set; }
+
+        [MaxLength(50)]
+        public string? Icon { get; set; }
+
+        public int? FieldTypeId { get; set; }
+        public string? DefaultValue { get; set; }
+        public string? Unit { get; set; }
+        public decimal? MinValue { get; set; }
+        public decimal? MaxValue { get; set; }
+        public decimal? Step { get; set; }
+        public int? MaxLength { get; set; }
+        public string? EnumTypeName { get; set; }
+        public bool AllowMultipleValues { get; set; }
+        public bool IsRequired { get; set; }
+        public bool IsReadOnly { get; set; }
+        public string? Placeholder { get; set; }
+        public string? HelpText { get; set; }
+
+        public int? MaintenanceActivityId { get; set; }
+        public bool RequiresPerformedFlag { get; set; }
+        public bool RequiresNote { get; set; }
+        public bool RequiresDuration { get; set; }
+        public bool RequiresNumericValue { get; set; }
+        public bool RequiresTime { get; set; }
+        public bool RequiresDoer { get; set; }
+        public string? NumericFieldLabel { get; set; }
+        public string? NumericFieldUnit { get; set; }
+
+        public int? AllowedStatusId { get; set; }
+        public int? ReportTypeId { get; set; }
+        public string? DisplayGroup { get; set; }
+        public int DisplayOrder { get; set; }
+        public string? VisibilityConditionJson { get; set; }
+        public string? Remarks { get; set; }
     }
 }

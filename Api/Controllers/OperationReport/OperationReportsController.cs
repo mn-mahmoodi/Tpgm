@@ -1,5 +1,6 @@
 using Api.Configurations;
 using Application.DTOs;
+using Application.DTOs.OperationReport;
 using Application.Interfaces.OperationReport;
 using Core.Entities;
 using Core.Specifications;

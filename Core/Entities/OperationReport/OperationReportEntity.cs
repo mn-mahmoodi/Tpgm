@@ -1,75 +1,45 @@
-﻿
-using System.ComponentModel.DataAnnotations.Schema;
+﻿using System.ComponentModel.DataAnnotations.Schema;
 
-namespace Core.Entities
+namespace Core.Entities.OperationReport
 {
     /// <summary>
-    /// گزارش عملیاتی روزانه (ثبت توسط مهندس شیفت در انتهای هر شیفت)
+    /// گزارش عملیاتی روزانه
     /// </summary>
     public class OperationReportEntity : BaseEntity
     {
+        // ===== نوع گزارش =====
         /// <summary>
-        /// شیفت عملیاتی (A, B, C, D, E)
+        /// نوع گزارش (FK به OperationReportTypeEntity)
         /// </summary>
-        public int ShiftId { get; set; }
+        public int? ReportTypeId { get; set; }
 
         /// <summary>
-        /// نوع شیفت (روزکار، عصرکار، شب کار)
+        /// بخش مرتبط (SystemEnumTypes.HotelDepartment)
         /// </summary>
+        public int? DepartmentId { get; set; }
+
+        // ===== اطلاعات شیفت =====
+        public int ShiftId { get; set; }
         public int? ShiftTypeId { get; set; }
 
-        /// <summary>
-        /// مهندس شیفت (کاربر مسئول)
-        /// </summary>
         [ForeignKey(nameof(ShiftEngineerId))]
         public int ShiftEngineerId { get; set; }
 
-        /// <summary>
-        /// تاریخ و زمان ثبت گزارش (معمولاً پایان شیفت)
-        /// </summary>
         public DateTime ReportDate { get; set; } = DateTime.UtcNow;
-
-        /// <summary>
-        /// متن کامل گزارش کار انجام‌شده در این شیفت
-        /// </summary>
         public string WorkReport { get; set; } = string.Empty;
-
-        /// <summary>
-        /// توضیحات برای شیفت بعدی (توصیه‌ها، هشدارها، موارد خاص)
-        /// </summary>
         public string NextShiftRemarks { get; set; } = string.Empty;
-
-        /// <summary>
-        /// خلاصه وضعیت کلی (اختیاری)
-        /// </summary>
         public string? Summary { get; set; }
 
-        /// <summary>
-        /// تعداد غذای مصرفی شیفت
-        /// </summary>
-        public int? MealCount { get; set; }
+        // ⚠️ MealCount و OutsideCalls حذف شدند (به AttributeValue منتقل شدند)
 
-        /// <summary>
-        /// تماس‌های تلفنی خارج از ساعت اداری
-        /// </summary>
-        public string? OutsideCalls { get; set; }
-
-        /// <summary>
-        /// وضعیت تأیید (برای مدیر بهره‌برداری)
-        /// </summary>
+        // ===== وضعیت تأیید =====
         public bool IsApproved { get; set; } = false;
-
-        /// <summary>
-        /// تاریخ تأیید
-        /// </summary>
         public DateTime? ApprovedDate { get; set; }
-
-        /// <summary>
-        /// تأییدکننده (مدیر بهره‌برداری)
-        /// </summary>
         public int? ApprovedById { get; set; }
 
         // ===== روابط =====
+        public virtual OperationReportTypeEntity? ReportType { get; set; }
+        public virtual SystemEnumEntity? Department { get; set; }
         public virtual SystemEnumEntity ShiftType { get; set; } = null!;
         [ForeignKey("ShiftId")]
         public virtual SystemEnumEntity Shift { get; set; } = null!;
@@ -78,28 +48,33 @@ namespace Core.Entities
         public virtual UserEntity? ApprovedBy { get; set; }
 
         /// <summary>
-        /// آیتم‌های گزارش مربوط به هر واحد تولیدی
+        /// آیتم‌های گزارش (یک رکورد برای هر واحد/بخش)
         /// </summary>
-        public virtual ICollection<OperationReportItemEntity> ReportItems { get; set; } = new List<OperationReportItemEntity>();
+        public virtual ICollection<OperationReportItemEntity> ReportItems { get; set; }
+            = new List<OperationReportItemEntity>();
 
         /// <summary>
-        /// وضعیت تجهیزات مستقل از واحد (global) – از طریق EquipmentStatusEntity با OperationReportItemId = null
+        /// مقادیر فیلدهای پویا (سطح گزارش)
         /// </summary>
-        public virtual ICollection<EquipmentStatusEntity> GlobalEquipmentStatuses { get; set; } = new List<EquipmentStatusEntity>();
+        public virtual ICollection<OperationReportAttributeValueEntity> AttributeValues { get; set; }
+            = new List<OperationReportAttributeValueEntity>();
 
         /// <summary>
-        /// بازدیدهای مستقل از واحد (global) – از طریق OperationVisitEntity با OperationReportItemId = null
+        /// نتایج فعالیت‌ها (سطح گزارش - شامل بازدیدها)
         /// </summary>
-        public virtual ICollection<OperationVisitEntity> GlobalOperationVisits { get; set; } = new List<OperationVisitEntity>();
+        public virtual ICollection<MaintenanceActivityResultEntity> ActivityResults { get; set; }
+            = new List<MaintenanceActivityResultEntity>();
 
         /// <summary>
-        /// پیوست‌های گزارش (از جدول عمومی AttachmentEntity)
+        /// تغییرات وضعیت دارایی‌ها
         /// </summary>
-        public virtual ICollection<AttachmentEntity> Attachments { get; set; } = new List<AttachmentEntity>();
+        public virtual ICollection<AssetStatusEntity> AssetStatuses { get; set; }
+            = new List<AssetStatusEntity>();
 
-        // ===== فیلدهای پویا =====
-        public virtual ICollection<ReportFieldValueEntity> DynamicFieldValues { get; set; } = new List<ReportFieldValueEntity>();
-        public virtual ICollection<ReportActivityResultEntity> DynamicActivities { get; set; } = new List<ReportActivityResultEntity>();
+        /// <summary>
+        /// پیوست‌های گزارش
+        /// </summary>
+        public virtual ICollection<AttachmentEntity> Attachments { get; set; }
+            = new List<AttachmentEntity>();
     }
-
 }

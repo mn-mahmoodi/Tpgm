@@ -118,5 +118,10 @@ namespace Core.Entities
         public const string ReportFieldType = "ReportFieldType";
         public const string ReportFieldScope = "ReportFieldScope";
         public const string ReportActivityType = "ReportActivityType";
+        // ==== انواع جدید برای نتیجه فعالیت نگهداری ====
+        public const string MaintenanceResultSourceType = "MaintenanceResultSourceType";
+        public const string MaintenanceResultStatus = "MaintenanceResultStatus";
+        // ===== ثابت‌های جدید برای گزارش پویا =====
+        public const string AssetStatusChangeSource = "AssetStatusChangeSource";
     }
 }

@@ -25,5 +25,10 @@ namespace Infrastructure.Services
         public string? Username => _httpContextAccessor.HttpContext?.User?.Identity?.Name;
 
         public bool IsAuthenticated => _httpContextAccessor.HttpContext?.User?.Identity?.IsAuthenticated ?? false;
+
+        public List<string>? Permissions =>
+            _httpContextAccessor.HttpContext?.User?.FindAll("Claim")
+                .Select(c => c.Value)
+                .ToList();
     }
 }

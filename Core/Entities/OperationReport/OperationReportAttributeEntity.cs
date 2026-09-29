@@ -1,45 +1,127 @@
-namespace Core.Entities
+using System.ComponentModel.DataAnnotations;
+
+namespace Core.Entities.OperationReport
 {
     /// <summary>
-    /// انتساب دارایی به یک نیازمندی/زمینه مشخص در فرم‌ها و گزارش‌ها
-    /// مشخص می‌کند چه دارایی(هایی) در کدام زمینه (مثلاً لیست سراسری یا لیست واحدی)
-    /// در گزارش روزانه بهره‌برداری ظاهر شوند.
+    /// تعریف یک نیازمندی/فیلد/فعالیت پویا در گزارش بهره‌برداری
+    /// می‌تواند فیلد پویا، فعالیت، تجهیز یا بازدید باشد
     /// </summary>
     public class OperationReportAttributeEntity : BaseEntity
     {
         /// <summary>
-        /// نوع نیازمندی/زمینه استفاده (SystemEnumTypes.ReportRequirementType)
-        /// مثلاً: OperationDailyReportGlobal ، OperationDailyReportUnit
+        /// نوع نیازمندی (SystemEnumTypes.ReportRequirementType)
+        /// 1 = ReportField (فیلد پویا)
+        /// 2 = ReportActivity (فعالیت نگهداری)
+        /// 3 = GlobalEquipment (تجهیز مشترک)
+        /// 4 = UnitEquipment (تجهیز وابسته به واحد)
+        /// 5 = GlobalVisit (بازدید مشترک)
+        /// 6 = UnitVisit (بازدید وابسته به واحد)
         /// </summary>
         public int RequirementTypeId { get; set; }
 
         /// <summary>
-        /// دارایی مرتبط
+        /// دامنه (SystemEnumTypes.ReportFieldScope)
+        /// 1 = ReportLevel, 2 = UnitLevel, 3 = GlobalEquipment
         /// </summary>
+        public int ScopeId { get; set; }
+
+        // ===== مالکیت =====
         public int? AssetId { get; set; }
-
-        public int? VisitTypeId { get; set; }   // SystemEnumTypes.VisitType
-
-        /// <summary>
-        /// شماره واحد (اختیاری) – برای نیازمندی‌های مرتبط با واحد خاص
-        /// </summary>
+        public int? VisitTypeId { get; set; }
         public int? UnitNumber { get; set; }
+        public int? DepartmentId { get; set; }
 
+        // ===== اطلاعات پایه =====
+        [Required, MaxLength(100)]
+        public string AttributeKey { get; set; } = string.Empty;
+
+        [Required, MaxLength(200)]
+        public string Title { get; set; } = string.Empty;
+
+        [MaxLength(1000)]
+        public string? Description { get; set; }
+
+        [MaxLength(50)]
+        public string? Icon { get; set; }
+
+        // ===== فیلد پویا =====
+        public int? FieldTypeId { get; set; }        // SystemEnumTypes.ReportFieldType
+        public string? DefaultValue { get; set; }
+        public string? Unit { get; set; }
+        public decimal? MinValue { get; set; }
+        public decimal? MaxValue { get; set; }
+        public decimal? Step { get; set; }
+        public int? MaxLength { get; set; }
+        public string? EnumTypeName { get; set; }
+        public bool AllowMultipleValues { get; set; }
+        public bool IsRequired { get; set; }
+        public bool IsReadOnly { get; set; }
+        public string? Placeholder { get; set; }
+        public string? HelpText { get; set; }
+
+        // ===== فعالیت/بازدید =====
         /// <summary>
-        /// شناسه وضعیت والد مجاز برای این دارایی (SystemEnumTypes.EquipmentStatus)
-        /// Child های این رکورد، وضعیت‌های مجاز تجهیز هستند
+        /// ارجاع به MaintenanceActivityEntity (اختیاری)
+        /// اگر پر باشد، این Attribute یک فعالیت نگهداری مشخص است
+        /// </summary>
+        public int? MaintenanceActivityId { get; set; }
+
+        public bool RequiresPerformedFlag { get; set; } = true;
+        public bool RequiresNote { get; set; } = true;
+        public bool RequiresDuration { get; set; } = false;
+        public bool RequiresNumericValue { get; set; } = false;
+        public bool RequiresTime { get; set; } = false;
+        public bool RequiresDoer { get; set; } = false;
+        public string? NumericFieldLabel { get; set; }
+        public string? NumericFieldUnit { get; set; }
+
+        // ===== تجهیز =====
+        /// <summary>
+        /// شناسه وضعیت والد مجاز (FK به SystemEnum)
+        /// - اگر پر باشد، وضعیت‌های مجاز برای این Attribute،
+        ///   همه Childهای این وضعیت والد هستند.
+        /// - مثال: اگر AllowedStatusId = "AssetStatus" (والد) باشد،
+        ///   وضعیت‌های مجاز شامل Available, CheckedOut, UnderRepair, ...
+        /// - توجه: لیست دقیق وضعیت‌های مجاز هر دارایی از
+        ///   AssetAttributeEntity خوانده می‌شود.
         /// </summary>
         public int? AllowedStatusId { get; set; }
 
-        public bool IsActive { get; set; } = true;
+        // ===== تنظیمات عمومی =====
+        public int? ReportTypeId { get; set; }
+        public string? DisplayGroup { get; set; }
         public int DisplayOrder { get; set; }
+        public bool IsActive { get; set; } = true;
+        public string? VisibilityConditionJson { get; set; }
         public string? Remarks { get; set; }
 
         // ===== روابط =====
         public virtual SystemEnumEntity RequirementType { get; set; } = null!;
-        public virtual AssetEntity? Asset { get; set; } = null!;
-        public virtual SystemEnumEntity? VisitType { get; set; } = null!;
+        public virtual SystemEnumEntity Scope { get; set; } = null!;
+        public virtual SystemEnumEntity? FieldType { get; set; }
+        public virtual SystemEnumEntity? VisitType { get; set; }
         public virtual SystemEnumEntity? AllowedStatus { get; set; }
+        public virtual SystemEnumEntity? Department { get; set; }
+        public virtual MaintenanceActivityEntity? MaintenanceActivity { get; set; }
+        public virtual OperationReportTypeEntity? ReportType { get; set; }
+        public virtual AssetEntity? Asset { get; set; }
 
+        /// <summary>
+        /// مقادیر ثبت‌شده در گزارش‌ها
+        /// </summary>
+        public virtual ICollection<OperationReportAttributeValueEntity> Values { get; set; }
+            = new List<OperationReportAttributeValueEntity>();
+
+        /// <summary>
+        /// نتایج فعالیت‌ها
+        /// </summary>
+        public virtual ICollection<MaintenanceActivityResultEntity> ActivityResults { get; set; }
+            = new List<MaintenanceActivityResultEntity>();
+
+        /// <summary>
+        /// تغییرات وضعیت دارایی
+        /// </summary>
+        public virtual ICollection<AssetStatusEntity> AssetStatuses { get; set; }
+            = new List<AssetStatusEntity>();
     }
 }

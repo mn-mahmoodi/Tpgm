@@ -1,7 +1,9 @@
 using Api.Controllers;
 using Application.DTOs;
+using Application.DTOs.OperationReport;
 using Application.Interfaces.OperationReport;
 using Core.Entities;
+using Core.Entities.OperationReport;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Controllers.OperationReport

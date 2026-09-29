@@ -1,5 +1,6 @@
 ﻿using Application.Interfaces.Common;
 using Core.Entities;
+using Core.Entities.OperationReport;
 using Core.Interfaces;
 using Infrastructure.Data.Configurations;
 using Infrastructure.Data.SeedData;
@@ -26,6 +27,7 @@ namespace Infrastructure.Data
         public DbSet<AssetEntity> Assets => Set<AssetEntity>();
         public DbSet<AssetAttributeEntity> AssetAttributes => Set<AssetAttributeEntity>();
         public DbSet<AssetTransactionEntity> AssetTransactions => Set<AssetTransactionEntity>();
+        public DbSet<AssetStatusEntity> AssetStatuses => Set<AssetStatusEntity>();
         public DbSet<AssetTaggingEntity> AssetTags => Set<AssetTaggingEntity>();
         //Catalog
         public DbSet<CatalogCategoryEntity> CatalogCategories => Set<CatalogCategoryEntity>();
@@ -53,11 +55,11 @@ namespace Infrastructure.Data
         public DbSet<MaintenanceScheduleEntity> MaintenanceSchedules => Set<MaintenanceScheduleEntity>();
         public DbSet<IsolationCertificateEntity> IsolationCertificates => Set<IsolationCertificateEntity>();
         //OperationReport
-        public DbSet<EquipmentStatusEntity> EquipmentStatus => Set<EquipmentStatusEntity>();
         public DbSet<OperationReportAttributeEntity> OperationReportAttributes => Set<OperationReportAttributeEntity>();
+        public DbSet<OperationReportAttributeValueEntity> OperationReportAttributeValues => Set<OperationReportAttributeValueEntity>();
+        public DbSet<OperationReportTypeEntity> OperationReportTypes => Set<OperationReportTypeEntity>();
         public DbSet<OperationReportEntity> OperationReports => Set<OperationReportEntity>();
         public DbSet<OperationReportItemEntity> OperationReportItems => Set<OperationReportItemEntity>();
-        public DbSet<OperationVisitEntity> OperationVisits => Set<OperationVisitEntity>();
         //Requisition
         public DbSet<MaterialRequisitionEntity> MaterialRequisitions => Set<MaterialRequisitionEntity>();
         public DbSet<MaterialRequisitionItemEntity> MaterialRequisitionItems => Set<MaterialRequisitionItemEntity>();
@@ -93,8 +95,6 @@ namespace Infrastructure.Data
         public DbSet<WorkflowTransitionEntity> WorkflowTransitions => Set<WorkflowTransitionEntity>();
         //Workorder
         public DbSet<WorkOrderEntity> WorkOrders => Set<WorkOrderEntity>();
-        public DbSet<WorkOrderPartEntity> WorkOrderParts => Set<WorkOrderPartEntity>();
-        public DbSet<WorkOrderPersonnelEntity> WorkOrderPersonnel => Set<WorkOrderPersonnelEntity>();
         public DbSet<WorkOrderTaskEntity> WorkOrderTasks => Set<WorkOrderTaskEntity>();
         //Library
         public DbSet<FineEntity> Fines => Set<FineEntity>();
@@ -102,11 +102,11 @@ namespace Infrastructure.Data
         public DbSet<ReservationEntity> Reservations => Set<ReservationEntity>();
         public DbSet<RenewalEntity> Renewals => Set<RenewalEntity>();
         public DbSet<BorrowingPolicyEntity> BorrowingPolicies => Set<BorrowingPolicyEntity>();
-        //DynamicReport
-        public DbSet<ReportFieldDefinitionEntity> ReportFieldDefinitions => Set<ReportFieldDefinitionEntity>();
-        public DbSet<ReportFieldValueEntity> ReportFieldValues => Set<ReportFieldValueEntity>();
-        public DbSet<ReportActivityDefinitionEntity> ReportActivityDefinitions => Set<ReportActivityDefinitionEntity>();
-        public DbSet<ReportActivityResultEntity> ReportActivityResults => Set<ReportActivityResultEntity>();
+
+        //MaintenanceResult (Polymorphic)
+        public DbSet<MaintenanceActivityResultEntity> MaintenanceActivityResults => Set<MaintenanceActivityResultEntity>();
+        public DbSet<MaintenancePartUsageEntity> MaintenancePartUsages => Set<MaintenancePartUsageEntity>();
+        public DbSet<MaintenancePersonnelUsageEntity> MaintenancePersonnelUsages => Set<MaintenancePersonnelUsageEntity>();
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -150,10 +150,8 @@ namespace Infrastructure.Data
             modelBuilder.ApplyConfiguration(new MaintenancePermitRequirementConfiguration());
             modelBuilder.ApplyConfiguration(new IsolationCertificateConfiguration());
             //OperationReport
-            modelBuilder.ApplyConfiguration(new EquipmentStatusConfiguration());
             modelBuilder.ApplyConfiguration(new OperationReportConfiguration());
             modelBuilder.ApplyConfiguration(new OperationReportItemConfiguration());
-            modelBuilder.ApplyConfiguration(new OperationVisitConfiguration());
             modelBuilder.ApplyConfiguration(new OperationReportAttributeConfiguration());
             //Requisition
             modelBuilder.ApplyConfiguration(new MaterialRequisitionConfiguration());
@@ -190,8 +188,6 @@ namespace Infrastructure.Data
             modelBuilder.ApplyConfiguration(new WorkflowTransitionConfiguration());
             //Workorder
             modelBuilder.ApplyConfiguration(new WorkOrderConfiguration());
-            modelBuilder.ApplyConfiguration(new WorkOrderPartConfiguration());
-            modelBuilder.ApplyConfiguration(new WorkOrderPersonnelConfiguration());
             modelBuilder.ApplyConfiguration(new WorkOrderTaskConfiguration());
             //Library
             modelBuilder.ApplyConfiguration(new FineConfiguration());
@@ -200,41 +196,177 @@ namespace Infrastructure.Data
             modelBuilder.ApplyConfiguration(new RenewalConfiguration());
             modelBuilder.ApplyConfiguration(new BorrowingPolicyConfiguration());
             //DynamicReport
-            modelBuilder.Entity<ReportFieldDefinitionEntity>(entity =>
+            modelBuilder.Entity<OperationReportAttributeEntity>(entity =>
             {
-                entity.HasIndex(e => e.FieldKey).IsUnique();
-                entity.HasIndex(e => new { e.ScopeId, e.UnitNumber, e.IsActive });
-                entity.Property(e => e.FieldKey).HasMaxLength(100).IsRequired();
-                entity.Property(e => e.Title).HasMaxLength(200).IsRequired();
-                entity.HasOne(e => e.FieldType).WithMany().HasForeignKey(e => e.FieldTypeId).OnDelete(DeleteBehavior.Restrict);
-                entity.HasOne(e => e.Scope).WithMany().HasForeignKey(e => e.ScopeId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasIndex(e => e.AttributeKey).IsUnique();
+                entity.HasIndex(e => new { e.RequirementTypeId, e.ScopeId, e.IsActive });
+                entity.HasIndex(e => new { e.ReportTypeId, e.UnitNumber });
+
+                entity.HasOne(e => e.RequirementType).WithMany()
+                    .HasForeignKey(e => e.RequirementTypeId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.Scope).WithMany()
+                    .HasForeignKey(e => e.ScopeId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.FieldType).WithMany()
+                    .HasForeignKey(e => e.FieldTypeId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.MaintenanceActivity).WithMany()
+                    .HasForeignKey(e => e.MaintenanceActivityId).OnDelete(DeleteBehavior.SetNull);
+                entity.HasOne(e => e.ReportType).WithMany(r => r.Attributes)
+                    .HasForeignKey(e => e.ReportTypeId).OnDelete(DeleteBehavior.SetNull);
+                entity.HasOne(e => e.VisitType).WithMany()
+                    .HasForeignKey(e => e.VisitTypeId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.AllowedStatus).WithMany()
+                    .HasForeignKey(e => e.AllowedStatusId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.Asset).WithMany()
+                    .HasForeignKey(e => e.AssetId).OnDelete(DeleteBehavior.SetNull);
             });
-            modelBuilder.Entity<ReportFieldValueEntity>(entity =>
+
+            modelBuilder.Entity<OperationReportAttributeValueEntity>(entity =>
             {
-                entity.HasIndex(e => new { e.OperationReportId, e.FieldDefinitionId });
-                entity.HasIndex(e => new { e.OperationReportItemId, e.FieldDefinitionId });
-                entity.HasOne(e => e.OperationReport).WithMany(r => r.DynamicFieldValues).HasForeignKey(e => e.OperationReportId).OnDelete(DeleteBehavior.Cascade);
-                entity.HasOne(e => e.OperationReportItem).WithMany(i => i.DynamicFieldValues).HasForeignKey(e => e.OperationReportItemId).OnDelete(DeleteBehavior.NoAction);
-                entity.HasOne(e => e.FieldDefinition).WithMany(d => d.Values).HasForeignKey(e => e.FieldDefinitionId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasIndex(e => new { e.OperationReportId, e.AttributeId });
+                entity.HasIndex(e => new { e.OperationReportItemId, e.AttributeId });
+
+                entity.HasOne(e => e.OperationReport).WithMany(r => r.AttributeValues)
+                    .HasForeignKey(e => e.OperationReportId).OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(e => e.OperationReportItem).WithMany(i => i.AttributeValues)
+                    .HasForeignKey(e => e.OperationReportItemId).OnDelete(DeleteBehavior.NoAction);
+
+                entity.HasOne(e => e.Attribute).WithMany(a => a.Values)
+                    .HasForeignKey(e => e.AttributeId).OnDelete(DeleteBehavior.Restrict);
             });
-            modelBuilder.Entity<ReportActivityDefinitionEntity>(entity =>
+
+            modelBuilder.Entity<OperationReportTypeEntity>(entity =>
             {
-                entity.HasIndex(e => e.ActivityKey).IsUnique();
-                entity.Property(e => e.ActivityKey).HasMaxLength(100).IsRequired();
-                entity.Property(e => e.Title).HasMaxLength(200).IsRequired();
-                entity.HasOne(e => e.ActivityType).WithMany().HasForeignKey(e => e.ActivityTypeId).OnDelete(DeleteBehavior.Restrict);
-                entity.HasOne(e => e.Scope).WithMany().HasForeignKey(e => e.ScopeId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasIndex(e => e.TypeKey).IsUnique();
+
+                entity.HasOne(e => e.Department).WithMany()
+                    .HasForeignKey(e => e.DepartmentId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.Permission).WithMany()
+                    .HasForeignKey(e => e.PermissionId).OnDelete(DeleteBehavior.SetNull);
             });
-            modelBuilder.Entity<ReportActivityResultEntity>(entity =>
+
+            modelBuilder.Entity<OperationReportEntity>(entity =>
             {
-                entity.HasIndex(e => new { e.OperationReportId, e.ActivityDefinitionId });
-                entity.HasOne(e => e.OperationReport).WithMany(r => r.DynamicActivities).HasForeignKey(e => e.OperationReportId).OnDelete(DeleteBehavior.Cascade);
-                entity.HasOne(e => e.OperationReportItem).WithMany(i => i.DynamicActivities).HasForeignKey(e => e.OperationReportItemId).OnDelete(DeleteBehavior.NoAction);
-                entity.HasOne(e => e.ActivityDefinition).WithMany(d => d.Results).HasForeignKey(e => e.ActivityDefinitionId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.ReportType).WithMany(r => r.Reports)
+                    .HasForeignKey(e => e.ReportTypeId).OnDelete(DeleteBehavior.SetNull);
+                entity.HasOne(e => e.Department).WithMany()
+                    .HasForeignKey(e => e.DepartmentId).OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // ===== AssetStatusEntity =====
+            modelBuilder.Entity<AssetStatusEntity>(entity =>
+            {
+                entity.HasIndex(e => new { e.AssetId, e.ChangedAt });
+                entity.HasIndex(e => new { e.StatusId, e.ChangedAt });
+                entity.HasIndex(e => new { e.ChangeSourceTypeId, e.SourceId });
+
+                entity.HasOne(e => e.Asset).WithMany(a => a.StatusHistory)
+                    .HasForeignKey(e => e.AssetId).OnDelete(DeleteBehavior.Cascade);
+                entity.HasOne(e => e.Status).WithMany()
+                    .HasForeignKey(e => e.StatusId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.PreviousStatus).WithMany()
+                    .HasForeignKey(e => e.PreviousStatusId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.ChangeSourceType).WithMany()
+                    .HasForeignKey(e => e.ChangeSourceTypeId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.OperationReport).WithMany(r => r.AssetStatuses)
+                    .HasForeignKey(e => e.OperationReportId).OnDelete(DeleteBehavior.NoAction);
+                entity.HasOne(e => e.OperationReportItem).WithMany(i => i.AssetStatuses)
+                    .HasForeignKey(e => e.OperationReportItemId).OnDelete(DeleteBehavior.NoAction);
+                entity.HasOne(e => e.Attribute).WithMany(a => a.AssetStatuses)
+                    .HasForeignKey(e => e.AttributeId).OnDelete(DeleteBehavior.SetNull);
+                entity.HasOne(e => e.ChangedBy).WithMany()
+                    .HasForeignKey(e => e.ChangedById).OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // ===== MaintenanceResult (Polymorphic Usage) =====
+            modelBuilder.Entity<MaintenanceActivityResultEntity>(entity =>
+            {
+                entity.HasIndex(e => new { e.MaintenanceActivityId, e.StartTime });
+                entity.HasIndex(e => new { e.AssetId, e.StartTime });
+                entity.HasIndex(e => new { e.ResultStatusId, e.StartTime });
+                entity.HasIndex(e => new { e.SourceTypeId, e.SourceId });
+                entity.HasIndex(e => e.AttributeId);
+
+                entity.HasOne(e => e.MaintenanceActivity)
+                    .WithMany(a => a.Results)
+                    .HasForeignKey(e => e.MaintenanceActivityId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.Asset).WithMany()
+                    .HasForeignKey(e => e.AssetId).OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasOne(e => e.SourceType).WithMany()
+                    .HasForeignKey(e => e.SourceTypeId).OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.ResultStatus).WithMany()
+                    .HasForeignKey(e => e.ResultStatusId).OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.PerformedBy).WithMany()
+                    .HasForeignKey(e => e.PerformedById).OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasOne(e => e.VerifiedBy).WithMany()
+                    .HasForeignKey(e => e.VerifiedById).OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.Attribute).WithMany(a => a.ActivityResults)
+                    .HasForeignKey(e => e.AttributeId).OnDelete(DeleteBehavior.SetNull);
+            });
+
+            modelBuilder.Entity<MaintenancePartUsageEntity>(entity =>
+            {
+                entity.HasIndex(e => e.WorkOrderId);
+                entity.HasIndex(e => e.MaintenanceActivityResultId);
+                entity.HasIndex(e => e.CatalogId);
+
+                entity.HasCheckConstraint(
+                    "CK_MaintenancePartUsage_OneOwner",
+                    "(CASE WHEN WorkOrderId IS NULL THEN 0 ELSE 1 END + " +
+                    " CASE WHEN MaintenanceActivityResultId IS NULL THEN 0 ELSE 1 END) <= 1");
+
+                entity.HasOne(e => e.WorkOrder).WithMany(w => w.PartUsages)
+                    .HasForeignKey(e => e.WorkOrderId).OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(e => e.MaintenanceActivityResult).WithMany(r => r.PartUsages)
+                    .HasForeignKey(e => e.MaintenanceActivityResultId).OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(e => e.Catalog).WithMany()
+                    .HasForeignKey(e => e.CatalogId).OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<MaintenancePersonnelUsageEntity>(entity =>
+            {
+                entity.HasIndex(e => e.WorkOrderId);
+                entity.HasIndex(e => e.MaintenanceActivityResultId);
+                entity.HasIndex(e => e.UserId);
+
+                entity.HasCheckConstraint(
+                    "CK_MaintenancePersonnelUsage_OneOwner",
+                    "(CASE WHEN WorkOrderId IS NULL THEN 0 ELSE 1 END + " +
+                    " CASE WHEN MaintenanceActivityResultId IS NULL THEN 0 ELSE 1 END) <= 1");
+
+                entity.HasOne(e => e.WorkOrder).WithMany(w => w.PersonnelUsages)
+                    .HasForeignKey(e => e.WorkOrderId).OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(e => e.MaintenanceActivityResult).WithMany(r => r.PersonnelUsages)
+                    .HasForeignKey(e => e.MaintenanceActivityResultId).OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(e => e.User).WithMany()
+                    .HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<WorkOrderTaskEntity>(entity =>
+            {
+                entity.HasOne(e => e.MaintenanceActivity).WithMany()
+                    .HasForeignKey(e => e.MaintenanceActivityId).OnDelete(DeleteBehavior.SetNull);
+                entity.HasOne(e => e.MaintenanceActivityResult).WithMany()
+                    .HasForeignKey(e => e.MaintenanceActivityResultId).OnDelete(DeleteBehavior.SetNull);
             });
 
             // ===== Seed Data for Maintenance and HSE =====
             modelBuilder.SeedMaintenanceAndHseData();
+            modelBuilder.SeedReportSystemData();
+
+            // ===== گام ۲۸: Seed فیلدهای هاردکد سابق به‌صورت Attribute پویا =====
+            modelBuilder.SeedOperationReportAttributes();
 
 
             // ===== فیلتر نرم‌حذف برای همه موجودیت‌ها =====

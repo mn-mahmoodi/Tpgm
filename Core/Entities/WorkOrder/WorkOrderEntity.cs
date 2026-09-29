@@ -59,8 +59,10 @@ namespace Core.Entities
 
         // ===== مجموعه‌ها =====
         public virtual ICollection<WorkOrderTaskEntity> Tasks { get; set; } = new List<WorkOrderTaskEntity>();
-        public virtual ICollection<WorkOrderPersonnelEntity> Personnel { get; set; } = new List<WorkOrderPersonnelEntity>();
-        public virtual ICollection<WorkOrderPartEntity> Parts { get; set; } = new List<WorkOrderPartEntity>();
+        public virtual ICollection<MaintenancePartUsageEntity> PartUsages { get; set; }
+            = new List<MaintenancePartUsageEntity>();
+        public virtual ICollection<MaintenancePersonnelUsageEntity> PersonnelUsages { get; set; }
+            = new List<MaintenancePersonnelUsageEntity>();
         public virtual ICollection<AttachmentEntity> Attachments { get; set; } = new List<AttachmentEntity>();
         public virtual ICollection<StockDocumentEntity> StockDocuments { get; set; } = new List<StockDocumentEntity>();
         public virtual ICollection<MaintenanceChecklistResultEntity> ChecklistResults { get; set; } = new List<MaintenanceChecklistResultEntity>();

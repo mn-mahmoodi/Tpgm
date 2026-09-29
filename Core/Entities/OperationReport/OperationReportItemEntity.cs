@@ -1,72 +1,53 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Core.Entities
+﻿namespace Core.Entities.OperationReport
 {
     /// <summary>
-    /// آیتم گزارش مربوط به هر واحد تولیدی (مثلاً واحد ۱ تا ۴)
+    /// آیتم گزارش برای هر واحد/بخش
+    /// ⚠️ همه فیلدهای هاردکد حذف شدند (ProductionMW, FuelTypeId, IsCommonSteamActive, SootBlower*)
     /// </summary>
     public class OperationReportItemEntity : BaseEntity
     {
         public int OperationReportId { get; set; }
 
         /// <summary>
-        /// شماره واحد (مثلاً ۱، ۲، ۳، ۴)
+        /// شماره واحد/بخش
         /// </summary>
         public int UnitNumber { get; set; }
 
-        // ===== پارامترهای واحد =====
         /// <summary>
-        /// میزان تولید (مگاوات)
+        /// بخش مرتبط (SystemEnumTypes.Department)
         /// </summary>
-        public decimal ProductionMW { get; set; }
+        public int? DepartmentId { get; set; }
 
         /// <summary>
-        /// نوع سوخت مصرفی
+        /// شماره طبقه (اختیاری)
         /// </summary>
-        public int FuelTypeId { get; set; }   // SystemEnumTypes.FuelType
+        public int? FloorNumber { get; set; }
 
         /// <summary>
-        /// آیا بخار مشترک فعال است؟
+        /// توضیحات کلی واحد
         /// </summary>
-        public bool IsCommonSteamActive { get; set; }
-
-        // ===== عملیات سوت‌بلوئر =====
-        /// <summary>
-        /// آیا سوت‌بلوئر کوره انجام شده است؟
-        /// </summary>
-        public bool SootBlowerFurnaceDone { get; set; }
-
-        /// <summary>
-        /// آیا سوت‌بلوئر ایرهیتر انجام شده است؟
-        /// </summary>
-        public bool SootBlowerAirHeaterDone { get; set; }
-
-        /// <summary>
-        /// توضیحات سوت‌بلوئر (زمان، فشار، نکات)
-        /// </summary>
-        public string? SootBlowerNote { get; set; }
-
-        // ===== توضیحات کلی واحد =====
         public string? GeneralNote { get; set; }
 
         // ===== روابط =====
         public virtual OperationReportEntity OperationReport { get; set; } = null!;
-        public virtual SystemEnumEntity FuelType { get; set; } = null!;
+        public virtual SystemEnumEntity? Department { get; set; }
 
         /// <summary>
-        /// وضعیت تجهیزات وابسته به این واحد
+        /// مقادیر فیلدهای پویا این آیتم (سطح واحد)
         /// </summary>
-        public virtual ICollection<EquipmentStatusEntity> EquipmentStatuses { get; set; } = new List<EquipmentStatusEntity>();
+        public virtual ICollection<OperationReportAttributeValueEntity> AttributeValues { get; set; }
+            = new List<OperationReportAttributeValueEntity>();
 
         /// <summary>
-        /// بازدیدهای انجام‌شده برای این واحد
+        /// نتایج فعالیت‌های این آیتم
         /// </summary>
-        public virtual ICollection<OperationVisitEntity> OperationVisits { get; set; } = new List<OperationVisitEntity>();
+        public virtual ICollection<MaintenanceActivityResultEntity> ActivityResults { get; set; }
+            = new List<MaintenanceActivityResultEntity>();
 
-        // ===== فیلدهای پویا =====
-        public virtual ICollection<ReportFieldValueEntity> DynamicFieldValues { get; set; } = new List<ReportFieldValueEntity>();
-        public virtual ICollection<ReportActivityResultEntity> DynamicActivities { get; set; } = new List<ReportActivityResultEntity>();
+        /// <summary>
+        /// تغییرات وضعیت دارایی‌های این واحد
+        /// </summary>
+        public virtual ICollection<AssetStatusEntity> AssetStatuses { get; set; }
+            = new List<AssetStatusEntity>();
     }
 }

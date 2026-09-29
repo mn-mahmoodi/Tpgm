@@ -1,5 +1,7 @@
 using Application.DTOs;
+using Application.DTOs.OperationReport;
 using Core.Entities;
+using Core.Entities.OperationReport;
 using Core.Interfaces;
 
 namespace Application.Interfaces.OperationReport

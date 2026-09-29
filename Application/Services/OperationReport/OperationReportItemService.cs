@@ -1,7 +1,9 @@
 using Application.DTOs;
+using Application.DTOs.OperationReport;
 using Application.Interfaces.OperationReport;
 using AutoMapper;
 using Core.Entities;
+using Core.Entities.OperationReport;
 using Core.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -23,9 +25,6 @@ namespace Application.Services.OperationReport
             var items = await _repository.Query()
                 .AsNoTracking()
                 .Where(i => i.OperationReportId == operationReportId)
-                .Include(i => i.FuelType)
-                .Include(i => i.EquipmentStatuses)
-                .Include(i => i.OperationVisits)
                 .OrderBy(i => i.UnitNumber)
                 .ToListAsync();
 
@@ -37,10 +36,6 @@ namespace Application.Services.OperationReport
             var items = await _repository.Query()
                 .AsNoTracking()
                 .Where(i => i.UnitNumber == unitNumber)
-                .Include(i => i.FuelType)
-                .Include(i => i.EquipmentStatuses)
-                .Include(i => i.OperationVisits)
-                .ThenInclude(v => v.VisitType)
                 .OrderByDescending(i => i.Id)
                 .ToListAsync();
 

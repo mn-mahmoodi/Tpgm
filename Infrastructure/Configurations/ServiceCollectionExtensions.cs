@@ -6,10 +6,12 @@ using Application.Interfaces.Auth;
 using Application.Interfaces.Common;
 using Application.Interfaces.Maintenance;
 using Application.Interfaces.OperationReport;
+using Application.Interfaces.WorkOrder;
 using Application.Services;
 using Application.Services.Common;
 using Application.Services.Maintenance;
 using Application.Services.OperationReport;
+using Application.Services.WorkOrder;
 using Core.Entities;
 using Core.Interfaces;
 using Core.Specifications;
@@ -97,6 +99,10 @@ public static class ServiceCollectionExtensions
         // Maintenance services
         services.AddScoped<IMaintenanceActivityService, MaintenanceActivityService>();
         services.AddScoped<IMaintenanceActivitySyncService, MaintenanceActivitySyncService>();
+
+        // Maintenance result (polymorphic: Report / WorkOrder / DirectEntry)
+        // IMaintenanceActivityResultService → ثبت در Program.cs (گام ۱۹)
+        services.AddScoped<IWorkOrderService, WorkOrderService>();
 
         // Warehouse services (auto-register using reflection)
         RegisterWarehouseServices(services);

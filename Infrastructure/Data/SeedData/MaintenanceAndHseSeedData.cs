@@ -115,5 +115,74 @@ namespace Infrastructure.Data.SeedData
                 new SystemEnumEntity { Id = 5932, ParentId = 5920, Code = 12, Name = "Overhaul", Title = "اورهال", DisplayOrder = 12, IsActive = true, IsSystem = true, CreateDate = now }
             );
         }
+
+        public static void SeedReportSystemData(this ModelBuilder modelBuilder)
+        {
+            var now = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+            // ===== ReportRequirementType =====
+            modelBuilder.Entity<SystemEnumEntity>().HasData(
+                new SystemEnumEntity { Id = 7001, ParentId = null, Code = 1, Name = "ReportRequirementType", Title = "نوع نیازمندی گزارش", DisplayOrder = 700, IsActive = true, IsSystem = true, CreateDate = now },
+                new SystemEnumEntity { Id = 7011, ParentId = 7001, Code = 1, Name = "ReportField", Title = "فیلد پویا", DisplayOrder = 1, IsActive = true, IsSystem = true, CreateDate = now },
+                new SystemEnumEntity { Id = 7012, ParentId = 7001, Code = 2, Name = "ReportActivity", Title = "فعالیت", DisplayOrder = 2, IsActive = true, IsSystem = true, CreateDate = now },
+                new SystemEnumEntity { Id = 7013, ParentId = 7001, Code = 3, Name = "GlobalEquipment", Title = "تجهیز مشترک", DisplayOrder = 3, IsActive = true, IsSystem = true, CreateDate = now },
+                new SystemEnumEntity { Id = 7014, ParentId = 7001, Code = 4, Name = "UnitEquipment", Title = "تجهیز وابسته به واحد", DisplayOrder = 4, IsActive = true, IsSystem = true, CreateDate = now },
+                new SystemEnumEntity { Id = 7015, ParentId = 7001, Code = 5, Name = "GlobalVisit", Title = "بازدید مشترک", DisplayOrder = 5, IsActive = true, IsSystem = true, CreateDate = now },
+                new SystemEnumEntity { Id = 7016, ParentId = 7001, Code = 6, Name = "UnitVisit", Title = "بازدید وابسته به واحد", DisplayOrder = 6, IsActive = true, IsSystem = true, CreateDate = now }
+            );
+
+            // ===== ReportFieldType =====
+            modelBuilder.Entity<SystemEnumEntity>().HasData(
+                new SystemEnumEntity { Id = 7101, ParentId = null, Code = 1, Name = "ReportFieldType", Title = "نوع فیلد گزارش", DisplayOrder = 701, IsActive = true, IsSystem = true, CreateDate = now },
+                new SystemEnumEntity { Id = 7111, ParentId = 7101, Code = 1, Name = "Number", Title = "عددی", DisplayOrder = 1, IsActive = true, IsSystem = true, CreateDate = now },
+                new SystemEnumEntity { Id = 7112, ParentId = 7101, Code = 2, Name = "Text", Title = "متن کوتاه", DisplayOrder = 2, IsActive = true, IsSystem = true, CreateDate = now },
+                new SystemEnumEntity { Id = 7113, ParentId = 7101, Code = 3, Name = "TextArea", Title = "متن بلند", DisplayOrder = 3, IsActive = true, IsSystem = true, CreateDate = now },
+                new SystemEnumEntity { Id = 7114, ParentId = 7101, Code = 4, Name = "Boolean", Title = "بله/خیر", DisplayOrder = 4, IsActive = true, IsSystem = true, CreateDate = now },
+                new SystemEnumEntity { Id = 7115, ParentId = 7101, Code = 5, Name = "Date", Title = "تاریخ", DisplayOrder = 5, IsActive = true, IsSystem = true, CreateDate = now },
+                new SystemEnumEntity { Id = 7116, ParentId = 7101, Code = 6, Name = "Time", Title = "ساعت", DisplayOrder = 6, IsActive = true, IsSystem = true, CreateDate = now },
+                new SystemEnumEntity { Id = 7117, ParentId = 7101, Code = 7, Name = "Select", Title = "انتخابی", DisplayOrder = 7, IsActive = true, IsSystem = true, CreateDate = now },
+                new SystemEnumEntity { Id = 7118, ParentId = 7101, Code = 8, Name = "MultiSelect", Title = "چندانتخابی", DisplayOrder = 8, IsActive = true, IsSystem = true, CreateDate = now }
+            );
+
+            // ===== ReportFieldScope =====
+            modelBuilder.Entity<SystemEnumEntity>().HasData(
+                new SystemEnumEntity { Id = 7201, ParentId = null, Code = 1, Name = "ReportFieldScope", Title = "دامنه فیلد", DisplayOrder = 702, IsActive = true, IsSystem = true, CreateDate = now },
+                new SystemEnumEntity { Id = 7211, ParentId = 7201, Code = 1, Name = "ReportLevel", Title = "سطح گزارش", DisplayOrder = 1, IsActive = true, IsSystem = true, CreateDate = now },
+                new SystemEnumEntity { Id = 7212, ParentId = 7201, Code = 2, Name = "UnitLevel", Title = "سطح واحد/بخش", DisplayOrder = 2, IsActive = true, IsSystem = true, CreateDate = now },
+                new SystemEnumEntity { Id = 7213, ParentId = 7201, Code = 3, Name = "GlobalEquipment", Title = "تجهیزات مشترک", DisplayOrder = 3, IsActive = true, IsSystem = true, CreateDate = now }
+            );
+
+            // ===== AssetStatusChangeSource =====
+            modelBuilder.Entity<SystemEnumEntity>().HasData(
+                new SystemEnumEntity { Id = 7301, ParentId = null, Code = 1, Name = "AssetStatusChangeSource", Title = "منبع تغییر وضعیت دارایی", DisplayOrder = 703, IsActive = true, IsSystem = true, CreateDate = now },
+                new SystemEnumEntity { Id = 7311, ParentId = 7301, Code = 1, Name = "OperationReport", Title = "گزارش بهره‌برداری", DisplayOrder = 1, IsActive = true, IsSystem = true, CreateDate = now },
+                new SystemEnumEntity { Id = 7312, ParentId = 7301, Code = 2, Name = "WorkOrder", Title = "دستور کار", DisplayOrder = 2, IsActive = true, IsSystem = true, CreateDate = now },
+                new SystemEnumEntity { Id = 7313, ParentId = 7301, Code = 3, Name = "Borrow", Title = "امانت", DisplayOrder = 3, IsActive = true, IsSystem = true, CreateDate = now },
+                new SystemEnumEntity { Id = 7314, ParentId = 7301, Code = 4, Name = "Return", Title = "بازگشت از امانت", DisplayOrder = 4, IsActive = true, IsSystem = true, CreateDate = now },
+                new SystemEnumEntity { Id = 7315, ParentId = 7301, Code = 5, Name = "Transfer", Title = "انتقال", DisplayOrder = 5, IsActive = true, IsSystem = true, CreateDate = now },
+                new SystemEnumEntity { Id = 7316, ParentId = 7301, Code = 6, Name = "Disposal", Title = "اسقاط", DisplayOrder = 6, IsActive = true, IsSystem = true, CreateDate = now },
+                new SystemEnumEntity { Id = 7317, ParentId = 7301, Code = 7, Name = "ManualEntry", Title = "ثبت دستی", DisplayOrder = 7, IsActive = true, IsSystem = true, CreateDate = now }
+            );
+
+            // ===== MaintenanceResultSourceType =====
+            modelBuilder.Entity<SystemEnumEntity>().HasData(
+                new SystemEnumEntity { Id = 7401, ParentId = null, Code = 1, Name = "MaintenanceResultSourceType", Title = "نوع منبع نتیجه فعالیت", DisplayOrder = 704, IsActive = true, IsSystem = true, CreateDate = now },
+                new SystemEnumEntity { Id = 7411, ParentId = 7401, Code = 1, Name = "ReportActivity", Title = "از گزارش بهره‌برداری (فعالیت)", DisplayOrder = 1, IsActive = true, IsSystem = true, CreateDate = now },
+                new SystemEnumEntity { Id = 7412, ParentId = 7401, Code = 2, Name = "ReportInspection", Title = "از گزارش بهره‌برداری (بازدید)", DisplayOrder = 2, IsActive = true, IsSystem = true, CreateDate = now },
+                new SystemEnumEntity { Id = 7413, ParentId = 7401, Code = 3, Name = "WorkOrderTask", Title = "از تسک دستور کار", DisplayOrder = 3, IsActive = true, IsSystem = true, CreateDate = now },
+                new SystemEnumEntity { Id = 7414, ParentId = 7401, Code = 4, Name = "DirectEntry", Title = "ثبت مستقیم", DisplayOrder = 4, IsActive = true, IsSystem = true, CreateDate = now }
+            );
+
+            // ===== MaintenanceResultStatus =====
+            modelBuilder.Entity<SystemEnumEntity>().HasData(
+                new SystemEnumEntity { Id = 7501, ParentId = null, Code = 1, Name = "MaintenanceResultStatus", Title = "وضعیت نتیجه فعالیت", DisplayOrder = 705, IsActive = true, IsSystem = true, CreateDate = now },
+                new SystemEnumEntity { Id = 7511, ParentId = 7501, Code = 1, Name = "Success", Title = "موفق", DisplayOrder = 1, IsActive = true, IsSystem = true, Color = "#28a745", CreateDate = now },
+                new SystemEnumEntity { Id = 7512, ParentId = 7501, Code = 2, Name = "Failed", Title = "ناموفق", DisplayOrder = 2, IsActive = true, IsSystem = true, Color = "#dc3545", CreateDate = now },
+                new SystemEnumEntity { Id = 7513, ParentId = 7501, Code = 3, Name = "PartiallyCompleted", Title = "نیمه‌کاره", DisplayOrder = 3, IsActive = true, IsSystem = true, Color = "#fd7e14", CreateDate = now },
+                new SystemEnumEntity { Id = 7514, ParentId = 7501, Code = 4, Name = "Pending", Title = "در انتظار بررسی", DisplayOrder = 4, IsActive = true, IsSystem = true, Color = "#ffc107", CreateDate = now },
+                new SystemEnumEntity { Id = 7515, ParentId = 7501, Code = 5, Name = "Cancelled", Title = "لغو شده", DisplayOrder = 5, IsActive = true, IsSystem = true, Color = "#6c757d", CreateDate = now },
+                new SystemEnumEntity { Id = 7516, ParentId = 7501, Code = 6, Name = "Deferred", Title = "به تعویق افتاده", DisplayOrder = 6, IsActive = true, IsSystem = true, Color = "#8b5cf6", CreateDate = now }
+            );
+        }
     }
 }

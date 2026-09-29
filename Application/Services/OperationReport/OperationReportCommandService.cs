@@ -1,7 +1,12 @@
 using Application.DTOs;
+using Application.DTOs.Asset;
+using Application.DTOs.Maintenance;
+using Application.DTOs.OperationReport;
+using Application.Interfaces.Common;
 using Application.Interfaces.OperationReport;
 using AutoMapper;
 using Core.Entities;
+using Core.Entities.OperationReport;
 using Core.Exceptions;
 using Core.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -12,30 +17,39 @@ namespace Application.Services.OperationReport
     public class OperationReportCommandService : BaseWriteService<OperationReportEntity, CreateOperationReportDto, UpdateOperationReportDto, OperationReportDto, int>, IOperationReportCommandService
     {
         private readonly IRepository<OperationReportItemEntity, int> _itemRepository;
-        private readonly IRepository<EquipmentStatusEntity, int> _equipmentStatusRepository;
-        private readonly IRepository<OperationVisitEntity, int> _visitRepository;
-        private readonly IRepository<OperationReportAttributeEntity, int> _attributeRepository;
-        private readonly IRepository<SystemEnumEntity, int> _systemEnumRepository;
+        private readonly IRepository<OperationReportAttributeValueEntity, int> _attributeValueRepository;
+        private readonly IRepository<MaintenanceActivityResultEntity, int> _activityResultRepository;
+        private readonly IRepository<MaintenancePartUsageEntity, int> _partUsageRepository;
+        private readonly IRepository<MaintenancePersonnelUsageEntity, int> _personnelUsageRepository;
+        private readonly IRepository<AssetStatusEntity, int> _assetStatusRepository;
         private readonly IRepository<AssetEntity, int> _assetRepository;
+        private readonly IRepository<AttachmentEntity, int> _attachmentRepository;
+        private readonly ICurrentUserService _currentUser;
 
         public OperationReportCommandService(
             IRepository<OperationReportEntity, int> repository,
             IRepository<OperationReportItemEntity, int> itemRepository,
-            IRepository<EquipmentStatusEntity, int> equipmentStatusRepository,
-            IRepository<OperationVisitEntity, int> visitRepository,
-            IRepository<OperationReportAttributeEntity, int> attributeRepository,
-            IRepository<SystemEnumEntity, int> systemEnumRepository,
+            IRepository<OperationReportAttributeValueEntity, int> attributeValueRepository,
+            IRepository<MaintenanceActivityResultEntity, int> activityResultRepository,
+            IRepository<MaintenancePartUsageEntity, int> partUsageRepository,
+            IRepository<MaintenancePersonnelUsageEntity, int> personnelUsageRepository,
+            IRepository<AssetStatusEntity, int> assetStatusRepository,
             IRepository<AssetEntity, int> assetRepository,
+            IRepository<AttachmentEntity, int> attachmentRepository,
+            ICurrentUserService currentUser,
             IMapper mapper,
             ILogger<OperationReportCommandService> logger)
             : base(repository, mapper, logger)
         {
             _itemRepository = itemRepository;
-            _equipmentStatusRepository = equipmentStatusRepository;
-            _visitRepository = visitRepository;
-            _attributeRepository = attributeRepository;
-            _systemEnumRepository = systemEnumRepository;
+            _attributeValueRepository = attributeValueRepository;
+            _activityResultRepository = activityResultRepository;
+            _partUsageRepository = partUsageRepository;
+            _personnelUsageRepository = personnelUsageRepository;
+            _assetStatusRepository = assetStatusRepository;
             _assetRepository = assetRepository;
+            _attachmentRepository = attachmentRepository;
+            _currentUser = currentUser;
         }
 
         public async Task<OperationReportDto> ApproveAsync(int id, int approvedById, OperationReportApproveDto approveDto)
@@ -56,14 +70,52 @@ namespace Application.Services.OperationReport
             return _mapper.Map<OperationReportDto>(entity);
         }
 
+        public override async Task DeleteAsync(int id)
+        {
+            var entity = await _repository.QueryWithDeleted()
+                .Include(r => r.ReportItems).ThenInclude(i => i.AttributeValues)
+                .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults)
+                .Include(r => r.ReportItems).ThenInclude(i => i.AssetStatuses)
+                .Include(r => r.AttributeValues)
+                .Include(r => r.ActivityResults)
+                .Include(r => r.AssetStatuses)
+                .Include(r => r.Attachments)
+                .FirstOrDefaultAsync(r => r.Id == id);
+
+            if (entity == null)
+                throw new NotFoundException($"OperationReport with id {id} not found");
+
+            foreach (var item in entity.ReportItems.ToList())
+            {
+                foreach (var value in item.AttributeValues.ToList())
+                    _attributeValueRepository.Remove(value);
+                foreach (var result in item.ActivityResults.ToList())
+                    _activityResultRepository.Remove(result);
+                foreach (var status in item.AssetStatuses.ToList())
+                    _assetStatusRepository.Remove(status);
+                _itemRepository.Remove(item);
+            }
+
+            foreach (var value in entity.AttributeValues.ToList())
+                _attributeValueRepository.Remove(value);
+            foreach (var result in entity.ActivityResults.ToList())
+                _activityResultRepository.Remove(result);
+            foreach (var status in entity.AssetStatuses.ToList())
+                _assetStatusRepository.Remove(status);
+            foreach (var attachment in entity.Attachments.ToList())
+                _attachmentRepository.Remove(attachment);
+
+            _repository.Remove(entity);
+            await _repository.SaveChangesAsync();
+        }
+
         public async Task<OperationReportDto> CreateWithItemsAsync(CreateOperationReportDto dto)
         {
-            // 1. Map and save the report header
             var entity = _mapper.Map<OperationReportEntity>(dto);
             await _repository.AddAsync(entity);
             await _repository.SaveChangesAsync();
 
-            // 2. Create items with equipment statuses and visits
+            // ===== آیتم‌ها =====
             foreach (var itemDto in dto.ReportItems)
             {
                 var item = _mapper.Map<OperationReportItemEntity>(itemDto);
@@ -71,224 +123,242 @@ namespace Application.Services.OperationReport
                 await _itemRepository.AddAsync(item);
                 await _itemRepository.SaveChangesAsync();
 
-                // 2a. Create equipment statuses for this item
-                foreach (var statusDto in itemDto.EquipmentStatuses)
+                // AttributeValues این آیتم
+                foreach (var avDto in itemDto.AttributeValues)
                 {
-                    var status = _mapper.Map<EquipmentStatusEntity>(statusDto);
-                    status.OperationReportId = entity.Id;
-                    status.OperationReportItemId = item.Id;
-                    await _equipmentStatusRepository.AddAsync(status);
+                    var av = _mapper.Map<OperationReportAttributeValueEntity>(avDto);
+                    av.OperationReportId = entity.Id;
+                    av.OperationReportItemId = item.Id;
+                    await _attributeValueRepository.AddAsync(av);
                 }
 
-                // 2b. Create visits for this item
-                foreach (var visitDto in itemDto.OperationVisits)
+                // ActivityResults این آیتم
+                foreach (var arDto in itemDto.ActivityResults)
                 {
-                    var visit = _mapper.Map<OperationVisitEntity>(visitDto);
-                    visit.OperationReportId = entity.Id;
-                    visit.OperationReportItemId = item.Id;
-                    await _visitRepository.AddAsync(visit);
+                    var ar = await BuildActivityResultAsync(arDto, entity.Id, item.Id);
+                    item.ActivityResults.Add(ar);
+                    await _activityResultRepository.AddAsync(ar);
+                }
+
+                // AssetStatuses این آیتم
+                foreach (var asDto in itemDto.AssetStatuses)
+                {
+                    var assetStatus = await BuildAssetStatusAsync(asDto, entity.Id, item.Id);
+                    await _assetStatusRepository.AddAsync(assetStatus);
                 }
             }
 
-            // 3. Create global equipment statuses (not tied to a specific item)
-            foreach (var statusDto in dto.GlobalEquipmentStatuses)
+            // ===== مقادیر و نتایج سطح گزارش =====
+            foreach (var avDto in dto.AttributeValues)
             {
-                var status = _mapper.Map<EquipmentStatusEntity>(statusDto);
-                status.OperationReportId = entity.Id;
-                status.OperationReportItemId = null;
-                await _equipmentStatusRepository.AddAsync(status);
+                var av = _mapper.Map<OperationReportAttributeValueEntity>(avDto);
+                av.OperationReportId = entity.Id;
+                av.OperationReportItemId = null;
+                await _attributeValueRepository.AddAsync(av);
             }
 
-            // 3b. Create global visits (not tied to a specific unit)
-            foreach (var visitDto in dto.GlobalOperationVisits)
+            foreach (var arDto in dto.ActivityResults)
             {
-                var visit = _mapper.Map<OperationVisitEntity>(visitDto);
-                visit.OperationReportId = entity.Id;
-                visit.OperationReportItemId = null;
-                await _visitRepository.AddAsync(visit);
+                var ar = await BuildActivityResultAsync(arDto, entity.Id, null);
+                entity.ActivityResults.Add(ar);
+                await _activityResultRepository.AddAsync(ar);
+            }
+
+            foreach (var asDto in dto.AssetStatuses)
+            {
+                var assetStatus = await BuildAssetStatusAsync(asDto, entity.Id, null);
+                await _assetStatusRepository.AddAsync(assetStatus);
             }
 
             await _repository.SaveChangesAsync();
-
-            // 4. بروزرسانی StatusId دارایی‌ها
-            await UpdateAssetStatusesAsync(dto.ReportItems, dto.GlobalEquipmentStatuses);
-
-            // بارگذاری مجدد و بازگشت
             return _mapper.Map<OperationReportDto>(await LoadFullReportAsync(entity.Id));
+        }
+
+        private async Task<MaintenanceActivityResultEntity> BuildActivityResultAsync(
+            CreateMaintenanceActivityResultDto dto, int reportId, int? itemId)
+        {
+            var result = _mapper.Map<MaintenanceActivityResultEntity>(dto);
+
+            if (result.PerformedById == null)
+                result.PerformedById = _currentUser.UserId;
+
+            // Parts
+            foreach (var partDto in dto.PartUsages)
+            {
+                var part = _mapper.Map<MaintenancePartUsageEntity>(partDto);
+                part.WorkOrderId = null;
+                result.PartUsages.Add(part);
+            }
+
+            // Personnel
+            foreach (var pDto in dto.PersonnelUsages)
+            {
+                var personnel = _mapper.Map<MaintenancePersonnelUsageEntity>(pDto);
+                personnel.WorkOrderId = null;
+                result.PersonnelUsages.Add(personnel);
+            }
+
+            return result;
+        }
+
+        private async Task<AssetStatusEntity> BuildAssetStatusAsync(
+            CreateAssetStatusDto dto, int reportId, int? itemId)
+        {
+            // خواندن وضعیت قبلی
+            var asset = await _assetRepository.GetByIdAsync(dto.AssetId);
+            var previousStatusId = asset?.StatusId;
+
+            var assetStatus = new AssetStatusEntity
+            {
+                AssetId = dto.AssetId,
+                StatusId = dto.StatusId,
+                PreviousStatusId = previousStatusId,
+                ChangeSourceTypeId = dto.ChangeSourceTypeId,
+                SourceId = dto.SourceId,
+                OperationReportId = reportId,
+                OperationReportItemId = itemId,
+                AttributeId = dto.AttributeId,
+                Remarks = dto.Remarks,
+                ChangedAt = DateTime.UtcNow,
+                ChangedById = _currentUser.UserId
+            };
+
+            // به‌روزرسانی وضعیت جاری دارایی
+            if (asset != null)
+            {
+                asset.StatusId = dto.StatusId;
+                _assetRepository.Update(asset);
+            }
+
+            return assetStatus;
         }
 
         public async Task<OperationReportDto> UpdateWithItemsAsync(int id, UpdateOperationReportDto dto)
         {
-            var existingReport = await LoadFullReportAsync(id);
-            if (existingReport == null)
+            var existing = await LoadFullReportAsync(id);
+            if (existing == null)
                 throw new NotFoundException($"OperationReport with id {id} not found.");
 
-            // به‌روزرسانی خواص اصلی
-            _mapper.Map(dto, existingReport);
+            // حذف مقادیر و نتایج قدیمی
+            foreach (var v in existing.AttributeValues.ToList())
+                _attributeValueRepository.Remove(v);
+            foreach (var r in existing.ActivityResults.ToList())
+                _activityResultRepository.Remove(r);
+            foreach (var s in existing.AssetStatuses.ToList())
+                _assetStatusRepository.Remove(s);
 
-            // Soft Delete تمام زیرمجموعه‌های قدیمی
-            SoftDeleteAllChildren(existingReport);
+            // حذف آیتم‌ها (به همراه فرزندانشان)
+            foreach (var item in existing.ReportItems.ToList())
+            {
+                foreach (var v in item.AttributeValues.ToList())
+                    _attributeValueRepository.Remove(v);
+                foreach (var r in item.ActivityResults.ToList())
+                    _activityResultRepository.Remove(r);
+                foreach (var s in item.AssetStatuses.ToList())
+                    _assetStatusRepository.Remove(s);
+                _itemRepository.Remove(item);
+            }
 
-            // ایجاد آیتم‌های جدید
+            await _repository.SaveChangesAsync();
+
+            // به‌روزرسانی فیلدهای اصلی
+            _mapper.Map(dto, existing);
+            _repository.Update(existing);
+            await _repository.SaveChangesAsync();
+
+            // افزودن مجدد آیتم‌ها + فرزندان (مشابه Create)
             foreach (var itemDto in dto.ReportItems)
             {
                 var newItem = _mapper.Map<OperationReportItemEntity>(itemDto);
-                newItem.OperationReportId = existingReport.Id;
+                newItem.OperationReportId = existing.Id;
                 newItem.Id = 0;
-                existingReport.ReportItems.Add(newItem);
+                await _itemRepository.AddAsync(newItem);
+                await _itemRepository.SaveChangesAsync();
 
-                // وضعیت‌های تجهیزات
-                foreach (var eqDto in itemDto.EquipmentStatuses)
+                // AttributeValues این آیتم
+                foreach (var avDto in itemDto.AttributeValues)
                 {
-                    var eq = _mapper.Map<EquipmentStatusEntity>(eqDto);
-                    eq.OperationReportId = existingReport.Id;
-                    eq.OperationReportItemId = newItem.Id;
-                    eq.Id = 0;
-                    newItem.EquipmentStatuses.Add(eq);
+                    var av = _mapper.Map<OperationReportAttributeValueEntity>(avDto);
+                    av.OperationReportId = existing.Id;
+                    av.OperationReportItemId = newItem.Id;
+                    await _attributeValueRepository.AddAsync(av);
                 }
 
-                // بازدیدها
-                foreach (var visitDto in itemDto.OperationVisits)
+                // ActivityResults این آیتم
+                foreach (var arDto in itemDto.ActivityResults)
                 {
-                    var visit = _mapper.Map<OperationVisitEntity>(visitDto);
-                    visit.OperationReportItemId = newItem.Id;
-                    visit.Id = 0;
-                    newItem.OperationVisits.Add(visit);
+                    var ar = await BuildActivityResultAsync(arDto, existing.Id, newItem.Id);
+                    newItem.ActivityResults.Add(ar);
+                    await _activityResultRepository.AddAsync(ar);
+                }
+
+                // AssetStatuses این آیتم
+                foreach (var asDto in itemDto.AssetStatuses)
+                {
+                    var assetStatus = await BuildAssetStatusAsync(asDto, existing.Id, newItem.Id);
+                    await _assetStatusRepository.AddAsync(assetStatus);
                 }
             }
 
-            // GlobalEquipmentStatuses جدید
-            foreach (var globalDto in dto.GlobalEquipmentStatuses)
+            // ===== مقادیر و نتایج سطح گزارش =====
+            foreach (var avDto in dto.AttributeValues)
             {
-                var global = _mapper.Map<EquipmentStatusEntity>(globalDto);
-                global.OperationReportId = existingReport.Id;
-                global.OperationReportItemId = null;
-                global.Id = 0;
-                existingReport.GlobalEquipmentStatuses.Add(global);
+                var av = _mapper.Map<OperationReportAttributeValueEntity>(avDto);
+                av.OperationReportId = existing.Id;
+                av.OperationReportItemId = null;
+                await _attributeValueRepository.AddAsync(av);
             }
 
-            // GlobalOperationVisits جدید
-            foreach (var globalVisitDto in dto.GlobalOperationVisits)
+            foreach (var arDto in dto.ActivityResults)
             {
-                var globalVisit = _mapper.Map<OperationVisitEntity>(globalVisitDto);
-                globalVisit.OperationReportId = existingReport.Id;
-                globalVisit.OperationReportItemId = null;
-                globalVisit.Id = 0;
-                existingReport.GlobalOperationVisits.Add(globalVisit);
+                var ar = await BuildActivityResultAsync(arDto, existing.Id, null);
+                existing.ActivityResults.Add(ar);
+                await _activityResultRepository.AddAsync(ar);
+            }
+
+            foreach (var asDto in dto.AssetStatuses)
+            {
+                var assetStatus = await BuildAssetStatusAsync(asDto, existing.Id, null);
+                await _assetStatusRepository.AddAsync(assetStatus);
             }
 
             await _repository.SaveChangesAsync();
-
-            // بروزرسانی StatusId دارایی‌ها
-            await UpdateAssetStatusesAsync(dto.ReportItems, dto.GlobalEquipmentStatuses);
-
-            // بارگذاری مجدد و فیلتر کردن آیتم‌های حذف‌شده
-            var loaded = await LoadFullReportAsync(id);
-
-            loaded.ReportItems = loaded.ReportItems.Where(i => !i.IsDeleted).ToList();
-            foreach (var item in loaded.ReportItems)
-            {
-                item.EquipmentStatuses = item.EquipmentStatuses.Where(e => !e.IsDeleted).ToList();
-                item.OperationVisits = item.OperationVisits.Where(v => !v.IsDeleted).ToList();
-            }
-            loaded.GlobalEquipmentStatuses = loaded.GlobalEquipmentStatuses.Where(g => !g.IsDeleted).ToList();
-            loaded.GlobalOperationVisits = loaded.GlobalOperationVisits.Where(g => !g.IsDeleted).ToList();
-
-            return _mapper.Map<OperationReportDto>(loaded);
+            return _mapper.Map<OperationReportDto>(await LoadFullReportAsync(id));
         }
-
-        // ===== متدهای کمکی =====
 
         private async Task<OperationReportEntity?> LoadFullReportAsync(int id)
         {
-            var report = await _repository.Query()
+            return await _repository.Query()
+                .Include(r => r.ReportType)
+                .Include(r => r.Department)
+                .Include(r => r.Shift)
                 .Include(r => r.ShiftType)
                 .Include(r => r.ShiftEngineer)
                 .Include(r => r.ApprovedBy)
-                .Include(r => r.ReportItems)
-                    .ThenInclude(i => i.EquipmentStatuses)
-                .Include(r => r.ReportItems)
-                    .ThenInclude(i => i.OperationVisits)
-                .Include(r => r.GlobalEquipmentStatuses)
-                .Include(r => r.GlobalOperationVisits)
+                // AttributeValues سطح گزارش (فقط سطح گزارش — سطح آیتم از Include آیتم‌ها می‌آید)
+                .Include(r => r.AttributeValues.Where(v => v.OperationReportItemId == null)).ThenInclude(v => v.Attribute)
+                // ActivityResults سطح گزارش
+                .Include(r => r.ActivityResults).ThenInclude(ar => ar.MaintenanceActivity)
+                .Include(r => r.ActivityResults).ThenInclude(ar => ar.Asset)
+                .Include(r => r.ActivityResults).ThenInclude(ar => ar.ResultStatus)
+                .Include(r => r.ActivityResults).ThenInclude(ar => ar.PerformedBy)
+                .Include(r => r.ActivityResults).ThenInclude(ar => ar.PartUsages).ThenInclude(p => p.Catalog)
+                .Include(r => r.ActivityResults).ThenInclude(ar => ar.PersonnelUsages).ThenInclude(p => p.User)
+                // AssetStatuses سطح گزارش (فقط سطح گزارش — سطح آیتم از Include آیتم‌ها می‌آید)
+                .Include(r => r.AssetStatuses.Where(s => s.OperationReportItemId == null)).ThenInclude(s => s.Status)
+                .Include(r => r.AssetStatuses.Where(s => s.OperationReportItemId == null)).ThenInclude(s => s.Asset)
+                // آیتم‌ها
+                .Include(r => r.ReportItems).ThenInclude(i => i.Department)
+                .Include(r => r.ReportItems).ThenInclude(i => i.AttributeValues).ThenInclude(v => v.Attribute)
+                .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.MaintenanceActivity)
+                .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.ResultStatus)
+                .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.Asset)
+                .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.PerformedBy)
+                .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.PartUsages).ThenInclude(p => p.Catalog)
+                .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.PersonnelUsages).ThenInclude(p => p.User)
+                .Include(r => r.ReportItems).ThenInclude(i => i.AssetStatuses).ThenInclude(s => s.Status)
+                .Include(r => r.ReportItems).ThenInclude(i => i.AssetStatuses).ThenInclude(s => s.Asset)
                 .FirstOrDefaultAsync(r => r.Id == id);
-
-            if (report != null)
-            {
-                report.ReportItems = report.ReportItems.Where(i => !i.IsDeleted).ToList();
-                foreach (var item in report.ReportItems)
-                {
-                    item.EquipmentStatuses = item.EquipmentStatuses.Where(e => !e.IsDeleted).ToList();
-                    item.OperationVisits = item.OperationVisits.Where(v => !v.IsDeleted).ToList();
-                }
-                report.GlobalEquipmentStatuses = report.GlobalEquipmentStatuses.Where(g => !g.IsDeleted).ToList();
-                report.GlobalOperationVisits = report.GlobalOperationVisits.Where(g => !g.IsDeleted).ToList();
-            }
-
-            return report;
-        }
-
-        private async Task UpdateAssetStatusesAsync(
-            List<CreateOperationReportItemDto> reportItems,
-            List<CreateEquipmentStatusDto> globalEquipmentStatuses)
-        {
-            var assetStatusMap = new Dictionary<int, int>();
-
-            foreach (var itemDto in reportItems)
-                foreach (var statusDto in itemDto.EquipmentStatuses)
-                    assetStatusMap[statusDto.AssetId] = statusDto.EquipmentStatusId;
-
-            foreach (var statusDto in globalEquipmentStatuses)
-                assetStatusMap[statusDto.AssetId] = statusDto.EquipmentStatusId;
-
-            await ApplyAssetStatusUpdatesAsync(assetStatusMap);
-        }
-
-        private async Task UpdateAssetStatusesAsync(
-            List<UpdateOperationReportItemDto> reportItems,
-            List<UpdateEquipmentStatusDto> globalEquipmentStatuses)
-        {
-            var assetStatusMap = new Dictionary<int, int>();
-
-            foreach (var itemDto in reportItems)
-                foreach (var statusDto in itemDto.EquipmentStatuses)
-                    assetStatusMap[statusDto.AssetId] = statusDto.EquipmentStatusId;
-
-            foreach (var statusDto in globalEquipmentStatuses)
-                assetStatusMap[statusDto.AssetId] = statusDto.EquipmentStatusId;
-
-            await ApplyAssetStatusUpdatesAsync(assetStatusMap);
-        }
-
-        private async Task ApplyAssetStatusUpdatesAsync(Dictionary<int, int> assetStatusMap)
-        {
-            foreach (var kvp in assetStatusMap)
-            {
-                var asset = await _assetRepository.GetByIdAsync(kvp.Key);
-                if (asset != null)
-                {
-                    asset.StatusId = kvp.Value;
-                    _assetRepository.Update(asset);
-                }
-            }
-
-            await _repository.SaveChangesAsync();
-        }
-
-        private void SoftDeleteAllChildren(OperationReportEntity report)
-        {
-            foreach (var item in report.ReportItems.ToList())
-            {
-                item.IsDeleted = true;
-                foreach (var eq in item.EquipmentStatuses.ToList())
-                    eq.IsDeleted = true;
-                foreach (var visit in item.OperationVisits.ToList())
-                    visit.IsDeleted = true;
-            }
-            foreach (var global in report.GlobalEquipmentStatuses.ToList())
-                global.IsDeleted = true;
-            foreach (var globalVisit in report.GlobalOperationVisits.ToList())
-                globalVisit.IsDeleted = true;
         }
     }
 }

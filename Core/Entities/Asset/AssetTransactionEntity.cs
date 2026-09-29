@@ -45,6 +45,12 @@ namespace Core.Entities
         public virtual SystemEnumEntity? CheckInCondition { get; set; }
         public virtual ICollection<RenewalEntity> Renewals { get; set; } = new List<RenewalEntity>();
         public virtual ICollection<FineEntity> Fines { get; set; } = new List<FineEntity>();
+
+        /// <summary>
+        /// تغییرات وضعیت ناشی از این تراکنش
+        /// </summary>
+        public virtual ICollection<AssetStatusEntity> StatusChanges { get; set; }
+            = new List<AssetStatusEntity>();
     }
 
 }

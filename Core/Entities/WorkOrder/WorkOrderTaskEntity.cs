@@ -20,9 +20,16 @@ namespace Core.Entities
 
         public string? CompletionNotes { get; set; }
 
+        public int? MaintenanceActivityResultId { get; set; }
+
+        // ===== پیوند با فعالیت نگهداری (برای ایجاد خودکار نتیجه) =====
+        public int? MaintenanceActivityId { get; set; }
+
         public virtual WorkOrderEntity WorkOrder { get; set; } = null!;
         public virtual UserEntity? AssignedTo { get; set; }
         public virtual SystemEnumEntity Status { get; set; } = null!;
+        public virtual MaintenanceActivityResultEntity? MaintenanceActivityResult { get; set; }
+        public virtual MaintenanceActivityEntity? MaintenanceActivity { get; set; }
         public virtual ICollection<StockDocumentEntity> StockDocuments { get; set; } = new List<StockDocumentEntity>();
     }
 }

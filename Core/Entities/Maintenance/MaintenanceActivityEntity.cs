@@ -122,5 +122,8 @@ namespace Core.Entities
 
         public virtual ICollection<MaintenanceHSERequirementEntity> HSERequirements { get; set; }
             = new List<MaintenanceHSERequirementEntity>();
+
+        public virtual ICollection<MaintenanceActivityResultEntity> Results { get; set; }
+            = new List<MaintenanceActivityResultEntity>();
     }
 }
