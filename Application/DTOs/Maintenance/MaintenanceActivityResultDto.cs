@@ -2,7 +2,7 @@ namespace Application.DTOs.Maintenance
 {
     public class MaintenanceActivityResultDto : BaseDto
     {
-        public int MaintenanceActivityId { get; set; }
+        public int? MaintenanceActivityId { get; set; }
         public string? MaintenanceActivityName { get; set; }
         public string? ActivityCode { get; set; }
         public int? AssetId { get; set; }
@@ -57,7 +57,7 @@ namespace Application.DTOs.Maintenance
 
     public class CreateMaintenanceActivityResultDto
     {
-        public int MaintenanceActivityId { get; set; }
+        public int? MaintenanceActivityId { get; set; }
         public int? AssetId { get; set; }
         public int SourceTypeId { get; set; }
         public int? SourceId { get; set; }
@@ -96,3 +96,4 @@ namespace Application.DTOs.Maintenance
         public string? Notes { get; set; }
     }
 }
+

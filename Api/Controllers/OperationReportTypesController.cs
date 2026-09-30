@@ -28,7 +28,7 @@ namespace API.Controllers
         public async Task<IActionResult> GetAll([FromQuery] bool onlyActive = true)
         {
             var userPermissions = _currentUser.Permissions?.ToList() ?? new List<string>();
-            var result = await _service.GetAllAsync(onlyActive, userPermissions);
+            var result = await _service.GetAllAsync(onlyActive, userPermissions, _currentUser.IsAdmin);
             return Ok(result);
         }
 

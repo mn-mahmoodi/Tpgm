@@ -44,6 +44,8 @@ namespace Application.Services.OperationReport
         {
             IQueryable<OperationReportEntity> query = _repository.Query()
                 .AsNoTracking()
+                .Include(r => r.ReportType)
+                .Include(r => r.Department)
                 .Include(r => r.Shift)
                 .Include(r => r.ShiftType)
                 .Include(r => r.ShiftEngineer)
@@ -51,7 +53,19 @@ namespace Application.Services.OperationReport
                 .Include(r => r.ApprovedBy);
 
             if (!string.IsNullOrEmpty(parameters.Filter))
+            {
+                // استخراج و اعمال فیلتر ReportTypeId (ترکیب‌شده توسط Controller)
+                var reportTypeMatch = System.Text.RegularExpressions.Regex.Match(
+                    parameters.Filter, @"ReportTypeId\s+eq\s+(\d+)");
+                if (reportTypeMatch.Success &&
+                    int.TryParse(reportTypeMatch.Groups[1].Value, out var reportTypeId))
+                {
+                    query = query.Where(r => r.ReportTypeId == reportTypeId);
+                }
+
+                // سایر فیلترهای متنی (رفتار قبلی حفظ می‌شود)
                 query = ApplyFilter(query, parameters.Filter);
+            }
 
             query = query.OrderByDescending(r => r.ReportDate);
 

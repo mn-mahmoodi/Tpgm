@@ -30,5 +30,8 @@ namespace Infrastructure.Services
             _httpContextAccessor.HttpContext?.User?.FindAll("Claim")
                 .Select(c => c.Value)
                 .ToList();
+
+        public bool IsAdmin =>
+            _httpContextAccessor.HttpContext?.User?.IsInRole("Admin") ?? false;
     }
 }

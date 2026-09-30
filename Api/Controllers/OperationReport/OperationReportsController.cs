@@ -29,19 +29,31 @@ namespace Api.Controllers.OperationReport
         // ===== Read =====
 
         [HttpGet]
-        public virtual async Task<ActionResult<ApiListResult<OperationReportListDto>>> GetAll([FromQuery] QueryParameters? parameters = null)
+        public virtual async Task<ActionResult<ApiListResult<OperationReportListDto>>> GetAll(
+            [FromQuery] QueryParameters? parameters = null,
+            [FromQuery] int? reportTypeId = null)
         {
             try
             {
+                parameters ??= new QueryParameters();
+
+                // گام X: اعمال فیلتر نوع گزارش (ترکیب با فیلتر موجود)
+                if (reportTypeId.HasValue)
+                {
+                    var typeFilter = $"ReportTypeId eq {reportTypeId.Value}";
+                    parameters.Filter = string.IsNullOrEmpty(parameters.Filter)
+                        ? typeFilter
+                        : $"{parameters.Filter} and {typeFilter}";
+                }
+
                 PagedResult<OperationReportListDto> result;
-                bool usePagination = parameters != null && (
-                    parameters.PageSize != 20 ||
+                bool usePagination = parameters.PageSize != 20 ||
                     parameters.Page != 1 ||
                     !string.IsNullOrEmpty(parameters.Search) ||
                     !string.IsNullOrEmpty(parameters.Filter) ||
                     !string.IsNullOrEmpty(parameters.Sort) ||
-                    !string.IsNullOrEmpty(parameters.Include)
-                );
+                    !string.IsNullOrEmpty(parameters.Include) ||
+                    reportTypeId.HasValue;
 
                 if (usePagination)
                 {

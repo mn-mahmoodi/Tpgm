@@ -9,7 +9,7 @@ namespace Core.Entities
     public class MaintenanceActivityResultEntity : BaseEntity
     {
         // ===== ارجاع به فعالیت اصلی =====
-        public int MaintenanceActivityId { get; set; }
+        public int? MaintenanceActivityId { get; set; }
 
         // ===== دارایی هدف (Nullable) =====
         /// <summary>
@@ -63,7 +63,7 @@ namespace Core.Entities
         public decimal? TotalCost { get; set; }
 
         // ===== روابط =====
-        public virtual MaintenanceActivityEntity MaintenanceActivity { get; set; } = null!;
+        public virtual MaintenanceActivityEntity? MaintenanceActivity { get; set; }
         public virtual AssetEntity? Asset { get; set; }
         /// <summary>
         /// Navigation به Attribute

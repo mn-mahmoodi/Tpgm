@@ -9,7 +9,7 @@ namespace Application.Services.OperationReport
 {
     public interface IOperationReportTypeService
     {
-        Task<List<OperationReportTypeDto>> GetAllAsync(bool onlyActive, List<string> userPermissions);
+        Task<List<OperationReportTypeDto>> GetAllAsync(bool onlyActive, List<string> userPermissions, bool isAdmin = false);
         Task<OperationReportTypeDto?> GetByIdAsync(int id);
         Task<OperationReportTypeDto> CreateAsync(CreateOperationReportTypeDto dto);
         Task<OperationReportTypeDto> UpdateAsync(int id, CreateOperationReportTypeDto dto);
@@ -29,7 +29,7 @@ namespace Application.Services.OperationReport
             _mapper = mapper;
         }
 
-        public async Task<List<OperationReportTypeDto>> GetAllAsync(bool onlyActive, List<string> userPermissions)
+        public async Task<List<OperationReportTypeDto>> GetAllAsync(bool onlyActive, List<string> userPermissions, bool isAdmin = false)
         {
             var query = _repo.Query()
                 .Include(r => r.Department)
@@ -41,6 +41,10 @@ namespace Application.Services.OperationReport
 
             var list = await query.OrderBy(r => r.DisplayOrder).ToListAsync();
 
+            // ادمین همه انواع فعال را می‌بیند (admin در این سیستم Claim مجوزی ندارد)
+            if (isAdmin)
+                return _mapper.Map<List<OperationReportTypeDto>>(list);
+
             // فیلتر بر اساس مجوز کاربر
             // توجه: مقادیر JWT از نوع Code هستند، بنابراین با Permission.Code مقایسه می‌شود
             if (userPermissions != null && userPermissions.Any())
@@ -49,6 +53,11 @@ namespace Application.Services.OperationReport
                     t.PermissionId == null ||
                     (t.Permission != null && userPermissions.Contains(t.Permission.Code.ToString()))
                 ).ToList();
+            }
+            else
+            {
+                // کاربر بدون هیچ مجوزی — فقط انواع بدون PermissionId
+                list = list.Where(t => t.PermissionId == null).ToList();
             }
 
             return _mapper.Map<List<OperationReportTypeDto>>(list);

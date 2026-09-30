@@ -2305,7 +2305,7 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<int>("MaintenanceActivityId")
+                    b.Property<int?>("MaintenanceActivityId")
                         .HasColumnType("int");
 
                     b.Property<int?>("ModifiedBy")
@@ -8531,8 +8531,7 @@ namespace Infrastructure.Migrations
                     b.HasOne("Core.Entities.MaintenanceActivityEntity", "MaintenanceActivity")
                         .WithMany("Results")
                         .HasForeignKey("MaintenanceActivityId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Core.Entities.OperationReport.OperationReportEntity", null)
                         .WithMany("ActivityResults")

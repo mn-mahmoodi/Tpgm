@@ -10,5 +10,10 @@ namespace Application.Interfaces.Common
         /// کدهای مجوزهای کاربر (از Claimهای نوع "Claim" در توکن JWT)
         /// </summary>
         List<string>? Permissions { get; }
+
+        /// <summary>
+        /// آیا کاربر جاری نقش Admin دارد؟ (برای bypass فیلتر مجوزها)
+        /// </summary>
+        bool IsAdmin { get; }
     }
 }
