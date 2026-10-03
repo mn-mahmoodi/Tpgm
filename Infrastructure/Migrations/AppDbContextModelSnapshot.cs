@@ -3431,6 +3431,21 @@ namespace Infrastructure.Migrations
                     b.Property<int?>("FieldTypeId")
                         .HasColumnType("int");
 
+                    b.Property<bool>("GridBreakBefore")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("GridCols")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("GridMobileFullWidth")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("GridOrder")
+                        .HasColumnType("int");
+
+                    b.Property<int>("GridRows")
+                        .HasColumnType("int");
+
                     b.Property<string>("HelpText")
                         .HasColumnType("nvarchar(max)");
 
@@ -3569,6 +3584,11 @@ namespace Infrastructure.Migrations
                             Description = "تعداد وعده غذای مصرفی در طول شیفت",
                             DisplayOrder = 1,
                             FieldTypeId = 7111,
+                            GridBreakBefore = false,
+                            GridCols = 6,
+                            GridMobileFullWidth = true,
+                            GridOrder = 0,
+                            GridRows = 1,
                             Icon = "🍽️",
                             IsActive = true,
                             IsDeleted = false,
@@ -3596,6 +3616,11 @@ namespace Infrastructure.Migrations
                             Description = "شماره تلفن، نام شخص و موضوع تماس خارج از ساعت اداری",
                             DisplayOrder = 2,
                             FieldTypeId = 7113,
+                            GridBreakBefore = false,
+                            GridCols = 6,
+                            GridMobileFullWidth = true,
+                            GridOrder = 0,
+                            GridRows = 1,
                             Icon = "📞",
                             IsActive = true,
                             IsDeleted = false,
@@ -3624,6 +3649,11 @@ namespace Infrastructure.Migrations
                             Description = "میزان تولید لحظه‌ای واحد",
                             DisplayOrder = 1,
                             FieldTypeId = 7111,
+                            GridBreakBefore = false,
+                            GridCols = 6,
+                            GridMobileFullWidth = true,
+                            GridOrder = 0,
+                            GridRows = 1,
                             Icon = "⚡",
                             IsActive = true,
                             IsDeleted = false,
@@ -3656,6 +3686,11 @@ namespace Infrastructure.Migrations
                             DisplayOrder = 2,
                             EnumTypeName = "FuelType",
                             FieldTypeId = 7117,
+                            GridBreakBefore = false,
+                            GridCols = 6,
+                            GridMobileFullWidth = true,
+                            GridOrder = 0,
+                            GridRows = 1,
                             Icon = "⛽",
                             IsActive = true,
                             IsDeleted = false,
@@ -3683,6 +3718,11 @@ namespace Infrastructure.Migrations
                             Description = "آیا بخار مشترک فعال است؟",
                             DisplayOrder = 3,
                             FieldTypeId = 7114,
+                            GridBreakBefore = false,
+                            GridCols = 6,
+                            GridMobileFullWidth = true,
+                            GridOrder = 0,
+                            GridRows = 1,
                             Icon = "♨️",
                             IsActive = true,
                             IsDeleted = false,
@@ -3708,6 +3748,11 @@ namespace Infrastructure.Migrations
                             CreatedBy = 0,
                             Description = "انجام عملیات سوت‌بلوئر کوره",
                             DisplayOrder = 4,
+                            GridBreakBefore = false,
+                            GridCols = 6,
+                            GridMobileFullWidth = true,
+                            GridOrder = 0,
+                            GridRows = 1,
                             Icon = "🧹",
                             IsActive = true,
                             IsDeleted = false,
@@ -3734,6 +3779,11 @@ namespace Infrastructure.Migrations
                             CreatedBy = 0,
                             Description = "انجام عملیات سوت‌بلوئر ایرهیتر",
                             DisplayOrder = 5,
+                            GridBreakBefore = false,
+                            GridCols = 6,
+                            GridMobileFullWidth = true,
+                            GridOrder = 0,
+                            GridRows = 1,
                             Icon = "🧹",
                             IsActive = true,
                             IsDeleted = false,
@@ -3761,6 +3811,11 @@ namespace Infrastructure.Migrations
                             Description = "زمان اجرا، فشار بخار، نقاط انجام شده، نکات مهم",
                             DisplayOrder = 6,
                             FieldTypeId = 7113,
+                            GridBreakBefore = false,
+                            GridCols = 6,
+                            GridMobileFullWidth = true,
+                            GridOrder = 0,
+                            GridRows = 1,
                             Icon = "📝",
                             IsActive = true,
                             IsDeleted = false,

@@ -95,6 +95,43 @@ namespace Core.Entities.OperationReport
         public string? VisibilityConditionJson { get; set; }
         public string? Remarks { get; set; }
 
+        // ============================================================
+        // ⭐ فیلدهای چیدمان داینامیک (Grid Layout)
+        // ============================================================
+        /// <summary>
+        /// عرض کنترل روی Grid (تعداد ستون از ۱۲ ستون)
+        /// مقادیر مجاز: 1 تا 12 (پیش‌فرض: 6 = نصف عرض)
+        /// مثال: 3 = یک‌چهارم، 4 = یک‌سوم، 6 = نصف، 12 = تمام‌عرض
+        /// </summary>
+        [Range(1, 12)]
+        public int GridCols { get; set; } = 6;
+
+        /// <summary>
+        /// ارتفاع کنترل روی Grid (تعداد ردیف)
+        /// پیش‌فرض: 1 (یک ردیف)
+        /// مقادیر معمول: 1 (نرمال), 2 (متوسط), 3 (بلند برای textarea)
+        /// </summary>
+        [Range(1, 12)]
+        public int GridRows { get; set; } = 1;
+
+        /// <summary>
+        /// شروع ردیف جدید قبل از این کنترل؟
+        /// اگر true باشد، این کنترل در یک ردیف جدید شروع می‌شود.
+        /// </summary>
+        public bool GridBreakBefore { get; set; } = false;
+
+        /// <summary>
+        /// در موبایل، همیشه تمام‌عرض شود؟
+        /// اگر true باشد، در صفحه‌های کوچک‌تر از 768px، GridCols نادیده گرفته می‌شود و 12 می‌شود.
+        /// پیش‌فرض: true (توصیه‌شده)
+        /// </summary>
+        public bool GridMobileFullWidth { get; set; } = true;
+
+        /// <summary>
+        /// ترتیب نمایش در Grid (برای مرتب‌سازی سریع، جدا از DisplayOrder)
+        /// </summary>
+        public int GridOrder { get; set; } = 0;
+
         // ===== روابط =====
         public virtual SystemEnumEntity RequirementType { get; set; } = null!;
         public virtual SystemEnumEntity Scope { get; set; } = null!;

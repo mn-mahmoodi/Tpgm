@@ -56,6 +56,13 @@ namespace Application.DTOs.OperationReport
         public bool IsActive { get; set; }
         public string? VisibilityConditionJson { get; set; }
         public string? Remarks { get; set; }
+
+        // ⭐ فیلدهای چیدمان Grid
+        public int GridCols { get; set; } = 6;
+        public int GridRows { get; set; } = 1;
+        public bool GridBreakBefore { get; set; } = false;
+        public bool GridMobileFullWidth { get; set; } = true;
+        public int GridOrder { get; set; } = 0;
     }
 
     public class CreateOperationReportAttributeDto
@@ -109,5 +116,16 @@ namespace Application.DTOs.OperationReport
         public int DisplayOrder { get; set; }
         public string? VisibilityConditionJson { get; set; }
         public string? Remarks { get; set; }
+
+        // ⭐ فیلدهای چیدمان Grid
+        [Range(1, 12)]
+        public int GridCols { get; set; } = 6;
+
+        [Range(1, 12)]
+        public int GridRows { get; set; } = 1;
+
+        public bool GridBreakBefore { get; set; } = false;
+        public bool GridMobileFullWidth { get; set; } = true;
+        public int GridOrder { get; set; } = 0;
     }
 }
