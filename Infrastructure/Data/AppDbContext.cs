@@ -212,8 +212,6 @@ namespace Infrastructure.Data
                     .HasForeignKey(e => e.MaintenanceActivityId).OnDelete(DeleteBehavior.SetNull);
                 entity.HasOne(e => e.ReportType).WithMany(r => r.Attributes)
                     .HasForeignKey(e => e.ReportTypeId).OnDelete(DeleteBehavior.SetNull);
-                entity.HasOne(e => e.VisitType).WithMany()
-                    .HasForeignKey(e => e.VisitTypeId).OnDelete(DeleteBehavior.Restrict);
                 entity.HasOne(e => e.AllowedStatus).WithMany()
                     .HasForeignKey(e => e.AllowedStatusId).OnDelete(DeleteBehavior.Restrict);
                 entity.HasOne(e => e.Asset).WithMany()

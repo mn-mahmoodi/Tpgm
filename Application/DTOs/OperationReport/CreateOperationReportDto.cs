@@ -1,6 +1,3 @@
-using Application.DTOs.Maintenance;
-using Application.DTOs.Asset;
-
 namespace Application.DTOs.OperationReport
 {
     public class CreateOperationReportDto
@@ -16,9 +13,8 @@ namespace Application.DTOs.OperationReport
         public string? Summary { get; set; }
 
         public List<CreateOperationReportItemDto> ReportItems { get; set; } = new();
+        // ساختار یکپارچه: activityResult/assetStatus داخل خود AttributeValue
         public List<CreateOperationReportAttributeValueDto> AttributeValues { get; set; } = new();
-        public List<CreateMaintenanceActivityResultDto> ActivityResults { get; set; } = new();
-        public List<CreateAssetStatusDto> AssetStatuses { get; set; } = new();
     }
 
     public class CreateOperationReportItemDto
@@ -28,8 +24,7 @@ namespace Application.DTOs.OperationReport
         public int? FloorNumber { get; set; }
         public string? GeneralNote { get; set; }
 
+        // ساختار یکپارچه: activityResult/assetStatus داخل خود AttributeValue
         public List<CreateOperationReportAttributeValueDto> AttributeValues { get; set; } = new();
-        public List<CreateMaintenanceActivityResultDto> ActivityResults { get; set; } = new();
-        public List<CreateAssetStatusDto> AssetStatuses { get; set; } = new();
     }
 }

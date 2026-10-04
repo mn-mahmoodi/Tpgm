@@ -57,6 +57,8 @@ namespace Application.DTOs.Maintenance
 
     public class CreateMaintenanceActivityResultDto
     {
+        // آیا این فعالیت/بازدید انجام شده؟ (فقط برای فیلتر سمت سرور — ستون DB نیست)
+        public bool IsPerformed { get; set; }
         public int? MaintenanceActivityId { get; set; }
         public int? AssetId { get; set; }
         public int SourceTypeId { get; set; }

@@ -14,7 +14,6 @@ namespace Application.Mappings
                 .ForMember(d => d.RequirementTypeName, o => o.MapFrom(s => s.RequirementType != null ? s.RequirementType.Title : null))
                 .ForMember(d => d.ScopeName, o => o.MapFrom(s => s.Scope != null ? s.Scope.Title : null))
                 .ForMember(d => d.AssetName, o => o.MapFrom(s => s.Asset != null ? s.Asset.Title : null))
-                .ForMember(d => d.VisitTypeName, o => o.MapFrom(s => s.VisitType != null ? s.VisitType.Title : null))
                 .ForMember(d => d.DepartmentName, o => o.MapFrom(s => s.Department != null ? s.Department.Title : null))
                 .ForMember(d => d.FieldTypeName, o => o.MapFrom(s => s.FieldType != null ? s.FieldType.Title : null))
                 .ForMember(d => d.MaintenanceActivityName, o => o.MapFrom(s => s.MaintenanceActivity != null ? s.MaintenanceActivity.Name : null))

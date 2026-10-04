@@ -18,6 +18,7 @@ namespace Application.Services.OperationReport
     {
         private readonly IRepository<OperationReportItemEntity, int> _itemRepository;
         private readonly IRepository<OperationReportAttributeValueEntity, int> _attributeValueRepository;
+        private readonly IRepository<OperationReportAttributeEntity, int> _attributeRepository;
         private readonly IRepository<MaintenanceActivityResultEntity, int> _activityResultRepository;
         private readonly IRepository<MaintenancePartUsageEntity, int> _partUsageRepository;
         private readonly IRepository<MaintenancePersonnelUsageEntity, int> _personnelUsageRepository;
@@ -30,6 +31,7 @@ namespace Application.Services.OperationReport
             IRepository<OperationReportEntity, int> repository,
             IRepository<OperationReportItemEntity, int> itemRepository,
             IRepository<OperationReportAttributeValueEntity, int> attributeValueRepository,
+            IRepository<OperationReportAttributeEntity, int> attributeRepository,
             IRepository<MaintenanceActivityResultEntity, int> activityResultRepository,
             IRepository<MaintenancePartUsageEntity, int> partUsageRepository,
             IRepository<MaintenancePersonnelUsageEntity, int> personnelUsageRepository,
@@ -43,6 +45,7 @@ namespace Application.Services.OperationReport
         {
             _itemRepository = itemRepository;
             _attributeValueRepository = attributeValueRepository;
+            _attributeRepository = attributeRepository;
             _activityResultRepository = activityResultRepository;
             _partUsageRepository = partUsageRepository;
             _personnelUsageRepository = personnelUsageRepository;
@@ -123,61 +126,79 @@ namespace Application.Services.OperationReport
                 await _itemRepository.AddAsync(item);
                 await _itemRepository.SaveChangesAsync();
 
-                // AttributeValues این آیتم
-                foreach (var avDto in itemDto.AttributeValues)
-                {
-                    var av = _mapper.Map<OperationReportAttributeValueEntity>(avDto);
-                    av.OperationReportId = entity.Id;
-                    av.OperationReportItemId = item.Id;
-                    await _attributeValueRepository.AddAsync(av);
-                }
-
-                // ActivityResults این آیتم
-                foreach (var arDto in itemDto.ActivityResults)
-                {
-                    var ar = await BuildActivityResultAsync(arDto, entity.Id, item.Id);
-                    item.ActivityResults.Add(ar);
-                    await _activityResultRepository.AddAsync(ar);
-                }
-
-                // AssetStatuses این آیتم
-                foreach (var asDto in itemDto.AssetStatuses)
-                {
-                    var assetStatus = await BuildAssetStatusAsync(asDto, entity.Id, item.Id);
-                    await _assetStatusRepository.AddAsync(assetStatus);
-                }
+                // حلقه یکپارچه مقادیر این آیتم (مقدار + assetStatus/activityResult بر اساس RequirementTypeId)
+                await SaveAttributeValuesAsync(entity.Id, item.Id, itemDto.AttributeValues, entity, item);
             }
 
-            // ===== مقادیر و نتایج سطح گزارش =====
-            foreach (var avDto in dto.AttributeValues)
-            {
-                var av = _mapper.Map<OperationReportAttributeValueEntity>(avDto);
-                av.OperationReportId = entity.Id;
-                av.OperationReportItemId = null;
-                await _attributeValueRepository.AddAsync(av);
-            }
-
-            foreach (var arDto in dto.ActivityResults)
-            {
-                var ar = await BuildActivityResultAsync(arDto, entity.Id, null);
-                entity.ActivityResults.Add(ar);
-                await _activityResultRepository.AddAsync(ar);
-            }
-
-            foreach (var asDto in dto.AssetStatuses)
-            {
-                var assetStatus = await BuildAssetStatusAsync(asDto, entity.Id, null);
-                await _assetStatusRepository.AddAsync(assetStatus);
-            }
+            // ===== مقادیر سطح گزارش (OperationReportItemId = null) =====
+            await SaveAttributeValuesAsync(entity.Id, null, dto.AttributeValues, entity, null);
 
             await _repository.SaveChangesAsync();
             return _mapper.Map<OperationReportDto>(await LoadFullReportAsync(entity.Id));
         }
 
+        /// <summary>
+        /// ذخیره یکپارچه مقادیر Attribute (سطح گزارش یا سطح آیتم):
+        /// هر مقدار همیشه در OperationReportAttributeValueEntity ذخیره می‌شود و
+        /// بسته به RequirementTypeId تعریف، در صورت وجود:
+        /// - 1510 (فهرست تجهیز) + AssetStatus → AssetStatusEntity
+        /// - 7012/1511 (فعالیت/بازدید) + ActivityResult.IsPerformed → MaintenanceActivityResultEntity
+        /// </summary>
+        private async Task SaveAttributeValuesAsync(
+            int reportId,
+            int? itemId,
+            List<CreateOperationReportAttributeValueDto> attributeValues,
+            OperationReportEntity report,
+            OperationReportItemEntity? item)
+        {
+            if (attributeValues == null || attributeValues.Count == 0)
+                return;
+
+            // prefetch تعریف Attributeها (کارایی — یک کوئری به‌جای N)
+            var attributeIds = attributeValues.Select(av => av.AttributeId).Distinct().ToList();
+            var attributes = await _attributeRepository.Query()
+                .Where(a => attributeIds.Contains(a.Id))
+                .ToDictionaryAsync(a => a.Id);
+
+            foreach (var avDto in attributeValues)
+            {
+                // ۱) همیشه: ذخیره مقدار
+                var av = _mapper.Map<OperationReportAttributeValueEntity>(avDto);
+                av.OperationReportId = reportId;
+                av.OperationReportItemId = itemId;
+                await _attributeValueRepository.AddAsync(av);
+
+                var attribute = attributes[avDto.AttributeId];
+
+                // ۲) فهرست تجهیز (1510) + AssetStatus
+                if (attribute.RequirementTypeId == 1510 && avDto.AssetStatus != null)
+                {
+                    var assetStatus = await BuildAssetStatusAsync(avDto.AssetStatus, reportId, itemId, avDto.AttributeId);
+                    await _assetStatusRepository.AddAsync(assetStatus);
+                }
+
+                // ۳) فعالیت (7012) یا بازدید (1511) + ActivityResult انجام‌شده
+                if ((attribute.RequirementTypeId == 7012 || attribute.RequirementTypeId == 1511)
+                    && avDto.ActivityResult != null
+                    && avDto.ActivityResult.IsPerformed == true)
+                {
+                    var ar = await BuildActivityResultAsync(avDto.ActivityResult, reportId, itemId, avDto.AttributeId);
+                    if (item != null)
+                        item.ActivityResults.Add(ar);
+                    else
+                        report.ActivityResults.Add(ar);
+                    await _activityResultRepository.AddAsync(ar);
+                }
+            }
+        }
+
         private async Task<MaintenanceActivityResultEntity> BuildActivityResultAsync(
-            CreateMaintenanceActivityResultDto dto, int reportId, int? itemId)
+            CreateMaintenanceActivityResultDto dto, int reportId, int? itemId, int attributeId)
         {
             var result = _mapper.Map<MaintenanceActivityResultEntity>(dto);
+
+            // گام ۴: ارجاع به Attribute تعریف‌شده در گزارش
+            result.AttributeId = attributeId;
 
             if (result.PerformedById == null)
                 result.PerformedById = _currentUser.UserId;
@@ -202,7 +223,7 @@ namespace Application.Services.OperationReport
         }
 
         private async Task<AssetStatusEntity> BuildAssetStatusAsync(
-            CreateAssetStatusDto dto, int reportId, int? itemId)
+            CreateAssetStatusDto dto, int reportId, int? itemId, int attributeId)
         {
             // خواندن وضعیت قبلی
             var asset = await _assetRepository.GetByIdAsync(dto.AssetId);
@@ -213,11 +234,14 @@ namespace Application.Services.OperationReport
                 AssetId = dto.AssetId,
                 StatusId = dto.StatusId,
                 PreviousStatusId = previousStatusId,
-                ChangeSourceTypeId = dto.ChangeSourceTypeId,
+                // Forced fix (اعلام‌شده): فرانت changeSourceTypeId نمی‌فرستد؛ صفر با FK SystemEnum (7301) تداخل دارد
+                // 7311 = OperationReport (فرزند AssetStatusChangeSource)
+                ChangeSourceTypeId = dto.ChangeSourceTypeId != 0 ? dto.ChangeSourceTypeId : 7311,
                 SourceId = dto.SourceId,
                 OperationReportId = reportId,
                 OperationReportItemId = itemId,
-                AttributeId = dto.AttributeId,
+                // گام ۵: ارجاع به Attribute تعریف‌شده در گزارش
+                AttributeId = attributeId,
                 Remarks = dto.Remarks,
                 ChangedAt = DateTime.UtcNow,
                 ChangedById = _currentUser.UserId
@@ -266,7 +290,7 @@ namespace Application.Services.OperationReport
             _repository.Update(existing);
             await _repository.SaveChangesAsync();
 
-            // افزودن مجدد آیتم‌ها + فرزندان (مشابه Create)
+            // افزودن مجدد آیتم‌ها + فرزندان (مشابه Create — حلقه یکپارچه)
             foreach (var itemDto in dto.ReportItems)
             {
                 var newItem = _mapper.Map<OperationReportItemEntity>(itemDto);
@@ -275,52 +299,12 @@ namespace Application.Services.OperationReport
                 await _itemRepository.AddAsync(newItem);
                 await _itemRepository.SaveChangesAsync();
 
-                // AttributeValues این آیتم
-                foreach (var avDto in itemDto.AttributeValues)
-                {
-                    var av = _mapper.Map<OperationReportAttributeValueEntity>(avDto);
-                    av.OperationReportId = existing.Id;
-                    av.OperationReportItemId = newItem.Id;
-                    await _attributeValueRepository.AddAsync(av);
-                }
-
-                // ActivityResults این آیتم
-                foreach (var arDto in itemDto.ActivityResults)
-                {
-                    var ar = await BuildActivityResultAsync(arDto, existing.Id, newItem.Id);
-                    newItem.ActivityResults.Add(ar);
-                    await _activityResultRepository.AddAsync(ar);
-                }
-
-                // AssetStatuses این آیتم
-                foreach (var asDto in itemDto.AssetStatuses)
-                {
-                    var assetStatus = await BuildAssetStatusAsync(asDto, existing.Id, newItem.Id);
-                    await _assetStatusRepository.AddAsync(assetStatus);
-                }
+                // حلقه یکپارچه مقادیر این آیتم (مقدار + assetStatus/activityResult بر اساس RequirementTypeId)
+                await SaveAttributeValuesAsync(existing.Id, newItem.Id, itemDto.AttributeValues, existing, newItem);
             }
 
-            // ===== مقادیر و نتایج سطح گزارش =====
-            foreach (var avDto in dto.AttributeValues)
-            {
-                var av = _mapper.Map<OperationReportAttributeValueEntity>(avDto);
-                av.OperationReportId = existing.Id;
-                av.OperationReportItemId = null;
-                await _attributeValueRepository.AddAsync(av);
-            }
-
-            foreach (var arDto in dto.ActivityResults)
-            {
-                var ar = await BuildActivityResultAsync(arDto, existing.Id, null);
-                existing.ActivityResults.Add(ar);
-                await _activityResultRepository.AddAsync(ar);
-            }
-
-            foreach (var asDto in dto.AssetStatuses)
-            {
-                var assetStatus = await BuildAssetStatusAsync(asDto, existing.Id, null);
-                await _assetStatusRepository.AddAsync(assetStatus);
-            }
+            // ===== مقادیر سطح گزارش (OperationReportItemId = null) =====
+            await SaveAttributeValuesAsync(existing.Id, null, dto.AttributeValues, existing, null);
 
             await _repository.SaveChangesAsync();
             return _mapper.Map<OperationReportDto>(await LoadFullReportAsync(id));

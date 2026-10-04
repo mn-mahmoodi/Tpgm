@@ -137,6 +137,24 @@ namespace Api.Controllers.OperationReport
             return Ok(new { isSuccess = true, data = exists });
         }
 
+        [HttpGet("current-asset-statuses")]
+        public async Task<ActionResult<Dictionary<int, AssetCurrentStatusDto>>> GetCurrentAssetStatuses([FromQuery] string? assetIds)
+        {
+            if (string.IsNullOrWhiteSpace(assetIds)) return Ok(new Dictionary<int, AssetCurrentStatusDto>());
+            var ids = assetIds.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToList();
+            var result = await _queryService.GetCurrentAssetStatusesAsync(ids);
+            return Ok(result);
+        }
+
+        [HttpGet("last-activity-results")]
+        public async Task<ActionResult<Dictionary<int, LastActivityResultDto>>> GetLastActivityResults([FromQuery] string? attributeIds)
+        {
+            if (string.IsNullOrWhiteSpace(attributeIds)) return Ok(new Dictionary<int, LastActivityResultDto>());
+            var ids = attributeIds.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToList();
+            var result = await _queryService.GetLastActivityResultsAsync(ids);
+            return Ok(result);
+        }
+
         // ===== Write =====
 
         [HttpPost("with-items")]

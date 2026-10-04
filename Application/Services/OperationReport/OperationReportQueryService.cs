@@ -14,15 +14,27 @@ namespace Application.Services.OperationReport
     public class OperationReportQueryService : BaseReadService<OperationReportEntity, OperationReportListDto, OperationReportDto, int>, IOperationReportQueryService
     {
         private readonly IRepository<OperationReportItemEntity, int> _itemRepository;
+        private readonly IRepository<AssetEntity, int> _assetRepository;
+        private readonly IRepository<AssetStatusEntity, int> _assetStatusRepository;
+        private readonly IRepository<MaintenanceActivityResultEntity, int> _activityResultRepository;
+        private readonly IRepository<OperationReportAttributeValueEntity, int> _attributeValueRepository;
 
         public OperationReportQueryService(
             IRepository<OperationReportEntity, int> repository,
             IRepository<OperationReportItemEntity, int> itemRepository,
+            IRepository<AssetEntity, int> assetRepository,
+            IRepository<AssetStatusEntity, int> assetStatusRepository,
+            IRepository<MaintenanceActivityResultEntity, int> activityResultRepository,
+            IRepository<OperationReportAttributeValueEntity, int> attributeValueRepository,
             IMapper mapper,
             ILogger<OperationReportQueryService> logger)
             : base(repository, mapper, logger)
         {
             _itemRepository = itemRepository;
+            _assetRepository = assetRepository;
+            _assetStatusRepository = assetStatusRepository;
+            _activityResultRepository = activityResultRepository;
+            _attributeValueRepository = attributeValueRepository;
         }
 
         public override async Task<IEnumerable<OperationReportListDto>> GetAllAsync()
@@ -202,6 +214,179 @@ namespace Application.Services.OperationReport
             return await _repository.Query()
                 .AsNoTracking()
                 .AnyAsync(r => r.ShiftId == shiftTypeId && r.ReportDate.Date == reportDate.Date && !r.IsDeleted);
+        }
+
+        public async Task<Dictionary<int, AssetCurrentStatusDto>> GetCurrentAssetStatusesAsync(List<int> assetIds)
+        {
+            if (assetIds == null || assetIds.Count == 0)
+                return new Dictionary<int, AssetCurrentStatusDto>();
+
+            var ids = assetIds.Distinct().ToList();
+
+            // وضعیت فعلی هر دارایی (به‌همراه عنوان وضعیت از SystemEnum)
+            var assets = await _assetRepository.Query()
+                .AsNoTracking()
+                .Where(a => ids.Contains(a.Id))
+                .Select(a => new
+                {
+                    a.Id,
+                    a.StatusId,
+                    StatusTitle = a.Status != null ? a.Status.Title : null
+                })
+                .ToListAsync();
+
+            if (assets.Count == 0)
+                return new Dictionary<int, AssetCurrentStatusDto>();
+
+            // آخرین تاریخ تغییر وضعیت هر دارایی (از تاریخچه AssetStatus — در صورت وجود)
+            var lastChanged = await _assetStatusRepository.Query()
+                .AsNoTracking()
+                .Where(s => ids.Contains(s.AssetId) && !s.IsDeleted)
+                .GroupBy(s => s.AssetId)
+                .Select(g => new { AssetId = g.Key, LastChangedAt = g.Max(s => s.ChangedAt) })
+                .ToDictionaryAsync(x => x.AssetId, x => x.LastChangedAt);
+
+            var result = new Dictionary<int, AssetCurrentStatusDto>();
+            foreach (var a in assets)
+            {
+                result[a.Id] = new AssetCurrentStatusDto
+                {
+                    AssetId = a.Id,
+                    StatusId = a.StatusId,
+                    StatusTitle = a.StatusTitle,
+                    LastChangedAt = lastChanged.TryGetValue(a.Id, out var changedAt) ? changedAt : (DateTime?)null
+                };
+            }
+
+            return result;
+        }
+
+        public async Task<Dictionary<int, LastActivityResultDto>> GetLastActivityResultsAsync(List<int> attributeIds)
+        {
+            if (attributeIds == null || attributeIds.Count == 0)
+                return new Dictionary<int, LastActivityResultDto>();
+
+            var ids = attributeIds.Distinct().ToList();
+
+            // ۱) آخرین نتیجه انجام‌شده هر Attribute (آخرین StartTime، در صورت تساوی بالاترین Id)
+            // گزارشِ نتیجه از FK سایه‌ای OperationReportEntityId / OperationReportItemEntityId خوانده می‌شود
+            var rows = await _activityResultRepository.Query()
+                .AsNoTracking()
+                .Where(r => r.AttributeId != null
+                         && ids.Contains(r.AttributeId.Value)
+                         && r.PerformedById != null
+                         && !r.IsDeleted)
+                .OrderByDescending(r => r.StartTime)
+                .ThenByDescending(r => r.Id)
+                .Select(r => new
+                {
+                    AttributeId = r.AttributeId!.Value,
+                    r.StartTime,
+                    r.DurationMinutes,
+                    r.PerformedById,
+                    PerformedByName = r.PerformedBy != null
+                        ? (r.PerformedBy.People != null
+                            ? r.PerformedBy.People.Name + " " + r.PerformedBy.People.LastName
+                            : r.PerformedBy.UserName)
+                        : null,
+                    r.TotalCost,
+                    r.Notes,
+                    r.Findings,
+                    ReportId = EF.Property<int?>(r, "OperationReportEntityId"),
+                    ItemId = EF.Property<int?>(r, "OperationReportItemEntityId")
+                })
+                .ToListAsync();
+
+            if (rows.Count == 0)
+                return new Dictionary<int, LastActivityResultDto>();
+
+            var lastByAttribute = rows
+                .GroupBy(r => r.AttributeId)
+                .ToDictionary(g => g.Key, g => g.First());
+
+            // ۲) گزارش مرتبط: FK مستقیم، یا از طریق آیتم گزارش
+            var itemIds = lastByAttribute.Values
+                .Where(r => r.ReportId == null && r.ItemId != null)
+                .Select(r => r.ItemId!.Value)
+                .Distinct()
+                .ToList();
+
+            var itemToReport = itemIds.Count > 0
+                ? await _itemRepository.Query()
+                    .AsNoTracking()
+                    .Where(i => itemIds.Contains(i.Id))
+                    .ToDictionaryAsync(i => i.Id, i => i.OperationReportId)
+                : new Dictionary<int, int>();
+
+            var reportIdByAttribute = new Dictionary<int, int?>();
+            foreach (var pair in lastByAttribute)
+            {
+                var r = pair.Value;
+                int? reportId = r.ReportId;
+                if (reportId == null && r.ItemId != null && itemToReport.TryGetValue(r.ItemId.Value, out var itemReportId))
+                    reportId = itemReportId;
+                reportIdByAttribute[pair.Key] = reportId;
+            }
+
+            // ۳) fallback (طبق محدودیت پرامپت): اگر گزارش از FK پیدا نشد، از OperationReportAttributeValue
+            var unresolvedAttrs = reportIdByAttribute.Where(x => x.Value == null).Select(x => x.Key).ToList();
+            if (unresolvedAttrs.Count > 0)
+            {
+                var avPairs = await _attributeValueRepository.Query()
+                    .AsNoTracking()
+                    .Where(v => unresolvedAttrs.Contains(v.AttributeId) && !v.IsDeleted)
+                    .Select(v => new { v.AttributeId, v.OperationReportId })
+                    .ToListAsync();
+
+                var latestAvReport = avPairs
+                    .GroupBy(v => v.AttributeId)
+                    .ToDictionary(g => g.Key, g => g.Max(v => v.OperationReportId));
+
+                foreach (var attrId in unresolvedAttrs)
+                {
+                    if (latestAvReport.TryGetValue(attrId, out var rid))
+                        reportIdByAttribute[attrId] = rid;
+                }
+            }
+
+            // ۴) تاریخ گزارش‌ها
+            var reportIds = reportIdByAttribute.Values
+                .Where(r => r != null)
+                .Select(r => r!.Value)
+                .Distinct()
+                .ToList();
+
+            var reportDates = reportIds.Count > 0
+                ? await _repository.Query()
+                    .AsNoTracking()
+                    .Where(rp => reportIds.Contains(rp.Id))
+                    .ToDictionaryAsync(rp => rp.Id, rp => rp.ReportDate)
+                : new Dictionary<int, DateTime>();
+
+            // ۵) ساخت خروجی
+            var lastResults = new Dictionary<int, LastActivityResultDto>();
+            foreach (var pair in lastByAttribute)
+            {
+                var r = pair.Value;
+                var reportId = reportIdByAttribute[pair.Key];
+                lastResults[pair.Key] = new LastActivityResultDto
+                {
+                    AttributeId = pair.Key,
+                    StartTime = r.StartTime,
+                    DurationMinutes = r.DurationMinutes,
+                    PerformedById = r.PerformedById,
+                    PerformedByName = r.PerformedByName,
+                    TotalCost = r.TotalCost,
+                    Notes = r.Notes,
+                    Findings = r.Findings,
+                    OperationReportId = reportId,
+                    ReportDate = reportId != null && reportDates.TryGetValue(reportId.Value, out var reportDate)
+                        ? reportDate
+                        : (DateTime?)null
+                };
+            }
+
+            return lastResults;
         }
     }
 }

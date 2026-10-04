@@ -27,7 +27,6 @@ namespace Core.Entities.OperationReport
 
         // ===== مالکیت =====
         public int? AssetId { get; set; }
-        public int? VisitTypeId { get; set; }
         public int? UnitNumber { get; set; }
         public int? DepartmentId { get; set; }
 
@@ -62,7 +61,12 @@ namespace Core.Entities.OperationReport
         // ===== فعالیت/بازدید =====
         /// <summary>
         /// ارجاع به MaintenanceActivityEntity (اختیاری)
-        /// اگر پر باشد، این Attribute یک فعالیت نگهداری مشخص است
+        /// اگر پر باشد، این Attribute یک فعالیت نگهداری یا یک بازدید مشخص است.
+        /// برای فعالیت‌های نگهداری: RequirementTypeId = 7012
+        /// برای بازدیدها: RequirementTypeId = 1511
+        /// تشخیص اینکه این MaintenanceActivity یک بازدید است یا فعالیتِ جاری،
+        /// از روی فیلد ActivityTypeId در MaintenanceActivityEntity انجام می‌شود:
+        /// 5613 = بازدید (Visit)، 5617 = فعالیت نگهداری جاری (Ongoing Operation) و ...
         /// </summary>
         public int? MaintenanceActivityId { get; set; }
 
@@ -136,7 +140,6 @@ namespace Core.Entities.OperationReport
         public virtual SystemEnumEntity RequirementType { get; set; } = null!;
         public virtual SystemEnumEntity Scope { get; set; } = null!;
         public virtual SystemEnumEntity? FieldType { get; set; }
-        public virtual SystemEnumEntity? VisitType { get; set; }
         public virtual SystemEnumEntity? AllowedStatus { get; set; }
         public virtual SystemEnumEntity? Department { get; set; }
         public virtual MaintenanceActivityEntity? MaintenanceActivity { get; set; }

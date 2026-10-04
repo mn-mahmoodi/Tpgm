@@ -13,5 +13,7 @@ namespace Application.Interfaces.OperationReport
         Task<IEnumerable<OperationReportDto>> GetPendingApprovalAsync();
         Task<string?> GetPreviousNextShiftRemarksAsync(int currentId);
         Task<bool> ExistsAsync(int shiftTypeId, DateTime reportDate);
+        Task<Dictionary<int, AssetCurrentStatusDto>> GetCurrentAssetStatusesAsync(List<int> assetIds);
+        Task<Dictionary<int, LastActivityResultDto>> GetLastActivityResultsAsync(List<int> attributeIds);
     }
 }

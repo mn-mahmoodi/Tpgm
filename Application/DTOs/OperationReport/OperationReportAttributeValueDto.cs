@@ -1,3 +1,6 @@
+using Application.DTOs.Asset;
+using Application.DTOs.Maintenance;
+
 namespace Application.DTOs.OperationReport
 {
     public class OperationReportAttributeValueDto : BaseDto
@@ -27,5 +30,11 @@ namespace Application.DTOs.OperationReport
         public TimeSpan? TimeValue { get; set; }
         public string? JsonValue { get; set; }
         public string? Note { get; set; }
+
+        // ساختار یکپارچه: وضعیت تجهیز (فقط وقتی Attribute از نوع فهرست تجهیز 1510 باشد)
+        public CreateAssetStatusDto? AssetStatus { get; set; }
+
+        // ساختار یکپارچه: نتیجه فعالیت/بازدید (فقط وقتی Attribute از نوع 7012/1511 باشد)
+        public CreateMaintenanceActivityResultDto? ActivityResult { get; set; }
     }
 }

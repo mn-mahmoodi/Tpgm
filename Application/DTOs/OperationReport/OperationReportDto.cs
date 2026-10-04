@@ -157,9 +157,8 @@ namespace Application.DTOs.OperationReport
         public List<UpdateOperationReportItemDto> ReportItems { get; set; } = new();
         public List<UpdateEquipmentStatusDto> GlobalEquipmentStatuses { get; set; } = new();
         public List<UpdateOperationVisitDto> GlobalOperationVisits { get; set; } = new();
+        // ساختار یکپارچه: activityResult/assetStatus داخل خود AttributeValue
         public List<CreateOperationReportAttributeValueDto> AttributeValues { get; set; } = new();
-        public List<CreateMaintenanceActivityResultDto> ActivityResults { get; set; } = new();
-        public List<CreateAssetStatusDto> AssetStatuses { get; set; } = new();
     }
 
     public class UpdateOperationReportItemDto : OperationReportItemBaseDto
@@ -167,9 +166,8 @@ namespace Application.DTOs.OperationReport
         public int Id { get; set; }
         public List<UpdateEquipmentStatusDto> EquipmentStatuses { get; set; } = new();
         public List<UpdateOperationVisitDto> OperationVisits { get; set; } = new();
+        // ساختار یکپارچه: activityResult/assetStatus داخل خود AttributeValue
         public List<CreateOperationReportAttributeValueDto> AttributeValues { get; set; } = new();
-        public List<CreateMaintenanceActivityResultDto> ActivityResults { get; set; } = new();
-        public List<CreateAssetStatusDto> AssetStatuses { get; set; } = new();
     }
 
     public class UpdateEquipmentStatusDto : EquipmentStatusBaseDto
