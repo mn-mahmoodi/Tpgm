@@ -15,5 +15,8 @@ namespace Application.Interfaces.OperationReport
         Task<bool> ExistsAsync(int shiftTypeId, DateTime reportDate);
         Task<Dictionary<int, AssetCurrentStatusDto>> GetCurrentAssetStatusesAsync(List<int> assetIds);
         Task<Dictionary<int, LastActivityResultDto>> GetLastActivityResultsAsync(List<int> attributeIds);
+        Task<Dictionary<int, AssetLastStatusChangeDto>> GetAssetLastStatusChangesAsync(List<int> assetIds);
+        Task<List<AssetLastStatusChangeDto>> GetAssetStatusHistoryAsync(int assetId, int take);
+        Task<List<ActivityHistoryDto>> GetActivityHistoryAsync(int attributeId, int take);
     }
 }

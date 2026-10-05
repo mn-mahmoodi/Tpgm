@@ -155,6 +155,33 @@ namespace Api.Controllers.OperationReport
             return Ok(result);
         }
 
+        [HttpGet("asset-status-history-summary")]
+        public async Task<ActionResult<Dictionary<int, AssetLastStatusChangeDto>>> GetAssetStatusHistorySummary([FromQuery] string? assetIds)
+        {
+            if (string.IsNullOrWhiteSpace(assetIds)) return Ok(new Dictionary<int, AssetLastStatusChangeDto>());
+            var ids = assetIds.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToList();
+            var result = await _queryService.GetAssetLastStatusChangesAsync(ids);
+            return Ok(result);
+        }
+
+        [HttpGet("asset-status-history/{assetId}")]
+        public async Task<ActionResult<List<AssetLastStatusChangeDto>>> GetAssetStatusHistory(int assetId, [FromQuery] int take = 20)
+        {
+            if (take <= 0) take = 20;
+            if (take > 200) take = 200;
+            var result = await _queryService.GetAssetStatusHistoryAsync(assetId, take);
+            return Ok(result);
+        }
+
+        [HttpGet("activity-history/{attributeId}")]
+        public async Task<ActionResult<List<ActivityHistoryDto>>> GetActivityHistory(int attributeId, [FromQuery] int take = 20)
+        {
+            if (take <= 0) take = 20;
+            if (take > 200) take = 200;
+            var result = await _queryService.GetActivityHistoryAsync(attributeId, take);
+            return Ok(result);
+        }
+
         // ===== Write =====
 
         [HttpPost("with-items")]
