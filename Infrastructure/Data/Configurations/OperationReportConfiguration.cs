@@ -77,8 +77,6 @@ namespace Infrastructure.Data.Configurations
         {
             builder.HasKey(e => e.Id);
 
-            builder.Property(e => e.Remarks).HasMaxLength(500);
-
             builder.HasIndex(e => e.RequirementTypeId);
             builder.HasIndex(e => e.AssetId);
             builder.HasIndex(e => e.UnitNumber);
@@ -94,6 +92,24 @@ namespace Infrastructure.Data.Configurations
                 .WithMany()
                 .HasForeignKey(e => e.AllowedStatusId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasQueryFilter(e => !e.IsDeleted);
+        }
+    }
+
+    public class OperationReportAttributeAssignmentConfiguration : IEntityTypeConfiguration<OperationReportAttributeAssignmentEntity>
+    {
+        public void Configure(EntityTypeBuilder<OperationReportAttributeAssignmentEntity> builder)
+        {
+            builder.HasKey(e => e.Id);
+
+            builder.Property(e => e.DisplayGroup).HasMaxLength(200);
+            builder.Property(e => e.VisibilityConditionJson).HasMaxLength(1000);
+            builder.Property(e => e.Remarks).HasMaxLength(500);
+
+            builder.HasIndex(e => e.AttributeId);
+            builder.HasIndex(e => e.ReportTypeId);
+            builder.HasIndex(e => e.ScopeId);
 
             builder.HasQueryFilter(e => !e.IsDeleted);
         }

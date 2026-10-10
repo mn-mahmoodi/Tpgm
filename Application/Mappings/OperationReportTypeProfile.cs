@@ -16,7 +16,7 @@ namespace Application.Mappings
 
             CreateMap<CreateOperationReportTypeDto, OperationReportTypeEntity>()
                 .ForMember(d => d.Reports, o => o.Ignore())
-                .ForMember(d => d.Attributes, o => o.Ignore());
+                .ForMember(d => d.AttributeAssignments, o => o.Ignore());
         }
     }
 }

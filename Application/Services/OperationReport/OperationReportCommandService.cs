@@ -141,8 +141,8 @@ namespace Application.Services.OperationReport
         /// ذخیره یکپارچه مقادیر Attribute (سطح گزارش یا سطح آیتم):
         /// هر مقدار همیشه در OperationReportAttributeValueEntity ذخیره می‌شود و
         /// بسته به RequirementTypeId تعریف، در صورت وجود:
-        /// - 1510 (فهرست تجهیز) + AssetStatus → AssetStatusEntity
-        /// - 7012/1511 (فعالیت/بازدید) + ActivityResult.IsPerformed → MaintenanceActivityResultEntity
+        /// - 7013 (وضعیت تجهیز) + AssetStatus → AssetStatusEntity
+        /// - 7012/7014 (فعالیت/بازدید) + ActivityResult.IsPerformed → MaintenanceActivityResultEntity
         /// </summary>
         private async Task SaveAttributeValuesAsync(
             int reportId,
@@ -170,15 +170,15 @@ namespace Application.Services.OperationReport
 
                 var attribute = attributes[avDto.AttributeId];
 
-                // ۲) فهرست تجهیز (1510) + AssetStatus
-                if (attribute.RequirementTypeId == 1510 && avDto.AssetStatus != null)
+                // ۲) وضعیت تجهیز (7013) + AssetStatus
+                if (attribute.RequirementTypeId == 7013 && avDto.AssetStatus != null)
                 {
                     var assetStatus = await BuildAssetStatusAsync(avDto.AssetStatus, reportId, itemId, avDto.AttributeId);
                     await _assetStatusRepository.AddAsync(assetStatus);
                 }
 
-                // ۳) فعالیت (7012) یا بازدید (1511) + ActivityResult انجام‌شده
-                if ((attribute.RequirementTypeId == 7012 || attribute.RequirementTypeId == 1511)
+                // ۳) فعالیت (7012) یا بازدید (7014) + ActivityResult انجام‌شده
+                if ((attribute.RequirementTypeId == 7012 || attribute.RequirementTypeId == 7014)
                     && avDto.ActivityResult != null
                     && avDto.ActivityResult.IsPerformed == true)
                 {
@@ -321,6 +321,9 @@ namespace Application.Services.OperationReport
                 .Include(r => r.ApprovedBy)
                 // AttributeValues سطح گزارش (فقط سطح گزارش — سطح آیتم از Include آیتم‌ها می‌آید)
                 .Include(r => r.AttributeValues.Where(v => v.OperationReportItemId == null)).ThenInclude(v => v.Attribute)
+                    .ThenInclude(a => a.Assignments).ThenInclude(x => x.Scope)
+                .Include(r => r.AttributeValues.Where(v => v.OperationReportItemId == null)).ThenInclude(v => v.Attribute)
+                    .ThenInclude(a => a.Assignments).ThenInclude(x => x.ReportType)
                 // ActivityResults سطح گزارش
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.MaintenanceActivity)
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.Asset)
@@ -334,6 +337,9 @@ namespace Application.Services.OperationReport
                 // آیتم‌ها
                 .Include(r => r.ReportItems).ThenInclude(i => i.Department)
                 .Include(r => r.ReportItems).ThenInclude(i => i.AttributeValues).ThenInclude(v => v.Attribute)
+                    .ThenInclude(a => a.Assignments).ThenInclude(x => x.Scope)
+                .Include(r => r.ReportItems).ThenInclude(i => i.AttributeValues).ThenInclude(v => v.Attribute)
+                    .ThenInclude(a => a.Assignments).ThenInclude(x => x.ReportType)
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.MaintenanceActivity)
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.ResultStatus)
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.Asset)

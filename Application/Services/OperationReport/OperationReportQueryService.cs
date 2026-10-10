@@ -112,6 +112,9 @@ namespace Application.Services.OperationReport
                 .Include(r => r.ApprovedBy)
                 // AttributeValues سطح گزارش (فقط سطح گزارش — سطح آیتم از Include آیتم‌ها می‌آید)
                 .Include(r => r.AttributeValues.Where(v => v.OperationReportItemId == null)).ThenInclude(v => v.Attribute)
+                    .ThenInclude(a => a.Assignments).ThenInclude(x => x.Scope)
+                .Include(r => r.AttributeValues.Where(v => v.OperationReportItemId == null)).ThenInclude(v => v.Attribute)
+                    .ThenInclude(a => a.Assignments).ThenInclude(x => x.ReportType)
                 // ActivityResults سطح گزارش
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.MaintenanceActivity)
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.Asset)
@@ -125,6 +128,9 @@ namespace Application.Services.OperationReport
                 // آیتم‌ها + فرزندانشان
                 .Include(r => r.ReportItems).ThenInclude(i => i.Department)
                 .Include(r => r.ReportItems).ThenInclude(i => i.AttributeValues).ThenInclude(v => v.Attribute)
+                    .ThenInclude(a => a.Assignments).ThenInclude(x => x.Scope)
+                .Include(r => r.ReportItems).ThenInclude(i => i.AttributeValues).ThenInclude(v => v.Attribute)
+                    .ThenInclude(a => a.Assignments).ThenInclude(x => x.ReportType)
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.MaintenanceActivity)
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.ResultStatus)
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.Asset)

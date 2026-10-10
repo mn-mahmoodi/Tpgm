@@ -55,9 +55,9 @@ namespace Core.Entities.OperationReport
             = new List<OperationReportEntity>();
 
         /// <summary>
-        /// Attributeهای تعریف‌شده برای این نوع گزارش
+        /// انتساب‌های Attribute به این نوع گزارش (چند-به-چند از طریق OperationReportAttributeAssignments)
         /// </summary>
-        public virtual ICollection<OperationReportAttributeEntity> Attributes { get; set; }
-            = new List<OperationReportAttributeEntity>();
+        public virtual ICollection<OperationReportAttributeAssignmentEntity> AttributeAssignments { get; set; }
+            = new List<OperationReportAttributeAssignmentEntity>();
     }
 }

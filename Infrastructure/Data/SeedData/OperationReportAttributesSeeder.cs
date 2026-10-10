@@ -68,7 +68,6 @@ namespace Infrastructure.Data.SeedData
                 {
                     Id = 10001,
                     RequirementTypeId = 7011, // ReportField
-                    ScopeId = 7211,           // ReportLevel
                     AttributeKey = "MealCount",
                     Title = "تعداد غذای مصرفی شیفت",
                     Description = "تعداد وعده غذای مصرفی در طول شیفت",
@@ -78,9 +77,6 @@ namespace Infrastructure.Data.SeedData
                     Placeholder = "0",
                     RequiresPerformedFlag = false,
                     RequiresNote = false,
-                    ReportTypeId = 9001,
-                    DisplayOrder = 1,
-                    IsActive = true,
                     CreateDate = now
                 },
                 // تماس‌های تلفنی خارج از ساعت اداری — سطح گزارش
@@ -88,7 +84,6 @@ namespace Infrastructure.Data.SeedData
                 {
                     Id = 10002,
                     RequirementTypeId = 7011, // ReportField
-                    ScopeId = 7211,           // ReportLevel
                     AttributeKey = "OutsideCalls",
                     Title = "تماس‌های تلفنی خارج از ساعت اداری",
                     Description = "شماره تلفن، نام شخص و موضوع تماس خارج از ساعت اداری",
@@ -97,9 +92,6 @@ namespace Infrastructure.Data.SeedData
                     Placeholder = "شماره تلفن، نام شخص، موضوع تماس ...",
                     RequiresPerformedFlag = false,
                     RequiresNote = false,
-                    ReportTypeId = 9001,
-                    DisplayOrder = 2,
-                    IsActive = true,
                     CreateDate = now
                 },
                 // میزان تولید — سطح واحد
@@ -107,7 +99,6 @@ namespace Infrastructure.Data.SeedData
                 {
                     Id = 10003,
                     RequirementTypeId = 7011, // ReportField
-                    ScopeId = 7212,           // UnitLevel
                     AttributeKey = "ProductionMW",
                     Title = "میزان تولید",
                     Description = "میزان تولید لحظه‌ای واحد",
@@ -121,9 +112,6 @@ namespace Infrastructure.Data.SeedData
                     Placeholder = "مقدار تولید",
                     RequiresPerformedFlag = false,
                     RequiresNote = false,
-                    ReportTypeId = 9001,
-                    DisplayOrder = 1,
-                    IsActive = true,
                     CreateDate = now
                 },
                 // نوع سوخت — سطح واحد (Select از خانوادهٔ FuelType)
@@ -131,7 +119,6 @@ namespace Infrastructure.Data.SeedData
                 {
                     Id = 10004,
                     RequirementTypeId = 7011, // ReportField
-                    ScopeId = 7212,           // UnitLevel
                     AttributeKey = "FuelTypeId",
                     Title = "نوع سوخت",
                     Description = "نوع سوخت مصرفی واحد",
@@ -140,9 +127,6 @@ namespace Infrastructure.Data.SeedData
                     EnumTypeName = "FuelType",
                     RequiresPerformedFlag = false,
                     RequiresNote = false,
-                    ReportTypeId = 9001,
-                    DisplayOrder = 2,
-                    IsActive = true,
                     CreateDate = now
                 },
                 // بخار مشترک — سطح واحد
@@ -150,7 +134,6 @@ namespace Infrastructure.Data.SeedData
                 {
                     Id = 10005,
                     RequirementTypeId = 7011, // ReportField
-                    ScopeId = 7212,           // UnitLevel
                     AttributeKey = "IsCommonSteamActive",
                     Title = "بخار مشترک فعال",
                     Description = "آیا بخار مشترک فعال است؟",
@@ -159,9 +142,6 @@ namespace Infrastructure.Data.SeedData
                     DefaultValue = "false",
                     RequiresPerformedFlag = false,
                     RequiresNote = false,
-                    ReportTypeId = 9001,
-                    DisplayOrder = 3,
-                    IsActive = true,
                     CreateDate = now
                 },
                 // سوت‌بلوئر کوره — فعالیت نگهداری (سطح واحد)
@@ -169,7 +149,6 @@ namespace Infrastructure.Data.SeedData
                 {
                     Id = 10006,
                     RequirementTypeId = 7012, // ReportActivity
-                    ScopeId = 7212,           // UnitLevel
                     AttributeKey = "SootBlowerFurnace",
                     Title = "سوت‌بلوئر کوره",
                     Description = "انجام عملیات سوت‌بلوئر کوره",
@@ -181,9 +160,6 @@ namespace Infrastructure.Data.SeedData
                     RequiresNumericValue = false,
                     RequiresTime = false,
                     RequiresDoer = false,
-                    ReportTypeId = 9001,
-                    DisplayOrder = 4,
-                    IsActive = true,
                     CreateDate = now
                 },
                 // سوت‌بلوئر ایرهیتر — فعالیت نگهداری (سطح واحد)
@@ -191,7 +167,6 @@ namespace Infrastructure.Data.SeedData
                 {
                     Id = 10007,
                     RequirementTypeId = 7012, // ReportActivity
-                    ScopeId = 7212,           // UnitLevel
                     AttributeKey = "SootBlowerAirHeater",
                     Title = "سوت‌بلوئر ایرهیتر",
                     Description = "انجام عملیات سوت‌بلوئر ایرهیتر",
@@ -203,9 +178,6 @@ namespace Infrastructure.Data.SeedData
                     RequiresNumericValue = false,
                     RequiresTime = false,
                     RequiresDoer = false,
-                    ReportTypeId = 9001,
-                    DisplayOrder = 5,
-                    IsActive = true,
                     CreateDate = now
                 },
                 // توضیحات سوت‌بلوئر — فیلد متن بلند (سطح واحد)
@@ -214,7 +186,6 @@ namespace Infrastructure.Data.SeedData
                 {
                     Id = 10008,
                     RequirementTypeId = 7011, // ReportField
-                    ScopeId = 7212,           // UnitLevel
                     AttributeKey = "SootBlowerNote",
                     Title = "توضیحات سوت‌بلوئر",
                     Description = "زمان اجرا، فشار بخار، نقاط انجام شده، نکات مهم",
@@ -223,12 +194,14 @@ namespace Infrastructure.Data.SeedData
                     Placeholder = "زمان اجرا، فشار بخار، نقاط انجام شده، نکات مهم ...",
                     RequiresPerformedFlag = false,
                     RequiresNote = false,
-                    ReportTypeId = 9001,
-                    DisplayOrder = 6,
-                    IsActive = true,
                     CreateDate = now
                 }
             );
+
+            // توجه: برای جدول انتساب OperationReportAttributeAssignments عمداً HasData نداریم.
+            // دیتابیس واقعی با سِید ناسازگار است: ReportTypeId=1 (نه 9001)، Scopeهای 7213..7216،
+            // و Attribute با کلید 10008 وجود ندارد. انتساب‌ها باید در migration از جدول‌های
+            // OperationReportAttributeReportTypes/Scopes و ستون‌های قدیمی backfill شوند، نه از seed.
         }
     }
 }

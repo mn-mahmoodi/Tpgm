@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace Core.Entities.OperationReport
@@ -10,20 +11,12 @@ namespace Core.Entities.OperationReport
     {
         /// <summary>
         /// نوع نیازمندی (SystemEnumTypes.ReportRequirementType)
-        /// 1 = ReportField (فیلد پویا)
-        /// 2 = ReportActivity (فعالیت نگهداری)
-        /// 3 = GlobalEquipment (تجهیز مشترک)
-        /// 4 = UnitEquipment (تجهیز وابسته به واحد)
-        /// 5 = GlobalVisit (بازدید مشترک)
-        /// 6 = UnitVisit (بازدید وابسته به واحد)
+        /// 7011 = ReportField (فیلد پویا)
+        /// 7012 = ReportActivity (فعالیت نگهداری)
+        /// 7013 = AssetStatus (وضعیت تجهیز)
+        /// 7014 = Visit (بازدید)
         /// </summary>
         public int RequirementTypeId { get; set; }
-
-        /// <summary>
-        /// دامنه (SystemEnumTypes.ReportFieldScope)
-        /// 1 = ReportLevel, 2 = UnitLevel, 3 = GlobalEquipment
-        /// </summary>
-        public int ScopeId { get; set; }
 
         // ===== مالکیت =====
         public int? AssetId { get; set; }
@@ -91,60 +84,21 @@ namespace Core.Entities.OperationReport
         /// </summary>
         public int? AllowedStatusId { get; set; }
 
-        // ===== تنظیمات عمومی =====
-        public int? ReportTypeId { get; set; }
-        public string? DisplayGroup { get; set; }
-        public int DisplayOrder { get; set; }
-        public bool IsActive { get; set; } = true;
-        public string? VisibilityConditionJson { get; set; }
-        public string? Remarks { get; set; }
-
-        // ============================================================
-        // ⭐ فیلدهای چیدمان داینامیک (Grid Layout)
-        // ============================================================
-        /// <summary>
-        /// عرض کنترل روی Grid (تعداد ستون از ۱۲ ستون)
-        /// مقادیر مجاز: 1 تا 12 (پیش‌فرض: 6 = نصف عرض)
-        /// مثال: 3 = یک‌چهارم، 4 = یک‌سوم، 6 = نصف، 12 = تمام‌عرض
-        /// </summary>
-        [Range(1, 12)]
-        public int GridCols { get; set; } = 6;
-
-        /// <summary>
-        /// ارتفاع کنترل روی Grid (تعداد ردیف)
-        /// پیش‌فرض: 1 (یک ردیف)
-        /// مقادیر معمول: 1 (نرمال), 2 (متوسط), 3 (بلند برای textarea)
-        /// </summary>
-        [Range(1, 12)]
-        public int GridRows { get; set; } = 1;
-
-        /// <summary>
-        /// شروع ردیف جدید قبل از این کنترل؟
-        /// اگر true باشد، این کنترل در یک ردیف جدید شروع می‌شود.
-        /// </summary>
-        public bool GridBreakBefore { get; set; } = false;
-
-        /// <summary>
-        /// در موبایل، همیشه تمام‌عرض شود؟
-        /// اگر true باشد، در صفحه‌های کوچک‌تر از 768px، GridCols نادیده گرفته می‌شود و 12 می‌شود.
-        /// پیش‌فرض: true (توصیه‌شده)
-        /// </summary>
-        public bool GridMobileFullWidth { get; set; } = true;
-
-        /// <summary>
-        /// ترتیب نمایش در Grid (برای مرتب‌سازی سریع، جدا از DisplayOrder)
-        /// </summary>
-        public int GridOrder { get; set; } = 0;
-
         // ===== روابط =====
         public virtual SystemEnumEntity RequirementType { get; set; } = null!;
-        public virtual SystemEnumEntity Scope { get; set; } = null!;
         public virtual SystemEnumEntity? FieldType { get; set; }
         public virtual SystemEnumEntity? AllowedStatus { get; set; }
         public virtual SystemEnumEntity? Department { get; set; }
         public virtual MaintenanceActivityEntity? MaintenanceActivity { get; set; }
-        public virtual OperationReportTypeEntity? ReportType { get; set; }
         public virtual AssetEntity? Asset { get; set; }
+
+        /// <summary>
+        /// ⭐ انتساب‌های این Attribute به ترکیب‌های (ReportType, Scope)
+        /// تنظیمات چیدمان و نمایش (DisplayOrder, GridCols, IsActive, ...) در هر
+        /// انتساب به صورت مستقل ذخیره می‌شود.
+        /// </summary>
+        public virtual ICollection<OperationReportAttributeAssignmentEntity> Assignments { get; set; }
+            = new List<OperationReportAttributeAssignmentEntity>();
 
         /// <summary>
         /// مقادیر ثبت‌شده در گزارش‌ها

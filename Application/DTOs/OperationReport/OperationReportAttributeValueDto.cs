@@ -31,10 +31,10 @@ namespace Application.DTOs.OperationReport
         public string? JsonValue { get; set; }
         public string? Note { get; set; }
 
-        // ساختار یکپارچه: وضعیت تجهیز (فقط وقتی Attribute از نوع فهرست تجهیز 1510 باشد)
+        // ساختار یکپارچه: وضعیت تجهیز (فقط وقتی Attribute از نوع وضعیت تجهیز 7013 باشد)
         public CreateAssetStatusDto? AssetStatus { get; set; }
 
-        // ساختار یکپارچه: نتیجه فعالیت/بازدید (فقط وقتی Attribute از نوع 7012/1511 باشد)
+        // ساختار یکپارچه: نتیجه فعالیت/بازدید (فقط وقتی Attribute از نوع 7012/7014 باشد)
         public CreateMaintenanceActivityResultDto? ActivityResult { get; set; }
     }
 }

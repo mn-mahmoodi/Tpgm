@@ -5,7 +5,7 @@ using Application.DTOs.OperationReport;
 using Application.Services.OperationReport;
 using Application.Interfaces.Common;
 
-namespace API.Controllers
+namespace Api.Controllers.OperationReport
 {
     [ApiController]
     [Route("api/operation-report-types")]

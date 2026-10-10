@@ -199,23 +199,31 @@ namespace Infrastructure.Data
             modelBuilder.Entity<OperationReportAttributeEntity>(entity =>
             {
                 entity.HasIndex(e => e.AttributeKey).IsUnique();
-                entity.HasIndex(e => new { e.RequirementTypeId, e.ScopeId, e.IsActive });
-                entity.HasIndex(e => new { e.ReportTypeId, e.UnitNumber });
 
                 entity.HasOne(e => e.RequirementType).WithMany()
                     .HasForeignKey(e => e.RequirementTypeId).OnDelete(DeleteBehavior.Restrict);
-                entity.HasOne(e => e.Scope).WithMany()
-                    .HasForeignKey(e => e.ScopeId).OnDelete(DeleteBehavior.Restrict);
                 entity.HasOne(e => e.FieldType).WithMany()
                     .HasForeignKey(e => e.FieldTypeId).OnDelete(DeleteBehavior.Restrict);
                 entity.HasOne(e => e.MaintenanceActivity).WithMany()
                     .HasForeignKey(e => e.MaintenanceActivityId).OnDelete(DeleteBehavior.SetNull);
-                entity.HasOne(e => e.ReportType).WithMany(r => r.Attributes)
-                    .HasForeignKey(e => e.ReportTypeId).OnDelete(DeleteBehavior.SetNull);
                 entity.HasOne(e => e.AllowedStatus).WithMany()
                     .HasForeignKey(e => e.AllowedStatusId).OnDelete(DeleteBehavior.Restrict);
                 entity.HasOne(e => e.Asset).WithMany()
                     .HasForeignKey(e => e.AssetId).OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // ===== روابط چند-به-چند: Attribute ↔ (ReportType, Scope) با تنظیمات چیدمان =====
+            modelBuilder.Entity<OperationReportAttributeAssignmentEntity>(entity =>
+            {
+                entity.ToTable("OperationReportAttributeAssignments");
+                entity.HasIndex(e => new { e.AttributeId, e.ReportTypeId, e.ScopeId }).IsUnique();
+
+                entity.HasOne(e => e.Attribute).WithMany(a => a.Assignments)
+                    .HasForeignKey(e => e.AttributeId).OnDelete(DeleteBehavior.Cascade);
+                entity.HasOne(e => e.ReportType).WithMany(t => t.AttributeAssignments)
+                    .HasForeignKey(e => e.ReportTypeId).OnDelete(DeleteBehavior.Cascade);
+                entity.HasOne(e => e.Scope).WithMany()
+                    .HasForeignKey(e => e.ScopeId).OnDelete(DeleteBehavior.Cascade);
             });
 
             modelBuilder.Entity<OperationReportAttributeValueEntity>(entity =>

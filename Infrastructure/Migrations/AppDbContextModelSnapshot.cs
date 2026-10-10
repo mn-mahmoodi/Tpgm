@@ -3381,6 +3381,80 @@ namespace Infrastructure.Migrations
                     b.ToTable("OAuth2RefreshTokens");
                 });
 
+            modelBuilder.Entity("Core.Entities.OperationReport.OperationReportAttributeAssignmentEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AttributeId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DisplayGroup")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("GridBreakBefore")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("GridCols")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("GridMobileFullWidth")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("GridOrder")
+                        .HasColumnType("int");
+
+                    b.Property<int>("GridRows")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifyDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Remarks")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ReportTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ScopeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("VisibilityConditionJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReportTypeId");
+
+                    b.HasIndex("ScopeId");
+
+                    b.HasIndex("AttributeId", "ReportTypeId", "ScopeId")
+                        .IsUnique();
+
+                    b.ToTable("OperationReportAttributeAssignments", (string)null);
+                });
+
             modelBuilder.Entity("Core.Entities.OperationReport.OperationReportAttributeEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -3419,31 +3493,10 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
-                    b.Property<string>("DisplayGroup")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("DisplayOrder")
-                        .HasColumnType("int");
-
                     b.Property<string>("EnumTypeName")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("FieldTypeId")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("GridBreakBefore")
-                        .HasColumnType("bit");
-
-                    b.Property<int>("GridCols")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("GridMobileFullWidth")
-                        .HasColumnType("bit");
-
-                    b.Property<int>("GridOrder")
-                        .HasColumnType("int");
-
-                    b.Property<int>("GridRows")
                         .HasColumnType("int");
 
                     b.Property<string>("HelpText")
@@ -3452,9 +3505,6 @@ namespace Infrastructure.Migrations
                     b.Property<string>("Icon")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -3492,13 +3542,6 @@ namespace Infrastructure.Migrations
                     b.Property<string>("Placeholder")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Remarks")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<int?>("ReportTypeId")
-                        .HasColumnType("int");
-
                     b.Property<int>("RequirementTypeId")
                         .HasColumnType("int");
 
@@ -3520,9 +3563,6 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("RequiresTime")
                         .HasColumnType("bit");
 
-                    b.Property<int>("ScopeId")
-                        .HasColumnType("int");
-
                     b.Property<decimal?>("Step")
                         .HasColumnType("decimal(18,2)");
 
@@ -3535,12 +3575,6 @@ namespace Infrastructure.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("UnitNumber")
-                        .HasColumnType("int");
-
-                    b.Property<string>("VisibilityConditionJson")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("VisitTypeId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -3560,15 +3594,7 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("RequirementTypeId");
 
-                    b.HasIndex("ScopeId");
-
                     b.HasIndex("UnitNumber");
-
-                    b.HasIndex("VisitTypeId");
-
-                    b.HasIndex("ReportTypeId", "UnitNumber");
-
-                    b.HasIndex("RequirementTypeId", "ScopeId", "IsActive");
 
                     b.ToTable("OperationReportAttributes");
 
@@ -3582,20 +3608,12 @@ namespace Infrastructure.Migrations
                             CreatedBy = 0,
                             DefaultValue = "0",
                             Description = "تعداد وعده غذای مصرفی در طول شیفت",
-                            DisplayOrder = 1,
                             FieldTypeId = 7111,
-                            GridBreakBefore = false,
-                            GridCols = 6,
-                            GridMobileFullWidth = true,
-                            GridOrder = 0,
-                            GridRows = 1,
                             Icon = "🍽️",
-                            IsActive = true,
                             IsDeleted = false,
                             IsReadOnly = false,
                             IsRequired = false,
                             Placeholder = "0",
-                            ReportTypeId = 9001,
                             RequirementTypeId = 7011,
                             RequiresDoer = false,
                             RequiresDuration = false,
@@ -3603,7 +3621,6 @@ namespace Infrastructure.Migrations
                             RequiresNumericValue = false,
                             RequiresPerformedFlag = false,
                             RequiresTime = false,
-                            ScopeId = 7211,
                             Title = "تعداد غذای مصرفی شیفت"
                         },
                         new
@@ -3614,20 +3631,12 @@ namespace Infrastructure.Migrations
                             CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             CreatedBy = 0,
                             Description = "شماره تلفن، نام شخص و موضوع تماس خارج از ساعت اداری",
-                            DisplayOrder = 2,
                             FieldTypeId = 7113,
-                            GridBreakBefore = false,
-                            GridCols = 6,
-                            GridMobileFullWidth = true,
-                            GridOrder = 0,
-                            GridRows = 1,
                             Icon = "📞",
-                            IsActive = true,
                             IsDeleted = false,
                             IsReadOnly = false,
                             IsRequired = false,
                             Placeholder = "شماره تلفن، نام شخص، موضوع تماس ...",
-                            ReportTypeId = 9001,
                             RequirementTypeId = 7011,
                             RequiresDoer = false,
                             RequiresDuration = false,
@@ -3635,7 +3644,6 @@ namespace Infrastructure.Migrations
                             RequiresNumericValue = false,
                             RequiresPerformedFlag = false,
                             RequiresTime = false,
-                            ScopeId = 7211,
                             Title = "تماس‌های تلفنی خارج از ساعت اداری"
                         },
                         new
@@ -3647,22 +3655,14 @@ namespace Infrastructure.Migrations
                             CreatedBy = 0,
                             DefaultValue = "0",
                             Description = "میزان تولید لحظه‌ای واحد",
-                            DisplayOrder = 1,
                             FieldTypeId = 7111,
-                            GridBreakBefore = false,
-                            GridCols = 6,
-                            GridMobileFullWidth = true,
-                            GridOrder = 0,
-                            GridRows = 1,
                             Icon = "⚡",
-                            IsActive = true,
                             IsDeleted = false,
                             IsReadOnly = false,
                             IsRequired = false,
                             MaxValue = 1000m,
                             MinValue = 0m,
                             Placeholder = "مقدار تولید",
-                            ReportTypeId = 9001,
                             RequirementTypeId = 7011,
                             RequiresDoer = false,
                             RequiresDuration = false,
@@ -3670,7 +3670,6 @@ namespace Infrastructure.Migrations
                             RequiresNumericValue = false,
                             RequiresPerformedFlag = false,
                             RequiresTime = false,
-                            ScopeId = 7212,
                             Step = 0.5m,
                             Title = "میزان تولید",
                             Unit = "MW"
@@ -3683,20 +3682,12 @@ namespace Infrastructure.Migrations
                             CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             CreatedBy = 0,
                             Description = "نوع سوخت مصرفی واحد",
-                            DisplayOrder = 2,
                             EnumTypeName = "FuelType",
                             FieldTypeId = 7117,
-                            GridBreakBefore = false,
-                            GridCols = 6,
-                            GridMobileFullWidth = true,
-                            GridOrder = 0,
-                            GridRows = 1,
                             Icon = "⛽",
-                            IsActive = true,
                             IsDeleted = false,
                             IsReadOnly = false,
                             IsRequired = false,
-                            ReportTypeId = 9001,
                             RequirementTypeId = 7011,
                             RequiresDoer = false,
                             RequiresDuration = false,
@@ -3704,7 +3695,6 @@ namespace Infrastructure.Migrations
                             RequiresNumericValue = false,
                             RequiresPerformedFlag = false,
                             RequiresTime = false,
-                            ScopeId = 7212,
                             Title = "نوع سوخت"
                         },
                         new
@@ -3716,19 +3706,11 @@ namespace Infrastructure.Migrations
                             CreatedBy = 0,
                             DefaultValue = "false",
                             Description = "آیا بخار مشترک فعال است؟",
-                            DisplayOrder = 3,
                             FieldTypeId = 7114,
-                            GridBreakBefore = false,
-                            GridCols = 6,
-                            GridMobileFullWidth = true,
-                            GridOrder = 0,
-                            GridRows = 1,
                             Icon = "♨️",
-                            IsActive = true,
                             IsDeleted = false,
                             IsReadOnly = false,
                             IsRequired = false,
-                            ReportTypeId = 9001,
                             RequirementTypeId = 7011,
                             RequiresDoer = false,
                             RequiresDuration = false,
@@ -3736,7 +3718,6 @@ namespace Infrastructure.Migrations
                             RequiresNumericValue = false,
                             RequiresPerformedFlag = false,
                             RequiresTime = false,
-                            ScopeId = 7212,
                             Title = "بخار مشترک فعال"
                         },
                         new
@@ -3747,19 +3728,11 @@ namespace Infrastructure.Migrations
                             CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             CreatedBy = 0,
                             Description = "انجام عملیات سوت‌بلوئر کوره",
-                            DisplayOrder = 4,
-                            GridBreakBefore = false,
-                            GridCols = 6,
-                            GridMobileFullWidth = true,
-                            GridOrder = 0,
-                            GridRows = 1,
                             Icon = "🧹",
-                            IsActive = true,
                             IsDeleted = false,
                             IsReadOnly = false,
                             IsRequired = false,
                             MaintenanceActivityId = 9001,
-                            ReportTypeId = 9001,
                             RequirementTypeId = 7012,
                             RequiresDoer = false,
                             RequiresDuration = false,
@@ -3767,7 +3740,6 @@ namespace Infrastructure.Migrations
                             RequiresNumericValue = false,
                             RequiresPerformedFlag = true,
                             RequiresTime = false,
-                            ScopeId = 7212,
                             Title = "سوت‌بلوئر کوره"
                         },
                         new
@@ -3778,19 +3750,11 @@ namespace Infrastructure.Migrations
                             CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             CreatedBy = 0,
                             Description = "انجام عملیات سوت‌بلوئر ایرهیتر",
-                            DisplayOrder = 5,
-                            GridBreakBefore = false,
-                            GridCols = 6,
-                            GridMobileFullWidth = true,
-                            GridOrder = 0,
-                            GridRows = 1,
                             Icon = "🧹",
-                            IsActive = true,
                             IsDeleted = false,
                             IsReadOnly = false,
                             IsRequired = false,
                             MaintenanceActivityId = 9002,
-                            ReportTypeId = 9001,
                             RequirementTypeId = 7012,
                             RequiresDoer = false,
                             RequiresDuration = false,
@@ -3798,7 +3762,6 @@ namespace Infrastructure.Migrations
                             RequiresNumericValue = false,
                             RequiresPerformedFlag = true,
                             RequiresTime = false,
-                            ScopeId = 7212,
                             Title = "سوت‌بلوئر ایرهیتر"
                         },
                         new
@@ -3809,20 +3772,12 @@ namespace Infrastructure.Migrations
                             CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             CreatedBy = 0,
                             Description = "زمان اجرا، فشار بخار، نقاط انجام شده، نکات مهم",
-                            DisplayOrder = 6,
                             FieldTypeId = 7113,
-                            GridBreakBefore = false,
-                            GridCols = 6,
-                            GridMobileFullWidth = true,
-                            GridOrder = 0,
-                            GridRows = 1,
                             Icon = "📝",
-                            IsActive = true,
                             IsDeleted = false,
                             IsReadOnly = false,
                             IsRequired = false,
                             Placeholder = "زمان اجرا، فشار بخار، نقاط انجام شده، نکات مهم ...",
-                            ReportTypeId = 9001,
                             RequirementTypeId = 7011,
                             RequiresDoer = false,
                             RequiresDuration = false,
@@ -3830,7 +3785,6 @@ namespace Infrastructure.Migrations
                             RequiresNumericValue = false,
                             RequiresPerformedFlag = false,
                             RequiresTime = false,
-                            ScopeId = 7212,
                             Title = "توضیحات سوت‌بلوئر"
                         });
                 });
@@ -8953,6 +8907,33 @@ namespace Infrastructure.Migrations
                     b.Navigation("Status");
                 });
 
+            modelBuilder.Entity("Core.Entities.OperationReport.OperationReportAttributeAssignmentEntity", b =>
+                {
+                    b.HasOne("Core.Entities.OperationReport.OperationReportAttributeEntity", "Attribute")
+                        .WithMany("Assignments")
+                        .HasForeignKey("AttributeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.OperationReport.OperationReportTypeEntity", "ReportType")
+                        .WithMany("AttributeAssignments")
+                        .HasForeignKey("ReportTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.SystemEnumEntity", "Scope")
+                        .WithMany()
+                        .HasForeignKey("ScopeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Attribute");
+
+                    b.Navigation("ReportType");
+
+                    b.Navigation("Scope");
+                });
+
             modelBuilder.Entity("Core.Entities.OperationReport.OperationReportAttributeEntity", b =>
                 {
                     b.HasOne("Core.Entities.SystemEnumEntity", "AllowedStatus")
@@ -8979,27 +8960,11 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("MaintenanceActivityId")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("Core.Entities.OperationReport.OperationReportTypeEntity", "ReportType")
-                        .WithMany("Attributes")
-                        .HasForeignKey("ReportTypeId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
                     b.HasOne("Core.Entities.SystemEnumEntity", "RequirementType")
                         .WithMany()
                         .HasForeignKey("RequirementTypeId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
-
-                    b.HasOne("Core.Entities.SystemEnumEntity", "Scope")
-                        .WithMany()
-                        .HasForeignKey("ScopeId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Core.Entities.SystemEnumEntity", "VisitType")
-                        .WithMany()
-                        .HasForeignKey("VisitTypeId")
-                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("AllowedStatus");
 
@@ -9011,13 +8976,7 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("MaintenanceActivity");
 
-                    b.Navigation("ReportType");
-
                     b.Navigation("RequirementType");
-
-                    b.Navigation("Scope");
-
-                    b.Navigation("VisitType");
                 });
 
             modelBuilder.Entity("Core.Entities.OperationReport.OperationReportAttributeValueEntity", b =>
@@ -10122,6 +10081,8 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("AssetStatuses");
 
+                    b.Navigation("Assignments");
+
                     b.Navigation("Values");
                 });
 
@@ -10149,7 +10110,7 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Core.Entities.OperationReport.OperationReportTypeEntity", b =>
                 {
-                    b.Navigation("Attributes");
+                    b.Navigation("AttributeAssignments");
 
                     b.Navigation("Reports");
                 });

@@ -2,12 +2,50 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Application.DTOs.OperationReport
 {
+    // ============================================================
+    // ⭐ انتساب یک Attribute به یک ترکیب (ReportType, Scope)
+    // تنظیمات چیدمان و نمایش برای هر ترکیب مستقل است
+    // ============================================================
+    public class AttributeAssignmentDto
+    {
+        public int Id { get; set; }
+        public int ReportTypeId { get; set; }
+        public string? ReportTypeTitle { get; set; }
+        public int ScopeId { get; set; }
+        public string? ScopeTitle { get; set; }
+        public string? DisplayGroup { get; set; }
+        public int DisplayOrder { get; set; }
+        public bool IsActive { get; set; }
+        public string? VisibilityConditionJson { get; set; }
+        public string? Remarks { get; set; }
+        public int GridCols { get; set; } = 6;
+        public int GridRows { get; set; } = 1;
+        public bool GridBreakBefore { get; set; } = false;
+        public bool GridMobileFullWidth { get; set; } = true;
+        public int GridOrder { get; set; } = 0;
+    }
+
+    public class CreateAttributeAssignmentDto
+    {
+        public int ReportTypeId { get; set; }
+        public int ScopeId { get; set; }
+        public string? DisplayGroup { get; set; }
+        public int DisplayOrder { get; set; }
+        public bool IsActive { get; set; } = true;
+        public string? VisibilityConditionJson { get; set; }
+        public string? Remarks { get; set; }
+
+        [Range(1, 12)] public int GridCols { get; set; } = 6;
+        [Range(1, 12)] public int GridRows { get; set; } = 1;
+        public bool GridBreakBefore { get; set; } = false;
+        public bool GridMobileFullWidth { get; set; } = true;
+        public int GridOrder { get; set; } = 0;
+    }
+
     public class OperationReportAttributeDto : BaseDto
     {
         public int RequirementTypeId { get; set; }
         public string? RequirementTypeName { get; set; }
-        public int ScopeId { get; set; }
-        public string? ScopeName { get; set; }
         public int? AssetId { get; set; }
         public string? AssetName { get; set; }
         public int? VisitTypeId { get; set; }
@@ -49,26 +87,16 @@ namespace Application.DTOs.OperationReport
         public int? AllowedStatusId { get; set; }
         public string? AllowedStatusName { get; set; }
 
-        public int? ReportTypeId { get; set; }
-        public string? ReportTypeName { get; set; }
-        public string? DisplayGroup { get; set; }
-        public int DisplayOrder { get; set; }
-        public bool IsActive { get; set; }
-        public string? VisibilityConditionJson { get; set; }
-        public string? Remarks { get; set; }
-
-        // ⭐ فیلدهای چیدمان Grid
-        public int GridCols { get; set; } = 6;
-        public int GridRows { get; set; } = 1;
-        public bool GridBreakBefore { get; set; } = false;
-        public bool GridMobileFullWidth { get; set; } = true;
-        public int GridOrder { get; set; } = 0;
+        /// <summary>
+        /// ⭐ انتساب‌های این Attribute به ترکیب‌های (ReportType, Scope)
+        /// هر انتساب چیدمان و وضعیت فعال/غیرفعال خود را دارد
+        /// </summary>
+        public List<AttributeAssignmentDto> Assignments { get; set; } = new();
     }
 
     public class CreateOperationReportAttributeDto
     {
         public int RequirementTypeId { get; set; }
-        public int ScopeId { get; set; }
         public int? AssetId { get; set; }
         public int? VisitTypeId { get; set; }
         public int? UnitNumber { get; set; }
@@ -111,21 +139,10 @@ namespace Application.DTOs.OperationReport
         public string? NumericFieldUnit { get; set; }
 
         public int? AllowedStatusId { get; set; }
-        public int? ReportTypeId { get; set; }
-        public string? DisplayGroup { get; set; }
-        public int DisplayOrder { get; set; }
-        public string? VisibilityConditionJson { get; set; }
-        public string? Remarks { get; set; }
 
-        // ⭐ فیلدهای چیدمان Grid
-        [Range(1, 12)]
-        public int GridCols { get; set; } = 6;
-
-        [Range(1, 12)]
-        public int GridRows { get; set; } = 1;
-
-        public bool GridBreakBefore { get; set; } = false;
-        public bool GridMobileFullWidth { get; set; } = true;
-        public int GridOrder { get; set; } = 0;
+        /// <summary>
+        /// ⭐ انتساب‌های این Attribute به ترکیب‌های (ReportType, Scope) با چیدمان هر کدام
+        /// </summary>
+        public List<CreateAttributeAssignmentDto> Assignments { get; set; } = new();
     }
 }
