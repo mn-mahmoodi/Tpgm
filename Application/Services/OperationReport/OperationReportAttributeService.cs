@@ -170,11 +170,11 @@ namespace Application.Services.OperationReport
                     IsActive = x.IsActive,
                     VisibilityConditionJson = x.VisibilityConditionJson,
                     Remarks = x.Remarks,
-                    GridCols = x.GridCols,
-                    GridRows = x.GridRows,
-                    GridBreakBefore = x.GridBreakBefore,
-                    GridMobileFullWidth = x.GridMobileFullWidth,
-                    GridOrder = x.GridOrder
+            GridCols = x.GridCols,
+            GridRows = x.GridRows,
+            GridBreakBefore = x.GridBreakBefore,
+            GridMobileFullWidth = x.GridMobileFullWidth,
+            GridOrder = x.GridOrder
                 })
                 .OrderBy(x => x.DisplayOrder)
                 .ThenBy(x => x.ScopeId)

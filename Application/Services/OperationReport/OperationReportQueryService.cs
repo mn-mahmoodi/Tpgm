@@ -101,31 +101,32 @@ namespace Application.Services.OperationReport
 
         public override async Task<OperationReportDto?> GetByIdAsync(int id)
         {
+            // ===== بهینه‌سازی: AsSplitQuery =====
+            // رویکرد قبلی (یک کوئری عظیم با ۲۰+ Include) انفجار کارتزین ایجاد می‌کرد:
+            // ردیف‌های SQL برابر حاصل‌ضرب اندازه‌های همه collection ها بود.
+            // AsSplitQuery هر collection را در کوئری جدا بارگذاری می‌کند —
+            // EF کوئری‌ها را دنباله‌ای اجرا می‌کند (thread-safe) و نتایج را به هم می‌چسباند.
             var report = await _repository.Query()
                 .AsNoTracking()
+                .AsSplitQuery()
                 .Include(r => r.ReportType)
                 .Include(r => r.Department)
                 .Include(r => r.Shift)
                 .Include(r => r.ShiftType)
-                .Include(r => r.ShiftEngineer)
-                    .ThenInclude(se => se.People)
+                .Include(r => r.ShiftEngineer).ThenInclude(se => se.People)
                 .Include(r => r.ApprovedBy)
-                // AttributeValues سطح گزارش (فقط سطح گزارش — سطح آیتم از Include آیتم‌ها می‌آید)
-                .Include(r => r.AttributeValues.Where(v => v.OperationReportItemId == null)).ThenInclude(v => v.Attribute)
+                .Include(r => r.AttributeValues).ThenInclude(v => v.Attribute)
                     .ThenInclude(a => a.Assignments).ThenInclude(x => x.Scope)
-                .Include(r => r.AttributeValues.Where(v => v.OperationReportItemId == null)).ThenInclude(v => v.Attribute)
+                .Include(r => r.AttributeValues).ThenInclude(v => v.Attribute)
                     .ThenInclude(a => a.Assignments).ThenInclude(x => x.ReportType)
-                // ActivityResults سطح گزارش
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.MaintenanceActivity)
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.Asset)
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.ResultStatus)
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.PerformedBy)
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.PartUsages).ThenInclude(p => p.Catalog)
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.PersonnelUsages).ThenInclude(p => p.User)
-                // AssetStatuses سطح گزارش (فقط سطح گزارش — سطح آیتم از Include آیتم‌ها می‌آید)
-                .Include(r => r.AssetStatuses.Where(s => s.OperationReportItemId == null)).ThenInclude(s => s.Status)
+                .Include(r => r.AssetStatuses).ThenInclude(s => s.Status)
                 .Include(r => r.AssetStatuses).ThenInclude(s => s.Asset)
-                // آیتم‌ها + فرزندانشان
                 .Include(r => r.ReportItems).ThenInclude(i => i.Department)
                 .Include(r => r.ReportItems).ThenInclude(i => i.AttributeValues).ThenInclude(v => v.Attribute)
                     .ThenInclude(a => a.Assignments).ThenInclude(x => x.Scope)

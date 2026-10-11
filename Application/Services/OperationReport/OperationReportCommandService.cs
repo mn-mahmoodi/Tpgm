@@ -312,7 +312,9 @@ namespace Application.Services.OperationReport
 
         private async Task<OperationReportEntity?> LoadFullReportAsync(int id)
         {
+            // AsSplitQuery: جلوگیری از انفجار کارتزین — مشابه GetByIdAsync در QueryService
             return await _repository.Query()
+                .AsSplitQuery()
                 .Include(r => r.ReportType)
                 .Include(r => r.Department)
                 .Include(r => r.Shift)
