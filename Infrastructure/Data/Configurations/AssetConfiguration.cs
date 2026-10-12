@@ -179,4 +179,18 @@ namespace Infrastructure.Data.Configurations
             builder.HasQueryFilter(e => !e.IsDeleted);
         }
     }
+    public class AssetStatusConfiguration : IEntityTypeConfiguration<AssetStatusEntity>
+    {
+        public void Configure(EntityTypeBuilder<AssetStatusEntity> builder)
+        {
+            builder.HasKey(e => e.Id);
+
+            builder.HasOne(e => e.SourceMaintenanceActivityResult)
+                .WithMany()
+                .HasForeignKey(e => e.SourceMaintenanceActivityResultId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            builder.HasQueryFilter(e => !e.IsDeleted);
+        }
+    }
 }

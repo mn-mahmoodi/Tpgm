@@ -86,38 +86,10 @@ namespace Infrastructure.Data.Configurations
             builder.Property(e => e.HSENotes).HasMaxLength(1000);
             builder.Property(e => e.ReferenceDocument).HasMaxLength(200);
 
-            // Check constraint: exactly one owner
-            builder.HasCheckConstraint("CK_MaintenanceActivity_OneOwner",
-                "(CASE WHEN MaintenanceScheduleId IS NULL THEN 0 ELSE 1 END + " +
-                " CASE WHEN CatalogCategoryId IS NULL THEN 0 ELSE 1 END + " +
-                " CASE WHEN CatalogId IS NULL THEN 0 ELSE 1 END + " +
-                " CASE WHEN AssetId IS NULL THEN 0 ELSE 1 END) <= 1");
-
             // Self-reference for SourceActivity
             builder.HasOne(e => e.SourceActivity)
                 .WithMany(a => a.InheritedActivities)
                 .HasForeignKey(e => e.SourceActivityId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            // Polymorphic owner relationships
-            builder.HasOne(e => e.Schedule)
-                .WithMany(s => s.Activities)
-                .HasForeignKey(e => e.MaintenanceScheduleId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.CatalogCategory)
-                .WithMany(c => c.MaintenanceActivities)
-                .HasForeignKey(e => e.CatalogCategoryId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.Catalog)
-                .WithMany(c => c.MaintenanceActivities)
-                .HasForeignKey(e => e.CatalogId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.Asset)
-                .WithMany(a => a.MaintenanceActivities)
-                .HasForeignKey(e => e.AssetId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             // Enum navigations
@@ -130,75 +102,59 @@ namespace Infrastructure.Data.Configurations
             builder.HasOne(e => e.RiskLevel).WithMany().HasForeignKey(e => e.RiskLevelId).OnDelete(DeleteBehavior.Restrict);
 
             // Indexes
-            builder.HasIndex(e => new { e.MaintenanceScheduleId, e.IsActive });
-            builder.HasIndex(e => new { e.AssetId, e.IsActive });
             builder.HasIndex(e => e.SourceActivityId);
-            builder.HasIndex(e => e.CatalogCategoryId);
-            builder.HasIndex(e => e.CatalogId);
             builder.HasIndex(e => e.IsActive);
 
             builder.HasQueryFilter(e => !e.IsDeleted);
         }
     }
 
-    public class MaintenanceChecklistItemConfiguration : IEntityTypeConfiguration<MaintenanceChecklistItemEntity>
+    public class MaintenanceActivityAssignmentConfiguration : IEntityTypeConfiguration<MaintenanceActivityAssignmentEntity>
     {
-        public void Configure(EntityTypeBuilder<MaintenanceChecklistItemEntity> builder)
+        public void Configure(EntityTypeBuilder<MaintenanceActivityAssignmentEntity> builder)
         {
-            builder.HasKey(e => e.Id);
+            builder.HasKey(a => a.Id);
 
-            builder.Property(e => e.Description).IsRequired().HasMaxLength(500);
-            builder.Property(e => e.ExpectedValue).HasMaxLength(200);
-            builder.Property(e => e.Unit).HasMaxLength(50);
+            builder.HasOne(a => a.MaintenanceActivity)
+                .WithMany(m => m.Assignments)
+                .HasForeignKey(a => a.MaintenanceActivityId)
+                .OnDelete(DeleteBehavior.Cascade);
 
-            builder.HasIndex(e => e.MaintenanceActivityId);
-            builder.HasIndex(e => e.SortOrder);
-
-            builder.HasOne(e => e.Activity)
-                .WithMany(a => a.ChecklistItems)
-                .HasForeignKey(e => e.MaintenanceActivityId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasQueryFilter(e => !e.IsDeleted);
-        }
-    }
-
-    public class MaintenanceChecklistResultConfiguration : IEntityTypeConfiguration<MaintenanceChecklistResultEntity>
-    {
-        public void Configure(EntityTypeBuilder<MaintenanceChecklistResultEntity> builder)
-        {
-            builder.HasKey(e => e.Id);
-
-            builder.Property(e => e.Value).HasMaxLength(200);
-            builder.Property(e => e.Remarks).HasMaxLength(500);
-
-            builder.HasIndex(e => e.ChecklistItemId);
-            builder.HasIndex(e => e.WorkOrderId);
-            builder.HasIndex(e => e.WorkOrderTaskId);
-            builder.HasIndex(e => e.CheckedById);
-            builder.HasIndex(e => e.IsPassed);
-
-            builder.HasOne(e => e.ChecklistItem)
+            builder.HasOne(a => a.MaintenanceSchedule)
                 .WithMany()
-                .HasForeignKey(e => e.ChecklistItemId)
+                .HasForeignKey(a => a.MaintenanceScheduleId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne(e => e.WorkOrder)
-                .WithMany(wo => wo.ChecklistResults)
-                .HasForeignKey(e => e.WorkOrderId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.WorkOrderTask)
+            builder.HasOne(a => a.CatalogCategory)
                 .WithMany()
-                .HasForeignKey(e => e.WorkOrderTaskId)
+                .HasForeignKey(a => a.CatalogCategoryId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne(e => e.CheckedBy)
+            builder.HasOne(a => a.Catalog)
                 .WithMany()
-                .HasForeignKey(e => e.CheckedById)
+                .HasForeignKey(a => a.CatalogId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasQueryFilter(e => !e.IsDeleted);
+            builder.HasOne(a => a.Asset)
+                .WithMany()
+                .HasForeignKey(a => a.AssetId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Check constraint: at most one owner FK per assignment
+            builder.HasCheckConstraint("CK_MaintenanceActivityAssignment_OneOwner",
+                "(CASE WHEN MaintenanceScheduleId IS NULL THEN 0 ELSE 1 END + " +
+                " CASE WHEN CatalogCategoryId IS NULL THEN 0 ELSE 1 END + " +
+                " CASE WHEN CatalogId IS NULL THEN 0 ELSE 1 END + " +
+                " CASE WHEN AssetId IS NULL THEN 0 ELSE 1 END) <= 1");
+
+            // Indexes
+            builder.HasIndex(a => new { a.MaintenanceActivityId, a.IsActive });
+            builder.HasIndex(a => new { a.AssetId, a.IsActive });
+            builder.HasIndex(a => new { a.CatalogId, a.IsActive });
+            builder.HasIndex(a => new { a.CatalogCategoryId, a.IsActive });
+            builder.HasIndex(a => new { a.MaintenanceScheduleId, a.IsActive });
+
+            builder.HasQueryFilter(a => !a.IsDeleted);
         }
     }
 
@@ -266,6 +222,37 @@ namespace Infrastructure.Data.Configurations
             builder.HasOne(e => e.VerifiedBy)
                 .WithMany()
                 .HasForeignKey(e => e.VerifiedById)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasQueryFilter(e => !e.IsDeleted);
+        }
+    }
+    public class MaintenanceActivityResultConfiguration : IEntityTypeConfiguration<MaintenanceActivityResultEntity>
+    {
+        public void Configure(EntityTypeBuilder<MaintenanceActivityResultEntity> builder)
+        {
+            builder.HasKey(e => e.Id);
+
+            builder.HasOne(e => e.Asset)
+                .WithMany()
+                .HasForeignKey(e => e.AssetId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // انحراف از Spec (اجبار SQL Server): جفت FK دایره‌ای بین نتیجه و وضعیت دارایی
+            // با دو ON DELETE SET NULL مسیر کاسکاد چندگانه می‌سازد (خطای 1785)؛ این سمت Restrict شد
+            builder.HasOne(e => e.ResultingAssetStatus)
+                .WithMany()
+                .HasForeignKey(e => e.ResultingAssetStatusId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasOne(e => e.PreviousAssetStatus)
+                .WithMany()
+                .HasForeignKey(e => e.PreviousAssetStatusId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasOne(e => e.NewAssetStatus)
+                .WithMany()
+                .HasForeignKey(e => e.NewAssetStatusId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasQueryFilter(e => !e.IsDeleted);

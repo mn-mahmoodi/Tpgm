@@ -16,6 +16,8 @@ namespace Application.Mappings
                 .ForMember(d => d.AssetName, o => o.MapFrom(s => s.Asset != null ? s.Asset.Title : null))
                 .ForMember(d => d.SourceTypeName, o => o.MapFrom(s => s.SourceType != null ? s.SourceType.Title : null))
                 .ForMember(d => d.ResultStatusName, o => o.MapFrom(s => s.ResultStatus != null ? s.ResultStatus.Title : null))
+                .ForMember(d => d.PreviousAssetStatusName, o => o.MapFrom(s => s.PreviousAssetStatus != null ? s.PreviousAssetStatus.Title : null))
+                .ForMember(d => d.NewAssetStatusName, o => o.MapFrom(s => s.NewAssetStatus != null ? s.NewAssetStatus.Title : null))
                 .ForMember(d => d.PerformedByName, o => o.MapFrom(s => s.PerformedBy != null ? s.PerformedBy.UserName : null))
                 .ForMember(d => d.VerifiedByName, o => o.MapFrom(s => s.VerifiedBy != null ? s.VerifiedBy.UserName : null));
 

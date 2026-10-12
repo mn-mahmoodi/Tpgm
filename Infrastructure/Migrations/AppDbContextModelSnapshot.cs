@@ -23,6 +23,996 @@ namespace Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Core.Entities.ActivityReport.ActivityReportAttributeAssignmentEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AttributeId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DisplayGroup")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("GridBreakBefore")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("GridCols")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("GridMobileFullWidth")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("GridOrder")
+                        .HasColumnType("int");
+
+                    b.Property<int>("GridRows")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifyDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Remarks")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ReportTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ScopeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("VisibilityConditionJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReportTypeId");
+
+                    b.HasIndex("ScopeId");
+
+                    b.HasIndex("AttributeId", "ReportTypeId", "ScopeId")
+                        .IsUnique();
+
+                    b.ToTable("ActivityReportAttributeAssignments", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 101,
+                            AttributeId = 10101,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayGroup = "پارامترهای دیگ",
+                            DisplayOrder = 1,
+                            GridBreakBefore = false,
+                            GridCols = 4,
+                            GridMobileFullWidth = true,
+                            GridOrder = 1,
+                            GridRows = 1,
+                            IsActive = true,
+                            IsDeleted = false,
+                            ReportTypeId = 9101,
+                            ScopeId = 7211
+                        },
+                        new
+                        {
+                            Id = 102,
+                            AttributeId = 10102,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayGroup = "پارامترهای دیگ",
+                            DisplayOrder = 2,
+                            GridBreakBefore = false,
+                            GridCols = 4,
+                            GridMobileFullWidth = true,
+                            GridOrder = 2,
+                            GridRows = 1,
+                            IsActive = true,
+                            IsDeleted = false,
+                            ReportTypeId = 9101,
+                            ScopeId = 7211
+                        },
+                        new
+                        {
+                            Id = 103,
+                            AttributeId = 10103,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayGroup = "پارامترهای دیگ",
+                            DisplayOrder = 3,
+                            GridBreakBefore = false,
+                            GridCols = 4,
+                            GridMobileFullWidth = true,
+                            GridOrder = 3,
+                            GridRows = 1,
+                            IsActive = true,
+                            IsDeleted = false,
+                            ReportTypeId = 9101,
+                            ScopeId = 7211
+                        },
+                        new
+                        {
+                            Id = 104,
+                            AttributeId = 10104,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayGroup = "پارامترهای شیفت",
+                            DisplayOrder = 1,
+                            GridBreakBefore = false,
+                            GridCols = 4,
+                            GridMobileFullWidth = true,
+                            GridOrder = 1,
+                            GridRows = 1,
+                            IsActive = true,
+                            IsDeleted = false,
+                            ReportTypeId = 9102,
+                            ScopeId = 7211
+                        },
+                        new
+                        {
+                            Id = 105,
+                            AttributeId = 10105,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayGroup = "پارامترهای شیفت",
+                            DisplayOrder = 2,
+                            GridBreakBefore = false,
+                            GridCols = 4,
+                            GridMobileFullWidth = true,
+                            GridOrder = 2,
+                            GridRows = 1,
+                            IsActive = true,
+                            IsDeleted = false,
+                            ReportTypeId = 9102,
+                            ScopeId = 7211
+                        },
+                        new
+                        {
+                            Id = 106,
+                            AttributeId = 10106,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayGroup = "خلاصه شیفت",
+                            DisplayOrder = 3,
+                            GridBreakBefore = false,
+                            GridCols = 6,
+                            GridMobileFullWidth = true,
+                            GridOrder = 3,
+                            GridRows = 2,
+                            IsActive = true,
+                            IsDeleted = false,
+                            ReportTypeId = 9102,
+                            ScopeId = 7211
+                        });
+                });
+
+            modelBuilder.Entity("Core.Entities.ActivityReport.ActivityReportAttributeEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("AllowMultipleValues")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("AllowedStatusId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("AssetId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("AttributeKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DefaultValue")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("DepartmentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("EnumTypeName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("FieldTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("HelpText")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Icon")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsReadOnly")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsRequired")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("MaintenanceActivityId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxLength")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("MaxValue")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("MinValue")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifyDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("NumericFieldLabel")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NumericFieldUnit")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Placeholder")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("RequirementTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("RequiresDoer")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("RequiresDuration")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("RequiresNote")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("RequiresNumericValue")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("RequiresPerformedFlag")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("RequiresTime")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal?>("Step")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Unit")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("UnitNumber")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AllowedStatusId");
+
+                    b.HasIndex("AssetId");
+
+                    b.HasIndex("AttributeKey")
+                        .IsUnique();
+
+                    b.HasIndex("DepartmentId");
+
+                    b.HasIndex("FieldTypeId");
+
+                    b.HasIndex("MaintenanceActivityId");
+
+                    b.HasIndex("RequirementTypeId");
+
+                    b.HasIndex("UnitNumber");
+
+                    b.ToTable("ActivityReportAttributes");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 10001,
+                            AllowMultipleValues = false,
+                            AttributeKey = "MealCount",
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DefaultValue = "0",
+                            Description = "تعداد وعده غذای مصرفی در طول شیفت",
+                            FieldTypeId = 7111,
+                            Icon = "🍽️",
+                            IsDeleted = false,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            Placeholder = "0",
+                            RequirementTypeId = 7011,
+                            RequiresDoer = false,
+                            RequiresDuration = false,
+                            RequiresNote = false,
+                            RequiresNumericValue = false,
+                            RequiresPerformedFlag = false,
+                            RequiresTime = false,
+                            Title = "تعداد غذای مصرفی شیفت"
+                        },
+                        new
+                        {
+                            Id = 10002,
+                            AllowMultipleValues = false,
+                            AttributeKey = "OutsideCalls",
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            Description = "شماره تلفن، نام شخص و موضوع تماس خارج از ساعت اداری",
+                            FieldTypeId = 7113,
+                            Icon = "📞",
+                            IsDeleted = false,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            Placeholder = "شماره تلفن، نام شخص، موضوع تماس ...",
+                            RequirementTypeId = 7011,
+                            RequiresDoer = false,
+                            RequiresDuration = false,
+                            RequiresNote = false,
+                            RequiresNumericValue = false,
+                            RequiresPerformedFlag = false,
+                            RequiresTime = false,
+                            Title = "تماس‌های تلفنی خارج از ساعت اداری"
+                        },
+                        new
+                        {
+                            Id = 10003,
+                            AllowMultipleValues = false,
+                            AttributeKey = "ProductionMW",
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DefaultValue = "0",
+                            Description = "میزان تولید لحظه‌ای واحد",
+                            FieldTypeId = 7111,
+                            Icon = "⚡",
+                            IsDeleted = false,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            MaxValue = 1000m,
+                            MinValue = 0m,
+                            Placeholder = "مقدار تولید",
+                            RequirementTypeId = 7011,
+                            RequiresDoer = false,
+                            RequiresDuration = false,
+                            RequiresNote = false,
+                            RequiresNumericValue = false,
+                            RequiresPerformedFlag = false,
+                            RequiresTime = false,
+                            Step = 0.5m,
+                            Title = "میزان تولید",
+                            Unit = "MW"
+                        },
+                        new
+                        {
+                            Id = 10004,
+                            AllowMultipleValues = false,
+                            AttributeKey = "FuelTypeId",
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            Description = "نوع سوخت مصرفی واحد",
+                            EnumTypeName = "FuelType",
+                            FieldTypeId = 7117,
+                            Icon = "⛽",
+                            IsDeleted = false,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            RequirementTypeId = 7011,
+                            RequiresDoer = false,
+                            RequiresDuration = false,
+                            RequiresNote = false,
+                            RequiresNumericValue = false,
+                            RequiresPerformedFlag = false,
+                            RequiresTime = false,
+                            Title = "نوع سوخت"
+                        },
+                        new
+                        {
+                            Id = 10005,
+                            AllowMultipleValues = false,
+                            AttributeKey = "IsCommonSteamActive",
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DefaultValue = "false",
+                            Description = "آیا بخار مشترک فعال است؟",
+                            FieldTypeId = 7114,
+                            Icon = "♨️",
+                            IsDeleted = false,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            RequirementTypeId = 7011,
+                            RequiresDoer = false,
+                            RequiresDuration = false,
+                            RequiresNote = false,
+                            RequiresNumericValue = false,
+                            RequiresPerformedFlag = false,
+                            RequiresTime = false,
+                            Title = "بخار مشترک فعال"
+                        },
+                        new
+                        {
+                            Id = 10006,
+                            AllowMultipleValues = false,
+                            AttributeKey = "SootBlowerFurnace",
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            Description = "انجام عملیات سوت‌بلوئر کوره",
+                            Icon = "🧹",
+                            IsDeleted = false,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            MaintenanceActivityId = 9001,
+                            RequirementTypeId = 7012,
+                            RequiresDoer = false,
+                            RequiresDuration = false,
+                            RequiresNote = true,
+                            RequiresNumericValue = false,
+                            RequiresPerformedFlag = true,
+                            RequiresTime = false,
+                            Title = "سوت‌بلوئر کوره"
+                        },
+                        new
+                        {
+                            Id = 10007,
+                            AllowMultipleValues = false,
+                            AttributeKey = "SootBlowerAirHeater",
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            Description = "انجام عملیات سوت‌بلوئر ایرهیتر",
+                            Icon = "🧹",
+                            IsDeleted = false,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            MaintenanceActivityId = 9002,
+                            RequirementTypeId = 7012,
+                            RequiresDoer = false,
+                            RequiresDuration = false,
+                            RequiresNote = true,
+                            RequiresNumericValue = false,
+                            RequiresPerformedFlag = true,
+                            RequiresTime = false,
+                            Title = "سوت‌بلوئر ایرهیتر"
+                        },
+                        new
+                        {
+                            Id = 10008,
+                            AllowMultipleValues = false,
+                            AttributeKey = "SootBlowerNote",
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            Description = "زمان اجرا، فشار بخار، نقاط انجام شده، نکات مهم",
+                            FieldTypeId = 7113,
+                            Icon = "📝",
+                            IsDeleted = false,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            Placeholder = "زمان اجرا، فشار بخار، نقاط انجام شده، نکات مهم ...",
+                            RequirementTypeId = 7011,
+                            RequiresDoer = false,
+                            RequiresDuration = false,
+                            RequiresNote = false,
+                            RequiresNumericValue = false,
+                            RequiresPerformedFlag = false,
+                            RequiresTime = false,
+                            Title = "توضیحات سوت‌بلوئر"
+                        },
+                        new
+                        {
+                            Id = 10101,
+                            AllowMultipleValues = false,
+                            AttributeKey = "DailyChecklist_BoilerPressure",
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DefaultValue = "0",
+                            Description = "فشار بخار دیگ در حالت عادی",
+                            FieldTypeId = 7111,
+                            Icon = "🔧",
+                            IsDeleted = false,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            MaxValue = 200m,
+                            MinValue = 0m,
+                            Placeholder = "فشار دیگ",
+                            RequirementTypeId = 7011,
+                            RequiresDoer = false,
+                            RequiresDuration = false,
+                            RequiresNote = false,
+                            RequiresNumericValue = false,
+                            RequiresPerformedFlag = false,
+                            RequiresTime = false,
+                            Step = 0.1m,
+                            Title = "فشار دیگ",
+                            Unit = "bar"
+                        },
+                        new
+                        {
+                            Id = 10102,
+                            AllowMultipleValues = false,
+                            AttributeKey = "DailyChecklist_OilTemperature",
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DefaultValue = "0",
+                            Description = "دمای روغن یاتاقان‌ها",
+                            FieldTypeId = 7111,
+                            Icon = "🌡️",
+                            IsDeleted = false,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            MaxValue = 150m,
+                            MinValue = 0m,
+                            Placeholder = "دمای روغن",
+                            RequirementTypeId = 7011,
+                            RequiresDoer = false,
+                            RequiresDuration = false,
+                            RequiresNote = false,
+                            RequiresNumericValue = false,
+                            RequiresPerformedFlag = false,
+                            RequiresTime = false,
+                            Step = 0.5m,
+                            Title = "دمای روغن",
+                            Unit = "°C"
+                        },
+                        new
+                        {
+                            Id = 10103,
+                            AllowMultipleValues = false,
+                            AttributeKey = "DailyChecklist_WaterLevel",
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DefaultValue = "0",
+                            Description = "سطح آب در منبع/دی‌ریتور",
+                            FieldTypeId = 7111,
+                            Icon = "💧",
+                            IsDeleted = false,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            MaxValue = 100m,
+                            MinValue = 0m,
+                            Placeholder = "سطح آب",
+                            RequirementTypeId = 7011,
+                            RequiresDoer = false,
+                            RequiresDuration = false,
+                            RequiresNote = false,
+                            RequiresNumericValue = false,
+                            RequiresPerformedFlag = false,
+                            RequiresTime = false,
+                            Step = 1m,
+                            Title = "سطح آب",
+                            Unit = "%"
+                        },
+                        new
+                        {
+                            Id = 10104,
+                            AllowMultipleValues = false,
+                            AttributeKey = "ShiftLogsheet_FuelConsumption",
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DefaultValue = "0",
+                            Description = "مصرف سوخت در طول شیفت",
+                            FieldTypeId = 7111,
+                            Icon = "⛽",
+                            IsDeleted = false,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            MinValue = 0m,
+                            Placeholder = "مصرف سوخت",
+                            RequirementTypeId = 7011,
+                            RequiresDoer = false,
+                            RequiresDuration = false,
+                            RequiresNote = false,
+                            RequiresNumericValue = false,
+                            RequiresPerformedFlag = false,
+                            RequiresTime = false,
+                            Step = 1m,
+                            Title = "مصرف سوخت",
+                            Unit = "لیتر"
+                        },
+                        new
+                        {
+                            Id = 10105,
+                            AllowMultipleValues = false,
+                            AttributeKey = "ShiftLogsheet_EnergyProduction",
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DefaultValue = "0",
+                            Description = "انرژی تولیدشده در طول شیفت",
+                            FieldTypeId = 7111,
+                            Icon = "⚡",
+                            IsDeleted = false,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            MinValue = 0m,
+                            Placeholder = "تولید انرژی",
+                            RequirementTypeId = 7011,
+                            RequiresDoer = false,
+                            RequiresDuration = false,
+                            RequiresNote = false,
+                            RequiresNumericValue = false,
+                            RequiresPerformedFlag = false,
+                            RequiresTime = false,
+                            Step = 0.1m,
+                            Title = "تولید انرژی",
+                            Unit = "MWh"
+                        },
+                        new
+                        {
+                            Id = 10106,
+                            AllowMultipleValues = false,
+                            AttributeKey = "ShiftLogsheet_ShiftNotes",
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            Description = "توضیحات و رویدادهای مهم شیفت",
+                            FieldTypeId = 7113,
+                            Icon = "📝",
+                            IsDeleted = false,
+                            IsReadOnly = false,
+                            IsRequired = false,
+                            Placeholder = "توضیحات شیفت ...",
+                            RequirementTypeId = 7011,
+                            RequiresDoer = false,
+                            RequiresDuration = false,
+                            RequiresNote = false,
+                            RequiresNumericValue = false,
+                            RequiresPerformedFlag = false,
+                            RequiresTime = false,
+                            Title = "توضیحات شیفت"
+                        });
+                });
+
+            modelBuilder.Entity("Core.Entities.ActivityReport.ActivityReportAttributeValueEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ActivityReportId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ActivityReportItemId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AttributeId")
+                        .HasColumnType("int");
+
+                    b.Property<bool?>("BooleanValue")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("DateValue")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("JsonValue")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifyDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("NumericValue")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("StringValue")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<TimeSpan?>("TimeValue")
+                        .HasColumnType("time");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AttributeId");
+
+                    b.HasIndex("ActivityReportId", "AttributeId");
+
+                    b.HasIndex("ActivityReportItemId", "AttributeId");
+
+                    b.ToTable("ActivityReportAttributeValues");
+                });
+
+            modelBuilder.Entity("Core.Entities.ActivityReport.ActivityReportEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("ApprovedById")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ApprovedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DepartmentId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsApproved")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifyDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("NextShiftRemarks")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<DateTime>("ReportDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ReportTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ShiftEngineerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ShiftId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ShiftTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Summary")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("WorkReport")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApprovedById");
+
+                    b.HasIndex("DepartmentId");
+
+                    b.HasIndex("IsApproved");
+
+                    b.HasIndex("ReportDate");
+
+                    b.HasIndex("ReportTypeId");
+
+                    b.HasIndex("ShiftEngineerId");
+
+                    b.HasIndex("ShiftId");
+
+                    b.HasIndex("ShiftTypeId");
+
+                    b.ToTable("ActivityReports");
+                });
+
+            modelBuilder.Entity("Core.Entities.ActivityReport.ActivityReportItemEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ActivityReportId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DepartmentId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("FloorNumber")
+                        .HasColumnType("int");
+
+                    b.Property<string>("GeneralNote")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifyDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UnitNumber")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActivityReportId");
+
+                    b.HasIndex("DepartmentId");
+
+                    b.HasIndex("UnitNumber");
+
+                    b.ToTable("ActivityReportItems");
+                });
+
+            modelBuilder.Entity("Core.Entities.ActivityReport.ActivityReportTypeEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DepartmentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Icon")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifyDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("PermissionId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("RequiresApproval")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("TypeKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DepartmentId");
+
+                    b.HasIndex("PermissionId");
+
+                    b.HasIndex("TypeKey")
+                        .IsUnique();
+
+                    b.ToTable("ActivityReportTypes");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 9001,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            Description = "گزارش روزانه شیفت بهره‌برداری نیروگاه",
+                            DisplayOrder = 1,
+                            Icon = "📋",
+                            IsActive = true,
+                            IsDeleted = false,
+                            RequiresApproval = true,
+                            Title = "گزارش روزانه بهره‌برداری",
+                            TypeKey = "OperationDaily"
+                        },
+                        new
+                        {
+                            Id = 9101,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            Description = "چک‌لیست بازرسی روزانه تجهیزات (جایگزین موجودیت‌های حذف‌شدهٔ Checklist)",
+                            DisplayOrder = 10,
+                            Icon = "✅",
+                            IsActive = true,
+                            IsDeleted = false,
+                            RequiresApproval = true,
+                            Title = "چک‌لیست روزانه",
+                            TypeKey = "DailyChecklist"
+                        },
+                        new
+                        {
+                            Id = 9102,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            Description = "لاگ‌شیت ثبت پارامترهای شیفت (مصرف سوخت، تولید انرژی، توضیحات)",
+                            DisplayOrder = 11,
+                            Icon = "📒",
+                            IsActive = true,
+                            IsDeleted = false,
+                            RequiresApproval = false,
+                            Title = "لاگ‌شیت شیفت",
+                            TypeKey = "ShiftLogsheet"
+                        });
+                });
+
             modelBuilder.Entity("Core.Entities.AssetAttributeEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -246,6 +1236,12 @@ namespace Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("ActivityReportId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ActivityReportItemId")
+                        .HasColumnType("int");
+
                     b.Property<int>("AssetId")
                         .HasColumnType("int");
 
@@ -279,12 +1275,6 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime?>("ModifyDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("OperationReportId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("OperationReportItemId")
-                        .HasColumnType("int");
-
                     b.Property<int?>("PreviousStatusId")
                         .HasColumnType("int");
 
@@ -294,10 +1284,17 @@ namespace Infrastructure.Migrations
                     b.Property<int?>("SourceId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("SourceMaintenanceActivityResultId")
+                        .HasColumnType("int");
+
                     b.Property<int>("StatusId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ActivityReportId");
+
+                    b.HasIndex("ActivityReportItemId");
 
                     b.HasIndex("AssetTransactionEntityId");
 
@@ -305,11 +1302,9 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("ChangedById");
 
-                    b.HasIndex("OperationReportId");
-
-                    b.HasIndex("OperationReportItemId");
-
                     b.HasIndex("PreviousStatusId");
+
+                    b.HasIndex("SourceMaintenanceActivityResultId");
 
                     b.HasIndex("AssetId", "ChangedAt");
 
@@ -512,6 +1507,9 @@ namespace Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("ActivityReportEntityId")
+                        .HasColumnType("int");
+
                     b.Property<string>("AltText")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
@@ -578,9 +1576,6 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime?>("ModifyDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("OperationReportEntityId")
-                        .HasColumnType("int");
-
                     b.Property<int?>("OwnerType")
                         .HasColumnType("int");
 
@@ -618,6 +1613,8 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ActivityReportEntityId");
+
                     b.HasIndex("AttachmentTypeId");
 
                     b.HasIndex("CatalogEntityId");
@@ -625,8 +1622,6 @@ namespace Infrastructure.Migrations
                     b.HasIndex("CommentEntityId");
 
                     b.HasIndex("IsPrimary");
-
-                    b.HasIndex("OperationReportEntityId");
 
                     b.HasIndex("ReferenceId");
 
@@ -1982,6 +2977,86 @@ namespace Infrastructure.Migrations
                     b.ToTable("Locations");
                 });
 
+            modelBuilder.Entity("Core.Entities.MaintenanceActivityAssignmentEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AssetId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CatalogCategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CatalogId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("IntervalCyclesOverride")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("IntervalDaysOverride")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("IntervalHoursOverride")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("IntervalMonthsOverride")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsOverridden")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("MaintenanceActivityId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaintenanceScheduleId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifyDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Remarks")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssetId", "IsActive");
+
+                    b.HasIndex("CatalogCategoryId", "IsActive");
+
+                    b.HasIndex("CatalogId", "IsActive");
+
+                    b.HasIndex("MaintenanceActivityId", "IsActive");
+
+                    b.HasIndex("MaintenanceScheduleId", "IsActive");
+
+                    b.ToTable("MaintenanceActivityAssignments", t =>
+                        {
+                            t.HasCheckConstraint("CK_MaintenanceActivityAssignment_OneOwner", "(CASE WHEN MaintenanceScheduleId IS NULL THEN 0 ELSE 1 END +  CASE WHEN CatalogCategoryId IS NULL THEN 0 ELSE 1 END +  CASE WHEN CatalogId IS NULL THEN 0 ELSE 1 END +  CASE WHEN AssetId IS NULL THEN 0 ELSE 1 END) <= 1");
+                        });
+                });
+
             modelBuilder.Entity("Core.Entities.MaintenanceActivityEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -1998,15 +3073,6 @@ namespace Infrastructure.Migrations
                         .HasColumnType("nvarchar(50)");
 
                     b.Property<int?>("ActivityTypeId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("AssetId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("CatalogCategoryId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("CatalogId")
                         .HasColumnType("int");
 
                     b.Property<string>("ConditionCriteria")
@@ -2067,9 +3133,6 @@ namespace Infrastructure.Migrations
                     b.Property<string>("IsolationNotes")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
-
-                    b.Property<int?>("MaintenanceScheduleId")
-                        .HasColumnType("int");
 
                     b.Property<string>("MeasuringInstruments")
                         .HasColumnType("nvarchar(max)");
@@ -2174,10 +3237,6 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("ActivityTypeId");
 
-                    b.HasIndex("CatalogCategoryId");
-
-                    b.HasIndex("CatalogId");
-
                     b.HasIndex("CriticalityId");
 
                     b.HasIndex("ExecutionLevelId");
@@ -2194,14 +3253,7 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("TriggerTypeId");
 
-                    b.HasIndex("AssetId", "IsActive");
-
-                    b.HasIndex("MaintenanceScheduleId", "IsActive");
-
-                    b.ToTable("MaintenanceActivities", t =>
-                        {
-                            t.HasCheckConstraint("CK_MaintenanceActivity_OneOwner", "(CASE WHEN MaintenanceScheduleId IS NULL THEN 0 ELSE 1 END +  CASE WHEN CatalogCategoryId IS NULL THEN 0 ELSE 1 END +  CASE WHEN CatalogId IS NULL THEN 0 ELSE 1 END +  CASE WHEN AssetId IS NULL THEN 0 ELSE 1 END) <= 1");
-                        });
+                    b.ToTable("MaintenanceActivities");
 
                     b.HasData(
                         new
@@ -2281,6 +3333,12 @@ namespace Infrastructure.Migrations
                     b.Property<string>("Actions")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("ActivityReportEntityId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ActivityReportItemEntityId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("AssetId")
                         .HasColumnType("int");
 
@@ -2314,22 +3372,25 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime?>("ModifyDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("NewAssetStatusId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Notes")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("OperationReportEntityId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("OperationReportItemEntityId")
-                        .HasColumnType("int");
-
                     b.Property<int?>("PerformedById")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PreviousAssetStatusId")
                         .HasColumnType("int");
 
                     b.Property<string>("Recommendations")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("ResultStatusId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ResultingAssetStatusId")
                         .HasColumnType("int");
 
                     b.Property<int?>("SourceId")
@@ -2352,13 +3413,19 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ActivityReportEntityId");
+
+                    b.HasIndex("ActivityReportItemEntityId");
+
                     b.HasIndex("AttributeId");
 
-                    b.HasIndex("OperationReportEntityId");
-
-                    b.HasIndex("OperationReportItemEntityId");
+                    b.HasIndex("NewAssetStatusId");
 
                     b.HasIndex("PerformedById");
+
+                    b.HasIndex("PreviousAssetStatusId");
+
+                    b.HasIndex("ResultingAssetStatusId");
 
                     b.HasIndex("VerifiedById");
 
@@ -2371,124 +3438,6 @@ namespace Infrastructure.Migrations
                     b.HasIndex("SourceTypeId", "SourceId");
 
                     b.ToTable("MaintenanceActivityResults");
-                });
-
-            modelBuilder.Entity("Core.Entities.MaintenanceChecklistItemEntity", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<DateTime>("CreateDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("CreatedBy")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<string>("ExpectedValue")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsMandatory")
-                        .HasColumnType("bit");
-
-                    b.Property<int>("MaintenanceActivityId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("ModifiedBy")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("ModifyDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("SortOrder")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Unit")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("MaintenanceActivityId");
-
-                    b.HasIndex("SortOrder");
-
-                    b.ToTable("MaintenanceChecklistItems");
-                });
-
-            modelBuilder.Entity("Core.Entities.MaintenanceChecklistResultEntity", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int?>("CheckedById")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("CheckedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("ChecklistItemId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("CreateDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("CreatedBy")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsPassed")
-                        .HasColumnType("bit");
-
-                    b.Property<int?>("ModifiedBy")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("ModifyDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Remarks")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<string>("Value")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<int>("WorkOrderId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("WorkOrderTaskId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CheckedById");
-
-                    b.HasIndex("ChecklistItemId");
-
-                    b.HasIndex("IsPassed");
-
-                    b.HasIndex("WorkOrderId");
-
-                    b.HasIndex("WorkOrderTaskId");
-
-                    b.ToTable("MaintenanceChecklistResults");
                 });
 
             modelBuilder.Entity("Core.Entities.MaintenanceHSERequirementEntity", b =>
@@ -3379,697 +4328,6 @@ namespace Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("OAuth2RefreshTokens");
-                });
-
-            modelBuilder.Entity("Core.Entities.OperationReport.OperationReportAttributeAssignmentEntity", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("AttributeId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("CreateDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("CreatedBy")
-                        .HasColumnType("int");
-
-                    b.Property<string>("DisplayGroup")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("DisplayOrder")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("GridBreakBefore")
-                        .HasColumnType("bit");
-
-                    b.Property<int>("GridCols")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("GridMobileFullWidth")
-                        .HasColumnType("bit");
-
-                    b.Property<int>("GridOrder")
-                        .HasColumnType("int");
-
-                    b.Property<int>("GridRows")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<int?>("ModifiedBy")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("ModifyDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Remarks")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("ReportTypeId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("ScopeId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("VisibilityConditionJson")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ReportTypeId");
-
-                    b.HasIndex("ScopeId");
-
-                    b.HasIndex("AttributeId", "ReportTypeId", "ScopeId")
-                        .IsUnique();
-
-                    b.ToTable("OperationReportAttributeAssignments", (string)null);
-                });
-
-            modelBuilder.Entity("Core.Entities.OperationReport.OperationReportAttributeEntity", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<bool>("AllowMultipleValues")
-                        .HasColumnType("bit");
-
-                    b.Property<int?>("AllowedStatusId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("AssetId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("AttributeKey")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<DateTime>("CreateDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("CreatedBy")
-                        .HasColumnType("int");
-
-                    b.Property<string>("DefaultValue")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("DepartmentId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Description")
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
-
-                    b.Property<string>("EnumTypeName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("FieldTypeId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("HelpText")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Icon")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsReadOnly")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsRequired")
-                        .HasColumnType("bit");
-
-                    b.Property<int?>("MaintenanceActivityId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("MaxLength")
-                        .HasColumnType("int");
-
-                    b.Property<decimal?>("MaxValue")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<decimal?>("MinValue")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<int?>("ModifiedBy")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("ModifyDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("NumericFieldLabel")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("NumericFieldUnit")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Placeholder")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("RequirementTypeId")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("RequiresDoer")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("RequiresDuration")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("RequiresNote")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("RequiresNumericValue")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("RequiresPerformedFlag")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("RequiresTime")
-                        .HasColumnType("bit");
-
-                    b.Property<decimal?>("Step")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<string>("Unit")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("UnitNumber")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("AllowedStatusId");
-
-                    b.HasIndex("AssetId");
-
-                    b.HasIndex("AttributeKey")
-                        .IsUnique();
-
-                    b.HasIndex("DepartmentId");
-
-                    b.HasIndex("FieldTypeId");
-
-                    b.HasIndex("MaintenanceActivityId");
-
-                    b.HasIndex("RequirementTypeId");
-
-                    b.HasIndex("UnitNumber");
-
-                    b.ToTable("OperationReportAttributes");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 10001,
-                            AllowMultipleValues = false,
-                            AttributeKey = "MealCount",
-                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            CreatedBy = 0,
-                            DefaultValue = "0",
-                            Description = "تعداد وعده غذای مصرفی در طول شیفت",
-                            FieldTypeId = 7111,
-                            Icon = "🍽️",
-                            IsDeleted = false,
-                            IsReadOnly = false,
-                            IsRequired = false,
-                            Placeholder = "0",
-                            RequirementTypeId = 7011,
-                            RequiresDoer = false,
-                            RequiresDuration = false,
-                            RequiresNote = false,
-                            RequiresNumericValue = false,
-                            RequiresPerformedFlag = false,
-                            RequiresTime = false,
-                            Title = "تعداد غذای مصرفی شیفت"
-                        },
-                        new
-                        {
-                            Id = 10002,
-                            AllowMultipleValues = false,
-                            AttributeKey = "OutsideCalls",
-                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            CreatedBy = 0,
-                            Description = "شماره تلفن، نام شخص و موضوع تماس خارج از ساعت اداری",
-                            FieldTypeId = 7113,
-                            Icon = "📞",
-                            IsDeleted = false,
-                            IsReadOnly = false,
-                            IsRequired = false,
-                            Placeholder = "شماره تلفن، نام شخص، موضوع تماس ...",
-                            RequirementTypeId = 7011,
-                            RequiresDoer = false,
-                            RequiresDuration = false,
-                            RequiresNote = false,
-                            RequiresNumericValue = false,
-                            RequiresPerformedFlag = false,
-                            RequiresTime = false,
-                            Title = "تماس‌های تلفنی خارج از ساعت اداری"
-                        },
-                        new
-                        {
-                            Id = 10003,
-                            AllowMultipleValues = false,
-                            AttributeKey = "ProductionMW",
-                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            CreatedBy = 0,
-                            DefaultValue = "0",
-                            Description = "میزان تولید لحظه‌ای واحد",
-                            FieldTypeId = 7111,
-                            Icon = "⚡",
-                            IsDeleted = false,
-                            IsReadOnly = false,
-                            IsRequired = false,
-                            MaxValue = 1000m,
-                            MinValue = 0m,
-                            Placeholder = "مقدار تولید",
-                            RequirementTypeId = 7011,
-                            RequiresDoer = false,
-                            RequiresDuration = false,
-                            RequiresNote = false,
-                            RequiresNumericValue = false,
-                            RequiresPerformedFlag = false,
-                            RequiresTime = false,
-                            Step = 0.5m,
-                            Title = "میزان تولید",
-                            Unit = "MW"
-                        },
-                        new
-                        {
-                            Id = 10004,
-                            AllowMultipleValues = false,
-                            AttributeKey = "FuelTypeId",
-                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            CreatedBy = 0,
-                            Description = "نوع سوخت مصرفی واحد",
-                            EnumTypeName = "FuelType",
-                            FieldTypeId = 7117,
-                            Icon = "⛽",
-                            IsDeleted = false,
-                            IsReadOnly = false,
-                            IsRequired = false,
-                            RequirementTypeId = 7011,
-                            RequiresDoer = false,
-                            RequiresDuration = false,
-                            RequiresNote = false,
-                            RequiresNumericValue = false,
-                            RequiresPerformedFlag = false,
-                            RequiresTime = false,
-                            Title = "نوع سوخت"
-                        },
-                        new
-                        {
-                            Id = 10005,
-                            AllowMultipleValues = false,
-                            AttributeKey = "IsCommonSteamActive",
-                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            CreatedBy = 0,
-                            DefaultValue = "false",
-                            Description = "آیا بخار مشترک فعال است؟",
-                            FieldTypeId = 7114,
-                            Icon = "♨️",
-                            IsDeleted = false,
-                            IsReadOnly = false,
-                            IsRequired = false,
-                            RequirementTypeId = 7011,
-                            RequiresDoer = false,
-                            RequiresDuration = false,
-                            RequiresNote = false,
-                            RequiresNumericValue = false,
-                            RequiresPerformedFlag = false,
-                            RequiresTime = false,
-                            Title = "بخار مشترک فعال"
-                        },
-                        new
-                        {
-                            Id = 10006,
-                            AllowMultipleValues = false,
-                            AttributeKey = "SootBlowerFurnace",
-                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            CreatedBy = 0,
-                            Description = "انجام عملیات سوت‌بلوئر کوره",
-                            Icon = "🧹",
-                            IsDeleted = false,
-                            IsReadOnly = false,
-                            IsRequired = false,
-                            MaintenanceActivityId = 9001,
-                            RequirementTypeId = 7012,
-                            RequiresDoer = false,
-                            RequiresDuration = false,
-                            RequiresNote = true,
-                            RequiresNumericValue = false,
-                            RequiresPerformedFlag = true,
-                            RequiresTime = false,
-                            Title = "سوت‌بلوئر کوره"
-                        },
-                        new
-                        {
-                            Id = 10007,
-                            AllowMultipleValues = false,
-                            AttributeKey = "SootBlowerAirHeater",
-                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            CreatedBy = 0,
-                            Description = "انجام عملیات سوت‌بلوئر ایرهیتر",
-                            Icon = "🧹",
-                            IsDeleted = false,
-                            IsReadOnly = false,
-                            IsRequired = false,
-                            MaintenanceActivityId = 9002,
-                            RequirementTypeId = 7012,
-                            RequiresDoer = false,
-                            RequiresDuration = false,
-                            RequiresNote = true,
-                            RequiresNumericValue = false,
-                            RequiresPerformedFlag = true,
-                            RequiresTime = false,
-                            Title = "سوت‌بلوئر ایرهیتر"
-                        },
-                        new
-                        {
-                            Id = 10008,
-                            AllowMultipleValues = false,
-                            AttributeKey = "SootBlowerNote",
-                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            CreatedBy = 0,
-                            Description = "زمان اجرا، فشار بخار، نقاط انجام شده، نکات مهم",
-                            FieldTypeId = 7113,
-                            Icon = "📝",
-                            IsDeleted = false,
-                            IsReadOnly = false,
-                            IsRequired = false,
-                            Placeholder = "زمان اجرا، فشار بخار، نقاط انجام شده، نکات مهم ...",
-                            RequirementTypeId = 7011,
-                            RequiresDoer = false,
-                            RequiresDuration = false,
-                            RequiresNote = false,
-                            RequiresNumericValue = false,
-                            RequiresPerformedFlag = false,
-                            RequiresTime = false,
-                            Title = "توضیحات سوت‌بلوئر"
-                        });
-                });
-
-            modelBuilder.Entity("Core.Entities.OperationReport.OperationReportAttributeValueEntity", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("AttributeId")
-                        .HasColumnType("int");
-
-                    b.Property<bool?>("BooleanValue")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTime>("CreateDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("CreatedBy")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("DateValue")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("JsonValue")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("ModifiedBy")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("ModifyDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Note")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<decimal?>("NumericValue")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<int>("OperationReportId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("OperationReportItemId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("StringValue")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<TimeSpan?>("TimeValue")
-                        .HasColumnType("time");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("AttributeId");
-
-                    b.HasIndex("OperationReportId", "AttributeId");
-
-                    b.HasIndex("OperationReportItemId", "AttributeId");
-
-                    b.ToTable("OperationReportAttributeValues");
-                });
-
-            modelBuilder.Entity("Core.Entities.OperationReport.OperationReportEntity", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int?>("ApprovedById")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("ApprovedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("CreateDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("CreatedBy")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("DepartmentId")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("IsApproved")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<int?>("ModifiedBy")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("ModifyDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("NextShiftRemarks")
-                        .IsRequired()
-                        .HasMaxLength(4000)
-                        .HasColumnType("nvarchar(4000)");
-
-                    b.Property<DateTime>("ReportDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("ReportTypeId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("ShiftEngineerId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("ShiftId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("ShiftTypeId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Summary")
-                        .HasMaxLength(2000)
-                        .HasColumnType("nvarchar(2000)");
-
-                    b.Property<string>("WorkReport")
-                        .IsRequired()
-                        .HasMaxLength(4000)
-                        .HasColumnType("nvarchar(4000)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ApprovedById");
-
-                    b.HasIndex("DepartmentId");
-
-                    b.HasIndex("IsApproved");
-
-                    b.HasIndex("ReportDate");
-
-                    b.HasIndex("ReportTypeId");
-
-                    b.HasIndex("ShiftEngineerId");
-
-                    b.HasIndex("ShiftId");
-
-                    b.HasIndex("ShiftTypeId");
-
-                    b.ToTable("OperationReports");
-                });
-
-            modelBuilder.Entity("Core.Entities.OperationReport.OperationReportItemEntity", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<DateTime>("CreateDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("CreatedBy")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("DepartmentId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("FloorNumber")
-                        .HasColumnType("int");
-
-                    b.Property<string>("GeneralNote")
-                        .HasMaxLength(2000)
-                        .HasColumnType("nvarchar(2000)");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<int?>("ModifiedBy")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("ModifyDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("OperationReportId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("UnitNumber")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("DepartmentId");
-
-                    b.HasIndex("OperationReportId");
-
-                    b.HasIndex("UnitNumber");
-
-                    b.ToTable("OperationReportItems");
-                });
-
-            modelBuilder.Entity("Core.Entities.OperationReport.OperationReportTypeEntity", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<DateTime>("CreateDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("CreatedBy")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("DepartmentId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Description")
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
-
-                    b.Property<int>("DisplayOrder")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Icon")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<int?>("ModifiedBy")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("ModifyDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("PermissionId")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("RequiresApproval")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<string>("TypeKey")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("DepartmentId");
-
-                    b.HasIndex("PermissionId");
-
-                    b.HasIndex("TypeKey")
-                        .IsUnique();
-
-                    b.ToTable("OperationReportTypes");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 9001,
-                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            CreatedBy = 0,
-                            Description = "گزارش روزانه شیفت بهره‌برداری نیروگاه",
-                            DisplayOrder = 1,
-                            Icon = "📋",
-                            IsActive = true,
-                            IsDeleted = false,
-                            RequiresApproval = true,
-                            Title = "گزارش روزانه بهره‌برداری",
-                            TypeKey = "OperationDaily"
-                        });
                 });
 
             modelBuilder.Entity("Core.Entities.PeopleEntity", b =>
@@ -6512,6 +6770,20 @@ namespace Infrastructure.Migrations
                         },
                         new
                         {
+                            Id = 7318,
+                            Code = 8,
+                            CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = 0,
+                            DisplayOrder = 8,
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "MaintenanceActivity",
+                            ParentId = 7301,
+                            Title = "فعالیت نگهداری"
+                        },
+                        new
+                        {
                             Id = 7401,
                             Code = 1,
                             CreateDate = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
@@ -7732,6 +8004,185 @@ namespace Infrastructure.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("Core.Entities.ActivityReport.ActivityReportAttributeAssignmentEntity", b =>
+                {
+                    b.HasOne("Core.Entities.ActivityReport.ActivityReportAttributeEntity", "Attribute")
+                        .WithMany("Assignments")
+                        .HasForeignKey("AttributeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.ActivityReport.ActivityReportTypeEntity", "ReportType")
+                        .WithMany("AttributeAssignments")
+                        .HasForeignKey("ReportTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.SystemEnumEntity", "Scope")
+                        .WithMany()
+                        .HasForeignKey("ScopeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Attribute");
+
+                    b.Navigation("ReportType");
+
+                    b.Navigation("Scope");
+                });
+
+            modelBuilder.Entity("Core.Entities.ActivityReport.ActivityReportAttributeEntity", b =>
+                {
+                    b.HasOne("Core.Entities.SystemEnumEntity", "AllowedStatus")
+                        .WithMany()
+                        .HasForeignKey("AllowedStatusId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.AssetEntity", "Asset")
+                        .WithMany()
+                        .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Core.Entities.SystemEnumEntity", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId");
+
+                    b.HasOne("Core.Entities.SystemEnumEntity", "FieldType")
+                        .WithMany()
+                        .HasForeignKey("FieldTypeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.MaintenanceActivityEntity", "MaintenanceActivity")
+                        .WithMany()
+                        .HasForeignKey("MaintenanceActivityId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Core.Entities.SystemEnumEntity", "RequirementType")
+                        .WithMany()
+                        .HasForeignKey("RequirementTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AllowedStatus");
+
+                    b.Navigation("Asset");
+
+                    b.Navigation("Department");
+
+                    b.Navigation("FieldType");
+
+                    b.Navigation("MaintenanceActivity");
+
+                    b.Navigation("RequirementType");
+                });
+
+            modelBuilder.Entity("Core.Entities.ActivityReport.ActivityReportAttributeValueEntity", b =>
+                {
+                    b.HasOne("Core.Entities.ActivityReport.ActivityReportEntity", "ActivityReport")
+                        .WithMany("AttributeValues")
+                        .HasForeignKey("ActivityReportId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.ActivityReport.ActivityReportItemEntity", "ActivityReportItem")
+                        .WithMany("AttributeValues")
+                        .HasForeignKey("ActivityReportItemId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Core.Entities.ActivityReport.ActivityReportAttributeEntity", "Attribute")
+                        .WithMany("Values")
+                        .HasForeignKey("AttributeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ActivityReport");
+
+                    b.Navigation("ActivityReportItem");
+
+                    b.Navigation("Attribute");
+                });
+
+            modelBuilder.Entity("Core.Entities.ActivityReport.ActivityReportEntity", b =>
+                {
+                    b.HasOne("Core.Entities.UserEntity", "ApprovedBy")
+                        .WithMany()
+                        .HasForeignKey("ApprovedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.SystemEnumEntity", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.ActivityReport.ActivityReportTypeEntity", "ReportType")
+                        .WithMany("Reports")
+                        .HasForeignKey("ReportTypeId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Core.Entities.UserEntity", "ShiftEngineer")
+                        .WithMany()
+                        .HasForeignKey("ShiftEngineerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.SystemEnumEntity", "Shift")
+                        .WithMany()
+                        .HasForeignKey("ShiftId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.SystemEnumEntity", "ShiftType")
+                        .WithMany()
+                        .HasForeignKey("ShiftTypeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("ApprovedBy");
+
+                    b.Navigation("Department");
+
+                    b.Navigation("ReportType");
+
+                    b.Navigation("Shift");
+
+                    b.Navigation("ShiftEngineer");
+
+                    b.Navigation("ShiftType");
+                });
+
+            modelBuilder.Entity("Core.Entities.ActivityReport.ActivityReportItemEntity", b =>
+                {
+                    b.HasOne("Core.Entities.ActivityReport.ActivityReportEntity", "ActivityReport")
+                        .WithMany("ReportItems")
+                        .HasForeignKey("ActivityReportId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.SystemEnumEntity", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId");
+
+                    b.Navigation("ActivityReport");
+
+                    b.Navigation("Department");
+                });
+
+            modelBuilder.Entity("Core.Entities.ActivityReport.ActivityReportTypeEntity", b =>
+                {
+                    b.HasOne("Core.Entities.SystemEnumEntity", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.SystemClaimEntity", "Permission")
+                        .WithMany()
+                        .HasForeignKey("PermissionId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Department");
+
+                    b.Navigation("Permission");
+                });
+
             modelBuilder.Entity("Core.Entities.AssetAttributeEntity", b =>
                 {
                     b.HasOne("Core.Entities.AssetEntity", "Asset")
@@ -7802,6 +8253,16 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Core.Entities.AssetStatusEntity", b =>
                 {
+                    b.HasOne("Core.Entities.ActivityReport.ActivityReportEntity", "ActivityReport")
+                        .WithMany("AssetStatuses")
+                        .HasForeignKey("ActivityReportId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Core.Entities.ActivityReport.ActivityReportItemEntity", "ActivityReportItem")
+                        .WithMany("AssetStatuses")
+                        .HasForeignKey("ActivityReportItemId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("Core.Entities.AssetEntity", "Asset")
                         .WithMany("StatusHistory")
                         .HasForeignKey("AssetId")
@@ -7812,7 +8273,7 @@ namespace Infrastructure.Migrations
                         .WithMany("StatusChanges")
                         .HasForeignKey("AssetTransactionEntityId");
 
-                    b.HasOne("Core.Entities.OperationReport.OperationReportAttributeEntity", "Attribute")
+                    b.HasOne("Core.Entities.ActivityReport.ActivityReportAttributeEntity", "Attribute")
                         .WithMany("AssetStatuses")
                         .HasForeignKey("AttributeId")
                         .OnDelete(DeleteBehavior.SetNull);
@@ -7828,26 +8289,25 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("ChangedById")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("Core.Entities.OperationReport.OperationReportEntity", "OperationReport")
-                        .WithMany("AssetStatuses")
-                        .HasForeignKey("OperationReportId")
-                        .OnDelete(DeleteBehavior.NoAction);
-
-                    b.HasOne("Core.Entities.OperationReport.OperationReportItemEntity", "OperationReportItem")
-                        .WithMany("AssetStatuses")
-                        .HasForeignKey("OperationReportItemId")
-                        .OnDelete(DeleteBehavior.NoAction);
-
                     b.HasOne("Core.Entities.SystemEnumEntity", "PreviousStatus")
                         .WithMany()
                         .HasForeignKey("PreviousStatusId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.MaintenanceActivityResultEntity", "SourceMaintenanceActivityResult")
+                        .WithMany()
+                        .HasForeignKey("SourceMaintenanceActivityResultId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("Core.Entities.SystemEnumEntity", "Status")
                         .WithMany()
                         .HasForeignKey("StatusId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("ActivityReport");
+
+                    b.Navigation("ActivityReportItem");
 
                     b.Navigation("Asset");
 
@@ -7857,11 +8317,9 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("ChangedBy");
 
-                    b.Navigation("OperationReport");
-
-                    b.Navigation("OperationReportItem");
-
                     b.Navigation("PreviousStatus");
+
+                    b.Navigation("SourceMaintenanceActivityResult");
 
                     b.Navigation("Status");
                 });
@@ -7978,6 +8436,10 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Core.Entities.AttachmentEntity", b =>
                 {
+                    b.HasOne("Core.Entities.ActivityReport.ActivityReportEntity", null)
+                        .WithMany("Attachments")
+                        .HasForeignKey("ActivityReportEntityId");
+
                     b.HasOne("Core.Entities.SystemEnumEntity", "AttachmentType")
                         .WithMany()
                         .HasForeignKey("AttachmentTypeId")
@@ -7991,10 +8453,6 @@ namespace Infrastructure.Migrations
                     b.HasOne("Core.Entities.CommentEntity", null)
                         .WithMany("Attachments")
                         .HasForeignKey("CommentEntityId");
-
-                    b.HasOne("Core.Entities.OperationReport.OperationReportEntity", null)
-                        .WithMany("Attachments")
-                        .HasForeignKey("OperationReportEntityId");
 
                     b.HasOne("Core.Entities.SystemEnumEntity", "ReferenceType")
                         .WithMany()
@@ -8438,26 +8896,50 @@ namespace Infrastructure.Migrations
                     b.Navigation("Warehouse");
                 });
 
+            modelBuilder.Entity("Core.Entities.MaintenanceActivityAssignmentEntity", b =>
+                {
+                    b.HasOne("Core.Entities.AssetEntity", "Asset")
+                        .WithMany()
+                        .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.CatalogCategoryEntity", "CatalogCategory")
+                        .WithMany()
+                        .HasForeignKey("CatalogCategoryId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.CatalogEntity", "Catalog")
+                        .WithMany()
+                        .HasForeignKey("CatalogId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.MaintenanceActivityEntity", "MaintenanceActivity")
+                        .WithMany("Assignments")
+                        .HasForeignKey("MaintenanceActivityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.MaintenanceScheduleEntity", "MaintenanceSchedule")
+                        .WithMany()
+                        .HasForeignKey("MaintenanceScheduleId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Asset");
+
+                    b.Navigation("Catalog");
+
+                    b.Navigation("CatalogCategory");
+
+                    b.Navigation("MaintenanceActivity");
+
+                    b.Navigation("MaintenanceSchedule");
+                });
+
             modelBuilder.Entity("Core.Entities.MaintenanceActivityEntity", b =>
                 {
                     b.HasOne("Core.Entities.SystemEnumEntity", "ActivityType")
                         .WithMany()
                         .HasForeignKey("ActivityTypeId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("Core.Entities.AssetEntity", "Asset")
-                        .WithMany("MaintenanceActivities")
-                        .HasForeignKey("AssetId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("Core.Entities.CatalogCategoryEntity", "CatalogCategory")
-                        .WithMany("MaintenanceActivities")
-                        .HasForeignKey("CatalogCategoryId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("Core.Entities.CatalogEntity", "Catalog")
-                        .WithMany("MaintenanceActivities")
-                        .HasForeignKey("CatalogId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Core.Entities.SystemEnumEntity", "Criticality")
@@ -8468,11 +8950,6 @@ namespace Infrastructure.Migrations
                     b.HasOne("Core.Entities.SystemEnumEntity", "ExecutionLevel")
                         .WithMany()
                         .HasForeignKey("ExecutionLevelId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("Core.Entities.MaintenanceScheduleEntity", "Schedule")
-                        .WithMany("Activities")
-                        .HasForeignKey("MaintenanceScheduleId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Core.Entities.SystemEnumEntity", "RequiredSkillLevel")
@@ -8502,12 +8979,6 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("ActivityType");
 
-                    b.Navigation("Asset");
-
-                    b.Navigation("Catalog");
-
-                    b.Navigation("CatalogCategory");
-
                     b.Navigation("Criticality");
 
                     b.Navigation("ExecutionLevel");
@@ -8515,8 +8986,6 @@ namespace Infrastructure.Migrations
                     b.Navigation("RequiredSkillLevel");
 
                     b.Navigation("RiskLevel");
-
-                    b.Navigation("Schedule");
 
                     b.Navigation("SourceActivity");
 
@@ -8527,12 +8996,20 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Core.Entities.MaintenanceActivityResultEntity", b =>
                 {
+                    b.HasOne("Core.Entities.ActivityReport.ActivityReportEntity", null)
+                        .WithMany("ActivityResults")
+                        .HasForeignKey("ActivityReportEntityId");
+
+                    b.HasOne("Core.Entities.ActivityReport.ActivityReportItemEntity", null)
+                        .WithMany("ActivityResults")
+                        .HasForeignKey("ActivityReportItemEntityId");
+
                     b.HasOne("Core.Entities.AssetEntity", "Asset")
                         .WithMany()
                         .HasForeignKey("AssetId")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("Core.Entities.OperationReport.OperationReportAttributeEntity", "Attribute")
+                    b.HasOne("Core.Entities.ActivityReport.ActivityReportAttributeEntity", "Attribute")
                         .WithMany("ActivityResults")
                         .HasForeignKey("AttributeId")
                         .OnDelete(DeleteBehavior.SetNull);
@@ -8542,24 +9019,31 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("MaintenanceActivityId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("Core.Entities.OperationReport.OperationReportEntity", null)
-                        .WithMany("ActivityResults")
-                        .HasForeignKey("OperationReportEntityId");
-
-                    b.HasOne("Core.Entities.OperationReport.OperationReportItemEntity", null)
-                        .WithMany("ActivityResults")
-                        .HasForeignKey("OperationReportItemEntityId");
+                    b.HasOne("Core.Entities.SystemEnumEntity", "NewAssetStatus")
+                        .WithMany()
+                        .HasForeignKey("NewAssetStatusId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Core.Entities.UserEntity", "PerformedBy")
                         .WithMany()
                         .HasForeignKey("PerformedById")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("Core.Entities.SystemEnumEntity", "PreviousAssetStatus")
+                        .WithMany()
+                        .HasForeignKey("PreviousAssetStatusId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.SystemEnumEntity", "ResultStatus")
                         .WithMany()
                         .HasForeignKey("ResultStatusId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("Core.Entities.AssetStatusEntity", "ResultingAssetStatus")
+                        .WithMany()
+                        .HasForeignKey("ResultingAssetStatusId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Core.Entities.SystemEnumEntity", "SourceType")
                         .WithMany()
@@ -8578,57 +9062,19 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("MaintenanceActivity");
 
+                    b.Navigation("NewAssetStatus");
+
                     b.Navigation("PerformedBy");
 
+                    b.Navigation("PreviousAssetStatus");
+
                     b.Navigation("ResultStatus");
+
+                    b.Navigation("ResultingAssetStatus");
 
                     b.Navigation("SourceType");
 
                     b.Navigation("VerifiedBy");
-                });
-
-            modelBuilder.Entity("Core.Entities.MaintenanceChecklistItemEntity", b =>
-                {
-                    b.HasOne("Core.Entities.MaintenanceActivityEntity", "Activity")
-                        .WithMany("ChecklistItems")
-                        .HasForeignKey("MaintenanceActivityId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Activity");
-                });
-
-            modelBuilder.Entity("Core.Entities.MaintenanceChecklistResultEntity", b =>
-                {
-                    b.HasOne("Core.Entities.UserEntity", "CheckedBy")
-                        .WithMany()
-                        .HasForeignKey("CheckedById")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("Core.Entities.MaintenanceChecklistItemEntity", "ChecklistItem")
-                        .WithMany()
-                        .HasForeignKey("ChecklistItemId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Core.Entities.WorkOrderEntity", "WorkOrder")
-                        .WithMany("ChecklistResults")
-                        .HasForeignKey("WorkOrderId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Core.Entities.WorkOrderTaskEntity", "WorkOrderTask")
-                        .WithMany()
-                        .HasForeignKey("WorkOrderTaskId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("CheckedBy");
-
-                    b.Navigation("ChecklistItem");
-
-                    b.Navigation("WorkOrder");
-
-                    b.Navigation("WorkOrderTask");
                 });
 
             modelBuilder.Entity("Core.Entities.MaintenanceHSERequirementEntity", b =>
@@ -8905,185 +9351,6 @@ namespace Infrastructure.Migrations
                     b.Navigation("People");
 
                     b.Navigation("Status");
-                });
-
-            modelBuilder.Entity("Core.Entities.OperationReport.OperationReportAttributeAssignmentEntity", b =>
-                {
-                    b.HasOne("Core.Entities.OperationReport.OperationReportAttributeEntity", "Attribute")
-                        .WithMany("Assignments")
-                        .HasForeignKey("AttributeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Core.Entities.OperationReport.OperationReportTypeEntity", "ReportType")
-                        .WithMany("AttributeAssignments")
-                        .HasForeignKey("ReportTypeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Core.Entities.SystemEnumEntity", "Scope")
-                        .WithMany()
-                        .HasForeignKey("ScopeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Attribute");
-
-                    b.Navigation("ReportType");
-
-                    b.Navigation("Scope");
-                });
-
-            modelBuilder.Entity("Core.Entities.OperationReport.OperationReportAttributeEntity", b =>
-                {
-                    b.HasOne("Core.Entities.SystemEnumEntity", "AllowedStatus")
-                        .WithMany()
-                        .HasForeignKey("AllowedStatusId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("Core.Entities.AssetEntity", "Asset")
-                        .WithMany()
-                        .HasForeignKey("AssetId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.HasOne("Core.Entities.SystemEnumEntity", "Department")
-                        .WithMany()
-                        .HasForeignKey("DepartmentId");
-
-                    b.HasOne("Core.Entities.SystemEnumEntity", "FieldType")
-                        .WithMany()
-                        .HasForeignKey("FieldTypeId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("Core.Entities.MaintenanceActivityEntity", "MaintenanceActivity")
-                        .WithMany()
-                        .HasForeignKey("MaintenanceActivityId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.HasOne("Core.Entities.SystemEnumEntity", "RequirementType")
-                        .WithMany()
-                        .HasForeignKey("RequirementTypeId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("AllowedStatus");
-
-                    b.Navigation("Asset");
-
-                    b.Navigation("Department");
-
-                    b.Navigation("FieldType");
-
-                    b.Navigation("MaintenanceActivity");
-
-                    b.Navigation("RequirementType");
-                });
-
-            modelBuilder.Entity("Core.Entities.OperationReport.OperationReportAttributeValueEntity", b =>
-                {
-                    b.HasOne("Core.Entities.OperationReport.OperationReportAttributeEntity", "Attribute")
-                        .WithMany("Values")
-                        .HasForeignKey("AttributeId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Core.Entities.OperationReport.OperationReportEntity", "OperationReport")
-                        .WithMany("AttributeValues")
-                        .HasForeignKey("OperationReportId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Core.Entities.OperationReport.OperationReportItemEntity", "OperationReportItem")
-                        .WithMany("AttributeValues")
-                        .HasForeignKey("OperationReportItemId")
-                        .OnDelete(DeleteBehavior.NoAction);
-
-                    b.Navigation("Attribute");
-
-                    b.Navigation("OperationReport");
-
-                    b.Navigation("OperationReportItem");
-                });
-
-            modelBuilder.Entity("Core.Entities.OperationReport.OperationReportEntity", b =>
-                {
-                    b.HasOne("Core.Entities.UserEntity", "ApprovedBy")
-                        .WithMany()
-                        .HasForeignKey("ApprovedById")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("Core.Entities.SystemEnumEntity", "Department")
-                        .WithMany()
-                        .HasForeignKey("DepartmentId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("Core.Entities.OperationReport.OperationReportTypeEntity", "ReportType")
-                        .WithMany("Reports")
-                        .HasForeignKey("ReportTypeId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.HasOne("Core.Entities.UserEntity", "ShiftEngineer")
-                        .WithMany()
-                        .HasForeignKey("ShiftEngineerId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Core.Entities.SystemEnumEntity", "Shift")
-                        .WithMany()
-                        .HasForeignKey("ShiftId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Core.Entities.SystemEnumEntity", "ShiftType")
-                        .WithMany()
-                        .HasForeignKey("ShiftTypeId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("ApprovedBy");
-
-                    b.Navigation("Department");
-
-                    b.Navigation("ReportType");
-
-                    b.Navigation("Shift");
-
-                    b.Navigation("ShiftEngineer");
-
-                    b.Navigation("ShiftType");
-                });
-
-            modelBuilder.Entity("Core.Entities.OperationReport.OperationReportItemEntity", b =>
-                {
-                    b.HasOne("Core.Entities.SystemEnumEntity", "Department")
-                        .WithMany()
-                        .HasForeignKey("DepartmentId");
-
-                    b.HasOne("Core.Entities.OperationReport.OperationReportEntity", "OperationReport")
-                        .WithMany("ReportItems")
-                        .HasForeignKey("OperationReportId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Department");
-
-                    b.Navigation("OperationReport");
-                });
-
-            modelBuilder.Entity("Core.Entities.OperationReport.OperationReportTypeEntity", b =>
-                {
-                    b.HasOne("Core.Entities.SystemEnumEntity", "Department")
-                        .WithMany()
-                        .HasForeignKey("DepartmentId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("Core.Entities.SystemClaimEntity", "Permission")
-                        .WithMany()
-                        .HasForeignKey("PermissionId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.Navigation("Department");
-
-                    b.Navigation("Permission");
                 });
 
             modelBuilder.Entity("Core.Entities.PhysicalInventoryEntity", b =>
@@ -9941,11 +10208,49 @@ namespace Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Core.Entities.ActivityReport.ActivityReportAttributeEntity", b =>
+                {
+                    b.Navigation("ActivityResults");
+
+                    b.Navigation("AssetStatuses");
+
+                    b.Navigation("Assignments");
+
+                    b.Navigation("Values");
+                });
+
+            modelBuilder.Entity("Core.Entities.ActivityReport.ActivityReportEntity", b =>
+                {
+                    b.Navigation("ActivityResults");
+
+                    b.Navigation("AssetStatuses");
+
+                    b.Navigation("Attachments");
+
+                    b.Navigation("AttributeValues");
+
+                    b.Navigation("ReportItems");
+                });
+
+            modelBuilder.Entity("Core.Entities.ActivityReport.ActivityReportItemEntity", b =>
+                {
+                    b.Navigation("ActivityResults");
+
+                    b.Navigation("AssetStatuses");
+
+                    b.Navigation("AttributeValues");
+                });
+
+            modelBuilder.Entity("Core.Entities.ActivityReport.ActivityReportTypeEntity", b =>
+                {
+                    b.Navigation("AttributeAssignments");
+
+                    b.Navigation("Reports");
+                });
+
             modelBuilder.Entity("Core.Entities.AssetEntity", b =>
                 {
                     b.Navigation("Attributes");
-
-                    b.Navigation("MaintenanceActivities");
 
                     b.Navigation("MaintenanceRecords");
 
@@ -9979,8 +10284,6 @@ namespace Infrastructure.Migrations
                     b.Navigation("CatalogItems");
 
                     b.Navigation("Children");
-
-                    b.Navigation("MaintenanceActivities");
                 });
 
             modelBuilder.Entity("Core.Entities.CatalogEntity", b =>
@@ -9994,8 +10297,6 @@ namespace Infrastructure.Migrations
                     b.Navigation("BorrowingPolicies");
 
                     b.Navigation("InventoryBalances");
-
-                    b.Navigation("MaintenanceActivities");
                 });
 
             modelBuilder.Entity("Core.Entities.CommentEntity", b =>
@@ -10030,7 +10331,7 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Core.Entities.MaintenanceActivityEntity", b =>
                 {
-                    b.Navigation("ChecklistItems");
+                    b.Navigation("Assignments");
 
                     b.Navigation("HSERequirements");
 
@@ -10050,8 +10351,6 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Core.Entities.MaintenanceScheduleEntity", b =>
                 {
-                    b.Navigation("Activities");
-
                     b.Navigation("AssetLinks");
 
                     b.Navigation("WorkOrders");
@@ -10073,46 +10372,6 @@ namespace Infrastructure.Migrations
                     b.Navigation("Reservations");
 
                     b.Navigation("Transactions");
-                });
-
-            modelBuilder.Entity("Core.Entities.OperationReport.OperationReportAttributeEntity", b =>
-                {
-                    b.Navigation("ActivityResults");
-
-                    b.Navigation("AssetStatuses");
-
-                    b.Navigation("Assignments");
-
-                    b.Navigation("Values");
-                });
-
-            modelBuilder.Entity("Core.Entities.OperationReport.OperationReportEntity", b =>
-                {
-                    b.Navigation("ActivityResults");
-
-                    b.Navigation("AssetStatuses");
-
-                    b.Navigation("Attachments");
-
-                    b.Navigation("AttributeValues");
-
-                    b.Navigation("ReportItems");
-                });
-
-            modelBuilder.Entity("Core.Entities.OperationReport.OperationReportItemEntity", b =>
-                {
-                    b.Navigation("ActivityResults");
-
-                    b.Navigation("AssetStatuses");
-
-                    b.Navigation("AttributeValues");
-                });
-
-            modelBuilder.Entity("Core.Entities.OperationReport.OperationReportTypeEntity", b =>
-                {
-                    b.Navigation("AttributeAssignments");
-
-                    b.Navigation("Reports");
                 });
 
             modelBuilder.Entity("Core.Entities.PeopleEntity", b =>
@@ -10182,8 +10441,6 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Core.Entities.WorkOrderEntity", b =>
                 {
                     b.Navigation("Attachments");
-
-                    b.Navigation("ChecklistResults");
 
                     b.Navigation("HSEClearances");
 

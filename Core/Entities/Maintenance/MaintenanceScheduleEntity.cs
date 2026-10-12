@@ -39,7 +39,6 @@ namespace Core.Entities
         public virtual CatalogEntity? Catalog { get; set; }
         public virtual CatalogCategoryEntity? Category { get; set; }
 
-        public virtual ICollection<MaintenanceActivityEntity> Activities { get; set; } = new List<MaintenanceActivityEntity>();
         public virtual ICollection<MaintenanceScheduleAssetEntity> AssetLinks { get; set; } = new List<MaintenanceScheduleAssetEntity>();
 
         // ← اضافه: لیست WorkOrderهای ایجاد شده از این برنامه

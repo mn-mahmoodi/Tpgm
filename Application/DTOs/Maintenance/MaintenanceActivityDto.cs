@@ -2,11 +2,8 @@ namespace Application.DTOs.Maintenance
 {
     public class MaintenanceActivityDto : BaseDto<int>
     {
-        // Owner (exactly one)
-        public int? MaintenanceScheduleId { get; set; }
-        public int? CatalogCategoryId { get; set; }
-        public int? CatalogId { get; set; }
-        public int? AssetId { get; set; }
+        // Assignments (polymorphic ownership)
+        public List<MaintenanceActivityAssignmentDto> Assignments { get; set; } = new();
 
         // Basic info
         public string Name { get; set; } = string.Empty;

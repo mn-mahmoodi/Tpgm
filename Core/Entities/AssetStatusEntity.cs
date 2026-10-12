@@ -1,4 +1,4 @@
-using Core.Entities.OperationReport;
+﻿using Core.Entities.ActivityReport;
 
 namespace Core.Entities
 {
@@ -26,7 +26,7 @@ namespace Core.Entities
         // ===== منبع تغییر =====
         /// <summary>
         /// نوع منبع تغییر (SystemEnumTypes.AssetStatusChangeSource)
-        /// 1=OperationReport, 2=WorkOrder, 3=Borrow, 4=Return,
+        /// 1=ActivityReport, 2=WorkOrder, 3=Borrow, 4=Return,
         /// 5=Transfer, 6=Disposal, 7=ManualEntry
         /// </summary>
         public int ChangeSourceTypeId { get; set; }
@@ -40,9 +40,15 @@ namespace Core.Entities
         public int? SourceId { get; set; }
 
         // ===== ارجاع به گزارش (اگر منبع Report باشد) =====
-        public int? OperationReportId { get; set; }
-        public int? OperationReportItemId { get; set; }
+        public int? ActivityReportId { get; set; }
+        public int? ActivityReportItemId { get; set; }
         public int? AttributeId { get; set; }
+
+        // ===== ارجاع به نتیجه فعالیت نگهداری (اگر تغییر از فعالیت آمده باشد) =====
+        /// <summary>
+        /// اگر این تغییر وضعیت ناشی از یک فعالیت نگهداری بوده، شناسه نتیجه فعالیت مرتبط.
+        /// </summary>
+        public int? SourceMaintenanceActivityResultId { get; set; }
 
         // ===== اطلاعات تغییر =====
         public string? Remarks { get; set; }
@@ -54,9 +60,10 @@ namespace Core.Entities
         public virtual SystemEnumEntity Status { get; set; } = null!;
         public virtual SystemEnumEntity? PreviousStatus { get; set; }
         public virtual SystemEnumEntity ChangeSourceType { get; set; } = null!;
-        public virtual OperationReportEntity? OperationReport { get; set; }
-        public virtual OperationReportItemEntity? OperationReportItem { get; set; }
-        public virtual OperationReportAttributeEntity? Attribute { get; set; }
+        public virtual ActivityReportEntity? ActivityReport { get; set; }
+        public virtual ActivityReportItemEntity? ActivityReportItem { get; set; }
+        public virtual ActivityReportAttributeEntity? Attribute { get; set; }
+        public virtual MaintenanceActivityResultEntity? SourceMaintenanceActivityResult { get; set; }
         public virtual UserEntity? ChangedBy { get; set; }
     }
 }

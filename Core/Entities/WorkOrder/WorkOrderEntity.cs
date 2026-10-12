@@ -65,7 +65,6 @@ namespace Core.Entities
             = new List<MaintenancePersonnelUsageEntity>();
         public virtual ICollection<AttachmentEntity> Attachments { get; set; } = new List<AttachmentEntity>();
         public virtual ICollection<StockDocumentEntity> StockDocuments { get; set; } = new List<StockDocumentEntity>();
-        public virtual ICollection<MaintenanceChecklistResultEntity> ChecklistResults { get; set; } = new List<MaintenanceChecklistResultEntity>();
         public virtual ICollection<HSEClearanceEntity> HSEClearances { get; set; } = new List<HSEClearanceEntity>();
         public virtual ICollection<IsolationCertificateEntity> IsolationCertificates { get; set; } = new List<IsolationCertificateEntity>();
     }

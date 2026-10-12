@@ -1,8 +1,8 @@
-using Api.Configuration;
+﻿using Api.Configuration;
 using Application.Mappings;
 using Application.Services.Asset;
 using Application.Services.Maintenance;
-using Application.Services.OperationReport;
+using Application.Services.ActivityReport;
 using Core.Entities;
 using Core.Interfaces;
 using Infrastructure.Configuration;
@@ -60,8 +60,8 @@ try
     builder.Services.AddAutoMapper(typeof(MappingProfile));
 
     // Operation Report Services
-    builder.Services.AddScoped<IOperationReportAttributeService, OperationReportAttributeService>();
-    builder.Services.AddScoped<IOperationReportTypeService, OperationReportTypeService>();
+    builder.Services.AddScoped<IActivityReportAttributeService, ActivityReportAttributeService>();
+    builder.Services.AddScoped<IActivityReportTypeService, ActivityReportTypeService>();
 
     // Maintenance Services
     builder.Services.AddScoped<IMaintenanceActivityResultService, MaintenanceActivityResultService>();

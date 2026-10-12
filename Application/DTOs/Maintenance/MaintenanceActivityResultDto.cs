@@ -8,6 +8,11 @@ namespace Application.DTOs.Maintenance
         public int? AssetId { get; set; }
         public string? AssetNumber { get; set; }
         public string? AssetName { get; set; }
+        public int? ResultingAssetStatusId { get; set; }
+        public int? PreviousAssetStatusId { get; set; }
+        public string? PreviousAssetStatusName { get; set; }
+        public int? NewAssetStatusId { get; set; }
+        public string? NewAssetStatusName { get; set; }
         public int SourceTypeId { get; set; }
         public string? SourceTypeName { get; set; }
         public int? SourceId { get; set; }
@@ -61,6 +66,8 @@ namespace Application.DTOs.Maintenance
         public bool IsPerformed { get; set; }
         public int? MaintenanceActivityId { get; set; }
         public int? AssetId { get; set; }
+        public int? NewAssetStatusId { get; set; }
+        public string? AssetStatusRemarks { get; set; }
         public int SourceTypeId { get; set; }
         public int? SourceId { get; set; }
         public int? AttributeId { get; set; }

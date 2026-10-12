@@ -244,7 +244,9 @@ namespace Application.Services.Maintenance
                 ?? throw new InvalidOperationException(
                     $"WorkOrder task {workOrderTaskId} has no linked MaintenanceActivity");
 
-            var activity = await _activityRepository.GetByIdAsync(maintenanceActivityId)
+            var activity = await _activityRepository.Query()
+                .Include(a => a.Assignments)
+                .FirstOrDefaultAsync(a => a.Id == maintenanceActivityId)
                 ?? throw new NotFoundException($"MaintenanceActivity with id {maintenanceActivityId} not found");
 
             var sourceTypeId = await ResolveEnumIdAsync(SystemEnumTypes.MaintenanceResultSourceType, 2);
@@ -266,7 +268,7 @@ namespace Application.Services.Maintenance
             var entity = new MaintenanceActivityResultEntity
             {
                 MaintenanceActivityId = maintenanceActivityId,
-                AssetId = task.WorkOrder?.AssetId ?? activity.AssetId,
+                AssetId = task.WorkOrder?.AssetId ?? activity.Assignments.FirstOrDefault(x => x.AssetId != null)?.AssetId,
                 SourceTypeId = sourceTypeId,
                 SourceId = task.Id,
                 StartTime = task.ActualStart,

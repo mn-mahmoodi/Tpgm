@@ -7,17 +7,11 @@ namespace Core.Entities
 {
     /// <summary>
     /// فعالیت قابل انجام در هر برنامه سرویس یا شناسنامه نگهداری
-    /// در ۴ سطح استفاده می‌شود: MaintenanceSchedule، CatalogCategory، Catalog، Asset
-    /// فقط یکی از ۴ FK مقدار می‌گیرد (Polymorphic Owner - Approach B).
+    /// مالکیت از طریق MaintenanceActivityAssignmentEntity انتساب می‌یابد
+    /// (برنامه سرویس، کاتالوگ‌کاتگوری، کاتالوگ یا دارایی).
     /// </summary>
     public class MaintenanceActivityEntity : BaseEntity
     {
-        // ===== مالکیت (فقط یکی مقدار می‌گیرد) =====
-        public int? MaintenanceScheduleId { get; set; }
-        public int? CatalogCategoryId { get; set; }
-        public int? CatalogId { get; set; }
-        public int? AssetId { get; set; }
-
         // ===== اطلاعات پایه =====
         [Required, MaxLength(200)]
         public string Name { get; set; } = string.Empty;
@@ -97,10 +91,8 @@ namespace Core.Entities
         public bool IsActive { get; set; } = true;
 
         // ===== روابط (Navigation) =====
-        public virtual MaintenanceScheduleEntity? Schedule { get; set; }
-        public virtual CatalogCategoryEntity? CatalogCategory { get; set; }
-        public virtual CatalogEntity? Catalog { get; set; }
-        public virtual AssetEntity? Asset { get; set; }
+        public virtual ICollection<MaintenanceActivityAssignmentEntity> Assignments { get; set; }
+            = new List<MaintenanceActivityAssignmentEntity>();
         public virtual MaintenanceActivityEntity? SourceActivity { get; set; }
 
         public virtual SystemEnumEntity? ActivityType { get; set; }
@@ -113,9 +105,6 @@ namespace Core.Entities
 
         public virtual ICollection<MaintenanceActivityEntity> InheritedActivities { get; set; }
             = new List<MaintenanceActivityEntity>();
-
-        public virtual ICollection<MaintenanceChecklistItemEntity> ChecklistItems { get; set; }
-            = new List<MaintenanceChecklistItemEntity>();
 
         public virtual ICollection<MaintenancePermitRequirementEntity> PermitRequirements { get; set; }
             = new List<MaintenancePermitRequirementEntity>();

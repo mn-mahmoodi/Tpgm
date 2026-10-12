@@ -1,6 +1,6 @@
 ﻿using Application.Interfaces.Common;
 using Core.Entities;
-using Core.Entities.OperationReport;
+using Core.Entities.ActivityReport;
 using Core.Interfaces;
 using Infrastructure.Data.Configurations;
 using Infrastructure.Data.SeedData;
@@ -47,19 +47,18 @@ namespace Infrastructure.Data
         public DbSet<HSEClearanceEntity> HSEClearances => Set<HSEClearanceEntity>();
         //Maintenance
         public DbSet<MaintenanceActivityEntity> MaintenanceActivities => Set<MaintenanceActivityEntity>();
-        public DbSet<MaintenanceChecklistItemEntity> MaintenanceChecklistItems => Set<MaintenanceChecklistItemEntity>();
-        public DbSet<MaintenanceChecklistResultEntity> MaintenanceChecklistResults => Set<MaintenanceChecklistResultEntity>();
+        public DbSet<MaintenanceActivityAssignmentEntity> MaintenanceActivityAssignments => Set<MaintenanceActivityAssignmentEntity>();
         public DbSet<MaintenanceHSERequirementEntity> MaintenanceHSERequirements => Set<MaintenanceHSERequirementEntity>();
         public DbSet<MaintenancePermitRequirementEntity> MaintenancePermitRequirements => Set<MaintenancePermitRequirementEntity>();
         public DbSet<MaintenanceScheduleAssetEntity> MaintenanceScheduleAssets => Set<MaintenanceScheduleAssetEntity>();
         public DbSet<MaintenanceScheduleEntity> MaintenanceSchedules => Set<MaintenanceScheduleEntity>();
         public DbSet<IsolationCertificateEntity> IsolationCertificates => Set<IsolationCertificateEntity>();
-        //OperationReport
-        public DbSet<OperationReportAttributeEntity> OperationReportAttributes => Set<OperationReportAttributeEntity>();
-        public DbSet<OperationReportAttributeValueEntity> OperationReportAttributeValues => Set<OperationReportAttributeValueEntity>();
-        public DbSet<OperationReportTypeEntity> OperationReportTypes => Set<OperationReportTypeEntity>();
-        public DbSet<OperationReportEntity> OperationReports => Set<OperationReportEntity>();
-        public DbSet<OperationReportItemEntity> OperationReportItems => Set<OperationReportItemEntity>();
+        //ActivityReport
+        public DbSet<ActivityReportAttributeEntity> ActivityReportAttributes => Set<ActivityReportAttributeEntity>();
+        public DbSet<ActivityReportAttributeValueEntity> ActivityReportAttributeValues => Set<ActivityReportAttributeValueEntity>();
+        public DbSet<ActivityReportTypeEntity> ActivityReportTypes => Set<ActivityReportTypeEntity>();
+        public DbSet<ActivityReportEntity> ActivityReports => Set<ActivityReportEntity>();
+        public DbSet<ActivityReportItemEntity> ActivityReportItems => Set<ActivityReportItemEntity>();
         //Requisition
         public DbSet<MaterialRequisitionEntity> MaterialRequisitions => Set<MaterialRequisitionEntity>();
         public DbSet<MaterialRequisitionItemEntity> MaterialRequisitionItems => Set<MaterialRequisitionItemEntity>();
@@ -122,6 +121,7 @@ namespace Infrastructure.Data
             // ===== پیکربندی‌های موجود =====
             modelBuilder.ApplyConfiguration(new AssetConfiguration());
             modelBuilder.ApplyConfiguration(new AssetAttributeConfiguration());
+            modelBuilder.ApplyConfiguration(new AssetStatusConfiguration());
             modelBuilder.ApplyConfiguration(new AssetTransactionConfiguration());
             modelBuilder.ApplyConfiguration(new AssetTaggingConfiguration());
             //Catalog
@@ -142,17 +142,17 @@ namespace Infrastructure.Data
             modelBuilder.ApplyConfiguration(new HSEClearanceConfiguration());
             //Maintenance
             modelBuilder.ApplyConfiguration(new MaintenanceActivityConfiguration());
-            modelBuilder.ApplyConfiguration(new MaintenanceChecklistItemConfiguration());
-            modelBuilder.ApplyConfiguration(new MaintenanceChecklistResultConfiguration());
+            modelBuilder.ApplyConfiguration(new MaintenanceActivityAssignmentConfiguration());
+            modelBuilder.ApplyConfiguration(new MaintenanceActivityResultConfiguration());
             modelBuilder.ApplyConfiguration(new MaintenanceHSERequirementConfiguration());
             modelBuilder.ApplyConfiguration(new MaintenanceScheduleAssetConfiguration());
             modelBuilder.ApplyConfiguration(new MaintenanceScheduleConfiguration());
             modelBuilder.ApplyConfiguration(new MaintenancePermitRequirementConfiguration());
             modelBuilder.ApplyConfiguration(new IsolationCertificateConfiguration());
-            //OperationReport
-            modelBuilder.ApplyConfiguration(new OperationReportConfiguration());
-            modelBuilder.ApplyConfiguration(new OperationReportItemConfiguration());
-            modelBuilder.ApplyConfiguration(new OperationReportAttributeConfiguration());
+            //ActivityReport
+            modelBuilder.ApplyConfiguration(new ActivityReportConfiguration());
+            modelBuilder.ApplyConfiguration(new ActivityReportItemConfiguration());
+            modelBuilder.ApplyConfiguration(new ActivityReportAttributeConfiguration());
             //Requisition
             modelBuilder.ApplyConfiguration(new MaterialRequisitionConfiguration());
             modelBuilder.ApplyConfiguration(new MaterialRequisitionItemConfiguration());
@@ -196,7 +196,7 @@ namespace Infrastructure.Data
             modelBuilder.ApplyConfiguration(new RenewalConfiguration());
             modelBuilder.ApplyConfiguration(new BorrowingPolicyConfiguration());
             //DynamicReport
-            modelBuilder.Entity<OperationReportAttributeEntity>(entity =>
+            modelBuilder.Entity<ActivityReportAttributeEntity>(entity =>
             {
                 entity.HasIndex(e => e.AttributeKey).IsUnique();
 
@@ -213,9 +213,9 @@ namespace Infrastructure.Data
             });
 
             // ===== روابط چند-به-چند: Attribute ↔ (ReportType, Scope) با تنظیمات چیدمان =====
-            modelBuilder.Entity<OperationReportAttributeAssignmentEntity>(entity =>
+            modelBuilder.Entity<ActivityReportAttributeAssignmentEntity>(entity =>
             {
-                entity.ToTable("OperationReportAttributeAssignments");
+                entity.ToTable("ActivityReportAttributeAssignments");
                 entity.HasIndex(e => new { e.AttributeId, e.ReportTypeId, e.ScopeId }).IsUnique();
 
                 entity.HasOne(e => e.Attribute).WithMany(a => a.Assignments)
@@ -226,22 +226,22 @@ namespace Infrastructure.Data
                     .HasForeignKey(e => e.ScopeId).OnDelete(DeleteBehavior.Cascade);
             });
 
-            modelBuilder.Entity<OperationReportAttributeValueEntity>(entity =>
+            modelBuilder.Entity<ActivityReportAttributeValueEntity>(entity =>
             {
-                entity.HasIndex(e => new { e.OperationReportId, e.AttributeId });
-                entity.HasIndex(e => new { e.OperationReportItemId, e.AttributeId });
+                entity.HasIndex(e => new { e.ActivityReportId, e.AttributeId });
+                entity.HasIndex(e => new { e.ActivityReportItemId, e.AttributeId });
 
-                entity.HasOne(e => e.OperationReport).WithMany(r => r.AttributeValues)
-                    .HasForeignKey(e => e.OperationReportId).OnDelete(DeleteBehavior.Cascade);
+                entity.HasOne(e => e.ActivityReport).WithMany(r => r.AttributeValues)
+                    .HasForeignKey(e => e.ActivityReportId).OnDelete(DeleteBehavior.Cascade);
 
-                entity.HasOne(e => e.OperationReportItem).WithMany(i => i.AttributeValues)
-                    .HasForeignKey(e => e.OperationReportItemId).OnDelete(DeleteBehavior.NoAction);
+                entity.HasOne(e => e.ActivityReportItem).WithMany(i => i.AttributeValues)
+                    .HasForeignKey(e => e.ActivityReportItemId).OnDelete(DeleteBehavior.NoAction);
 
                 entity.HasOne(e => e.Attribute).WithMany(a => a.Values)
                     .HasForeignKey(e => e.AttributeId).OnDelete(DeleteBehavior.Restrict);
             });
 
-            modelBuilder.Entity<OperationReportTypeEntity>(entity =>
+            modelBuilder.Entity<ActivityReportTypeEntity>(entity =>
             {
                 entity.HasIndex(e => e.TypeKey).IsUnique();
 
@@ -251,7 +251,7 @@ namespace Infrastructure.Data
                     .HasForeignKey(e => e.PermissionId).OnDelete(DeleteBehavior.SetNull);
             });
 
-            modelBuilder.Entity<OperationReportEntity>(entity =>
+            modelBuilder.Entity<ActivityReportEntity>(entity =>
             {
                 entity.HasOne(e => e.ReportType).WithMany(r => r.Reports)
                     .HasForeignKey(e => e.ReportTypeId).OnDelete(DeleteBehavior.SetNull);
@@ -274,10 +274,10 @@ namespace Infrastructure.Data
                     .HasForeignKey(e => e.PreviousStatusId).OnDelete(DeleteBehavior.Restrict);
                 entity.HasOne(e => e.ChangeSourceType).WithMany()
                     .HasForeignKey(e => e.ChangeSourceTypeId).OnDelete(DeleteBehavior.Restrict);
-                entity.HasOne(e => e.OperationReport).WithMany(r => r.AssetStatuses)
-                    .HasForeignKey(e => e.OperationReportId).OnDelete(DeleteBehavior.NoAction);
-                entity.HasOne(e => e.OperationReportItem).WithMany(i => i.AssetStatuses)
-                    .HasForeignKey(e => e.OperationReportItemId).OnDelete(DeleteBehavior.NoAction);
+                entity.HasOne(e => e.ActivityReport).WithMany(r => r.AssetStatuses)
+                    .HasForeignKey(e => e.ActivityReportId).OnDelete(DeleteBehavior.NoAction);
+                entity.HasOne(e => e.ActivityReportItem).WithMany(i => i.AssetStatuses)
+                    .HasForeignKey(e => e.ActivityReportItemId).OnDelete(DeleteBehavior.NoAction);
                 entity.HasOne(e => e.Attribute).WithMany(a => a.AssetStatuses)
                     .HasForeignKey(e => e.AttributeId).OnDelete(DeleteBehavior.SetNull);
                 entity.HasOne(e => e.ChangedBy).WithMany()
@@ -372,7 +372,7 @@ namespace Infrastructure.Data
             modelBuilder.SeedReportSystemData();
 
             // ===== گام ۲۸: Seed فیلدهای هاردکد سابق به‌صورت Attribute پویا =====
-            modelBuilder.SeedOperationReportAttributes();
+            modelBuilder.SeedActivityReportAttributes();
 
 
             // ===== فیلتر نرم‌حذف برای همه موجودیت‌ها =====

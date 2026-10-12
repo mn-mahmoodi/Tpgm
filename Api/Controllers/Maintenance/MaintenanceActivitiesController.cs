@@ -17,17 +17,20 @@ namespace Api.Controllers.Maintenance
         private readonly IMaintenanceActivityService _activityService;
         private readonly IMaintenanceActivitySyncService _syncService;
         private readonly IRepository<MaintenanceActivityEntity, int> _activityRepository;
+        private readonly IRepository<MaintenanceActivityAssignmentEntity, int> _assignmentRepository;
 
         public MaintenanceActivitiesController(
             IMaintenanceActivityService activityService,
             IMaintenanceActivitySyncService syncService,
             IRepository<MaintenanceActivityEntity, int> activityRepository,
+            IRepository<MaintenanceActivityAssignmentEntity, int> assignmentRepository,
             ILogger<MaintenanceActivitiesController> logger)
             : base(activityService, logger)
         {
             _activityService = activityService;
             _syncService = syncService;
             _activityRepository = activityRepository;
+            _assignmentRepository = assignmentRepository;
         }
 
         [HttpGet("by-schedule/{scheduleId}")]
@@ -67,6 +70,44 @@ namespace Api.Controllers.Maintenance
         {
             await _activityService.BulkCreateAsync(ownerId, ownerType, activities);
             return Ok(new { message = "Activities created successfully" });
+        }
+
+        [HttpPost("assign/{ownerType}/{ownerId}")]
+        public async Task<IActionResult> AssignExisting(string ownerType, int ownerId, [FromBody] List<int> activityIds)
+        {
+            foreach (var activityId in activityIds.Distinct())
+            {
+                var exists = await _assignmentRepository.Query().AnyAsync(a =>
+                    a.MaintenanceActivityId == activityId &&
+                    ((ownerType == "Catalog" && a.CatalogId == ownerId) ||
+                     (ownerType == "CatalogCategory" && a.CatalogCategoryId == ownerId) ||
+                     (ownerType == "Asset" && a.AssetId == ownerId) ||
+                     (ownerType == "MaintenanceSchedule" && a.MaintenanceScheduleId == ownerId)));
+
+                if (exists) continue;
+
+                var maxSort = await _assignmentRepository.Query()
+                    .Where(a => a.MaintenanceActivityId == activityId &&
+                        ((ownerType == "Catalog" && a.CatalogId == ownerId) ||
+                         (ownerType == "CatalogCategory" && a.CatalogCategoryId == ownerId) ||
+                         (ownerType == "Asset" && a.AssetId == ownerId) ||
+                         (ownerType == "MaintenanceSchedule" && a.MaintenanceScheduleId == ownerId)))
+                    .MaxAsync(a => (int?)a.SortOrder) ?? 0;
+
+                var assignment = new MaintenanceActivityAssignmentEntity
+                {
+                    MaintenanceActivityId = activityId,
+                    CatalogId = ownerType == "Catalog" ? ownerId : null,
+                    CatalogCategoryId = ownerType == "CatalogCategory" ? ownerId : null,
+                    AssetId = ownerType == "Asset" ? ownerId : null,
+                    MaintenanceScheduleId = ownerType == "MaintenanceSchedule" ? ownerId : null,
+                    SortOrder = maxSort + 1,
+                    IsActive = true
+                };
+                await _assignmentRepository.AddAsync(assignment);
+            }
+            await _assignmentRepository.SaveChangesAsync();
+            return Ok(new { message = "Activities assigned successfully" });
         }
 
         [HttpDelete("bulk/by-catalog/{catalogId}")]
@@ -127,27 +168,25 @@ namespace Api.Controllers.Maintenance
         [HttpPut("{id}")]
         public override async Task<IActionResult> Update(int id, [FromBody] MaintenanceActivityDto dto)
         {
-            var result = await base.Update(id, dto);
+            await base.Update(id, dto);
 
-            if (result is ObjectResult objectResult && objectResult.Value is MaintenanceActivityDto updatedDto)
+            var updatedActivity = await _activityRepository.Query()
+                .Include(a => a.Assignments)
+                .FirstOrDefaultAsync(a => a.Id == id);
+
+            if (updatedActivity != null)
             {
-                var updatedActivity = await _activityRepository.Query()
-                    .FirstOrDefaultAsync(a => a.Id == id);
-
-                if (updatedActivity != null)
+                if (updatedActivity.Assignments.Any(x => x.CatalogCategoryId.HasValue))
                 {
-                    if (updatedActivity.CatalogCategoryId.HasValue)
-                    {
-                        await _syncService.PropagateCategoryActivityToCatalogsAsync(id);
-                    }
-                    else if (updatedActivity.CatalogId.HasValue)
-                    {
-                        await _syncService.PropagateCatalogActivityToAssetsAsync(id);
-                    }
+                    await _syncService.PropagateCategoryActivityToCatalogsAsync(id);
+                }
+                else if (updatedActivity.Assignments.Any(x => x.CatalogId.HasValue))
+                {
+                    await _syncService.PropagateCatalogActivityToAssetsAsync(id);
                 }
             }
 
-            return result;
+            return NoContent();
         }
     }
 

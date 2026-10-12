@@ -1,4 +1,4 @@
-using Core.Entities;
+﻿using Core.Entities;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -161,7 +161,8 @@ namespace Infrastructure.Data.SeedData
                 new SystemEnumEntity { Id = 7314, ParentId = 7301, Code = 4, Name = "Return", Title = "بازگشت از امانت", DisplayOrder = 4, IsActive = true, IsSystem = true, CreateDate = now },
                 new SystemEnumEntity { Id = 7315, ParentId = 7301, Code = 5, Name = "Transfer", Title = "انتقال", DisplayOrder = 5, IsActive = true, IsSystem = true, CreateDate = now },
                 new SystemEnumEntity { Id = 7316, ParentId = 7301, Code = 6, Name = "Disposal", Title = "اسقاط", DisplayOrder = 6, IsActive = true, IsSystem = true, CreateDate = now },
-                new SystemEnumEntity { Id = 7317, ParentId = 7301, Code = 7, Name = "ManualEntry", Title = "ثبت دستی", DisplayOrder = 7, IsActive = true, IsSystem = true, CreateDate = now }
+                new SystemEnumEntity { Id = 7317, ParentId = 7301, Code = 7, Name = "ManualEntry", Title = "ثبت دستی", DisplayOrder = 7, IsActive = true, IsSystem = true, CreateDate = now },
+                new SystemEnumEntity { Id = 7318, ParentId = 7301, Code = 8, Name = "MaintenanceActivity", Title = "فعالیت نگهداری", DisplayOrder = 8, IsActive = true, IsSystem = true, CreateDate = now }
             );
 
             // ===== MaintenanceResultSourceType =====

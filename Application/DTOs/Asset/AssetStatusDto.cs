@@ -1,4 +1,4 @@
-namespace Application.DTOs.Asset
+﻿namespace Application.DTOs.Asset
 {
     public class AssetStatusDto : BaseDto
     {
@@ -12,8 +12,8 @@ namespace Application.DTOs.Asset
         public int ChangeSourceTypeId { get; set; }
         public string? ChangeSourceTypeName { get; set; }
         public int? SourceId { get; set; }
-        public int? OperationReportId { get; set; }
-        public int? OperationReportItemId { get; set; }
+        public int? ActivityReportId { get; set; }
+        public int? ActivityReportItemId { get; set; }
         public int? AttributeId { get; set; }
         public string? Remarks { get; set; }
         public DateTime ChangedAt { get; set; }
@@ -27,8 +27,8 @@ namespace Application.DTOs.Asset
         public int StatusId { get; set; }
         public int ChangeSourceTypeId { get; set; }
         public int? SourceId { get; set; }
-        public int? OperationReportId { get; set; }
-        public int? OperationReportItemId { get; set; }
+        public int? ActivityReportId { get; set; }
+        public int? ActivityReportItemId { get; set; }
         public int? AttributeId { get; set; }
         public string? Remarks { get; set; }
     }

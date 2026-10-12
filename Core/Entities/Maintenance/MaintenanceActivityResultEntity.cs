@@ -1,4 +1,4 @@
-using Core.Entities.OperationReport;
+﻿using Core.Entities.ActivityReport;
 
 namespace Core.Entities
 {
@@ -17,6 +17,22 @@ namespace Core.Entities
         /// </summary>
         public int? AssetId { get; set; }
 
+        // ===== تغییر وضعیت دارایی ناشی از فعالیت (اختیاری) =====
+        /// <summary>
+        /// اگر این فعالیت منجر به تغییر وضعیت دارایی شده باشد، شناسه رکورد AssetStatus مربوطه.
+        /// </summary>
+        public int? ResultingAssetStatusId { get; set; }
+
+        /// <summary>
+        /// وضعیت دارایی قبل از انجام این فعالیت (برای ردیابی تغییر).
+        /// </summary>
+        public int? PreviousAssetStatusId { get; set; }
+
+        /// <summary>
+        /// وضعیت دارایی بعد از انجام این فعالیت (برای ردیابی تغییر).
+        /// </summary>
+        public int? NewAssetStatusId { get; set; }
+
         // ===== منبع ثبت نتیجه =====
         /// <summary>
         /// نوع منبع: 
@@ -34,7 +50,7 @@ namespace Core.Entities
 
         /// <summary>
         /// ارجاع به Attribute تعریف‌شده در گزارش (اختیاری)
-        /// اگر این نتیجه از یک OperationReportAttribute آمده باشد
+        /// اگر این نتیجه از یک ActivityReportAttribute آمده باشد
         /// </summary>
         public int? AttributeId { get; set; }
 
@@ -65,10 +81,13 @@ namespace Core.Entities
         // ===== روابط =====
         public virtual MaintenanceActivityEntity? MaintenanceActivity { get; set; }
         public virtual AssetEntity? Asset { get; set; }
+        public virtual AssetStatusEntity? ResultingAssetStatus { get; set; }
+        public virtual SystemEnumEntity? PreviousAssetStatus { get; set; }
+        public virtual SystemEnumEntity? NewAssetStatus { get; set; }
         /// <summary>
         /// Navigation به Attribute
         /// </summary>
-        public virtual OperationReportAttributeEntity? Attribute { get; set; }
+        public virtual ActivityReportAttributeEntity? Attribute { get; set; }
         public virtual SystemEnumEntity SourceType { get; set; } = null!;
         public virtual SystemEnumEntity ResultStatus { get; set; } = null!;
         public virtual UserEntity? PerformedBy { get; set; }

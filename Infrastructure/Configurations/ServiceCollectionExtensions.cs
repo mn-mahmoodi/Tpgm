@@ -5,12 +5,12 @@ using System.Text;
 using Application.Interfaces.Auth;
 using Application.Interfaces.Common;
 using Application.Interfaces.Maintenance;
-using Application.Interfaces.OperationReport;
+using Application.Interfaces.ActivityReport;
 using Application.Interfaces.WorkOrder;
 using Application.Services;
 using Application.Services.Common;
 using Application.Services.Maintenance;
-using Application.Services.OperationReport;
+using Application.Services.ActivityReport;
 using Application.Services.WorkOrder;
 using Core.Entities;
 using Core.Interfaces;
@@ -107,12 +107,12 @@ public static class ServiceCollectionExtensions
         // Warehouse services (auto-register using reflection)
         RegisterWarehouseServices(services);
 
-        // OperationReport sub-services (Item, Visit, EquipmentStatus)
-        RegisterOperationReportSubServices(services);
+        // ActivityReport sub-services (Item, Visit, EquipmentStatus)
+        RegisterActivityReportSubServices(services);
 
-        // OperationReport CQRS services (Query + Command)
-        services.AddScoped<IOperationReportQueryService, OperationReportQueryService>();
-        services.AddScoped<IOperationReportCommandService, OperationReportCommandService>();
+        // ActivityReport CQRS services (Query + Command)
+        services.AddScoped<IActivityReportQueryService, ActivityReportQueryService>();
+        services.AddScoped<IActivityReportCommandService, ActivityReportCommandService>();
 
         return services;
     }
@@ -143,18 +143,18 @@ public static class ServiceCollectionExtensions
     }
 
     /// <summary>
-    /// Registers OperationReport sub-services (Item, Visit, EquipmentStatus) using reflection
+    /// Registers ActivityReport sub-services (Item, Visit, EquipmentStatus) using reflection
     /// </summary>
-    private static void RegisterOperationReportSubServices(IServiceCollection services)
+    private static void RegisterActivityReportSubServices(IServiceCollection services)
     {
-        var interfaceNamespace = "Application.Interfaces.OperationReport";
-        var serviceNamespace = "Application.Services.OperationReport";
+        var interfaceNamespace = "Application.Interfaces.ActivityReport";
+        var serviceNamespace = "Application.Services.ActivityReport";
 
         // Exclude CQRS interfaces (they are registered explicitly)
         var excludedInterfaces = new HashSet<string>
         {
-            "IOperationReportQueryService",
-            "IOperationReportCommandService"
+            "IActivityReportQueryService",
+            "IActivityReportCommandService"
         };
 
         var interfaceTypes = Assembly.Load("Application").GetTypes()
