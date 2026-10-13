@@ -48,8 +48,6 @@ namespace Application.DTOs.ActivityReport
         public string? RequirementTypeName { get; set; }
         public int? AssetId { get; set; }
         public string? AssetName { get; set; }
-        public int? VisitTypeId { get; set; }
-        public string? VisitTypeName { get; set; }
         public int? UnitNumber { get; set; }
         public int? DepartmentId { get; set; }
         public string? DepartmentName { get; set; }
@@ -98,7 +96,6 @@ namespace Application.DTOs.ActivityReport
     {
         public int RequirementTypeId { get; set; }
         public int? AssetId { get; set; }
-        public int? VisitTypeId { get; set; }
         public int? UnitNumber { get; set; }
         public int? DepartmentId { get; set; }
 

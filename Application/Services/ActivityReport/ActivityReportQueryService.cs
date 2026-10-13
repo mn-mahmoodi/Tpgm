@@ -151,7 +151,79 @@ namespace Application.Services.ActivityReport
 
             var dto = _mapper.Map<ActivityReportDto>(report);
 
+            // غنی‌سازی مقادیر فیلدهای پویا با «مقدار قبلی» (فقط خواندنی)
+            await EnrichPreviousValuesAsync(dto, report);
+
             return dto;
+        }
+
+        /// <summary>
+        /// مقدار قبلی هر فیلد پویا را بارگذاری و در DTO های مقدار قرار می‌دهد:
+        /// آخرین مقدار ثبت‌شدهٔ همان AttributeId در گزارشی با ReportDate قدیمی‌تر.
+        /// یک کوئری واحد + گروه‌بندی سمت کلاینت (نتایج از قبل نزولی مرتب شده‌اند).
+        /// فقط خواندنی است — DTO های ایجاد/به‌روزرسانی را تغییر نمی‌دهد.
+        /// </summary>
+        private async Task EnrichPreviousValuesAsync(ActivityReportDto dto, ActivityReportEntity report)
+        {
+            var allValues = new List<ActivityReportAttributeValueDto>();
+            if (dto.AttributeValues is { Count: > 0 })
+                allValues.AddRange(dto.AttributeValues);
+            if (dto.ReportItems != null)
+            {
+                foreach (var item in dto.ReportItems)
+                {
+                    if (item.AttributeValues is { Count: > 0 })
+                        allValues.AddRange(item.AttributeValues);
+                }
+            }
+
+            var attributeIds = allValues.Select(v => v.AttributeId).Distinct().ToList();
+            if (attributeIds.Count == 0)
+                return;
+
+            var rows = await _attributeValueRepository.Query()
+                .AsNoTracking()
+                .Where(v => attributeIds.Contains(v.AttributeId)
+                         && v.ActivityReportId != report.Id
+                         && !v.IsDeleted
+                         && !v.ActivityReport.IsDeleted
+                         && v.ActivityReport.ReportDate < report.ReportDate)
+                .OrderByDescending(v => v.ActivityReport.ReportDate)
+                .ThenByDescending(v => v.CreateDate)
+                .Select(v => new
+                {
+                    v.AttributeId,
+                    v.StringValue,
+                    v.NumericValue,
+                    v.BooleanValue,
+                    v.DateValue,
+                    v.TimeValue,
+                    v.JsonValue,
+                    v.CreateDate
+                })
+                .ToListAsync();
+
+            if (rows.Count == 0)
+                return;
+
+            // نتایج نزولی مرتب شده‌اند → اولین ردیف هر گروه، آخرین مقدار قبلی است
+            var previousByAttribute = rows
+                .GroupBy(v => v.AttributeId)
+                .ToDictionary(g => g.Key, g => g.First());
+
+            foreach (var value in allValues)
+            {
+                if (!previousByAttribute.TryGetValue(value.AttributeId, out var prev))
+                    continue;
+
+                value.PreviousStringValue = prev.StringValue;
+                value.PreviousNumericValue = prev.NumericValue;
+                value.PreviousBooleanValue = prev.BooleanValue;
+                value.PreviousDateValue = prev.DateValue;
+                value.PreviousTimeValue = prev.TimeValue;
+                value.PreviousJsonValue = prev.JsonValue;
+                value.PreviousRecordedAt = prev.CreateDate;
+            }
         }
 
         public async Task<IEnumerable<ActivityReportDto>> GetByDateRangeAsync(DateTime from, DateTime to)
