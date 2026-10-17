@@ -206,26 +206,26 @@ namespace Application.Services
                 .Where(p => p.GetCustomAttribute<Core.Attributes.AllowFilterAttribute>() != null);
             if (!properties.Any()) return query;
 
-            var parameter = System.Linq.Expressions.Expression.Parameter(typeof(TEntity), "x");
-            System.Linq.Expressions.Expression? combinedExpression = null;
+            var parameter = global::System.Linq.Expressions.Expression.Parameter(typeof(TEntity), "x");
+            global::System.Linq.Expressions.Expression? combinedExpression = null;
 
             foreach (var property in properties)
             {
-                var propertyAccess = System.Linq.Expressions.Expression.Property(parameter, property);
-                var toStringCall = System.Linq.Expressions.Expression.Call(propertyAccess, "ToString", null, null);
+                var propertyAccess = global::System.Linq.Expressions.Expression.Property(parameter, property);
+                var toStringCall = global::System.Linq.Expressions.Expression.Call(propertyAccess, "ToString", null, null);
                 var containsMethod = typeof(string).GetMethod("Contains", new[] { typeof(string) });
                 if (containsMethod != null)
                 {
-                    var containsExpression = System.Linq.Expressions.Expression.Call(toStringCall, containsMethod, System.Linq.Expressions.Expression.Constant(filter));
+                    var containsExpression = global::System.Linq.Expressions.Expression.Call(toStringCall, containsMethod, global::System.Linq.Expressions.Expression.Constant(filter));
                     combinedExpression = combinedExpression == null
                         ? containsExpression
-                        : System.Linq.Expressions.Expression.OrElse(combinedExpression, containsExpression);
+                        : global::System.Linq.Expressions.Expression.OrElse(combinedExpression, containsExpression);
                 }
             }
 
             if (combinedExpression != null)
             {
-                var lambda = System.Linq.Expressions.Expression.Lambda<Func<TEntity, bool>>(combinedExpression, parameter);
+                var lambda = global::System.Linq.Expressions.Expression.Lambda<Func<TEntity, bool>>(combinedExpression, parameter);
                 query = query.Where(lambda);
             }
 
@@ -247,24 +247,24 @@ namespace Application.Services
                 if (property?.GetCustomAttribute<Core.Attributes.AllowSortAttribute>() == null)
                     throw new Core.Exceptions.BadRequestException($"Sorting by '{fieldName}' is not allowed");
 
-                var parameter = System.Linq.Expressions.Expression.Parameter(typeof(TEntity), "x");
-                var propertyAccess = System.Linq.Expressions.Expression.Property(parameter, property);
-                var lambda = System.Linq.Expressions.Expression.Lambda(propertyAccess, parameter);
+                var parameter = global::System.Linq.Expressions.Expression.Parameter(typeof(TEntity), "x");
+                var propertyAccess = global::System.Linq.Expressions.Expression.Property(parameter, property);
+                var lambda = global::System.Linq.Expressions.Expression.Lambda(propertyAccess, parameter);
 
                 if (i == 0)
                 {
                     var methodName = isDescending ? "OrderByDescending" : "OrderBy";
-                    var resultExpression = System.Linq.Expressions.Expression.Call(typeof(Queryable), methodName,
+                    var resultExpression = global::System.Linq.Expressions.Expression.Call(typeof(Queryable), methodName,
                         new[] { typeof(TEntity), property.PropertyType },
-                        query.Expression, System.Linq.Expressions.Expression.Quote(lambda));
+                        query.Expression, global::System.Linq.Expressions.Expression.Quote(lambda));
                     orderedQuery = (IOrderedQueryable<TEntity>)query.Provider.CreateQuery<TEntity>(resultExpression);
                 }
                 else
                 {
                     var methodName = isDescending ? "ThenByDescending" : "ThenBy";
-                    var resultExpression = System.Linq.Expressions.Expression.Call(typeof(Queryable), methodName,
+                    var resultExpression = global::System.Linq.Expressions.Expression.Call(typeof(Queryable), methodName,
                         new[] { typeof(TEntity), property.PropertyType },
-                        orderedQuery!.Expression, System.Linq.Expressions.Expression.Quote(lambda));
+                        orderedQuery!.Expression, global::System.Linq.Expressions.Expression.Quote(lambda));
                     orderedQuery = (IOrderedQueryable<TEntity>)orderedQuery.Provider.CreateQuery<TEntity>(resultExpression);
                 }
             }

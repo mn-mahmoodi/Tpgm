@@ -1,4 +1,4 @@
-﻿using Application.DTOs;
+using Application.DTOs;
 using Application.DTOs.ActivityReport;
 using Application.Interfaces.ActivityReport;
 using AutoMapper;
@@ -67,7 +67,7 @@ namespace Application.Services.ActivityReport
             if (!string.IsNullOrEmpty(parameters.Filter))
             {
                 // استخراج و اعمال فیلتر ReportTypeId (ترکیب‌شده توسط Controller)
-                var reportTypeMatch = System.Text.RegularExpressions.Regex.Match(
+                var reportTypeMatch = global::System.Text.RegularExpressions.Regex.Match(
                     parameters.Filter, @"ReportTypeId\s+eq\s+(\d+)");
                 if (reportTypeMatch.Success &&
                     int.TryParse(reportTypeMatch.Groups[1].Value, out var reportTypeId))

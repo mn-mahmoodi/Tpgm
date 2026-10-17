@@ -1,8 +1,10 @@
 ﻿using Api.Configuration;
+using Application.Interfaces.System;
 using Application.Mappings;
 using Application.Services.Asset;
 using Application.Services.Maintenance;
 using Application.Services.ActivityReport;
+using Application.Services.System;
 using Core.Entities;
 using Core.Interfaces;
 using Infrastructure.Configuration;
@@ -68,6 +70,10 @@ try
 
     // Asset Services
     builder.Services.AddScoped<IAssetStatusService, AssetStatusService>();
+
+    // SystemEnum Management Services (CQRS)
+    builder.Services.AddScoped<ISystemEnumQueryService, SystemEnumQueryService>();
+    builder.Services.AddScoped<ISystemEnumCommandService, SystemEnumCommandService>();
 
     builder.Services.Configure<QuerySettings>(builder.Configuration.GetSection("QuerySettings"));
     builder.Services.Configure<FileStorageSettings>(builder.Configuration.GetSection("FileStorageSettings"));

@@ -1,5 +1,6 @@
 using Api.Configurations;
 using Application.DTOs.Common;
+using Application.Interfaces.System;
 using AutoMapper;
 using Core.Entities;
 using Core.Interfaces;
@@ -16,17 +17,37 @@ namespace Api.Controllers.Common
     public class SystemEnumsController : ControllerBase
     {
         private readonly IRepository<SystemEnumEntity, int> _repository;
+        private readonly ISystemEnumQueryService _queryService;
+        private readonly ISystemEnumCommandService _commandService;
         private readonly ILogger<SystemEnumsController> _logger;
         private readonly IMapper _mapper;
 
         public SystemEnumsController(
             IRepository<SystemEnumEntity, int> repository,
+            ISystemEnumQueryService queryService,
+            ISystemEnumCommandService commandService,
             ILogger<SystemEnumsController> logger,
             IMapper mapper)
         {
             _repository = repository;
+            _queryService = queryService;
+            _commandService = commandService;
             _logger = logger;
             _mapper = mapper;
+        }
+
+        [HttpGet("tree")]
+        public async Task<ActionResult<List<SystemEnumTreeDto>>> GetTree([FromQuery] int? parentId, [FromQuery] bool includeInactive = false)
+        {
+            var result = await _queryService.GetTreeAsync(parentId, includeInactive);
+            return Ok(result);
+        }
+
+        [HttpGet("flat")]
+        public async Task<ActionResult<List<SystemEnumDetailDto>>> GetFlat([FromQuery] int? parentId, [FromQuery] bool includeInactive = false)
+        {
+            var result = await _queryService.GetFlatAsync(parentId, includeInactive);
+            return Ok(result);
         }
 
         [HttpGet]
@@ -118,48 +139,23 @@ namespace Api.Controllers.Common
         }
 
         [HttpPost]
-        public async Task<ActionResult<SystemEnumDto>> Create([FromBody] SystemEnumDto systemEnumDto)
+        public async Task<ActionResult<SystemEnumDetailDto>> Create([FromBody] CreateSystemEnumDto dto)
         {
-            var entity = _mapper.Map<SystemEnumEntity>(systemEnumDto);
-            await _repository.AddAsync(entity);
-            await _repository.SaveChangesAsync();
-            return CreatedAtAction(nameof(GetById), new { id = entity.Id }, _mapper.Map<SystemEnumDto>(entity));
+            var result = await _commandService.CreateAsync(dto);
+            return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
         }
 
-        [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, [FromBody] SystemEnumDto systemEnumDto)
+        [HttpPut("{id:int}")]
+        public async Task<ActionResult<SystemEnumDetailDto>> Update(int id, [FromBody] UpdateSystemEnumDto dto)
         {
-            if (id != systemEnumDto.Id)
-                return BadRequest("ID mismatch");
-
-            var existing = await _repository.GetByIdAsync(id);
-            if (existing == null)
-                return NotFound();
-
-            _mapper.Map(systemEnumDto, existing);
-            _repository.Update(existing);
-            await _repository.SaveChangesAsync();
-            return NoContent();
+            var result = await _commandService.UpdateAsync(id, dto);
+            return Ok(result);
         }
 
-        [HttpDelete("{id}")]
+        [HttpDelete("{id:int}")]
         public async Task<IActionResult> Delete(int id)
         {
-            var entity = await _repository.GetByIdAsync(id);
-            if (entity == null)
-                return NotFound();
-
-            if (entity.IsSystem)
-            {
-                entity.IsActive = false;
-                _repository.Update(entity);
-            }
-            else
-            {
-                _repository.Remove(entity);
-            }
-
-            await _repository.SaveChangesAsync();
+            await _commandService.DeleteAsync(id);
             return NoContent();
         }
 

@@ -75,6 +75,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped(typeof(IRepository<,>), typeof(BaseRepository<,>));
         services.AddScoped<IAttachmentRepository, AttachmentRepository>();
         services.AddScoped<IOAuth2ClientRepository, OAuth2ClientRepository>();
+        services.AddScoped<ISystemEnumRepository, SystemEnumRepository>();
         return services;
     }
 

@@ -393,6 +393,30 @@ namespace Application.Mappings
             CreateMap<SystemEnumDto, SystemEnumEntity>()
                 .ForMember(dest => dest.Parent, opt => opt.Ignore())
                 .ForMember(dest => dest.Children, opt => opt.Ignore());
+
+            // SystemEnum management mappings (درخت / تک‌رکورد / ایجاد / ویرایش)
+            CreateMap<SystemEnumEntity, SystemEnumTreeDto>()
+                .ForMember(dest => dest.Code, opt => opt.MapFrom(src => src.Code == 0 ? (string?)null : src.Code.ToString()))
+                .ForMember(dest => dest.Title, opt => opt.MapFrom(src => src.Title ?? string.Empty))
+                .ForMember(dest => dest.Children, opt => opt.Ignore());
+            CreateMap<SystemEnumEntity, SystemEnumDetailDto>()
+                .ForMember(dest => dest.Code, opt => opt.MapFrom(src => src.Code == 0 ? (string?)null : src.Code.ToString()))
+                .ForMember(dest => dest.Title, opt => opt.MapFrom(src => src.Title ?? string.Empty));
+            CreateMap<CreateSystemEnumDto, SystemEnumEntity>()
+                .ForMember(dest => dest.Code, opt => opt.MapFrom(src => ParseCode(src.Code)))
+                .ForMember(dest => dest.Parent, opt => opt.Ignore())
+                .ForMember(dest => dest.Children, opt => opt.Ignore())
+                .ForMember(dest => dest.Id, opt => opt.Ignore()); // Id فقط در مسیر IDENTITY_INSERT به صورت دستی ست می‌شود
+        }
+
+        /// <summary>
+        /// تبدیل Code متنی به int (ستون دیتابیس از نوع int است)
+        /// </summary>
+        private static int ParseCode(string? code)
+        {
+            if (string.IsNullOrWhiteSpace(code))
+                return 0;
+            return int.TryParse(code.Trim(), out var value) ? value : 0;
         }
     }
 }
