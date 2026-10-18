@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+﻿using Core.Entities.Asset;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Core.Entities.ActivityReport
 {

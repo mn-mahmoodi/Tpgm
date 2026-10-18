@@ -39,5 +39,7 @@
         public virtual ActivityReportEntity ActivityReport { get; set; } = null!;
         public virtual ActivityReportItemEntity? ActivityReportItem { get; set; }
         public virtual ActivityReportAttributeEntity Attribute { get; set; } = null!;
+        public virtual ICollection<MaintenanceChecklistResultEntity> ChecklistResults { get; set; }
+            = new List<MaintenanceChecklistResultEntity>();
     }
 }

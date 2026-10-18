@@ -11,6 +11,7 @@ using Core.Exceptions;
 using Core.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Core.Entities.Asset;
 
 namespace Application.Services.ActivityReport
 {
@@ -25,6 +26,7 @@ namespace Application.Services.ActivityReport
         private readonly IRepository<AssetStatusEntity, int> _assetStatusRepository;
         private readonly IRepository<AssetEntity, int> _assetRepository;
         private readonly IRepository<AttachmentEntity, int> _attachmentRepository;
+        private readonly IRepository<MaintenanceChecklistResultEntity, int> _checklistResultRepository;
         private readonly ICurrentUserService _currentUser;
 
         public ActivityReportCommandService(
@@ -38,6 +40,7 @@ namespace Application.Services.ActivityReport
             IRepository<AssetStatusEntity, int> assetStatusRepository,
             IRepository<AssetEntity, int> assetRepository,
             IRepository<AttachmentEntity, int> attachmentRepository,
+            IRepository<MaintenanceChecklistResultEntity, int> checklistResultRepository,
             ICurrentUserService currentUser,
             IMapper mapper,
             ILogger<ActivityReportCommandService> logger)
@@ -51,6 +54,7 @@ namespace Application.Services.ActivityReport
             _personnelUsageRepository = personnelUsageRepository;
             _assetStatusRepository = assetStatusRepository;
             _assetRepository = assetRepository;
+            _checklistResultRepository = checklistResultRepository;
             _attachmentRepository = attachmentRepository;
             _currentUser = currentUser;
         }
@@ -154,7 +158,6 @@ namespace Application.Services.ActivityReport
             if (attributeValues == null || attributeValues.Count == 0)
                 return;
 
-            // prefetch تعریف Attributeها (کارایی — یک کوئری به‌جای N)
             var attributeIds = attributeValues.Select(av => av.AttributeId).Distinct().ToList();
             var attributes = await _attributeRepository.Query()
                 .Where(a => attributeIds.Contains(a.Id))
@@ -162,38 +165,64 @@ namespace Application.Services.ActivityReport
 
             foreach (var avDto in attributeValues)
             {
-                // ۱) همیشه: ذخیره مقدار
+                // ۱) ذخیره مقدار پایه
                 var av = _mapper.Map<ActivityReportAttributeValueEntity>(avDto);
                 av.ActivityReportId = reportId;
                 av.ActivityReportItemId = itemId;
                 await _attributeValueRepository.AddAsync(av);
 
+                // ذخیره موقت برای دریافت ID جهت استفاده در نتایج چک‌لیست
+                await _attributeValueRepository.SaveChangesAsync();
+
                 var attribute = attributes[avDto.AttributeId];
 
-                // ۲) وضعیت تجهیز (7013) + AssetStatus
+                // ۲) وضعیت تجهیز و فعالیت (منطق قبلی حفظ می‌شود)
+                int? activityResultId = null;
+                int? assetStatusId = null;
+
                 if (attribute.RequirementTypeId == 7013 && avDto.AssetStatus != null)
                 {
                     var assetStatus = await BuildAssetStatusAsync(avDto.AssetStatus, reportId, itemId, avDto.AttributeId);
                     await _assetStatusRepository.AddAsync(assetStatus);
+                    await _assetStatusRepository.SaveChangesAsync();
+                    assetStatusId = assetStatus.Id;
                 }
 
-                // ۳) فعالیت (7012) یا بازدید (7014) + ActivityResult انجام‌شده
                 if ((attribute.RequirementTypeId == 7012 || attribute.RequirementTypeId == 7014)
-                    && avDto.ActivityResult != null
-                    && avDto.ActivityResult.IsPerformed == true)
+                    && avDto.ActivityResult != null && avDto.ActivityResult.IsPerformed == true)
                 {
                     var ar = await BuildActivityResultAsync(avDto.ActivityResult, reportId, itemId, avDto.AttributeId);
-                    if (item != null)
-                        item.ActivityResults.Add(ar);
-                    else
-                        report.ActivityResults.Add(ar);
+                    if (item != null) item.ActivityResults.Add(ar);
+                    else report.ActivityResults.Add(ar);
                     await _activityResultRepository.AddAsync(ar);
+                    await _activityResultRepository.SaveChangesAsync();
+                    activityResultId = ar.Id;
 
-                    // تغییر اختیاری وضعیت دارایی در دل همین نتیجه فعالیت
                     await ApplyAssetStatusChangeForResultAsync(ar, avDto.ActivityResult, reportId, itemId, avDto.AttributeId);
+                }
+
+                // ۳) ⭐ ذخیره پاسخ‌های چک‌لیست
+                if (avDto.ChecklistResults != null && avDto.ChecklistResults.Count > 0)
+                {
+                    foreach (var resultDto in avDto.ChecklistResults)
+                    {
+                        var checklistResult = new MaintenanceChecklistResultEntity
+                        {
+                            MaintenanceChecklistId = resultDto.MaintenanceChecklistId,
+                            ActivityReportAttributeValueId = av.Id, // اتصال به مقدار ثبت‌شده
+                            MaintenanceActivityResultId = activityResultId, // اگر فیلد از نوع فعالیت بوده
+                            AssetStatusId = assetStatusId,                  // اگر فیلد از نوع وضعیت دارایی بوده
+                            BooleanValue = resultDto.BooleanValue,
+                            NumericValue = resultDto.NumericValue,
+                            TextValue = resultDto.TextValue,
+                            Note = resultDto.Note
+                        };
+                        await _checklistResultRepository.AddAsync(checklistResult);
+                    }
                 }
             }
         }
+
 
         /// <summary>
         /// اگر نتیجه فعالیت NewAssetStatusId و دارایی (dto.AssetId یا attribute.AssetId) داشته باشد:
@@ -414,6 +443,8 @@ namespace Application.Services.ActivityReport
                     .ThenInclude(a => a.Assignments).ThenInclude(x => x.Scope)
                 .Include(r => r.ReportItems).ThenInclude(i => i.AttributeValues).ThenInclude(v => v.Attribute)
                     .ThenInclude(a => a.Assignments).ThenInclude(x => x.ReportType)
+                .Include(r => r.AttributeValues).ThenInclude(v => v.ChecklistResults)
+                    .ThenInclude(cr => cr.MaintenanceChecklist) // برای دسترسی به متن سوال
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.MaintenanceActivity)
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.ResultStatus)
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.Asset)

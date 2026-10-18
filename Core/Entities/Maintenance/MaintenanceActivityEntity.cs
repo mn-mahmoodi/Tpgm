@@ -114,5 +114,7 @@ namespace Core.Entities
 
         public virtual ICollection<MaintenanceActivityResultEntity> Results { get; set; }
             = new List<MaintenanceActivityResultEntity>();
+        public virtual ICollection<MaintenanceChecklistAssignmentEntity> ChecklistAssignments { get; set; }
+            = new List<MaintenanceChecklistAssignmentEntity>();
     }
 }

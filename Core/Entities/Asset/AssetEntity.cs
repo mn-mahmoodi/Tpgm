@@ -1,4 +1,5 @@
 ﻿
+using Core.Entities.Asset;
 using System.Security.Cryptography.X509Certificates;
 
 namespace Core.Entities
@@ -78,6 +79,8 @@ namespace Core.Entities
         /// </summary>
         public virtual ICollection<AssetStatusEntity> StatusHistory { get; set; }
             = new List<AssetStatusEntity>();
+        public virtual ICollection<MaintenanceChecklistAssignmentEntity> ChecklistAssignments { get; set; }
+            = new List<MaintenanceChecklistAssignmentEntity>();
     }
 
 

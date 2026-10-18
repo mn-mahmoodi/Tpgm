@@ -1013,6 +1013,93 @@ namespace Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Core.Entities.Asset.AssetStatusEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("ActivityReportId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ActivityReportItemId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AssetId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("AssetTransactionEntityId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("AttributeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ChangeSourceTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("ChangedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ChangedById")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifyDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("PreviousStatusId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Remarks")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("SourceId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SourceMaintenanceActivityResultId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StatusId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActivityReportId");
+
+                    b.HasIndex("ActivityReportItemId");
+
+                    b.HasIndex("AssetTransactionEntityId");
+
+                    b.HasIndex("AttributeId");
+
+                    b.HasIndex("ChangedById");
+
+                    b.HasIndex("PreviousStatusId");
+
+                    b.HasIndex("SourceMaintenanceActivityResultId");
+
+                    b.HasIndex("AssetId", "ChangedAt");
+
+                    b.HasIndex("ChangeSourceTypeId", "SourceId");
+
+                    b.HasIndex("StatusId", "ChangedAt");
+
+                    b.ToTable("AssetStatuses");
+                });
+
             modelBuilder.Entity("Core.Entities.AssetAttributeEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -1226,93 +1313,6 @@ namespace Infrastructure.Migrations
                     b.HasIndex("StatusId");
 
                     b.ToTable("Assets");
-                });
-
-            modelBuilder.Entity("Core.Entities.AssetStatusEntity", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int?>("ActivityReportId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("ActivityReportItemId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("AssetId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("AssetTransactionEntityId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("AttributeId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("ChangeSourceTypeId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("ChangedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("ChangedById")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("CreateDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("CreatedBy")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<int?>("ModifiedBy")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("ModifyDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("PreviousStatusId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Remarks")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("SourceId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("SourceMaintenanceActivityResultId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("StatusId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ActivityReportId");
-
-                    b.HasIndex("ActivityReportItemId");
-
-                    b.HasIndex("AssetTransactionEntityId");
-
-                    b.HasIndex("AttributeId");
-
-                    b.HasIndex("ChangedById");
-
-                    b.HasIndex("PreviousStatusId");
-
-                    b.HasIndex("SourceMaintenanceActivityResultId");
-
-                    b.HasIndex("AssetId", "ChangedAt");
-
-                    b.HasIndex("ChangeSourceTypeId", "SourceId");
-
-                    b.HasIndex("StatusId", "ChangedAt");
-
-                    b.ToTable("AssetStatuses");
                 });
 
             modelBuilder.Entity("Core.Entities.AssetTaggingEntity", b =>
@@ -3438,6 +3438,193 @@ namespace Infrastructure.Migrations
                     b.HasIndex("SourceTypeId", "SourceId");
 
                     b.ToTable("MaintenanceActivityResults");
+                });
+
+            modelBuilder.Entity("Core.Entities.MaintenanceChecklistAssignmentEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("ActivityReportAttributeId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("AssetId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CatalogCategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CatalogId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("InheritedFromAssignmentId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsCustomized")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("MaintenanceActivityId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MaintenanceChecklistId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifyDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActivityReportAttributeId");
+
+                    b.HasIndex("AssetId");
+
+                    b.HasIndex("CatalogCategoryId");
+
+                    b.HasIndex("CatalogId");
+
+                    b.HasIndex("MaintenanceActivityId");
+
+                    b.HasIndex("MaintenanceChecklistId");
+
+                    b.ToTable("MaintenanceChecklistAssignmentEntity");
+                });
+
+            modelBuilder.Entity("Core.Entities.MaintenanceChecklistEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("InputTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsRequired")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal?>("MaxValue")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("MinValue")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifyDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Unit")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MaintenanceChecklistEntity");
+                });
+
+            modelBuilder.Entity("Core.Entities.MaintenanceChecklistResultEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("ActivityReportAttributeValueId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("AssetStatusId")
+                        .HasColumnType("int");
+
+                    b.Property<bool?>("BooleanValue")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("MaintenanceActivityResultId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MaintenanceChecklistId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifyDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("NumericValue")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("TextValue")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActivityReportAttributeValueId");
+
+                    b.HasIndex("AssetStatusId");
+
+                    b.HasIndex("MaintenanceActivityResultId");
+
+                    b.HasIndex("MaintenanceChecklistId");
+
+                    b.ToTable("MaintenanceChecklistResultEntity");
                 });
 
             modelBuilder.Entity("Core.Entities.MaintenanceHSERequirementEntity", b =>
@@ -8183,75 +8370,7 @@ namespace Infrastructure.Migrations
                     b.Navigation("Permission");
                 });
 
-            modelBuilder.Entity("Core.Entities.AssetAttributeEntity", b =>
-                {
-                    b.HasOne("Core.Entities.AssetEntity", "Asset")
-                        .WithMany("Attributes")
-                        .HasForeignKey("AssetId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Core.Entities.SystemEnumEntity", "AttributeType")
-                        .WithMany()
-                        .HasForeignKey("AttributeTypeId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Core.Entities.SystemEnumEntity", "AttributeValue")
-                        .WithMany()
-                        .HasForeignKey("AttributeValueId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Asset");
-
-                    b.Navigation("AttributeType");
-
-                    b.Navigation("AttributeValue");
-                });
-
-            modelBuilder.Entity("Core.Entities.AssetEntity", b =>
-                {
-                    b.HasOne("Core.Entities.CatalogEntity", "Catalog")
-                        .WithMany("Assets")
-                        .HasForeignKey("CatalogId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Core.Entities.SystemEnumEntity", "Condition")
-                        .WithMany()
-                        .HasForeignKey("ConditionId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Core.Entities.MemberEntity", "CurrentHolder")
-                        .WithMany()
-                        .HasForeignKey("CurrentHolderId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("Core.Entities.LocationEntity", "Location")
-                        .WithMany("Assets")
-                        .HasForeignKey("LocationId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("Core.Entities.SystemEnumEntity", "Status")
-                        .WithMany()
-                        .HasForeignKey("StatusId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Catalog");
-
-                    b.Navigation("Condition");
-
-                    b.Navigation("CurrentHolder");
-
-                    b.Navigation("Location");
-
-                    b.Navigation("Status");
-                });
-
-            modelBuilder.Entity("Core.Entities.AssetStatusEntity", b =>
+            modelBuilder.Entity("Core.Entities.Asset.AssetStatusEntity", b =>
                 {
                     b.HasOne("Core.Entities.ActivityReport.ActivityReportEntity", "ActivityReport")
                         .WithMany("AssetStatuses")
@@ -8320,6 +8439,74 @@ namespace Infrastructure.Migrations
                     b.Navigation("PreviousStatus");
 
                     b.Navigation("SourceMaintenanceActivityResult");
+
+                    b.Navigation("Status");
+                });
+
+            modelBuilder.Entity("Core.Entities.AssetAttributeEntity", b =>
+                {
+                    b.HasOne("Core.Entities.AssetEntity", "Asset")
+                        .WithMany("Attributes")
+                        .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.SystemEnumEntity", "AttributeType")
+                        .WithMany()
+                        .HasForeignKey("AttributeTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.SystemEnumEntity", "AttributeValue")
+                        .WithMany()
+                        .HasForeignKey("AttributeValueId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Asset");
+
+                    b.Navigation("AttributeType");
+
+                    b.Navigation("AttributeValue");
+                });
+
+            modelBuilder.Entity("Core.Entities.AssetEntity", b =>
+                {
+                    b.HasOne("Core.Entities.CatalogEntity", "Catalog")
+                        .WithMany("Assets")
+                        .HasForeignKey("CatalogId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.SystemEnumEntity", "Condition")
+                        .WithMany()
+                        .HasForeignKey("ConditionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.MemberEntity", "CurrentHolder")
+                        .WithMany()
+                        .HasForeignKey("CurrentHolderId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.LocationEntity", "Location")
+                        .WithMany("Assets")
+                        .HasForeignKey("LocationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.SystemEnumEntity", "Status")
+                        .WithMany()
+                        .HasForeignKey("StatusId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Catalog");
+
+                    b.Navigation("Condition");
+
+                    b.Navigation("CurrentHolder");
+
+                    b.Navigation("Location");
 
                     b.Navigation("Status");
                 });
@@ -9040,7 +9227,7 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Core.Entities.AssetStatusEntity", "ResultingAssetStatus")
+                    b.HasOne("Core.Entities.Asset.AssetStatusEntity", "ResultingAssetStatus")
                         .WithMany()
                         .HasForeignKey("ResultingAssetStatusId")
                         .OnDelete(DeleteBehavior.Restrict);
@@ -9075,6 +9262,76 @@ namespace Infrastructure.Migrations
                     b.Navigation("SourceType");
 
                     b.Navigation("VerifiedBy");
+                });
+
+            modelBuilder.Entity("Core.Entities.MaintenanceChecklistAssignmentEntity", b =>
+                {
+                    b.HasOne("Core.Entities.ActivityReport.ActivityReportAttributeEntity", "ActivityReportAttribute")
+                        .WithMany("ChecklistAssignments")
+                        .HasForeignKey("ActivityReportAttributeId");
+
+                    b.HasOne("Core.Entities.AssetEntity", "Asset")
+                        .WithMany("ChecklistAssignments")
+                        .HasForeignKey("AssetId");
+
+                    b.HasOne("Core.Entities.CatalogCategoryEntity", "CatalogCategory")
+                        .WithMany("ChecklistAssignments")
+                        .HasForeignKey("CatalogCategoryId");
+
+                    b.HasOne("Core.Entities.CatalogEntity", "Catalog")
+                        .WithMany("ChecklistAssignments")
+                        .HasForeignKey("CatalogId");
+
+                    b.HasOne("Core.Entities.MaintenanceActivityEntity", "MaintenanceActivity")
+                        .WithMany("ChecklistAssignments")
+                        .HasForeignKey("MaintenanceActivityId");
+
+                    b.HasOne("Core.Entities.MaintenanceChecklistEntity", "MaintenanceChecklist")
+                        .WithMany("Assignments")
+                        .HasForeignKey("MaintenanceChecklistId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ActivityReportAttribute");
+
+                    b.Navigation("Asset");
+
+                    b.Navigation("Catalog");
+
+                    b.Navigation("CatalogCategory");
+
+                    b.Navigation("MaintenanceActivity");
+
+                    b.Navigation("MaintenanceChecklist");
+                });
+
+            modelBuilder.Entity("Core.Entities.MaintenanceChecklistResultEntity", b =>
+                {
+                    b.HasOne("Core.Entities.ActivityReport.ActivityReportAttributeValueEntity", "ActivityReportAttributeValue")
+                        .WithMany("ChecklistResults")
+                        .HasForeignKey("ActivityReportAttributeValueId");
+
+                    b.HasOne("Core.Entities.Asset.AssetStatusEntity", "AssetStatus")
+                        .WithMany("ChecklistResults")
+                        .HasForeignKey("AssetStatusId");
+
+                    b.HasOne("Core.Entities.MaintenanceActivityResultEntity", "MaintenanceActivityResult")
+                        .WithMany("ChecklistResults")
+                        .HasForeignKey("MaintenanceActivityResultId");
+
+                    b.HasOne("Core.Entities.MaintenanceChecklistEntity", "MaintenanceChecklist")
+                        .WithMany("Results")
+                        .HasForeignKey("MaintenanceChecklistId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ActivityReportAttributeValue");
+
+                    b.Navigation("AssetStatus");
+
+                    b.Navigation("MaintenanceActivityResult");
+
+                    b.Navigation("MaintenanceChecklist");
                 });
 
             modelBuilder.Entity("Core.Entities.MaintenanceHSERequirementEntity", b =>
@@ -10216,7 +10473,14 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("Assignments");
 
+                    b.Navigation("ChecklistAssignments");
+
                     b.Navigation("Values");
+                });
+
+            modelBuilder.Entity("Core.Entities.ActivityReport.ActivityReportAttributeValueEntity", b =>
+                {
+                    b.Navigation("ChecklistResults");
                 });
 
             modelBuilder.Entity("Core.Entities.ActivityReport.ActivityReportEntity", b =>
@@ -10248,9 +10512,16 @@ namespace Infrastructure.Migrations
                     b.Navigation("Reports");
                 });
 
+            modelBuilder.Entity("Core.Entities.Asset.AssetStatusEntity", b =>
+                {
+                    b.Navigation("ChecklistResults");
+                });
+
             modelBuilder.Entity("Core.Entities.AssetEntity", b =>
                 {
                     b.Navigation("Attributes");
+
+                    b.Navigation("ChecklistAssignments");
 
                     b.Navigation("MaintenanceRecords");
 
@@ -10283,6 +10554,8 @@ namespace Infrastructure.Migrations
                 {
                     b.Navigation("CatalogItems");
 
+                    b.Navigation("ChecklistAssignments");
+
                     b.Navigation("Children");
                 });
 
@@ -10295,6 +10568,8 @@ namespace Infrastructure.Migrations
                     b.Navigation("AttributeValues");
 
                     b.Navigation("BorrowingPolicies");
+
+                    b.Navigation("ChecklistAssignments");
 
                     b.Navigation("InventoryBalances");
                 });
@@ -10333,6 +10608,8 @@ namespace Infrastructure.Migrations
                 {
                     b.Navigation("Assignments");
 
+                    b.Navigation("ChecklistAssignments");
+
                     b.Navigation("HSERequirements");
 
                     b.Navigation("InheritedActivities");
@@ -10344,9 +10621,18 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Core.Entities.MaintenanceActivityResultEntity", b =>
                 {
+                    b.Navigation("ChecklistResults");
+
                     b.Navigation("PartUsages");
 
                     b.Navigation("PersonnelUsages");
+                });
+
+            modelBuilder.Entity("Core.Entities.MaintenanceChecklistEntity", b =>
+                {
+                    b.Navigation("Assignments");
+
+                    b.Navigation("Results");
                 });
 
             modelBuilder.Entity("Core.Entities.MaintenanceScheduleEntity", b =>

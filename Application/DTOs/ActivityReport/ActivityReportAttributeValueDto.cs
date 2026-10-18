@@ -1,4 +1,5 @@
 ﻿using Application.DTOs.Asset;
+using Application.DTOs.Checklist;
 using Application.DTOs.Maintenance;
 
 namespace Application.DTOs.ActivityReport
@@ -35,6 +36,7 @@ namespace Application.DTOs.ActivityReport
         /// تاریخ آخرین ثبت این مقدار (برای محاسبه «چند وقت پیش»).
         /// </summary>
         public DateTime? PreviousRecordedAt { get; set; }
+        public List<ChecklistResultDto> ChecklistResults { get; set; } = new();
     }
 
     public class CreateActivityReportAttributeValueDto
@@ -53,5 +55,7 @@ namespace Application.DTOs.ActivityReport
 
         // ساختار یکپارچه: نتیجه فعالیت/بازدید (فقط وقتی Attribute از نوع 7012/7014 باشد)
         public CreateMaintenanceActivityResultDto? ActivityResult { get; set; }
+        public List<CreateChecklistResultDto> ChecklistResults { get; set; } = new();
+
     }
 }

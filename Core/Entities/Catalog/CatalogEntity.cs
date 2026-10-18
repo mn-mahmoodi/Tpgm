@@ -68,6 +68,8 @@ namespace Core.Entities
         public virtual ICollection<AssetEntity> Assets { get; set; } = new List<AssetEntity>();
         public virtual ICollection<InventoryBalanceEntity> InventoryBalances { get; set; } = new List<InventoryBalanceEntity>();
         public virtual ICollection<BorrowingPolicyEntity> BorrowingPolicies { get; set; } = new List<BorrowingPolicyEntity>();
+        public virtual ICollection<MaintenanceChecklistAssignmentEntity> ChecklistAssignments { get; set; }
+            = new List<MaintenanceChecklistAssignmentEntity>();
     }
 
 }

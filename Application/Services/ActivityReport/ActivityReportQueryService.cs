@@ -4,6 +4,7 @@ using Application.Interfaces.ActivityReport;
 using AutoMapper;
 using Core.Entities;
 using Core.Entities.ActivityReport;
+using Core.Entities.Asset;
 using Core.Interfaces;
 using Core.Specifications;
 using Microsoft.EntityFrameworkCore;
@@ -134,6 +135,8 @@ namespace Application.Services.ActivityReport
                     .ThenInclude(a => a.Assignments).ThenInclude(x => x.Scope)
                 .Include(r => r.ReportItems).ThenInclude(i => i.AttributeValues).ThenInclude(v => v.Attribute)
                     .ThenInclude(a => a.Assignments).ThenInclude(x => x.ReportType)
+                .Include(r => r.AttributeValues).ThenInclude(v => v.ChecklistResults)
+                    .ThenInclude(cr => cr.MaintenanceChecklist) // برای دسترسی به متن سوال
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.MaintenanceActivity)
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.ResultStatus)
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.Asset)

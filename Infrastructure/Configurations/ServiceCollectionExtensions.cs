@@ -28,6 +28,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;   // برای AddDbContextCheck
 using Microsoft.IdentityModel.Tokens;
+using Application.Services.Checklist;
 //using HealthChecks.Uris;
 
 namespace Infrastructure.Configuration;
@@ -98,6 +99,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPermissionService, PermissionService>();
 
         // Maintenance services
+        services.AddScoped<IChecklistService, ChecklistService>();
         services.AddScoped<IMaintenanceActivityService, MaintenanceActivityService>();
         services.AddScoped<IMaintenanceActivitySyncService, MaintenanceActivitySyncService>();
 

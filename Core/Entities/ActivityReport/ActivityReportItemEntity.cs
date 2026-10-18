@@ -1,4 +1,6 @@
-﻿namespace Core.Entities.ActivityReport
+﻿using Core.Entities.Asset;
+
+namespace Core.Entities.ActivityReport
 {
     /// <summary>
     /// آیتم گزارش برای هر واحد/بخش

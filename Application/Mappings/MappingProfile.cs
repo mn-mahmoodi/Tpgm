@@ -1,12 +1,13 @@
 ﻿using Application.DTOs;
+using Application.DTOs.ActivityReport;
 using Application.DTOs.Asset;
 using Application.DTOs.Auth;
 using Application.DTOs.Catalog;
+using Application.DTOs.Checklist;
 using Application.DTOs.Common;
 using Application.DTOs.HSE;
 using Application.DTOs.Library;
 using Application.DTOs.Maintenance;
-using Application.DTOs.ActivityReport;
 using Application.DTOs.Warehouse;
 using AutoMapper;
 using Core.Entities;
@@ -42,6 +43,8 @@ namespace Application.Mappings
                 .ForMember(dest => dest.AttachmentTypeId, opt => opt.MapFrom(src => src.AttachmentTypeId))
                 .ForMember(dest => dest.ReferenceType, opt => opt.Ignore())
                 .ForMember(dest => dest.AttachmentType, opt => opt.Ignore());
+
+            CreateMap<MaintenanceChecklistEntity, ChecklistDto>().ReverseMap();
 
             CreateMap<HSERecordEntity, HSERecordDto>();
             CreateMap<HSERecordDto, HSERecordEntity>();

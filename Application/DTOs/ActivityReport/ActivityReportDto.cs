@@ -1,4 +1,5 @@
 ﻿using Application.DTOs.Asset;
+using Application.DTOs.Checklist;
 using Application.DTOs.Maintenance;
 
 namespace Application.DTOs.ActivityReport

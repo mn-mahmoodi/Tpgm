@@ -1,6 +1,6 @@
 ﻿using Core.Entities.ActivityReport;
 
-namespace Core.Entities
+namespace Core.Entities.Asset
 {
     /// <summary>
     /// تاریخچه تغییرات وضعیت دارایی
@@ -65,5 +65,8 @@ namespace Core.Entities
         public virtual ActivityReportAttributeEntity? Attribute { get; set; }
         public virtual MaintenanceActivityResultEntity? SourceMaintenanceActivityResult { get; set; }
         public virtual UserEntity? ChangedBy { get; set; }
+
+        public virtual ICollection<MaintenanceChecklistResultEntity> ChecklistResults { get; set; }
+            = new List<MaintenanceChecklistResultEntity>();
     }
 }

@@ -5,6 +5,7 @@ using Core.Entities;
 using Core.Exceptions;
 using Core.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using Core.Entities.Asset;
 
 namespace Application.Services.Asset
 {

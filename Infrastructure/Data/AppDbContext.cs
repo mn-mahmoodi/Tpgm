@@ -1,6 +1,7 @@
 ﻿using Application.Interfaces.Common;
 using Core.Entities;
 using Core.Entities.ActivityReport;
+using Core.Entities.Asset;
 using Core.Interfaces;
 using Infrastructure.Data.Configurations;
 using Infrastructure.Data.SeedData;

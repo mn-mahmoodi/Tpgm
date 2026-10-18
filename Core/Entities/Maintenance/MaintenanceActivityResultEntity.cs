@@ -1,4 +1,5 @@
 ﻿using Core.Entities.ActivityReport;
+using Core.Entities.Asset;
 
 namespace Core.Entities
 {
@@ -98,5 +99,8 @@ namespace Core.Entities
             = new List<MaintenancePartUsageEntity>();
         public virtual ICollection<MaintenancePersonnelUsageEntity> PersonnelUsages { get; set; }
             = new List<MaintenancePersonnelUsageEntity>();
+
+        public virtual ICollection<MaintenanceChecklistResultEntity> ChecklistResults { get; set; }
+            = new List<MaintenanceChecklistResultEntity>();
     }
 }

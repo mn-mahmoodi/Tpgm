@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using Core.Entities.Asset;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace Core.Entities.ActivityReport
@@ -117,5 +118,8 @@ namespace Core.Entities.ActivityReport
         /// </summary>
         public virtual ICollection<AssetStatusEntity> AssetStatuses { get; set; }
             = new List<AssetStatusEntity>();
+
+        public virtual ICollection<MaintenanceChecklistAssignmentEntity> ChecklistAssignments { get; set; }
+            = new List<MaintenanceChecklistAssignmentEntity>();
     }
 }

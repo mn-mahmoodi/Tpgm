@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Core.Entities.Asset;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
