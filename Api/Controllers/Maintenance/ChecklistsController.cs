@@ -8,6 +8,7 @@ using Core.Interfaces;
 using Core.Specifications;
 using Infrastructure.Migrations;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Controllers
@@ -40,5 +41,32 @@ namespace Api.Controllers
             return Ok(new ApiListResult<ChecklistDto>(result, 1, result.Count, result.Count));
 
         }
+
+        // ⭐ دریافت چک‌لیست بر اساس مالک
+        [HttpGet("by-owner")]
+        public async Task<IActionResult> GetByOwner([FromQuery] string ownerType, [FromQuery] int ownerId)
+        {
+            if (string.IsNullOrEmpty(ownerType))
+                return BadRequest("ownerType is required");
+
+            var result = await _checklistService.GetByOwnerAsync(ownerType, ownerId);
+            //return Ok(new { isSuccess = true, data = result });
+            return Ok(new ApiListResult<ChecklistDto>(result, 1, result.Count, result.Count));
+
+        }
+
+        // ⭐ ذخیره گروهی چک‌لیست
+        [HttpPost("bulk-save")]
+        public async Task<IActionResult> BulkSave([FromBody] BulkSaveChecklistDto dto)
+        {
+            if (dto == null || string.IsNullOrEmpty(dto.OwnerType) || dto.OwnerId <= 0)
+                return BadRequest("Invalid payload");
+
+            await _checklistService.BulkSaveByOwnerAsync(dto);
+            return Ok(new { isSuccess = true, message = "چک‌لیست با موفقیت ذخیره شد" });
+            //return Ok(new ApiListResult(new { isSuccess = true, message = "چک‌لیست با موفقیت ذخیره شد" }));
+
+        }
+
     }
 }
