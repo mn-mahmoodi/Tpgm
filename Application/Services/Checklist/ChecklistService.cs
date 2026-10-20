@@ -177,6 +177,8 @@ namespace Application.Services.Checklist
                 query = query.Where(a => a.CatalogId == ownerId);
             else if (ownerType.Equals("asset", StringComparison.OrdinalIgnoreCase))
                 query = query.Where(a => a.AssetId == ownerId);
+            else if (ownerType.Equals("attribute", StringComparison.OrdinalIgnoreCase))
+                query = query.Where(a => a.ActivityReportAttributeId == ownerId);
 
             var items = await query
                 .Select(a => a.MaintenanceChecklist)
@@ -220,6 +222,14 @@ namespace Application.Services.Checklist
 
             foreach (var item in dto.Items)
             {
+                // ⭐ بررسی اینکه آیا آیتم از کتابخانه انتخاب شده (Id دارد) یا خیر
+                if (!item.Id.HasValue || item.Id.Value <= 0)
+                {
+                    // اگر Id ندارد (یعنی سوال جدیدی است که در کتابخانه ثبت نشده)، 
+                    // در این مرحله از آن صرف‌نظر می‌کنیم چون باید ابتدا در کتابخانه ثبت شود.
+                    // (در فرانت‌اند ما سوالات را از طریق دیالوگ کتابخانه ثبت می‌کنیم که Id می‌گیرند)
+                    continue;
+                }
                 if (!existingItemIds.Contains(item.Id!.Value))
                 {
                     var newAssignment = new MaintenanceChecklistAssignmentEntity

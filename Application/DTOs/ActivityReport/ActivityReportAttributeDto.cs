@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Application.DTOs.Checklist;
+using System.ComponentModel.DataAnnotations;
 
 namespace Application.DTOs.ActivityReport
 {
@@ -90,6 +91,7 @@ namespace Application.DTOs.ActivityReport
         /// هر انتساب چیدمان و وضعیت فعال/غیرفعال خود را دارد
         /// </summary>
         public List<AttributeAssignmentDto> Assignments { get; set; } = new();
+        public List<ChecklistDto> Checklists { get; set; } = new List<ChecklistDto>();
     }
 
     public class CreateActivityReportAttributeDto
@@ -141,5 +143,6 @@ namespace Application.DTOs.ActivityReport
         /// ⭐ انتساب‌های این Attribute به ترکیب‌های (ReportType, Scope) با چیدمان هر کدام
         /// </summary>
         public List<CreateAttributeAssignmentDto> Assignments { get; set; } = new();
+        public List<int> Checklists { get; set; } = new List<int>(); // ⭐ شناسه چک‌لیست‌های انتخاب‌شده
     }
 }

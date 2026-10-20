@@ -1,5 +1,6 @@
-﻿using AutoMapper;
-using Application.DTOs.ActivityReport;
+﻿using Application.DTOs.ActivityReport;
+using AutoMapper;
+using Core.Entities;
 using Core.Entities.ActivityReport;
 using Core.Exceptions;
 using Core.Interfaces;
@@ -23,13 +24,17 @@ namespace Application.Services.ActivityReport
     public class ActivityReportAttributeService : IActivityReportAttributeService
     {
         private readonly IRepository<ActivityReportAttributeEntity, int> _repo;
+        private readonly IRepository<MaintenanceChecklistAssignmentEntity, int> _checklistAssignmentRepo;
+
         private readonly IMapper _mapper;
 
         public ActivityReportAttributeService(
             IRepository<ActivityReportAttributeEntity, int> repo,
+            IRepository<MaintenanceChecklistAssignmentEntity, int> checklistAssignmentRepo,
             IMapper mapper)
         {
             _repo = repo;
+            _checklistAssignmentRepo = checklistAssignmentRepo;
             _mapper = mapper;
         }
 
@@ -44,6 +49,8 @@ namespace Application.Services.ActivityReport
                 .Include(a => a.AllowedStatus)
                 .Include(a => a.Assignments).ThenInclude(x => x.Scope)
                 .Include(a => a.Assignments).ThenInclude(x => x.ReportType)
+                .Include(a => a.ChecklistAssignments)
+                    .ThenInclude(ca => ca.MaintenanceChecklist)
                 .Where(a => !a.IsDeleted);
         }
 
@@ -108,6 +115,9 @@ namespace Application.Services.ActivityReport
             await _repo.AddAsync(entity);
             await _repo.SaveChangesAsync();
 
+            // ⭐ ذخیره چک‌لیست‌ها برای این Attribute
+            await SaveChecklistAssignmentsAsync(entity.Id, dto.Checklists);
+
             return await GetByIdAsync(entity.Id) ?? throw new Exception("Failed to reload");
         }
 
@@ -115,6 +125,7 @@ namespace Application.Services.ActivityReport
         {
             var entity = await _repo.Query()
                 .Include(a => a.Assignments)
+                .Include(a => a.ChecklistAssignments)
                 .FirstOrDefaultAsync(a => a.Id == id);
             if (entity == null) throw new NotFoundException();
 
@@ -129,10 +140,68 @@ namespace Application.Services.ActivityReport
             foreach (var assignment in BuildAssignments(dto.Assignments))
                 entity.Assignments.Add(assignment);
 
+            // ⭐ به‌روزرسانی چک‌لیست‌ها
+            await UpdateChecklistAssignmentsAsync(entity.Id, dto.Checklists);
+
             _repo.Update(entity);
             await _repo.SaveChangesAsync();
 
             return await GetByIdAsync(id) ?? throw new Exception("Failed to reload");
+        }
+
+        // ⭐ متد جدید: ذخیره چک‌لیست‌های یک Attribute
+        private async Task SaveChecklistAssignmentsAsync(int attributeId, List<int>? checklistItemIds)
+        {
+            if (checklistItemIds == null || checklistItemIds.Count == 0) return;
+            // ابتدا چک‌لیست‌های قبلی را پاک کن
+            var existing = await _checklistAssignmentRepo.Query()
+                .Where(x => x.ActivityReportAttributeId == attributeId)
+                .ToListAsync();
+            foreach (var item in existing)
+                _checklistAssignmentRepo.Remove(item);
+
+            foreach (var itemId in checklistItemIds)
+            {
+                var assignment = new MaintenanceChecklistAssignmentEntity
+                {
+                    MaintenanceChecklistId = itemId,
+                    ActivityReportAttributeId = attributeId,
+                    IsActive = true,
+                    SortOrder = 0
+                };
+                await _checklistAssignmentRepo.AddAsync(assignment);
+            }
+            await _checklistAssignmentRepo.SaveChangesAsync();
+        }
+
+        // ⭐ متد جدید: به‌روزرسانی چک‌لیست‌های یک Attribute
+        private async Task UpdateChecklistAssignmentsAsync(int attributeId, List<int>? checklistItemIds)
+        {
+            // ۱. حذف انتساب‌های قبلی برای این Attribute
+            var existing = await _checklistAssignmentRepo.Query()
+                .Where(x => x.ActivityReportAttributeId == attributeId)
+                .ToListAsync();
+
+            foreach (var item in existing)
+                _checklistAssignmentRepo.Remove(item);
+
+            // ۲. افزودن موارد جدید
+            if (checklistItemIds != null && checklistItemIds.Count > 0)
+            {
+                foreach (var itemId in checklistItemIds)
+                {
+                    var assignment = new MaintenanceChecklistAssignmentEntity
+                    {
+                        MaintenanceChecklistId = itemId,
+                        ActivityReportAttributeId = attributeId,
+                        IsActive = true,
+                        SortOrder = 0
+                    };
+                    await _checklistAssignmentRepo.AddAsync(assignment);
+                }
+            }
+
+            await _checklistAssignmentRepo.SaveChangesAsync();
         }
 
         public async Task DeleteAsync(int id)

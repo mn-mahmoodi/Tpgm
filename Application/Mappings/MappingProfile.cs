@@ -64,29 +64,47 @@ namespace Application.Mappings
 
         private void ConfigureActivityReportMappings()
         {
-            CreateMap<ActivityReportEntity, ActivityReportListDto>()
-                .ForMember(dest => dest.ShiftTypeName, opt => opt.MapFrom(src => src.ShiftType != null ? src.ShiftType.Name : null))
-                .ForMember(dest => dest.ShiftName, opt => opt.MapFrom(src => src.Shift != null ? src.Shift.Name : null))
-                .ForMember(dest => dest.ShiftTypeTitle, opt => opt.MapFrom(src => src.ShiftType != null ? src.ShiftType.Title : null))
-                .ForMember(dest => dest.ShiftTitle, opt => opt.MapFrom(src => src.Shift != null ? src.Shift.Title : null))
-                .ForMember(dest => dest.ShiftFullTitle, opt => opt.MapFrom(src => src.Shift != null ? src.Shift.Title + ' ' + src.ShiftType.Title : null))
-                .ForMember(dest => dest.ShiftEngineerName, opt => opt.MapFrom(src => src.ShiftEngineer != null && src.ShiftEngineer.People != null ? src.ShiftEngineer.People.Name + " " + src.ShiftEngineer.People.LastName : src.ShiftEngineer != null ? src.ShiftEngineer.UserName : null));
+            // ⭐ ۱. اضافه کردن نگاشت پاسخ‌های چک‌لیست (بسیار مهم)
+            CreateMap<MaintenanceChecklistResultEntity, ChecklistResultDto>();
 
-            CreateMap<ActivityReportDto, ActivityReportEntity>()
-                .ForMember(dest => dest.ShiftType, opt => opt.Ignore())
-                .ForMember(dest => dest.ShiftEngineer, opt => opt.Ignore())
-                .ForMember(dest => dest.ApprovedBy, opt => opt.Ignore())
+            // ⭐ ۲. نگاشت اصلی از Entity به DTO برای خواندن (Load)
+            CreateMap<ActivityReportEntity, ActivityReportDto>()
+                .ForMember(dest => dest.ReportTypeName, opt => opt.MapFrom(src => src.ReportType != null ? src.ReportType.Title : null))
+                .ForMember(dest => dest.DepartmentName, opt => opt.MapFrom(src => src.Department != null ? src.Department.Title : null))
+                .ForMember(dest => dest.ShiftName, opt => opt.MapFrom(src => src.Shift != null ? src.Shift.Title : null))
+                .ForMember(dest => dest.ShiftTypeName, opt => opt.MapFrom(src => src.ShiftType != null ? src.ShiftType.Title : null))
+                .ForMember(dest => dest.ShiftEngineerName, opt => opt.MapFrom(src => src.ShiftEngineer != null ? src.ShiftEngineer.UserName : null))
+                .ForMember(dest => dest.ApprovedByName, opt => opt.MapFrom(src => src.ApprovedBy != null ? src.ApprovedBy.UserName : null));
+
+            // ⭐ ۳. نگاشت آیتم‌های گزارش از Entity به DTO
+            CreateMap<ActivityReportItemEntity, ActivityReportItemDto>()
+                .ForMember(dest => dest.DepartmentName, opt => opt.MapFrom(src => src.Department != null ? src.Department.Title : null));
+
+            // ⭐ ۴. نگاشت مقادیر Attribute از Entity به DTO (جهت خواندن)
+            CreateMap<ActivityReportAttributeValueEntity, ActivityReportAttributeValueDto>()
+                .ForMember(dest => dest.AttributeKey, opt => opt.MapFrom(src => src.Attribute != null ? src.Attribute.AttributeKey : null))
+                .ForMember(dest => dest.Title, opt => opt.MapFrom(src => src.Attribute != null ? src.Attribute.Title : null))
+                .ForMember(dest => dest.ChecklistResults, opt => opt.MapFrom(src => src.ChecklistResults));
+
+            // ===== Create (ذخیره) =====
+            CreateMap<CreateActivityReportDto, ActivityReportEntity>()
                 .ForMember(dest => dest.ReportItems, opt => opt.Ignore())
                 .ForMember(dest => dest.AttributeValues, opt => opt.Ignore())
                 .ForMember(dest => dest.ActivityResults, opt => opt.Ignore())
-                .ForMember(dest => dest.AssetStatuses, opt => opt.Ignore())
-                .ForMember(dest => dest.Attachments, opt => opt.Ignore());
+                .ForMember(dest => dest.AssetStatuses, opt => opt.Ignore());
 
-            CreateMap<ActivityReportItemDto, ActivityReportItemEntity>()
+            CreateMap<CreateActivityReportItemDto, ActivityReportItemEntity>()
                 .ForMember(dest => dest.ActivityReport, opt => opt.Ignore())
                 .ForMember(dest => dest.AttributeValues, opt => opt.Ignore())
                 .ForMember(dest => dest.ActivityResults, opt => opt.Ignore())
-                .ForMember(dest => dest.AssetStatuses, opt => opt.Ignore());
+                .ForMember(dest => dest.AssetStatuses, opt => opt.Ignore())
+                .ForMember(dest => dest.Id, opt => opt.Ignore());
+
+            CreateMap<CreateActivityReportAttributeValueDto, ActivityReportAttributeValueEntity>()
+                .ForMember(dest => dest.ChecklistResults, opt => opt.Ignore())
+                .ForMember(dest => dest.ActivityReport, opt => opt.Ignore())
+                .ForMember(dest => dest.ActivityReportItem, opt => opt.Ignore())
+                .ForMember(dest => dest.Attribute, opt => opt.Ignore());
 
             // ===== Update =====
             CreateMap<UpdateActivityReportDto, ActivityReportEntity>()
@@ -107,6 +125,14 @@ namespace Application.Mappings
                 .ForMember(dest => dest.ActivityResults, opt => opt.Ignore())
                 .ForMember(dest => dest.AssetStatuses, opt => opt.Ignore());
 
+            // ===== List =====
+            CreateMap<ActivityReportEntity, ActivityReportListDto>()
+                .ForMember(dest => dest.ShiftTypeName, opt => opt.MapFrom(src => src.ShiftType != null ? src.ShiftType.Name : null))
+                .ForMember(dest => dest.ShiftName, opt => opt.MapFrom(src => src.Shift != null ? src.Shift.Name : null))
+                .ForMember(dest => dest.ShiftTypeTitle, opt => opt.MapFrom(src => src.ShiftType != null ? src.ShiftType.Title : null))
+                .ForMember(dest => dest.ShiftTitle, opt => opt.MapFrom(src => src.Shift != null ? src.Shift.Title : null))
+                .ForMember(dest => dest.ShiftFullTitle, opt => opt.MapFrom(src => src.Shift != null && src.ShiftType != null ? src.Shift.Title + ' ' + src.ShiftType.Title : null))
+                .ForMember(dest => dest.ShiftEngineerName, opt => opt.MapFrom(src => src.ShiftEngineer != null && src.ShiftEngineer.People != null ? src.ShiftEngineer.People.Name + " " + src.ShiftEngineer.People.LastName : (src.ShiftEngineer != null ? src.ShiftEngineer.UserName : null)));
         }
 
         private void ConfigureAssetMappings()
