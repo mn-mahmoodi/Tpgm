@@ -45,6 +45,8 @@ namespace Application.Mappings
                 .ForMember(dest => dest.AttachmentType, opt => opt.Ignore());
 
             CreateMap<MaintenanceChecklistEntity, ChecklistDto>().ReverseMap();
+                    //.ForMember(d => d.InputTypeId, o => o.MapFrom(s => s.InputTypeId)); // ⭐ این خط را اضافه کنید
+
 
             CreateMap<HSERecordEntity, HSERecordDto>();
             CreateMap<HSERecordDto, HSERecordEntity>();

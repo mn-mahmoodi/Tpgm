@@ -104,7 +104,7 @@ namespace Application.Services
             return ApplyIncludesFromDto(query, typeof(TDto));
         }
 
-        private IQueryable<TEntity> ApplyIncludesFromDto(IQueryable<TEntity> query, Type dtoType)
+        protected IQueryable<TEntity> ApplyIncludesFromDto(IQueryable<TEntity> query, Type dtoType)
         {
             var includePaths = new List<string>();
 

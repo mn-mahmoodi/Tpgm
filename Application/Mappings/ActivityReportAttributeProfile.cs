@@ -15,16 +15,11 @@ namespace Application.Mappings
                 .ForMember(d => d.ReportTypeTitle, o => o.MapFrom(s => s.ReportType != null ? s.ReportType.Title : null))
                 .ForMember(d => d.ScopeTitle, o => o.MapFrom(s => s.Scope != null ? s.Scope.Title : null));
 
-            // ⭐ نگاشت صریح Assignment → ChecklistDto
-            // این نگاشت جایگزین نگاشت ناقص MaintenanceChecklistEntity → ChecklistDto می‌شود
             CreateMap<MaintenanceChecklistAssignmentEntity, ChecklistDto>()
-                // اگر ChecklistDto از BaseDto ارث می‌برد:
                 .ForMember(d => d.Id, o => o.MapFrom(s => s.MaintenanceChecklistId))
-                // فیلدهای ChecklistDto — این‌ها را با فیلدهای واقعی ChecklistDto هم‌تراز کنید:
-                .ForMember(d => d.Text, o => o.MapFrom(s => s.MaintenanceChecklist != null ? s.MaintenanceChecklist.Text : null));
-            // اگر ChecklistDto فیلدهای دیگری مثل ChecklistTypeId، IsRequired و غیره دارد، اینجا اضافه کنید:
-            // .ForMember(d => d.ChecklistTypeId, o => o.MapFrom(s => s.MaintenanceChecklist != null ? s.MaintenanceChecklist.ChecklistTypeId : null))
-            // ...
+                .ForMember(d => d.Text, o => o.MapFrom(s => s.MaintenanceChecklist != null ? s.MaintenanceChecklist.Text : null))
+                .ForMember(d => d.InputTypeId, o => o.MapFrom(s => s.MaintenanceChecklist != null ? s.MaintenanceChecklist.InputTypeId : 0)) // ⭐
+                .ForMember(d => d.SortOrder, o => o.MapFrom(s => s.SortOrder));
 
             // ===== Attribute → DTO =====
             CreateMap<ActivityReportAttributeEntity, ActivityReportAttributeDto>()

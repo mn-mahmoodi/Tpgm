@@ -116,6 +116,49 @@ namespace Application.Services.Warehouse
                 TotalCount = totalCount
             };
         }
+
+
+        public override async Task<PagedResult<AssetListDto>> QueryAsync(QueryParameters parameters)
+        {
+            // شروع کوئری با بارگذاری روابط (مشابه BaseService)
+            var query = _repository.Query().AsNoTracking();
+            query = ApplyIncludesFromDto(query, typeof(AssetListDto));
+
+            // ⭐ اعمال جستجو (Search) بر اساس شماره دارایی، سریال یا بارکد
+            if (!string.IsNullOrEmpty(parameters.Search))
+            {
+                var searchTerm = parameters.Search.Trim().ToLower();
+                query = query.Where(a =>
+                    a.AssetNumber.ToLower().Contains(searchTerm) ||
+                    (a.SerialNumber != null && a.SerialNumber.ToLower().Contains(searchTerm)) ||
+                    (a.Barcode != null && a.Barcode.ToLower().Contains(searchTerm)) ||
+                    (a.Catalog.Title != null && a.Catalog.Title.ToLower().Contains(searchTerm))
+                );
+            }
+
+            // اعمال فیلترهای استاندارد (اگر پارامتر Filter استفاده شده باشد)
+            if (!string.IsNullOrEmpty(parameters.Filter))
+                query = ApplyFilter(query, parameters.Filter);
+
+            var totalCount = await query.CountAsync();
+
+            // مرتب‌سازی پیش‌فرض
+            query = query.OrderBy(a => a.AssetNumber);
+
+            var entities = await query
+                .Skip((parameters.Page - 1) * parameters.PageSize)
+                .Take(parameters.PageSize)
+                .ToListAsync();
+
+            return new PagedResult<AssetListDto>
+            {
+                Items = _mapper.Map<List<AssetListDto>>(entities),
+                Page = parameters.Page,
+                PageSize = parameters.PageSize,
+                TotalCount = totalCount
+            };
+        }
     }
+
 }
 

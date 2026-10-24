@@ -1,32 +1,43 @@
 ﻿using Api.Configurations;
+using Application.DTOs.ActivityReport;
+using Application.Interfaces;
+using Application.Services.ActivityReport;
+using Core.Entities.ActivityReport;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Application.DTOs.ActivityReport;
-using Application.Services.ActivityReport;
 
 namespace Api.Controllers.ActivityReport
 {
+    // ⭐ ارث‌بری از BaseController
     [ApiController]
     [Route("api/activity-report-attributes")]
     [Authorize]
     [ApiResultFilter]
-    public class ActivityReportAttributesController : ControllerBase
+    public class ActivityReportAttributesController : BaseController<ActivityReportAttributeEntity, ActivityReportAttributeDto, ActivityReportAttributeDto, int>
     {
-        private readonly IActivityReportAttributeService _service;
+        private readonly IActivityReportAttributeService _attributeService;
 
-        public ActivityReportAttributesController(IActivityReportAttributeService service)
+        public ActivityReportAttributesController(
+            IActivityReportAttributeService attributeService,
+            ILogger<ActivityReportAttributesController> logger)
+            : base(attributeService, logger)
         {
-            _service = service;
+            _attributeService = attributeService;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetAttributes(
-            [FromQuery] int? requirementTypeId,
-            [FromQuery] string? scopeIds,
-            [FromQuery] int? unitNumber,
-            [FromQuery] string? reportTypeIds)
+        // متد اختصاصی برای واکشی فیلدهای یک نوع گزارش
+        [HttpGet("by-report-type/{reportTypeId}")]
+        public async Task<IActionResult> GetByReportType(int reportTypeId)
         {
-            var result = await _service.GetByFilterAsync(
+            var result = await _attributeService.GetByReportTypeAsync(reportTypeId);
+            return Ok(result);
+        }
+
+        // متد GetAttributes (اختصاصی) از قبل وجود داشت
+        [HttpGet("filter")]
+        public async Task<IActionResult> GetAttributes([FromQuery] int? requirementTypeId, [FromQuery] string? scopeIds, [FromQuery] int? unitNumber, [FromQuery] string? reportTypeIds)
+        {
+            var result = await _attributeService.GetByFilterAsync(
                 requirementTypeId, ParseIds(scopeIds), unitNumber, ParseIds(reportTypeIds));
             return Ok(result);
         }
@@ -34,53 +45,15 @@ namespace Api.Controllers.ActivityReport
         private static List<int>? ParseIds(string? value)
         {
             if (string.IsNullOrWhiteSpace(value)) return null;
-
-            var ids = value
-                .Split(',', StringSplitOptions.RemoveEmptyEntries)
-                .Select(x => x.Trim())
-                .Where(x => int.TryParse(x, out _))
-                .Select(int.Parse)
-                .Distinct()
-                .ToList();
-
+            var ids = value.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                           .Select(x => x.Trim())
+                           .Where(x => int.TryParse(x, out _))
+                           .Select(int.Parse)
+                           .Distinct()
+                           .ToList();
             return ids.Count == 0 ? null : ids;
         }
 
-
-        // درخواست واحد برای فرم گزارش: همه فیلدهای پویای یک نوع گزارش
-        // (همه Scopeها در یک پاسخ — فرانت بر اساس scopeId گروه‌بندی و تب می‌سازد)
-        [HttpGet("by-report-type/{reportTypeId}")]
-        public async Task<IActionResult> GetByReportType(int reportTypeId)
-        {
-            var result = await _service.GetByReportTypeAsync(reportTypeId);
-            return Ok(result);
-        }
-
-        [HttpGet("{id}")]
-        public async Task<IActionResult> GetById(int id)
-        {
-            var result = await _service.GetByIdAsync(id);
-            if (result == null) return NotFound();
-            return Ok(result);
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> Create([FromBody] CreateActivityReportAttributeDto dto)
-        {
-            return Ok(await _service.CreateAsync(dto));
-        }
-
-        [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, [FromBody] CreateActivityReportAttributeDto dto)
-        {
-            return Ok(await _service.UpdateAsync(id, dto));
-        }
-
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id)
-        {
-            await _service.DeleteAsync(id);
-            return Ok();
-        }
+        // متدهای Create/Update/Delete از BaseController به ارث می‌رسند
     }
 }
