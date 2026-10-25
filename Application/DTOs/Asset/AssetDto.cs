@@ -43,6 +43,20 @@ namespace Application.DTOs.Asset
         public string CatalogTitle { get; set; } = string.Empty;
         public string? LocationName { get; set; }
         public string? CurrentHolderName { get; set; }
+
+        public string? Manufacturer { get; set; }
+        public string? Model { get; set; }
+        public DateTime? InstallationDate { get; set; }
+        public string? CountryOfOrigin { get; set; }
+        public int? DepartmentId { get; set; }
+        public string? RoomNumber { get; set; }
+        public DateTime? WarrantyStartDate { get; set; }
+        public DateTime? WarrantyEndDate { get; set; }
+        public int? ServiceIntervalDays { get; set; }
+        public string? TechnicalSpecsJson { get; set; }
+        public string? IdentityCardImageUrl { get; set; }
+        public string? ManualDocumentUrl { get; set; }
+
     }
 
     public class AssetListDto : BaseDto<int>

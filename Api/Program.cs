@@ -1,9 +1,10 @@
 ﻿using Api.Configuration;
+using Application.Interfaces.ActivityReport;
 using Application.Interfaces.System;
 using Application.Mappings;
+using Application.Services.ActivityReport;
 using Application.Services.Asset;
 using Application.Services.Maintenance;
-using Application.Services.ActivityReport;
 using Application.Services.System;
 using Core.Entities;
 using Core.Interfaces;
@@ -67,7 +68,9 @@ try
 
     // Maintenance Services
     builder.Services.AddScoped<IMaintenanceActivityResultService, MaintenanceActivityResultService>();
-
+    // در Program.cs یا DependencyInjection
+    builder.Services.AddScoped<IActivityReportAttributeCommandService, ActivityReportAttributeCommandService>();
+    builder.Services.AddScoped<IActivityReportAttributeQueryService, ActivityReportAttributeQueryService>();
     // Asset Services
     builder.Services.AddScoped<IAssetStatusService, AssetStatusService>();
 

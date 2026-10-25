@@ -56,13 +56,31 @@ namespace Core.Entities
         public decimal? OperatingCycles { get; set; }     // تعداد سیکل‌ها
         public int? ServiceCounter { get; set; }          // تعداد دفعات سرویس
 
+        // ===== شناسنامهٔ تجهیزات =====
+        public string? Manufacturer { get; set; }             // سازنده
+        public string? Model { get; set; }                    // مدل / تیپ
+        public DateTime? InstallationDate { get; set; }       // تاریخ نصب
+        public string? CountryOfOrigin { get; set; }          // کشور مبدأ
+        public int? DepartmentId { get; set; }                // دپارتمان بهره‌بردار
+        public string? RoomNumber { get; set; }               // شمارهٔ اتاق / محل استقرار
+        public DateTime? WarrantyStartDate { get; set; }      // شروع گارانتی
+        public DateTime? WarrantyEndDate { get; set; }        // پایان گارانتی
+        public int? ServiceIntervalDays { get; set; }         // دورهٔ سرویس (روز)
+        public string? TechnicalSpecsJson { get; set; }       // مشخصات فنی (JSON)
+        public string? IdentityCardImageUrl { get; set; }     // تصویر شناسنامهٔ تجهیز
+        public string? ManualDocumentUrl { get; set; }        // دفترچهٔ راهنما (PDF)
+
+        // ===== نشانهٔ دادهٔ پیش‌فرض سیستم =====
+        public bool IsSystemDefault { get; set; }
+
         // ===== روابط =====
         public virtual CatalogEntity Catalog { get; set; } = null!;
         public virtual LocationEntity? Location { get; set; }
         public virtual MemberEntity? CurrentHolder { get; set; }
         public virtual SystemEnumEntity Status { get; set; } = null!;
         public virtual SystemEnumEntity Condition { get; set; } = null!;
-
+        public virtual SystemEnumEntity? Department { get; set; }
+        public virtual ICollection<MaintenanceActivityEntity> MaintenanceActivities { get; set; } = new List<MaintenanceActivityEntity>();
         public virtual ICollection<AssetTransactionEntity> Transactions { get; set; } = new List<AssetTransactionEntity>();
         public virtual ICollection<ReservationEntity> Reservations { get; set; } = new List<ReservationEntity>();
         public virtual ICollection<WorkOrderEntity> MaintenanceRecords { get; set; } = new List<WorkOrderEntity>();

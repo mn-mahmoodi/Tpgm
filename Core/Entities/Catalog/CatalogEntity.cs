@@ -50,7 +50,7 @@ namespace Core.Entities
         public bool IsObsolete { get; set; }
         public DateTime? ObsoleteDate { get; set; }
         public string? ReplacementCode { get; set; }
-
+        public bool IsSystemDefault { get; set; }
         // متادیتای فراتخصصی به صورت JSON
         //[Column(TypeName = "jsonb")]
         [Column(TypeName = "nvarchar(max)")]
@@ -70,6 +70,7 @@ namespace Core.Entities
         public virtual ICollection<BorrowingPolicyEntity> BorrowingPolicies { get; set; } = new List<BorrowingPolicyEntity>();
         public virtual ICollection<MaintenanceChecklistAssignmentEntity> ChecklistAssignments { get; set; }
             = new List<MaintenanceChecklistAssignmentEntity>();
+        public virtual ICollection<MaintenanceActivityEntity> MaintenanceActivities { get; set; } = new List<MaintenanceActivityEntity>();
     }
 
 }

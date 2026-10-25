@@ -1191,6 +1191,9 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<string>("CountryOfOrigin")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
@@ -1198,6 +1201,9 @@ namespace Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<int?>("CurrentHolderId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DepartmentId")
                         .HasColumnType("int");
 
                     b.Property<string>("DeweyDecimal")
@@ -1208,10 +1214,19 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<string>("IdentityCardImageUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("InstallationDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsReferenceCopy")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsSystemDefault")
                         .HasColumnType("bit");
 
                     b.Property<DateTime?>("LastInventoryDate")
@@ -1229,6 +1244,15 @@ namespace Infrastructure.Migrations
                     b.Property<string>("MaintenanceNotes")
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("ManualDocumentUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Manufacturer")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Model")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("ModifiedBy")
                         .HasColumnType("int");
@@ -1263,11 +1287,17 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("RoomNumber")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("SerialNumber")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<int?>("ServiceCounter")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ServiceIntervalDays")
                         .HasColumnType("int");
 
                     b.Property<int>("StatusId")
@@ -1280,6 +1310,9 @@ namespace Infrastructure.Migrations
                     b.Property<string>("TechnicalSpecs")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("TechnicalSpecsJson")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -1288,7 +1321,13 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<DateTime?>("WarrantyEndDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime?>("WarrantyExpiry")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("WarrantyStartDate")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
@@ -1303,6 +1342,8 @@ namespace Infrastructure.Migrations
                     b.HasIndex("ConditionId");
 
                     b.HasIndex("CurrentHolderId");
+
+                    b.HasIndex("DepartmentId");
 
                     b.HasIndex("LocationId");
 
@@ -2097,6 +2138,9 @@ namespace Infrastructure.Migrations
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsObsolete")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsSystemDefault")
                         .HasColumnType("bit");
 
                     b.Property<int?>("LeadTimeDays")
@@ -3075,6 +3119,12 @@ namespace Infrastructure.Migrations
                     b.Property<int?>("ActivityTypeId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("AssetEntityId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CatalogEntityId")
+                        .HasColumnType("int");
+
                     b.Property<string>("ConditionCriteria")
                         .HasColumnType("nvarchar(max)");
 
@@ -3236,6 +3286,10 @@ namespace Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ActivityTypeId");
+
+                    b.HasIndex("AssetEntityId");
+
+                    b.HasIndex("CatalogEntityId");
 
                     b.HasIndex("CriticalityId");
 
@@ -8489,6 +8543,10 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("CurrentHolderId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Core.Entities.SystemEnumEntity", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId");
+
                     b.HasOne("Core.Entities.LocationEntity", "Location")
                         .WithMany("Assets")
                         .HasForeignKey("LocationId")
@@ -8505,6 +8563,8 @@ namespace Infrastructure.Migrations
                     b.Navigation("Condition");
 
                     b.Navigation("CurrentHolder");
+
+                    b.Navigation("Department");
 
                     b.Navigation("Location");
 
@@ -9128,6 +9188,14 @@ namespace Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("ActivityTypeId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.AssetEntity", null)
+                        .WithMany("MaintenanceActivities")
+                        .HasForeignKey("AssetEntityId");
+
+                    b.HasOne("Core.Entities.CatalogEntity", null)
+                        .WithMany("MaintenanceActivities")
+                        .HasForeignKey("CatalogEntityId");
 
                     b.HasOne("Core.Entities.SystemEnumEntity", "Criticality")
                         .WithMany()
@@ -10523,6 +10591,8 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("ChecklistAssignments");
 
+                    b.Navigation("MaintenanceActivities");
+
                     b.Navigation("MaintenanceRecords");
 
                     b.Navigation("MaintenanceSchedules");
@@ -10572,6 +10642,8 @@ namespace Infrastructure.Migrations
                     b.Navigation("ChecklistAssignments");
 
                     b.Navigation("InventoryBalances");
+
+                    b.Navigation("MaintenanceActivities");
                 });
 
             modelBuilder.Entity("Core.Entities.CommentEntity", b =>
