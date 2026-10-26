@@ -3021,6 +3021,50 @@ namespace Infrastructure.Migrations
                     b.ToTable("Locations");
                 });
 
+            modelBuilder.Entity("Core.Entities.Maintenance.MaintenanceEventTypeEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifyDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MaintenanceEventTypes");
+                });
+
             modelBuilder.Entity("Core.Entities.MaintenanceActivityAssignmentEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -3038,22 +3082,28 @@ namespace Infrastructure.Migrations
                     b.Property<int?>("CatalogId")
                         .HasColumnType("int");
 
+                    b.Property<string>("ConditionCriteria")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
                     b.Property<int>("CreatedBy")
                         .HasColumnType("int");
 
-                    b.Property<int?>("IntervalCyclesOverride")
+                    b.Property<int?>("EventTypeId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("IntervalDaysOverride")
+                    b.Property<int?>("IntervalCycles")
                         .HasColumnType("int");
 
-                    b.Property<int?>("IntervalHoursOverride")
+                    b.Property<decimal?>("IntervalOperatingHours")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("IntervalUnitId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("IntervalMonthsOverride")
+                    b.Property<int?>("IntervalValue")
                         .HasColumnType("int");
 
                     b.Property<bool>("IsActive")
@@ -3062,7 +3112,7 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<bool>("IsOverridden")
+                    b.Property<bool?>("IsOverridden")
                         .HasColumnType("bit");
 
                     b.Property<int>("MaintenanceActivityId")
@@ -3083,7 +3133,12 @@ namespace Infrastructure.Migrations
                     b.Property<int>("SortOrder")
                         .HasColumnType("int");
 
+                    b.Property<int>("TriggerTypeId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("EventTypeId");
 
                     b.HasIndex("AssetId", "IsActive");
 
@@ -3564,7 +3619,7 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("MaintenanceChecklistId");
 
-                    b.ToTable("MaintenanceChecklistAssignmentEntity");
+                    b.ToTable("MaintenanceChecklistAssignments");
                 });
 
             modelBuilder.Entity("Core.Entities.MaintenanceChecklistEntity", b =>
@@ -3618,7 +3673,7 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("MaintenanceChecklistEntity");
+                    b.ToTable("MaintenanceChecklists");
                 });
 
             modelBuilder.Entity("Core.Entities.MaintenanceChecklistResultEntity", b =>
@@ -3678,7 +3733,7 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("MaintenanceChecklistId");
 
-                    b.ToTable("MaintenanceChecklistResultEntity");
+                    b.ToTable("MaintenanceChecklistResults");
                 });
 
             modelBuilder.Entity("Core.Entities.MaintenanceHSERequirementEntity", b =>
@@ -9160,6 +9215,10 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("CatalogId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Core.Entities.Maintenance.MaintenanceEventTypeEntity", "EventType")
+                        .WithMany()
+                        .HasForeignKey("EventTypeId");
+
                     b.HasOne("Core.Entities.MaintenanceActivityEntity", "MaintenanceActivity")
                         .WithMany("Assignments")
                         .HasForeignKey("MaintenanceActivityId")
@@ -9176,6 +9235,8 @@ namespace Infrastructure.Migrations
                     b.Navigation("Catalog");
 
                     b.Navigation("CatalogCategory");
+
+                    b.Navigation("EventType");
 
                     b.Navigation("MaintenanceActivity");
 

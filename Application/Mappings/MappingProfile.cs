@@ -282,7 +282,8 @@ namespace Application.Mappings
                 .ForMember(dest => dest.Reservations, opt => opt.Ignore())
                 .ForMember(dest => dest.Taggings, opt => opt.Ignore())
                 .ForMember(dest => dest.MaintenanceSchedules, opt => opt.Ignore())
-                .ForMember(dest => dest.Attributes, opt => opt.Ignore());
+                .ForMember(dest => dest.Attributes, opt => opt.Ignore())
+                .ForMember(dest => dest.MaintenanceActivities, opt => opt.Ignore()); 
 
             CreateMap<AssetListDto, AssetEntity>()
                 .ForMember(dest => dest.Status, opt => opt.Ignore())

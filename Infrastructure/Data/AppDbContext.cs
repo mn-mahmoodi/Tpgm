@@ -2,6 +2,7 @@
 using Core.Entities;
 using Core.Entities.ActivityReport;
 using Core.Entities.Asset;
+using Core.Entities.Maintenance;
 using Core.Interfaces;
 using Infrastructure.Data.Configurations;
 using Infrastructure.Data.SeedData;
@@ -54,6 +55,13 @@ namespace Infrastructure.Data
         public DbSet<MaintenanceScheduleAssetEntity> MaintenanceScheduleAssets => Set<MaintenanceScheduleAssetEntity>();
         public DbSet<MaintenanceScheduleEntity> MaintenanceSchedules => Set<MaintenanceScheduleEntity>();
         public DbSet<IsolationCertificateEntity> IsolationCertificates => Set<IsolationCertificateEntity>();
+        public DbSet<MaintenanceEventTypeEntity> MaintenanceEventTypes { get; set; }
+        
+        public DbSet<MaintenanceChecklistAssignmentEntity> MaintenanceChecklistAssignments { get; set; }
+        public DbSet<MaintenanceChecklistEntity> MaintenanceChecklists { get; set; }
+        public DbSet<MaintenanceChecklistResultEntity> MaintenanceChecklistResults { get; set; }
+
+
         //ActivityReport
         public DbSet<ActivityReportAttributeEntity> ActivityReportAttributes => Set<ActivityReportAttributeEntity>();
         public DbSet<ActivityReportAttributeValueEntity> ActivityReportAttributeValues => Set<ActivityReportAttributeValueEntity>();

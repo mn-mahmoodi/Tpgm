@@ -1,5 +1,6 @@
 ﻿using Api.Configuration;
 using Application.Interfaces.ActivityReport;
+using Application.Interfaces.Asset;
 using Application.Interfaces.System;
 using Application.Mappings;
 using Application.Services.ActivityReport;
@@ -73,6 +74,8 @@ try
     builder.Services.AddScoped<IActivityReportAttributeQueryService, ActivityReportAttributeQueryService>();
     // Asset Services
     builder.Services.AddScoped<IAssetStatusService, AssetStatusService>();
+    builder.Services.AddScoped<IAssetCommandService, AssetCommandService>();
+    builder.Services.AddScoped<IAssetQueryService, AssetQueryService>();
 
     // SystemEnum Management Services (CQRS)
     builder.Services.AddScoped<ISystemEnumQueryService, SystemEnumQueryService>();

@@ -1,3 +1,4 @@
+using Application.DTOs.Maintenance;
 using Core.Enums;
 
 namespace Application.DTOs.Asset
@@ -56,6 +57,7 @@ namespace Application.DTOs.Asset
         public string? TechnicalSpecsJson { get; set; }
         public string? IdentityCardImageUrl { get; set; }
         public string? ManualDocumentUrl { get; set; }
+        public List<MaintenanceActivityAssignmentDto> MaintenanceActivities { get; set; } = new();
 
     }
 
