@@ -33,10 +33,11 @@ namespace Application.Services.Maintenance
                 .Include(a => a.ActivityType).Include(a => a.TaskType)
                 .Include(a => a.TriggerType).Include(a => a.Criticality)
                 .Include(a => a.RiskLevel).Include(a => a.SourceActivity)
-                .Include(a => a.Assignments).ThenInclude(x => x.MaintenanceSchedule)
-                .Include(a => a.Assignments).ThenInclude(x => x.CatalogCategory)
-                .Include(a => a.Assignments).ThenInclude(x => x.Catalog)
-                .Include(a => a.Assignments).ThenInclude(x => x.Asset)
+                //.Include(a => a.Assignments).ThenInclude(x => x.MaintenanceSchedule)
+                //.Include(a => a.Assignments).ThenInclude(x => x.CatalogCategory)
+                //.Include(a => a.Assignments).ThenInclude(x => x.Catalog)
+                //.Include(a => a.Assignments).ThenInclude(x => x.Asset)
+                .Include(a => a.Assignments)
                 .Where(a => !a.IsDeleted);
         }
 

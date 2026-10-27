@@ -20,14 +20,6 @@ namespace Application.DTOs.Maintenance
         public int? TaskTypeId { get; set; }
         public int? CriticalityId { get; set; }
 
-        // Trigger
-        public int? TriggerTypeId { get; set; }
-        public int? IntervalHours { get; set; }
-        public int? IntervalDays { get; set; }
-        public int? IntervalMonths { get; set; }
-        public int? IntervalCycles { get; set; }
-        public string? ConditionCriteria { get; set; }
-
         // Isolation
         public bool RequiresElectricalIsolation { get; set; }
         public bool RequiresMechanicalIsolation { get; set; }
@@ -82,5 +74,17 @@ namespace Application.DTOs.Maintenance
         public string? RiskLevelName { get; set; }
         public string? SourceActivityName { get; set; }
         public string? SourceLevel { get; set; }
+
+        public int? AssetId { get; set; }
+        public int? CatalogId { get; set; }
+        public int? AssignmentId { get; set; } // شناسه رکورد انتساب
+
+        public int? TriggerTypeId { get; set; }
+        public int? IntervalValue { get; set; }
+        public int? IntervalUnitId { get; set; }
+        public decimal? IntervalOperatingHours { get; set; }
+        public int? IntervalCycles { get; set; }
+        public string? ConditionCriteria { get; set; }
+        public int? EventTypeId { get; set; }
     }
 }

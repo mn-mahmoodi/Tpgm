@@ -80,7 +80,10 @@ namespace Core.Entities
         public virtual SystemEnumEntity Status { get; set; } = null!;
         public virtual SystemEnumEntity Condition { get; set; } = null!;
         public virtual SystemEnumEntity? Department { get; set; }
-        public virtual ICollection<MaintenanceActivityEntity> MaintenanceActivities { get; set; } = new List<MaintenanceActivityEntity>();
+        //public virtual ICollection<MaintenanceActivityEntity> MaintenanceActivities { get; set; } = new List<MaintenanceActivityEntity>();
+        public virtual ICollection<MaintenanceActivityAssignmentEntity> MaintenanceActivities { get; set; }
+            = new List<MaintenanceActivityAssignmentEntity>();
+
         public virtual ICollection<AssetTransactionEntity> Transactions { get; set; } = new List<AssetTransactionEntity>();
         public virtual ICollection<ReservationEntity> Reservations { get; set; } = new List<ReservationEntity>();
         public virtual ICollection<WorkOrderEntity> MaintenanceRecords { get; set; } = new List<WorkOrderEntity>();

@@ -241,10 +241,17 @@ namespace Application.Mappings
                 .ForMember(dest => dest.TriggerTypeName, opt => opt.MapFrom(src => src.TriggerType != null ? src.TriggerType.Title : null))
                 .ForMember(dest => dest.RiskLevelName, opt => opt.MapFrom(src => src.RiskLevel != null ? src.RiskLevel.Title : null))
                 .ForMember(dest => dest.SourceActivityName, opt => opt.MapFrom(src => src.SourceActivity != null ? src.SourceActivity.Name : null))
-                .ForMember(dest => dest.Assignments, opt => opt.MapFrom(src => src.Assignments
-                    .Where(x => !x.IsDeleted)
-                    .OrderBy(x => x.SortOrder)
-                    .ToList()));
+                .ForMember(dest => dest.Assignments, opt => opt.MapFrom(src => src.Assignments.Where(x => !x.IsDeleted).OrderBy(x => x.SortOrder).ToList()))
+                .ForMember(dest => dest.AssignmentId, opt => opt.MapFrom(src => src.Assignments.FirstOrDefault() != null ? src.Assignments.FirstOrDefault().Id : (int?)null))
+                .ForMember(dest => dest.AssetId, opt => opt.MapFrom(src => src.Assignments.FirstOrDefault() != null ? src.Assignments.FirstOrDefault().AssetId : (int?)null))
+                .ForMember(dest => dest.TriggerTypeId, opt => opt.MapFrom(src => src.Assignments.FirstOrDefault() != null ? src.Assignments.FirstOrDefault().TriggerTypeId : (int?)null))
+                .ForMember(dest => dest.IntervalValue, opt => opt.MapFrom(src => src.Assignments.FirstOrDefault() != null ? src.Assignments.FirstOrDefault().IntervalValue : (int?)null))
+                .ForMember(dest => dest.IntervalUnitId, opt => opt.MapFrom(src => src.Assignments.FirstOrDefault() != null ? src.Assignments.FirstOrDefault().IntervalUnitId : (int?)null))
+                .ForMember(dest => dest.IntervalOperatingHours, opt => opt.MapFrom(src => src.Assignments.FirstOrDefault() != null ? src.Assignments.FirstOrDefault().IntervalOperatingHours : (decimal?)null))
+                .ForMember(dest => dest.IntervalCycles, opt => opt.MapFrom(src => src.Assignments.FirstOrDefault() != null ? src.Assignments.FirstOrDefault().IntervalCycles : (int?)null))
+                .ForMember(dest => dest.ConditionCriteria, opt => opt.MapFrom(src => src.Assignments.FirstOrDefault() != null ? src.Assignments.FirstOrDefault().ConditionCriteria : null))
+                .ForMember(dest => dest.EventTypeId, opt => opt.MapFrom(src => src.Assignments.FirstOrDefault() != null ? src.Assignments.FirstOrDefault().EventTypeId : (int?)null));
+
             CreateMap<MaintenanceActivityDto, MaintenanceActivityEntity>()
                 .ForMember(dest => dest.Assignments, opt => opt.Ignore())
                 .ForMember(dest => dest.SourceActivity, opt => opt.Ignore())
@@ -266,6 +273,7 @@ namespace Application.Mappings
                 .ForMember(dest => dest.CatalogItemCode, opt => opt.MapFrom(src => src.Catalog != null ? src.Catalog.Code : null))
                 .ForMember(dest => dest.CatalogTitle, opt => opt.MapFrom(src => src.Catalog != null ? src.Catalog.Title : null))
                 .ForMember(dest => dest.LocationName, opt => opt.MapFrom(src => src.Location != null ? src.Location.Name : null))
+                .ForMember(dest => dest.MaintenanceActivities, opt => opt.MapFrom(src => src.MaintenanceActivities))
                 .ForMember(dest => dest.CurrentHolderName, opt => opt.MapFrom(src => src.CurrentHolder != null ? src.CurrentHolder.People.Name + " " + src.CurrentHolder.People.LastName : null));
             CreateMap<AssetEntity, AssetListDto>()
                 .ForMember(dest => dest.Status, opt => opt.MapFrom(src => (AssetStatus)src.StatusId))

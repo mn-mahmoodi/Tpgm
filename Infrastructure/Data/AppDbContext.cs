@@ -293,6 +293,19 @@ namespace Infrastructure.Data
                     .HasForeignKey(e => e.ChangedById).OnDelete(DeleteBehavior.SetNull);
             });
 
+            // ⭐ تعریف صریح رابطه انتساب با دارایی
+            modelBuilder.Entity<MaintenanceActivityAssignmentEntity>()
+                .HasOne(m => m.Asset)
+                .WithMany(a => a.MaintenanceActivities)
+                .HasForeignKey(m => m.AssetId)
+                .OnDelete(DeleteBehavior.Restrict); // یا Cascade بسته به نیاز شما
+
+            // ⭐ تعریف صریح رابطه انتساب با فعالیت
+            modelBuilder.Entity<MaintenanceActivityAssignmentEntity>()
+                .HasOne(m => m.MaintenanceActivity)
+                .WithMany(a => a.Assignments)
+                .HasForeignKey(m => m.MaintenanceActivityId);
+
             // ===== MaintenanceResult (Polymorphic Usage) =====
             modelBuilder.Entity<MaintenanceActivityResultEntity>(entity =>
             {

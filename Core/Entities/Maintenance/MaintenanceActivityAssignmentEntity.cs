@@ -1,5 +1,6 @@
 using Core.Entities.Maintenance;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Core.Entities
 {
@@ -39,7 +40,6 @@ namespace Core.Entities
 
         // ⭐ حالت رویدادی (Event)
         public int? EventTypeId { get; set; }
-        public virtual MaintenanceEventTypeEntity? EventType { get; set; }
 
 
         public int SortOrder { get; set; }
@@ -47,10 +47,17 @@ namespace Core.Entities
         public string? Remarks { get; set; }
 
         // ===== روابط =====
+        public virtual MaintenanceEventTypeEntity? EventType { get; set; }
+
+        [ForeignKey(nameof(MaintenanceActivityId))]
         public virtual MaintenanceActivityEntity MaintenanceActivity { get; set; } = null!;
         public virtual MaintenanceScheduleEntity? MaintenanceSchedule { get; set; }
         public virtual CatalogCategoryEntity? CatalogCategory { get; set; }
+
+        [ForeignKey(nameof(CatalogId))]
         public virtual CatalogEntity? Catalog { get; set; }
+
+        [ForeignKey(nameof(AssetId))]
         public virtual AssetEntity? Asset { get; set; }
     }
 }
