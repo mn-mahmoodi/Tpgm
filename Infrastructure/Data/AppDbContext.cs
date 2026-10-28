@@ -27,6 +27,7 @@ namespace Infrastructure.Data
         // ===== DbSet =====
         //Asset
         public DbSet<AssetEntity> Assets => Set<AssetEntity>();
+        public DbSet<AssetLocationHistoryEntity> AssetLocationHistories { get; set; }
         public DbSet<AssetAttributeEntity> AssetAttributes => Set<AssetAttributeEntity>();
         public DbSet<AssetTransactionEntity> AssetTransactions => Set<AssetTransactionEntity>();
         public DbSet<AssetStatusEntity> AssetStatuses => Set<AssetStatusEntity>();
@@ -387,6 +388,32 @@ namespace Infrastructure.Data
                     .HasForeignKey(e => e.MaintenanceActivityId).OnDelete(DeleteBehavior.SetNull);
                 entity.HasOne(e => e.MaintenanceActivityResult).WithMany()
                     .HasForeignKey(e => e.MaintenanceActivityResultId).OnDelete(DeleteBehavior.SetNull);
+            });
+
+
+
+            //AssetLocationHistory
+            modelBuilder.Entity<AssetLocationHistoryEntity>(entity =>
+            {
+                entity.HasOne(e => e.Asset)
+                      .WithMany(a => a.LocationHistory)
+                      .HasForeignKey(e => e.AssetId)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(e => e.Location)
+                      .WithMany()
+                      .HasForeignKey(e => e.LocationId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.Holder)
+                      .WithMany()
+                      .HasForeignKey(e => e.HolderId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.ChangedBy)
+                      .WithMany()
+                      .HasForeignKey(e => e.ChangedById)
+                      .OnDelete(DeleteBehavior.Restrict);
             });
 
             // ===== Seed Data for Maintenance and HSE =====

@@ -14,6 +14,7 @@ namespace Core.Entities
         public string AssetNumber { get; set; } = string.Empty;
         public string Title { get; set; } = string.Empty;
         public string? SerialNumber { get; set; }
+        public string? LocationBasedCode { get; set; }
         public string? Barcode { get; set; }
         public string? RFID { get; set; }
         public string? QRCode { get; set; }
@@ -24,7 +25,7 @@ namespace Core.Entities
 
         // وضعیت و شرایط
         public int StatusId { get; set; }          // SystemEnumTypes.AssetStatus
-        public int ConditionId { get; set; }       // SystemEnumTypes.Condition
+        public int? ConditionId { get; set; }       // SystemEnumTypes.Condition
         public DateTime? AcquisitionDate { get; set; }
         public decimal? AcquisitionCost { get; set; }
         public string? Supplier { get; set; }
@@ -80,7 +81,7 @@ namespace Core.Entities
         public virtual SystemEnumEntity Status { get; set; } = null!;
         public virtual SystemEnumEntity Condition { get; set; } = null!;
         public virtual SystemEnumEntity? Department { get; set; }
-        //public virtual ICollection<MaintenanceActivityEntity> MaintenanceActivities { get; set; } = new List<MaintenanceActivityEntity>();
+        public virtual ICollection<AssetLocationHistoryEntity> LocationHistory { get; set; } = new List<AssetLocationHistoryEntity>();
         public virtual ICollection<MaintenanceActivityAssignmentEntity> MaintenanceActivities { get; set; }
             = new List<MaintenanceActivityAssignmentEntity>();
 

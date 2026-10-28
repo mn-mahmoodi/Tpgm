@@ -12,6 +12,8 @@ using Application.DTOs.Warehouse;
 using AutoMapper;
 using Core.Entities;
 using Core.Entities.ActivityReport;
+using Core.Entities.Asset;
+using Core.Entities.Maintenance;
 using Core.Enums;
 
 namespace Application.Mappings
@@ -149,6 +151,15 @@ namespace Application.Mappings
                 .ForMember(dest => dest.AttributeType, opt => opt.Ignore())
                 .ForMember(dest => dest.AttributeValue, opt => opt.Ignore());
 
+            // ⭐ مپ کردن تاریخچه مکان
+            CreateMap<AssetLocationHistoryEntity, AssetLocationHistoryDto>()
+                .ForMember(d => d.LocationName, o => o.MapFrom(s => s.Location != null ? s.Location.Name : null))
+                .ForMember(d => d.HolderName, o => o.MapFrom(s =>
+                    s.Holder != null && s.Holder.People != null
+                        ? s.Holder.People.Name + " " + s.Holder.People.LastName
+                        : null))
+                .ForMember(d => d.ChangedByName, o => o.MapFrom(s => s.ChangedBy != null ? s.ChangedBy.UserName : null));
+
         }
 
         private void ConfigureWarehouseMappings()
@@ -211,10 +222,9 @@ namespace Application.Mappings
 
             // MaintenanceActivity mappings
             CreateMap<MaintenanceActivityAssignmentEntity, MaintenanceActivityAssignmentDto>()
-                .ForMember(dest => dest.MaintenanceScheduleName, opt => opt.MapFrom(src => src.MaintenanceSchedule != null ? src.MaintenanceSchedule.Name : null))
-                .ForMember(dest => dest.CatalogCategoryName, opt => opt.MapFrom(src => src.CatalogCategory != null ? src.CatalogCategory.Name : null))
-                .ForMember(dest => dest.CatalogName, opt => opt.MapFrom(src => src.Catalog != null ? src.Catalog.Title : null))
-                .ForMember(dest => dest.AssetName, opt => opt.MapFrom(src => src.Asset != null ? src.Asset.Title : null));
+                .ForMember(dest => dest.MaintenanceActivityName, opt => opt.MapFrom(src => src.MaintenanceActivity != null ? src.MaintenanceActivity.Name : null));
+            // ⭐ مپ کردن انواع رویداد
+            CreateMap<MaintenanceEventTypeEntity, MaintenanceEventTypeDto>();
 
             CreateMap<CreateMaintenanceActivityAssignmentDto, MaintenanceActivityAssignmentEntity>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore())
@@ -268,13 +278,23 @@ namespace Application.Mappings
 
             // Asset mappings
             CreateMap<AssetEntity, AssetDto>()
-                .ForMember(dest => dest.Status, opt => opt.MapFrom(src => (AssetStatus)src.StatusId))
-                .ForMember(dest => dest.Condition, opt => opt.MapFrom(src => (Condition)src.ConditionId))
+                // ⭐ استفاده از conditional mapping برای Status
+                .ForMember(dest => dest.Status, opt => opt.MapFrom(src =>
+                    src.StatusId > 0 ? (AssetStatus?)src.StatusId : (AssetStatus?)null))
+
+                // ⭐ استفاده از conditional mapping برای Condition
+                .ForMember(dest => dest.Condition, opt => opt.MapFrom(src =>
+                    src.ConditionId > 0 ? (Condition?)src.ConditionId : (Condition?)null))
+
                 .ForMember(dest => dest.CatalogItemCode, opt => opt.MapFrom(src => src.Catalog != null ? src.Catalog.Code : null))
                 .ForMember(dest => dest.CatalogTitle, opt => opt.MapFrom(src => src.Catalog != null ? src.Catalog.Title : null))
                 .ForMember(dest => dest.LocationName, opt => opt.MapFrom(src => src.Location != null ? src.Location.Name : null))
                 .ForMember(dest => dest.MaintenanceActivities, opt => opt.MapFrom(src => src.MaintenanceActivities))
-                .ForMember(dest => dest.CurrentHolderName, opt => opt.MapFrom(src => src.CurrentHolder != null ? src.CurrentHolder.People.Name + " " + src.CurrentHolder.People.LastName : null));
+                .ForMember(dest => dest.LocationBasedCode, opt => opt.MapFrom(src => src.LocationBasedCode))
+                .ForMember(dest => dest.CurrentHolderName, opt => opt.MapFrom(src =>
+                    src.CurrentHolder != null && src.CurrentHolder.People != null
+                        ? src.CurrentHolder.People.Name + " " + src.CurrentHolder.People.LastName
+                        : null));
             CreateMap<AssetEntity, AssetListDto>()
                 .ForMember(dest => dest.Status, opt => opt.MapFrom(src => (AssetStatus)src.StatusId))
                 .ForMember(dest => dest.Condition, opt => opt.MapFrom(src => (Condition)src.ConditionId))

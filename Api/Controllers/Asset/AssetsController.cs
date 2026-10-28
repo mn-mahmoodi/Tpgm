@@ -66,6 +66,12 @@ namespace Api.Controllers.Asset
             return NoContent();
         }
 
+        [HttpGet("{assetId}/location-history")]
+        public async Task<IActionResult> GetLocationHistory(int assetId)
+        {
+            var result = await _queryService.GetLocationHistoryAsync(assetId);
+            return Ok(result);
+        }
         // سایر متدهای اختصاصی شما (مانند inherited-image، revert-image و ...)
         // به همان شکل قبلی با استفاده از سرویس‌های تزریق شده در اینجا قرار می‌گیرند.
     }

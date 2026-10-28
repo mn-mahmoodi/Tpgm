@@ -8,6 +8,6 @@ namespace Application.Interfaces.Asset
         Task<AssetDto?> GetByIdAsync(int id);
         Task<IEnumerable<AssetListDto>> GetAllAsync();
         Task<PagedResult<AssetListDto>> QueryAsync(QueryParameters parameters);
-        // سایر متدهای جستجو (مثلاً GetByCatalogItemAsync)
+        Task<List<AssetLocationHistoryDto>> GetLocationHistoryAsync(int assetId);
     }
 }

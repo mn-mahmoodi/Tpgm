@@ -9,6 +9,7 @@ namespace Application.DTOs.Asset
         public string AssetNumber { get; set; } = string.Empty;
         public string Title { get; set; } = string.Empty;
         public string? SerialNumber { get; set; }
+        public string? LocationBasedCode { get; set; }
         public string? Barcode { get; set; }
         public string? RFID { get; set; }
         public string? QRCode { get; set; }
@@ -17,7 +18,7 @@ namespace Application.DTOs.Asset
         public AssetStatus Status { get; set; }
         public int StatusId { get; set; }
         public Condition Condition { get; set; }
-        public int ConditionId { get; set; }
+        public int? ConditionId { get; set; }
         
         // Acquisition
         public DateTime? AcquisitionDate { get; set; }
@@ -57,6 +58,7 @@ namespace Application.DTOs.Asset
         public string? TechnicalSpecsJson { get; set; }
         public string? IdentityCardImageUrl { get; set; }
         public string? ManualDocumentUrl { get; set; }
+        public List<AssetLocationHistoryDto> LocationHistory { get; set; } = new();
         public List<MaintenanceActivityAssignmentDto> MaintenanceActivities { get; set; } = new();
 
     }
@@ -72,7 +74,7 @@ namespace Application.DTOs.Asset
         public AssetStatus Status { get; set; }
         public int StatusId { get; set; }
         public Condition Condition { get; set; }
-        public int ConditionId { get; set; }
+        public int? ConditionId { get; set; }
         public DateTime? AcquisitionDate { get; set; }
         public string CatalogTitle { get; set; } = string.Empty;
     }

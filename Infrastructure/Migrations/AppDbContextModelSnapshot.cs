@@ -1013,6 +1013,66 @@ namespace Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Core.Entities.Asset.AssetLocationHistoryEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AssetId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ChangedById")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Code")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("FromDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("HolderId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("LocationId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifyDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Remarks")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ToDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssetId");
+
+                    b.HasIndex("ChangedById");
+
+                    b.HasIndex("HolderId");
+
+                    b.HasIndex("LocationId");
+
+                    b.ToTable("AssetLocationHistories");
+                });
+
             modelBuilder.Entity("Core.Entities.Asset.AssetStatusEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -1237,6 +1297,9 @@ namespace Infrastructure.Migrations
 
                     b.Property<DateTime?>("LastServiceDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("LocationBasedCode")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("LocationId")
                         .HasColumnType("int");
@@ -3174,9 +3237,6 @@ namespace Infrastructure.Migrations
                     b.Property<int?>("ActivityTypeId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("AssetEntityId")
-                        .HasColumnType("int");
-
                     b.Property<int?>("CatalogEntityId")
                         .HasColumnType("int");
 
@@ -3341,8 +3401,6 @@ namespace Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ActivityTypeId");
-
-                    b.HasIndex("AssetEntityId");
 
                     b.HasIndex("CatalogEntityId");
 
@@ -8479,6 +8537,38 @@ namespace Infrastructure.Migrations
                     b.Navigation("Permission");
                 });
 
+            modelBuilder.Entity("Core.Entities.Asset.AssetLocationHistoryEntity", b =>
+                {
+                    b.HasOne("Core.Entities.AssetEntity", "Asset")
+                        .WithMany("LocationHistory")
+                        .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ChangedBy")
+                        .WithMany()
+                        .HasForeignKey("ChangedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.MemberEntity", "Holder")
+                        .WithMany()
+                        .HasForeignKey("HolderId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.LocationEntity", "Location")
+                        .WithMany()
+                        .HasForeignKey("LocationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Asset");
+
+                    b.Navigation("ChangedBy");
+
+                    b.Navigation("Holder");
+
+                    b.Navigation("Location");
+                });
+
             modelBuilder.Entity("Core.Entities.Asset.AssetStatusEntity", b =>
                 {
                     b.HasOne("Core.Entities.ActivityReport.ActivityReportEntity", "ActivityReport")
@@ -9201,7 +9291,7 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Core.Entities.MaintenanceActivityAssignmentEntity", b =>
                 {
                     b.HasOne("Core.Entities.AssetEntity", "Asset")
-                        .WithMany()
+                        .WithMany("MaintenanceActivities")
                         .HasForeignKey("AssetId")
                         .OnDelete(DeleteBehavior.Restrict);
 
@@ -9249,10 +9339,6 @@ namespace Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("ActivityTypeId")
                         .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("Core.Entities.AssetEntity", null)
-                        .WithMany("MaintenanceActivities")
-                        .HasForeignKey("AssetEntityId");
 
                     b.HasOne("Core.Entities.CatalogEntity", null)
                         .WithMany("MaintenanceActivities")
@@ -10651,6 +10737,8 @@ namespace Infrastructure.Migrations
                     b.Navigation("Attributes");
 
                     b.Navigation("ChecklistAssignments");
+
+                    b.Navigation("LocationHistory");
 
                     b.Navigation("MaintenanceActivities");
 

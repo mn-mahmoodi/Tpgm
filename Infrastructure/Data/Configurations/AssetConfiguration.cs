@@ -194,4 +194,6 @@ namespace Infrastructure.Data.Configurations
             builder.HasQueryFilter(e => !e.IsDeleted);
         }
     }
+
+
 }

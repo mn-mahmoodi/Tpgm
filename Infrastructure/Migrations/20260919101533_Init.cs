@@ -1302,7 +1302,7 @@ namespace Infrastructure.Migrations
                     LocationId = table.Column<int>(type: "int", nullable: true),
                     CurrentHolderId = table.Column<int>(type: "int", nullable: true),
                     StatusId = table.Column<int>(type: "int", nullable: false),
-                    ConditionId = table.Column<int>(type: "int", nullable: false),
+                    ConditionId = table.Column<int>(type: "int", nullable: true),
                     AcquisitionDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     AcquisitionCost = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: true),
                     Supplier = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),

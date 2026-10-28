@@ -6,38 +6,28 @@ namespace Application.DTOs.Maintenance
     {
         public int Id { get; set; }
         public int MaintenanceActivityId { get; set; }
-        public int? MaintenanceScheduleId { get; set; }
-        public string? MaintenanceScheduleName { get; set; }
-        public int? CatalogCategoryId { get; set; }
-        public string? CatalogCategoryName { get; set; }
-        public int? CatalogId { get; set; }
-        public string? CatalogName { get; set; }
+        public string? MaintenanceActivityName { get; set; } // ⭐ نام فعالیت
         public int? AssetId { get; set; }
-        public string? AssetName { get; set; }
-        public bool? IsOverridden { get; set; }
 
-        // ⭐ مکانیزم فعال‌سازی
+        // تنظیمات زمان‌بندی
         public int TriggerTypeId { get; set; }
-
-        // ⭐ حالت زمانی (Time-based)
         public int? IntervalValue { get; set; }
         public int? IntervalUnitId { get; set; }
-
-        // ⭐ حالت ساعت کارکرد (Operating Hours)
         public decimal? IntervalOperatingHours { get; set; }
-
-        // ⭐ حالت سیکل (Cycles)
         public int? IntervalCycles { get; set; }
-
-        // ⭐ حالت شرطی (Condition)
         public string? ConditionCriteria { get; set; }
-
-        // ⭐ حالت رویدادی (Event)
         public int? EventTypeId { get; set; }
-        public virtual MaintenanceEventTypeEntity? EventType { get; set; }
+        public MaintenanceEventTypeDto? EventType { get; set; } // اگر نیاز دارید نام رویداد نمایش داده شود
 
         public int SortOrder { get; set; }
         public bool IsActive { get; set; }
-        public string? Remarks { get; set; }
+    }
+
+    public class MaintenanceEventTypeDto : BaseDto<int>
+    {
+        public string Code { get; set; } = string.Empty;
+        public string Title { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public bool IsActive { get; set; }
     }
 }

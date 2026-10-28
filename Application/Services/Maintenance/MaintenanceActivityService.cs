@@ -194,9 +194,6 @@ namespace Application.Services.Maintenance
             foreach (var a in assignments)
             {
                 int count = 0;
-                if (a.MaintenanceScheduleId.HasValue) count++;
-                if (a.CatalogCategoryId.HasValue) count++;
-                if (a.CatalogId.HasValue) count++;
                 if (a.AssetId.HasValue) count++;
                 if (count != 1)
                     throw new BadRequestException(
