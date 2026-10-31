@@ -32,6 +32,7 @@ namespace Infrastructure.Data
         public DbSet<AssetTransactionEntity> AssetTransactions => Set<AssetTransactionEntity>();
         public DbSet<AssetStatusEntity> AssetStatuses => Set<AssetStatusEntity>();
         public DbSet<AssetTaggingEntity> AssetTags => Set<AssetTaggingEntity>();
+        public DbSet<AssetComponentEntity> AssetComponents { get; set; }
         //Catalog
         public DbSet<CatalogCategoryEntity> CatalogCategories => Set<CatalogCategoryEntity>();
         public DbSet<CatalogEntity> Catalogs => Set<CatalogEntity>();
@@ -292,6 +293,24 @@ namespace Infrastructure.Data
                     .HasForeignKey(e => e.AttributeId).OnDelete(DeleteBehavior.SetNull);
                 entity.HasOne(e => e.ChangedBy).WithMany()
                     .HasForeignKey(e => e.ChangedById).OnDelete(DeleteBehavior.SetNull);
+            });
+
+            modelBuilder.Entity<AssetComponentEntity>(entity =>
+            {
+                entity.HasOne(e => e.ParentAsset)
+                      .WithMany(a => a.Components)
+                      .HasForeignKey(e => e.ParentAssetId)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(e => e.CatalogItem)
+                      .WithMany()
+                      .HasForeignKey(e => e.CatalogItemId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.ChildAsset)
+                      .WithMany()
+                      .HasForeignKey(e => e.ChildAssetId)
+                      .OnDelete(DeleteBehavior.Restrict);
             });
 
             // ⭐ تعریف صریح رابطه انتساب با دارایی

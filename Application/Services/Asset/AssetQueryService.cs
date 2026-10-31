@@ -39,6 +39,10 @@ namespace Application.Services.Asset
                 .Include(a => a.Condition)
                 .Include(a => a.CurrentHolder).ThenInclude(m => m!.People)
                 .Include(a => a.Department)
+                .Include(a => a.MaintenanceActivities)
+                    .ThenInclude(ma => ma.MaintenanceActivity)
+                .Include(a => a.Components).ThenInclude(c => c.CatalogItem)
+                .Include(a => a.Components).ThenInclude(c => c.ChildAsset)
                 .FirstOrDefaultAsync(a => a.Id == id);
 
             if (entity == null) return null;

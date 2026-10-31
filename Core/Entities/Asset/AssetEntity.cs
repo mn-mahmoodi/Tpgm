@@ -70,6 +70,7 @@ namespace Core.Entities
         public string? TechnicalSpecsJson { get; set; }       // مشخصات فنی (JSON)
         public string? IdentityCardImageUrl { get; set; }     // تصویر شناسنامهٔ تجهیز
         public string? ManualDocumentUrl { get; set; }        // دفترچهٔ راهنما (PDF)
+        public string? Description { get; set; }
 
         // ===== نشانهٔ دادهٔ پیش‌فرض سیستم =====
         public bool IsSystemDefault { get; set; }
@@ -103,6 +104,9 @@ namespace Core.Entities
             = new List<AssetStatusEntity>();
         public virtual ICollection<MaintenanceChecklistAssignmentEntity> ChecklistAssignments { get; set; }
             = new List<MaintenanceChecklistAssignmentEntity>();
+        // ⭐ مجموعه قطعات این دارایی
+        public virtual ICollection<AssetComponentEntity> Components { get; set; }
+            = new List<AssetComponentEntity>();
     }
 
 

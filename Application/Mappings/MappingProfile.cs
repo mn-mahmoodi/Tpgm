@@ -285,7 +285,7 @@ namespace Application.Mappings
                 // ⭐ استفاده از conditional mapping برای Condition
                 .ForMember(dest => dest.Condition, opt => opt.MapFrom(src =>
                     src.ConditionId > 0 ? (Condition?)src.ConditionId : (Condition?)null))
-
+                .ForMember(dest => dest.Components, opt => opt.MapFrom(src => src.Components))
                 .ForMember(dest => dest.CatalogItemCode, opt => opt.MapFrom(src => src.Catalog != null ? src.Catalog.Code : null))
                 .ForMember(dest => dest.CatalogTitle, opt => opt.MapFrom(src => src.Catalog != null ? src.Catalog.Title : null))
                 .ForMember(dest => dest.LocationName, opt => opt.MapFrom(src => src.Location != null ? src.Location.Name : null))
@@ -325,6 +325,16 @@ namespace Application.Mappings
                 .ForMember(dest => dest.Taggings, opt => opt.Ignore())
                 .ForMember(dest => dest.MaintenanceSchedules, opt => opt.Ignore())
                 .ForMember(dest => dest.Attributes, opt => opt.Ignore());
+
+            // ⭐ مپ کردن قطعات
+            CreateMap<AssetComponentEntity, AssetComponentDto>()
+                .ForMember(d => d.CatalogItemCode, o => o.MapFrom(s => s.CatalogItem != null ? s.CatalogItem.Code : null))
+                .ForMember(d => d.CatalogItemTitle, o => o.MapFrom(s => s.CatalogItem != null ? s.CatalogItem.Title : null))
+                .ForMember(d => d.ChildAssetNumber, o => o.MapFrom(s => s.ChildAsset != null ? s.ChildAsset.AssetNumber : null))
+                .ForMember(d => d.ComponentType, o => o.MapFrom(s => (int)s.ComponentType));
+
+                
+
             // StockBalance mappings
             CreateMap<InventoryBalanceEntity, StockBalanceDto>()
                 .ForMember(dest => dest.CatalogItemCode, opt => opt.MapFrom(src => src.Catalog != null ? src.Catalog.Code : null))

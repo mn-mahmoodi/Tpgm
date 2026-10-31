@@ -45,6 +45,7 @@ namespace Application.DTOs.Asset
         public string CatalogTitle { get; set; } = string.Empty;
         public string? LocationName { get; set; }
         public string? CurrentHolderName { get; set; }
+        public decimal? PurchasePrice { get; set; }
 
         public string? Manufacturer { get; set; }
         public string? Model { get; set; }
@@ -58,8 +59,10 @@ namespace Application.DTOs.Asset
         public string? TechnicalSpecsJson { get; set; }
         public string? IdentityCardImageUrl { get; set; }
         public string? ManualDocumentUrl { get; set; }
+        public string? Description { get; set; }
         public List<AssetLocationHistoryDto> LocationHistory { get; set; } = new();
         public List<MaintenanceActivityAssignmentDto> MaintenanceActivities { get; set; } = new();
+        public List<AssetComponentDto> Components { get; set; } = new();
 
     }
 

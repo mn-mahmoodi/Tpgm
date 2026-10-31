@@ -1013,6 +1013,58 @@ namespace Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Core.Entities.Asset.AssetComponentEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("CatalogItemId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ChildAssetId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ComponentType")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("ModifiedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifyDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ParentAssetId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CatalogItemId");
+
+                    b.HasIndex("ChildAssetId");
+
+                    b.HasIndex("ParentAssetId");
+
+                    b.ToTable("AssetComponents");
+                });
+
             modelBuilder.Entity("Core.Entities.Asset.AssetLocationHistoryEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -1244,7 +1296,7 @@ namespace Infrastructure.Migrations
                     b.Property<int>("CatalogId")
                         .HasColumnType("int");
 
-                    b.Property<int>("ConditionId")
+                    b.Property<int?>("ConditionId")
                         .HasColumnType("int");
 
                     b.Property<string>("CopyNumber")
@@ -1265,6 +1317,9 @@ namespace Infrastructure.Migrations
 
                     b.Property<int?>("DepartmentId")
                         .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("DeweyDecimal")
                         .HasMaxLength(50)
@@ -8537,6 +8592,31 @@ namespace Infrastructure.Migrations
                     b.Navigation("Permission");
                 });
 
+            modelBuilder.Entity("Core.Entities.Asset.AssetComponentEntity", b =>
+                {
+                    b.HasOne("Core.Entities.CatalogEntity", "CatalogItem")
+                        .WithMany()
+                        .HasForeignKey("CatalogItemId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.AssetEntity", "ChildAsset")
+                        .WithMany()
+                        .HasForeignKey("ChildAssetId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.AssetEntity", "ParentAsset")
+                        .WithMany("Components")
+                        .HasForeignKey("ParentAssetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CatalogItem");
+
+                    b.Navigation("ChildAsset");
+
+                    b.Navigation("ParentAsset");
+                });
+
             modelBuilder.Entity("Core.Entities.Asset.AssetLocationHistoryEntity", b =>
                 {
                     b.HasOne("Core.Entities.AssetEntity", "Asset")
@@ -8680,8 +8760,7 @@ namespace Infrastructure.Migrations
                     b.HasOne("Core.Entities.SystemEnumEntity", "Condition")
                         .WithMany()
                         .HasForeignKey("ConditionId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Core.Entities.MemberEntity", "CurrentHolder")
                         .WithMany()
@@ -10737,6 +10816,8 @@ namespace Infrastructure.Migrations
                     b.Navigation("Attributes");
 
                     b.Navigation("ChecklistAssignments");
+
+                    b.Navigation("Components");
 
                     b.Navigation("LocationHistory");
 
