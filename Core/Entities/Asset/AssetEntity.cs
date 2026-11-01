@@ -1,4 +1,5 @@
 ﻿
+using Core.Attributes;
 using Core.Entities.Asset;
 using System.Security.Cryptography.X509Certificates;
 
@@ -11,8 +12,11 @@ namespace Core.Entities
     {
         // شناسه
         public int CatalogId { get; set; }
+        [AllowSort]
         public string AssetNumber { get; set; } = string.Empty;
+        [AllowSort] 
         public string Title { get; set; } = string.Empty;
+        [AllowSort] 
         public string? SerialNumber { get; set; }
         public string? LocationBasedCode { get; set; }
         public string? Barcode { get; set; }

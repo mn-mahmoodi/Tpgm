@@ -295,10 +295,20 @@ namespace Application.Mappings
                     src.CurrentHolder != null && src.CurrentHolder.People != null
                         ? src.CurrentHolder.People.Name + " " + src.CurrentHolder.People.LastName
                         : null));
+
+
             CreateMap<AssetEntity, AssetListDto>()
-                .ForMember(dest => dest.Status, opt => opt.MapFrom(src => (AssetStatus)src.StatusId))
-                .ForMember(dest => dest.Condition, opt => opt.MapFrom(src => (Condition)src.ConditionId))
-                .ForMember(dest => dest.CatalogTitle, opt => opt.MapFrom(src => src.Catalog != null ? src.Catalog.Title : null));
+                .ForMember(d => d.Status, o => o.MapFrom(s => (AssetStatus)s.StatusId))
+                .ForMember(d => d.Condition, o => o.MapFrom(s =>
+                    s.ConditionId.HasValue ? (Condition)s.ConditionId.Value : default(Condition)))
+                .ForMember(d => d.CatalogTitle, o => o.MapFrom(s => s.Catalog != null ? s.Catalog.Title : string.Empty))
+                .ForMember(d => d.CatalogItemCode, o => o.MapFrom(s => s.Catalog != null ? s.Catalog.Code : null))
+                .ForMember(d => d.LocationName, o => o.MapFrom(s => s.Location != null ? s.Location.Name : null))
+                .ForMember(d => d.StatusName, o => o.MapFrom(s => s.Status != null ? s.Status.Title : null))
+                .ForMember(d => d.ConditionName, o => o.MapFrom(s => s.ConditionId != null && s.Condition != null ? s.Condition.Title : null))
+                .ForMember(d => d.PrimaryImageUrl, o => o.Ignore())
+                .ForMember(d => d.ImageSource, o => o.Ignore());
+
             CreateMap<AssetDto, AssetEntity>()
                 .ForMember(dest => dest.Status, opt => opt.Ignore())
                 .ForMember(dest => dest.Condition, opt => opt.Ignore())
@@ -311,7 +321,8 @@ namespace Application.Mappings
                 .ForMember(dest => dest.Taggings, opt => opt.Ignore())
                 .ForMember(dest => dest.MaintenanceSchedules, opt => opt.Ignore())
                 .ForMember(dest => dest.Attributes, opt => opt.Ignore())
-                .ForMember(dest => dest.MaintenanceActivities, opt => opt.Ignore()); 
+                .ForMember(dest => dest.MaintenanceActivities, opt => opt.Ignore())
+                .ForMember(dest => dest.Components, opt => opt.Ignore());
 
             CreateMap<AssetListDto, AssetEntity>()
                 .ForMember(dest => dest.Status, opt => opt.Ignore())

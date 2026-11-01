@@ -63,7 +63,7 @@ namespace Application.Services
             }
         }
 
-        public virtual async Task<PagedResult<TListDto>> QueryAsync(QueryParameters parameters)
+        public virtual async Task<PagedResult<TListDto>> QueryAsync0000(QueryParameters parameters)
         {
             try
             {
@@ -97,6 +97,60 @@ namespace Application.Services
             }
         }
 
+
+        public virtual async Task<PagedResult<TListDto>> QueryAsync(QueryParameters parameters)
+        {
+            try
+            {
+                var page = parameters.Page < 1 ? 1 : parameters.Page;
+                var pageSize = parameters.PageSize is < 1 or > 200 ? 20 : parameters.PageSize;
+
+                var query = _repository.Query().AsNoTracking();
+
+                if (!string.IsNullOrEmpty(parameters.Filter))
+                    query = ApplyFilter(query, parameters.Filter);
+                if (!string.IsNullOrWhiteSpace(parameters.Search))
+                    query = ApplySearch(query, parameters.Search.Trim());
+
+                query = !string.IsNullOrEmpty(parameters.Sort)
+                    ? ApplySorting(query, parameters.Sort)
+                    : ApplyDefaultOrdering(query);
+
+                query = ApplyIncludesFromDto(query, typeof(TListDto));
+
+                var totalCount = await query.CountAsync();
+                var entities = await query
+                    .Skip((page - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToListAsync();
+
+                return new PagedResult<TListDto>
+                {
+                    Items = _mapper.Map<List<TListDto>>(entities),
+                    Page = page,
+                    PageSize = pageSize,
+                    TotalCount = totalCount
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, $"Error querying entities '{typeof(TEntity)}'.");
+                throw;
+            }
+        }
+
+        // hookهای قابل override
+        protected virtual IQueryable<TEntity> ApplySearch(IQueryable<TEntity> query, string term)
+            => ApplyContainsOnAllowFilterProps(query, term);   // رفتار پیش‌فرض: همان جستجوی فعلی روی propertyهای [AllowFilter]
+
+        protected virtual IQueryable<TEntity> ApplyDefaultOrdering(IQueryable<TEntity> query)
+            => query.OrderBy(e => e.Id);
+
+        protected virtual IQueryable<TEntity> ApplyFilter(IQueryable<TEntity> query, string filter)
+            => ApplyContainsOnAllowFilterProps(query, filter);
+
+        protected virtual Task EnrichListAsync(List<TListDto> items, List<TEntity> entities)
+            => Task.CompletedTask;
         // ================================
         //  Include helpers (reused from BaseService)
         // ================================
@@ -200,7 +254,7 @@ namespace Application.Services
         //  Filter and Sort helpers
         // ================================
 
-        protected virtual IQueryable<TEntity> ApplyFilter(IQueryable<TEntity> query, string filter)
+        protected virtual IQueryable<TEntity> ApplyContainsOnAllowFilterProps(IQueryable<TEntity> query, string filter)
         {
             var properties = typeof(TEntity).GetProperties()
                 .Where(p => p.GetCustomAttribute<Core.Attributes.AllowFilterAttribute>() != null);
@@ -243,9 +297,9 @@ namespace Application.Services
                 var isDescending = field.StartsWith("-");
                 var fieldName = isDescending ? field.Substring(1) : field;
 
-                var property = typeof(TEntity).GetProperty(fieldName);
-                if (property?.GetCustomAttribute<Core.Attributes.AllowSortAttribute>() == null)
-                    throw new Core.Exceptions.BadRequestException($"Sorting by '{fieldName}' is not allowed");
+                var property = typeof(TEntity).GetProperty(fieldName, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
+                //if (property?.GetCustomAttribute<Core.Attributes.AllowSortAttribute>() == null)
+                //    throw new Core.Exceptions.BadRequestException($"Sorting by '{fieldName}' is not allowed");
 
                 var parameter = global::System.Linq.Expressions.Expression.Parameter(typeof(TEntity), "x");
                 var propertyAccess = global::System.Linq.Expressions.Expression.Property(parameter, property);

@@ -80,6 +80,14 @@ namespace Application.DTOs.Asset
         public int? ConditionId { get; set; }
         public DateTime? AcquisitionDate { get; set; }
         public string CatalogTitle { get; set; } = string.Empty;
+        public string? Barcode { get; set; }
+        public string? LocationBasedCode { get; set; }
+        public string? CatalogItemCode { get; set; }
+        public string? LocationName { get; set; }
+        public string? StatusName { get; set; }
+        public string? ConditionName { get; set; }
+        public string? PrimaryImageUrl { get; set; }
+        public string? ImageSource { get; set; }   // "asset" | "catalog" | "none"
     }
 
 }

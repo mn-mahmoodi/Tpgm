@@ -9,5 +9,6 @@ namespace Application.Interfaces.Asset
         Task<IEnumerable<AssetListDto>> GetAllAsync();
         Task<PagedResult<AssetListDto>> QueryAsync(QueryParameters parameters);
         Task<List<AssetLocationHistoryDto>> GetLocationHistoryAsync(int assetId);
+        Task<PagedResult<AssetListDto>> SearchAsync(string? term, int page, int pageSize, bool onlyActive = true);
     }
 }

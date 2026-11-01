@@ -4,6 +4,7 @@ using Application.Services;
 using AutoMapper;
 using Core.Entities;
 using Core.Entities.Asset;
+using Core.Exceptions;
 using Core.Interfaces;
 using Core.Specifications;
 using Microsoft.EntityFrameworkCore;
@@ -15,17 +16,20 @@ namespace Application.Services.Asset
     {
         private readonly IRepository<AssetLocationHistoryEntity, int> _historyRepo;
         private readonly IRepository<LocationEntity, int> _locationRepo;
+        private readonly IRepository<AttachmentEntity, int> _attachmentRepo;
 
         public AssetQueryService(
             IRepository<AssetEntity, int> repo,
             IRepository<AssetLocationHistoryEntity, int> historyRepo,
             IRepository<LocationEntity, int> locationRepo,
+            IRepository<AttachmentEntity, int> attachmentRepo,
             IMapper mapper,
             ILogger<AssetQueryService> logger)
             : base(repo, mapper, logger)
         {
             _historyRepo = historyRepo;
             _locationRepo = locationRepo;
+            _attachmentRepo = attachmentRepo;
         }
 
         // ⭐ بازنویسی GetByIdAsync برای بارگذاری LocationBasedCode
@@ -48,6 +52,56 @@ namespace Application.Services.Asset
             if (entity == null) return null;
 
             return _mapper.Map<AssetDto>(entity);
+        }
+
+        public async Task<PagedResult<AssetListDto>> SearchAsync(string? term, int page, int pageSize, bool onlyActive = true)
+        {
+            page = page < 1 ? 1 : page;
+            pageSize = pageSize is < 1 or > 100 ? 20 : pageSize;
+
+            try
+            {
+                var query = _repository.Query().AsNoTracking();
+
+                if (onlyActive)
+                    query = query.Where(a => !a.IsDeleted);
+
+                if (!string.IsNullOrWhiteSpace(term))
+                {
+                    var t = term.Trim();
+                    query = query.Where(a =>
+                        a.AssetNumber.Contains(t) ||
+                        (a.Title != null && a.Title.Contains(t)) ||
+                        (a.SerialNumber != null && a.SerialNumber.Contains(t)) ||
+                        (a.Barcode != null && a.Barcode.Contains(t)) ||
+                        (a.LocationBasedCode != null && a.LocationBasedCode.Contains(t)) ||
+                        (a.Catalog != null && a.Catalog.Title.Contains(t)));
+                }
+
+                // همان includeهای GetAllAsync، بر اساس AssetListDto
+                query = ApplyIncludesFromDto(query, typeof(AssetListDto));
+
+                var total = await query.CountAsync();
+
+                var entities = await query
+                    .OrderBy(a => a.AssetNumber)
+                    .Skip((page - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToListAsync();
+
+                return new PagedResult<AssetListDto>
+                {
+                    Items = _mapper.Map<List<AssetListDto>>(entities),
+                    Page = page,
+                    PageSize = pageSize,
+                    TotalCount = total
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error searching assets with term '{Term}'", term);
+                throw;
+            }
         }
 
         // ⭐ متد جدید برای دریافت تاریخچه مکان
@@ -116,5 +170,116 @@ namespace Application.Services.Asset
 
             return string.Join(" > ", path);
         }
+
+        protected override IQueryable<AssetEntity> ApplyFilter(IQueryable<AssetEntity> query, string filter)
+            => ApplyAssetFilter(query, filter);
+
+        protected override IQueryable<AssetEntity> ApplySearch(IQueryable<AssetEntity> query, string term)
+            => ApplySearchTerm(query, term);
+
+        protected override IQueryable<AssetEntity> ApplyDefaultOrdering(IQueryable<AssetEntity> query)
+            => query.OrderBy(a => a.AssetNumber);
+
+
+        // ⚠️ مقادیر را مطابق catalogEntryTypes که فرانت برای هر assetType می‌فرستد پر کنید
+        private static readonly Dictionary<string, int[]> AssetTypeEntryTypes =
+            new(StringComparer.OrdinalIgnoreCase)
+            {
+                ["it"] = new[] { 0 },
+                ["tasisat"] = new[] { 7, 8 },
+                ["library"] = new[] { 10, 11, 12, 13, 14 },
+                ["office"] = new[] { 3, 4, 5 },
+                ["tool"] = new[] { 6 },
+                ["other"] = new[] { 1, 2, 9 },
+            };
+
+        // پشتیبانی از:  field eq value [and field eq value ...]
+        private static IQueryable<AssetEntity> ApplyAssetFilter(IQueryable<AssetEntity> query, string? filter)
+        {
+            if (string.IsNullOrWhiteSpace(filter)) return query;
+
+            var clauses = filter.Split(" and ", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            foreach (var clause in clauses)
+            {
+                var parts = clause.Split(' ', 3, StringSplitOptions.RemoveEmptyEntries);
+                if (parts.Length != 3 || !parts[1].Equals("eq", StringComparison.OrdinalIgnoreCase))
+                    throw new BadRequestException($"Invalid filter clause '{clause}'");
+
+                var field = parts[0].ToLowerInvariant();
+                var value = parts[2].Trim().Trim('\'', '"');
+
+                switch (field)
+                {
+                    case "assettype":
+                        if (!AssetTypeEntryTypes.TryGetValue(value, out var types))
+                            throw new BadRequestException($"Unknown assetType '{value}'");
+                        if (types.Length > 0)
+                            query = query.Where(a => types.Contains(a.Catalog.EntryTypeId)); // ⚠️ نام property را با CatalogEntity تطبیق دهید
+                        break;
+                    case "statusid":
+                        query = query.Where(a => a.StatusId == ParseInt(value, field)); break;
+                    case "conditionid":
+                        query = query.Where(a => a.ConditionId == ParseInt(value, field)); break;
+                    case "locationid":
+                        query = query.Where(a => a.LocationId == ParseInt(value, field)); break;
+                    case "currentholderid":
+                        query = query.Where(a => a.CurrentHolderId == ParseInt(value, field)); break;
+                    case "catalogid":
+                        query = query.Where(a => a.CatalogId == ParseInt(value, field)); break;
+                    default:
+                        throw new BadRequestException($"Filtering by '{parts[0]}' is not allowed");
+                }
+            }
+            return query;
+        }
+
+        protected override async Task EnrichListAsync(List<AssetListDto> items, List<AssetEntity> entities)
+        {
+            if (items.Count == 0) return;
+            var assetIds = entities.Select(e => e.Id).ToList();
+            var catalogIds = entities.Select(e => e.CatalogId).Distinct().ToList();
+
+            var own = await _attachmentRepo.Query().AsNoTracking()
+                .Where(a => a.ReferenceTypeId == 1671 && assetIds.Contains(a.ReferenceId)
+                         && a.IsPrimary && !a.IsDeleted)
+                .Select(a => new { a.ReferenceId, Url = a.ThumbnailUrl ?? a.FileUrl })
+                .ToListAsync();
+
+            var inherited = await _attachmentRepo.Query().AsNoTracking()
+                .Where(a => a.ReferenceTypeId == 1670 && a.AttachmentTypeId == 1680
+                         && catalogIds.Contains(a.ReferenceId) && !a.IsDeleted)
+                .OrderByDescending(a => a.IsPrimary).ThenBy(a => a.Id)
+                .Select(a => new { a.ReferenceId, Url = a.ThumbnailUrl ?? a.FileUrl })
+                .ToListAsync();
+
+            var ownMap = own.GroupBy(x => x.ReferenceId).ToDictionary(g => g.Key, g => g.First().Url);
+            var catMap = inherited.GroupBy(x => x.ReferenceId).ToDictionary(g => g.Key, g => g.First().Url);
+
+            for (int i = 0; i < items.Count; i++)
+            {
+                var e = entities[i];
+                if (ownMap.TryGetValue(e.Id, out var u)) { items[i].PrimaryImageUrl = u; items[i].ImageSource = "asset"; }
+                else if (catMap.TryGetValue(e.CatalogId, out var c)) { items[i].PrimaryImageUrl = c; items[i].ImageSource = "catalog"; }
+                else { items[i].ImageSource = "none"; }
+            }
+        }
+
+        private static int ParseInt(string value, string field) =>
+            int.TryParse(value, out var n) ? n : throw new BadRequestException($"Invalid value for '{field}'");
+
+        // جستجوی متنی مشترک بین Search و Query
+        private static IQueryable<AssetEntity> ApplySearchTerm(IQueryable<AssetEntity> query, string? term)
+        {
+            if (string.IsNullOrWhiteSpace(term)) return query;
+            var t = term.Trim();
+            return query.Where(a =>
+                a.AssetNumber.Contains(t) ||
+                a.Title.Contains(t) ||
+                (a.SerialNumber != null && a.SerialNumber.Contains(t)) ||
+                (a.Barcode != null && a.Barcode.Contains(t)) ||
+                (a.LocationBasedCode != null && a.LocationBasedCode.Contains(t)) ||
+                a.Catalog.Title.Contains(t));
+        }
+
     }
 }

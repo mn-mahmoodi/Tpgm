@@ -27,17 +27,26 @@ namespace Api.Controllers.Asset
         [HttpGet]
         public async Task<IActionResult> GetAll([FromQuery] QueryParameters? parameters = null)
         {
-            if (parameters != null && (!string.IsNullOrEmpty(parameters.Filter) || parameters.Page > 1))
+            bool usePagination = parameters != null && (
+                parameters.PageSize != 20 ||
+                parameters.Page != 1 ||
+                !string.IsNullOrEmpty(parameters.Search) ||
+                !string.IsNullOrEmpty(parameters.Filter) ||
+                !string.IsNullOrEmpty(parameters.Sort) ||
+                !string.IsNullOrEmpty(parameters.Include));
+
+            if (usePagination)
             {
-                var result = await _queryService.QueryAsync(parameters);
+                var result = await _queryService.QueryAsync(parameters!);
                 return Ok(new ApiListResult<AssetListDto>(result.Items, result.Page, result.PageSize, result.TotalCount));
             }
-            var allItems = await _queryService.GetAllAsync();
-            var itemsList = allItems.ToList();
-            return Ok(new ApiListResult<AssetListDto>(itemsList, 1, itemsList.Count, itemsList.Count));
+
+            var allItems = (await _queryService.GetAllAsync()).ToList();
+            return Ok(new ApiListResult<AssetListDto>(allItems, 1, allItems.Count, allItems.Count));
         }
 
-        [HttpGet("{id}")]
+
+        [HttpGet("{id:int}")]
         public async Task<IActionResult> GetById(int id)
         {
             var result = await _queryService.GetByIdAsync(id);
@@ -52,18 +61,31 @@ namespace Api.Controllers.Asset
             return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
         }
 
-        [HttpPut("{id}")]
+        [HttpPut("{id:int}")]
         public async Task<IActionResult> Update(int id, [FromBody] AssetDto dto)
         {
             await _commandService.UpdateAsync(id, dto);
             return NoContent();
         }
 
-        [HttpDelete("{id}")]
+        [HttpDelete("{id:int}")]
         public async Task<IActionResult> Delete(int id)
         {
             await _commandService.DeleteAsync(id);
             return NoContent();
+        }
+
+        [HttpGet("search")]
+        public async Task<IActionResult> Search(
+                    [FromQuery] string? term,
+                    [FromQuery] string? search,
+                    [FromQuery] int page = 1,
+                    [FromQuery] int pageSize = 20,
+                    [FromQuery] bool onlyActive = true)
+        {
+            var result = await _queryService.SearchAsync(term ?? search, page, pageSize, onlyActive);
+            //return Ok(result);
+            return Ok(new ApiListResult<AssetListDto>(result.Items, result.Page, result.PageSize, result.TotalCount));
         }
 
         [HttpGet("{assetId}/location-history")]

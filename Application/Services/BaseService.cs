@@ -413,8 +413,8 @@ namespace Application.Services
                 var fieldName = isDescending ? field.Substring(1) : field;
 
                 var property = typeof(TEntity).GetProperty(fieldName);
-                if (property?.GetCustomAttribute<AllowSortAttribute>() == null)
-                    throw new BadRequestException($"Sorting by '{fieldName}' is not allowed");
+                //if (property?.GetCustomAttribute<AllowSortAttribute>() == null)
+                //    throw new BadRequestException($"Sorting by '{fieldName}' is not allowed");
 
                 var parameter = Expression.Parameter(typeof(TEntity), "x");
                 var propertyAccess = Expression.Property(parameter, property);
