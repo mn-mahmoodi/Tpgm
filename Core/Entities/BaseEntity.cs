@@ -47,4 +47,42 @@ namespace Core.Entities
     }
 
 
+    /// <summary>
+    /// ردیفی که «واحد مالک» دارد (اسناد تراکنشی مثل دستور کار/تیکت که دید مستقل ندارند و دیدشان از مالک می‌آید).
+    /// </summary>
+    public interface IOwnedByUnit
+    {
+        int? OwnerOrgUnitId { get; set; }
+        OrganizationUnitEntity? OwnerOrgUnit { get; set; }
+    }
+
+    /// <summary>
+    /// ردیف Master/مرجع که قابل اشتراک‌گذاری بین واحدهاست (کاتالوگ، دارایی، انبار، فعالیت نگهداری، چک‌لیست ...).
+    /// تعریف/تغییر Visibility به Organization فقط با claim «{Resource}.ManageShared».
+    /// </summary>
+    public interface IShareable : IOwnedByUnit
+    {
+        VisibilityLevel Visibility { get; set; }
+        DateTime? VisibilityChangedDate { get; set; }
+        int? VisibilityChangedById { get; set; }
+        UserEntity? VisibilityChangedBy { get; set; }
+    }
+
+    /// <summary>
+    /// سطح دید یک ردیف (برای هر انتیتی Master که IShareable را پیاده کند).
+    /// مقدار پیش‌فرض Organization است تا داده‌های موجود تغییر رفتار ندهند.
+    /// </summary>
+    public enum VisibilityLevel
+    {
+        /// <summary>سازمانی (Shared): برای همهٔ واحدها قابل مشاهده/استفاده است.</summary>
+        Organization = 1,
+        /// <summary>اختصاصی واحد (OwnerOnly): فقط اعضای واحد مالک (و دارندگان Grant) می‌بینند. مالک الزامی است.</summary>
+        Unit = 2,
+        /// <summary>
+        /// محدود: فقط دارندگان Grant صریح (Asset / EntryType / AssetCategory / Warehouse ...) یا claim «ViewAll».
+        /// عضویت در واحد مالک و Grantهای OrgUnit این ردیف را «باز نمی‌کنند». مالک (متصدی) الزامی است.
+        /// </summary>
+        Restricted = 3
+    }
+
 }

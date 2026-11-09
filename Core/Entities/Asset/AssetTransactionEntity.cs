@@ -23,8 +23,8 @@ namespace Core.Entities
 
         public int StatusId { get; set; }            // SystemEnumTypes.TransactionStatus
         public int RenewalCount { get; set; }
-        public bool IsOverdue => DueDate.HasValue && DateTime.Now > DueDate && StatusId == 1; // 1 = Active
-        public int? OverdueDays => IsOverdue ? (int)(DateTime.Now - DueDate!.Value).TotalDays : null;
+        public bool IsOverdue => DueDate.HasValue && DateTime.UtcNow > DueDate && StatusId == SystemEnumIds.TransactionStatus.Active; // ⭐ قبلاً StatusId == 1 (همیشه false) و DateTime.Now بود
+        public int? OverdueDays => IsOverdue ? (int)(DateTime.UtcNow - DueDate!.Value).TotalDays : null;
 
         public int? CheckOutConditionId { get; set; }  // SystemEnumTypes.Condition
         public int? CheckInConditionId { get; set; }
@@ -50,8 +50,8 @@ namespace Core.Entities
         /// <summary>
         /// تغییرات وضعیت ناشی از این تراکنش
         /// </summary>
-        public virtual ICollection<AssetStatusEntity> StatusChanges { get; set; }
-            = new List<AssetStatusEntity>();
+        public virtual ICollection<AssetStatusHistoryEntity> StatusChanges { get; set; }
+            = new List<AssetStatusHistoryEntity>();
     }
 
 }

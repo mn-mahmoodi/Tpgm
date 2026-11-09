@@ -33,13 +33,6 @@ namespace Api.Controllers.Maintenance
             _assignmentRepository = assignmentRepository;
         }
 
-        [HttpGet("by-schedule/{scheduleId}")]
-        public async Task<ActionResult<ApiListResult<MaintenanceActivityDto>>> GetBySchedule(int scheduleId)
-        {
-            var items = await _activityService.GetByScheduleAsync(scheduleId);
-            var list = items.ToList();
-            return Ok(new ApiListResult<MaintenanceActivityDto>(list, 1, list.Count, list.Count));
-        }
 
         [HttpGet("by-category/{categoryId}")]
         public async Task<ActionResult<ApiListResult<MaintenanceActivityDto>>> GetByCatalogCategory(int categoryId)
@@ -81,8 +74,7 @@ namespace Api.Controllers.Maintenance
                     a.MaintenanceActivityId == activityId &&
                     ((ownerType == "Catalog" && a.CatalogId == ownerId) ||
                      (ownerType == "CatalogCategory" && a.CatalogCategoryId == ownerId) ||
-                     (ownerType == "Asset" && a.AssetId == ownerId) ||
-                     (ownerType == "MaintenanceSchedule" && a.MaintenanceScheduleId == ownerId)));
+                     (ownerType == "Asset" && a.AssetId == ownerId)));
 
                 if (exists) continue;
 
@@ -90,8 +82,7 @@ namespace Api.Controllers.Maintenance
                     .Where(a => a.MaintenanceActivityId == activityId &&
                         ((ownerType == "Catalog" && a.CatalogId == ownerId) ||
                          (ownerType == "CatalogCategory" && a.CatalogCategoryId == ownerId) ||
-                         (ownerType == "Asset" && a.AssetId == ownerId) ||
-                         (ownerType == "MaintenanceSchedule" && a.MaintenanceScheduleId == ownerId)))
+                         (ownerType == "Asset" && a.AssetId == ownerId)))
                     .MaxAsync(a => (int?)a.SortOrder) ?? 0;
 
                 var assignment = new MaintenanceActivityAssignmentEntity
@@ -100,7 +91,6 @@ namespace Api.Controllers.Maintenance
                     CatalogId = ownerType == "Catalog" ? ownerId : null,
                     CatalogCategoryId = ownerType == "CatalogCategory" ? ownerId : null,
                     AssetId = ownerType == "Asset" ? ownerId : null,
-                    MaintenanceScheduleId = ownerType == "MaintenanceSchedule" ? ownerId : null,
                     SortOrder = maxSort + 1,
                     IsActive = true
                 };

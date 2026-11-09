@@ -1,14 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Text;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace Core.Entities
 {
     /// <summary>
-    /// فعالیت قابل انجام در هر برنامه سرویس یا شناسنامه نگهداری
-    /// مالکیت از طریق MaintenanceActivityAssignmentEntity انتساب می‌یابد
-    /// (برنامه سرویس، کاتالوگ‌کاتگوری، کاتالوگ یا دارایی).
+    /// فعالیت قابل انجام در هر برنامه نگهداری یا شناسنامه.
+    /// مالکیت از طریق MaintenanceActivityAssignmentEntity انتساب می‌یابد.
+    /// الزامات HSE/Permit از طریق MaintenanceRequirementEntity (جدا).
     /// </summary>
     public class MaintenanceActivityEntity : BaseEntity
     {
@@ -20,58 +17,46 @@ namespace Core.Entities
         public string? ActivityCode { get; set; }
 
         public string? Description { get; set; }
+
         public int? EstimatedDurationMinutes { get; set; }
-        public int? RequiredSkillLevelId { get; set; }   // SystemEnumTypes.SkillLevel
-        public int? ExecutionLevelId { get; set; }        // SystemEnumTypes.MaintenanceExecutionLevel
+
+        /// <summary>SystemEnumTypes.SkillLevel.</summary>
+        public int? RequiredSkillLevelId { get; set; }
+
+        /// <summary>SystemEnumTypes.MaintenanceExecutionLevel.</summary>
+        public int? ExecutionLevelId { get; set; }
+
         public int? CrewSize { get; set; }
         public int SortOrder { get; set; }
 
         // ===== نوع و طبقه‌بندی =====
-        public int? ActivityTypeId { get; set; }          // SystemEnumTypes.MaintenanceActivityType
-        public int? TaskTypeId { get; set; }              // SystemEnumTypes.MaintenanceTaskType
-        public int? CriticalityId { get; set; }           // SystemEnumTypes.MaintenanceCriticality
+        /// <summary>SystemEnumTypes.MaintenanceActivityType.</summary>
+        public int? ActivityTypeId { get; set; }
 
-        // ===== محرک اجرا (Trigger) =====
-        public int? TriggerTypeId { get; set; }           // SystemEnumTypes.MaintenanceTriggerType
+        /// <summary>SystemEnumTypes.MaintenanceTaskType.</summary>
+        public int? TaskTypeId { get; set; }
+
+        /// <summary>SystemEnumTypes.MaintenanceCriticality.</summary>
+        public int? CriticalityId { get; set; }
+
+        // ===== محرک اجرا (Trigger) — تعریف پایه =====
+        /// <summary>SystemEnumTypes.MaintenanceTriggerType.</summary>
+        public int? TriggerTypeId { get; set; }
+
         public int? IntervalHours { get; set; }
         public int? IntervalDays { get; set; }
         public int? IntervalMonths { get; set; }
         public int? IntervalCycles { get; set; }
-        public string? ConditionCriteria { get; set; }
-
-        // ===== ایزوله (Isolation) =====
-        public bool RequiresElectricalIsolation { get; set; }
-        public bool RequiresMechanicalIsolation { get; set; }
-        public bool RequiresProcessIsolation { get; set; }
-        public bool RequiresSimulation { get; set; }
 
         [MaxLength(500)]
-        public string? IsolationNotes { get; set; }
-
-        // ===== پرمیت‌های کار (Permit to Work) =====
-        public bool RequiresHotWorkPermit { get; set; }
-        public bool RequiresConfinedSpacePermit { get; set; }
-        public bool RequiresHeightPermit { get; set; }
-        public bool RequiresExcavationPermit { get; set; }
-        public bool RequiresRadiographyPermit { get; set; }
-        public bool RequiresLiftingPermit { get; set; }
-        public bool RequiresElectricalIsolationPermit { get; set; }
-
-        // ===== الزامات HSE =====
-        public bool RequiresGasTesting { get; set; }
-        public bool RequiresFireWatch { get; set; }
-        public bool RequiresStandbyPerson { get; set; }
-        public bool RequiresRescuePlan { get; set; }
-        public bool RequiresJSA { get; set; }
-        public int? RiskLevelId { get; set; }             // SystemEnumTypes.RiskLevel
-
-        [MaxLength(1000)]
-        public string? HSENotes { get; set; }
+        public string? ConditionCriteria { get; set; }
 
         // ===== ابزار و تجهیزات =====
         public string? RequiredTools { get; set; }
         public string? SpecialTools { get; set; }
         public string? MeasuringInstruments { get; set; }
+
+        [MaxLength(500)]
         public string? RequiredPPE { get; set; }
 
         // ===== مواد مصرفی و قطعات =====
@@ -81,6 +66,7 @@ namespace Core.Entities
         // ===== مرجع و مستندات =====
         [MaxLength(200)]
         public string? ReferenceDocument { get; set; }
+
         public string? ProcedureSteps { get; set; }
         public string? AcceptanceCriteria { get; set; }
 
@@ -90,10 +76,14 @@ namespace Core.Entities
         public bool IsOverridden { get; set; }
         public bool IsActive { get; set; } = true;
 
-        // ===== روابط (Navigation) =====
+        // ===== روابط =====
         public virtual ICollection<MaintenanceActivityAssignmentEntity> Assignments { get; set; }
             = new List<MaintenanceActivityAssignmentEntity>();
+
         public virtual MaintenanceActivityEntity? SourceActivity { get; set; }
+
+        public virtual ICollection<MaintenanceActivityEntity> InheritedActivities { get; set; }
+            = new List<MaintenanceActivityEntity>();
 
         public virtual SystemEnumEntity? ActivityType { get; set; }
         public virtual SystemEnumEntity? TaskType { get; set; }
@@ -101,19 +91,13 @@ namespace Core.Entities
         public virtual SystemEnumEntity? Criticality { get; set; }
         public virtual SystemEnumEntity? RequiredSkillLevel { get; set; }
         public virtual SystemEnumEntity? ExecutionLevel { get; set; }
-        public virtual SystemEnumEntity? RiskLevel { get; set; }
 
-        public virtual ICollection<MaintenanceActivityEntity> InheritedActivities { get; set; }
-            = new List<MaintenanceActivityEntity>();
-
-        public virtual ICollection<MaintenancePermitRequirementEntity> PermitRequirements { get; set; }
-            = new List<MaintenancePermitRequirementEntity>();
-
-        public virtual ICollection<MaintenanceHSERequirementEntity> HSERequirements { get; set; }
-            = new List<MaintenanceHSERequirementEntity>();
+        public virtual ICollection<MaintenanceRequirementEntity> Requirements { get; set; }
+            = new List<MaintenanceRequirementEntity>();
 
         public virtual ICollection<MaintenanceActivityResultEntity> Results { get; set; }
             = new List<MaintenanceActivityResultEntity>();
+
         public virtual ICollection<MaintenanceChecklistAssignmentEntity> ChecklistAssignments { get; set; }
             = new List<MaintenanceChecklistAssignmentEntity>();
     }

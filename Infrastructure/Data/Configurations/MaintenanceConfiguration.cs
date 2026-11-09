@@ -4,75 +4,6 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Infrastructure.Data.Configurations
 {
-    public class MaintenanceScheduleConfiguration : IEntityTypeConfiguration<MaintenanceScheduleEntity>
-    {
-        public void Configure(EntityTypeBuilder<MaintenanceScheduleEntity> builder)
-        {
-            builder.HasKey(e => e.Id);
-
-            builder.Property(e => e.Name).IsRequired().HasMaxLength(200);
-            builder.Property(e => e.Description).HasMaxLength(1000);
-            builder.Property(e => e.IntervalUnit).HasMaxLength(50);
-
-            builder.HasIndex(e => e.Name);
-            builder.HasIndex(e => e.IsActive);
-            builder.HasIndex(e => e.MaintenanceTypeId);
-            builder.HasIndex(e => e.CatalogId);
-            builder.HasIndex(e => e.CategoryId);
-
-            builder.HasOne(e => e.MaintenanceType)
-                .WithMany()
-                .HasForeignKey(e => e.MaintenanceTypeId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.ScheduleType)
-                .WithMany()
-                .HasForeignKey(e => e.ScheduleTypeId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.Catalog)
-                .WithMany()
-                .HasForeignKey(e => e.CatalogId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.Category)
-                .WithMany()
-                .HasForeignKey(e => e.CategoryId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            // Self-reference for inheritance
-            builder.HasOne(e => e.SourceSchedule)
-                .WithMany()
-                .HasForeignKey(e => e.SourceScheduleId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasQueryFilter(e => !e.IsDeleted);
-        }
-    }
-
-    public class MaintenanceScheduleAssetConfiguration : IEntityTypeConfiguration<MaintenanceScheduleAssetEntity>
-    {
-        public void Configure(EntityTypeBuilder<MaintenanceScheduleAssetEntity> builder)
-        {
-            builder.HasKey(e => e.Id);
-
-            builder.HasIndex(e => new { e.MaintenanceScheduleId, e.AssetId }).IsUnique();
-            builder.HasIndex(e => e.NextServiceDate);
-            builder.HasIndex(e => e.LastServiceDate);
-
-            builder.HasOne(e => e.Schedule)
-                .WithMany(s => s.AssetLinks)
-                .HasForeignKey(e => e.MaintenanceScheduleId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.Asset)
-                .WithMany(a => a.MaintenanceSchedules)
-                .HasForeignKey(e => e.AssetId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasQueryFilter(e => !e.IsDeleted);
-        }
-    }
 
     public class MaintenanceActivityConfiguration : IEntityTypeConfiguration<MaintenanceActivityEntity>
     {
@@ -82,8 +13,6 @@ namespace Infrastructure.Data.Configurations
 
             builder.Property(e => e.Name).IsRequired().HasMaxLength(200);
             builder.Property(e => e.ActivityCode).HasMaxLength(50);
-            builder.Property(e => e.IsolationNotes).HasMaxLength(500);
-            builder.Property(e => e.HSENotes).HasMaxLength(1000);
             builder.Property(e => e.ReferenceDocument).HasMaxLength(200);
 
             // Self-reference for SourceActivity
@@ -99,7 +28,6 @@ namespace Infrastructure.Data.Configurations
             builder.HasOne(e => e.Criticality).WithMany().HasForeignKey(e => e.CriticalityId).OnDelete(DeleteBehavior.Restrict);
             builder.HasOne(e => e.RequiredSkillLevel).WithMany().HasForeignKey(e => e.RequiredSkillLevelId).OnDelete(DeleteBehavior.Restrict);
             builder.HasOne(e => e.ExecutionLevel).WithMany().HasForeignKey(e => e.ExecutionLevelId).OnDelete(DeleteBehavior.Restrict);
-            builder.HasOne(e => e.RiskLevel).WithMany().HasForeignKey(e => e.RiskLevelId).OnDelete(DeleteBehavior.Restrict);
 
             // Indexes
             builder.HasIndex(e => e.SourceActivityId);
@@ -119,11 +47,6 @@ namespace Infrastructure.Data.Configurations
                 .WithMany(m => m.Assignments)
                 .HasForeignKey(a => a.MaintenanceActivityId)
                 .OnDelete(DeleteBehavior.Cascade);
-
-            builder.HasOne(a => a.MaintenanceSchedule)
-                .WithMany()
-                .HasForeignKey(a => a.MaintenanceScheduleId)
-                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(a => a.CatalogCategory)
                 .WithMany()
@@ -152,15 +75,14 @@ namespace Infrastructure.Data.Configurations
             builder.HasIndex(a => new { a.AssetId, a.IsActive });
             builder.HasIndex(a => new { a.CatalogId, a.IsActive });
             builder.HasIndex(a => new { a.CatalogCategoryId, a.IsActive });
-            builder.HasIndex(a => new { a.MaintenanceScheduleId, a.IsActive });
 
             builder.HasQueryFilter(a => !a.IsDeleted);
         }
     }
 
-    public class MaintenancePermitRequirementConfiguration : IEntityTypeConfiguration<MaintenancePermitRequirementEntity>
+    public class MaintenancePermitRequirementConfiguration : IEntityTypeConfiguration<MaintenanceRequirementEntity>
     {
-        public void Configure(EntityTypeBuilder<MaintenancePermitRequirementEntity> builder)
+        public void Configure(EntityTypeBuilder<MaintenanceRequirementEntity> builder)
         {
             builder.HasKey(e => e.Id);
 
@@ -170,7 +92,7 @@ namespace Infrastructure.Data.Configurations
             builder.HasIndex(e => e.PermitTypeId);
 
             builder.HasOne(e => e.Activity)
-                .WithMany(a => a.PermitRequirements)
+                .WithMany(a => a.Requirements)
                 .HasForeignKey(e => e.MaintenanceActivityId)
                 .OnDelete(DeleteBehavior.Cascade);
 
@@ -183,50 +105,6 @@ namespace Infrastructure.Data.Configurations
         }
     }
 
-    public class IsolationCertificateConfiguration : IEntityTypeConfiguration<IsolationCertificateEntity>
-    {
-        public void Configure(EntityTypeBuilder<IsolationCertificateEntity> builder)
-        {
-            builder.HasKey(e => e.Id);
-
-            builder.Property(e => e.CertificateNumber).IsRequired().HasMaxLength(50);
-            builder.Property(e => e.IsolationPoint).IsRequired().HasMaxLength(500);
-            builder.Property(e => e.IsolationMethod).HasMaxLength(500);
-            builder.Property(e => e.Notes).HasMaxLength(1000);
-
-            builder.HasIndex(e => e.CertificateNumber).IsUnique();
-            builder.HasIndex(e => new { e.WorkOrderId, e.StatusId });
-            builder.HasIndex(e => e.WorkOrderId);
-            builder.HasIndex(e => e.StatusId);
-
-            builder.HasOne(e => e.WorkOrder)
-                .WithMany(w => w.IsolationCertificates)
-                .HasForeignKey(e => e.WorkOrderId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.IsolationType)
-                .WithMany()
-                .HasForeignKey(e => e.IsolationTypeId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.Status)
-                .WithMany()
-                .HasForeignKey(e => e.StatusId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.RequestedBy)
-                .WithMany()
-                .HasForeignKey(e => e.RequestedById)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.VerifiedBy)
-                .WithMany()
-                .HasForeignKey(e => e.VerifiedById)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasQueryFilter(e => !e.IsDeleted);
-        }
-    }
     public class MaintenanceActivityResultConfiguration : IEntityTypeConfiguration<MaintenanceActivityResultEntity>
     {
         public void Configure(EntityTypeBuilder<MaintenanceActivityResultEntity> builder)
@@ -240,20 +118,12 @@ namespace Infrastructure.Data.Configurations
 
             // انحراف از Spec (اجبار SQL Server): جفت FK دایره‌ای بین نتیجه و وضعیت دارایی
             // با دو ON DELETE SET NULL مسیر کاسکاد چندگانه می‌سازد (خطای 1785)؛ این سمت Restrict شد
-            builder.HasOne(e => e.ResultingAssetStatus)
+            builder.HasOne(e => e.ResultStatus)
                 .WithMany()
-                .HasForeignKey(e => e.ResultingAssetStatusId)
+                .HasForeignKey(e => e.ResultStatusId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne(e => e.PreviousAssetStatus)
-                .WithMany()
-                .HasForeignKey(e => e.PreviousAssetStatusId)
-                .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne(e => e.NewAssetStatus)
-                .WithMany()
-                .HasForeignKey(e => e.NewAssetStatusId)
-                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasQueryFilter(e => !e.IsDeleted);
         }

@@ -2,7 +2,7 @@
 
 namespace Core.Entities
 {
-    public class WorkOrderEntity : BaseEntity
+    public class WorkOrderEntity : BaseEntity, IOwnedByUnit
     {
         // ===== اطلاعات پایه =====
         public string WorkOrderNumber { get; set; } = string.Empty;
@@ -17,6 +17,7 @@ namespace Core.Entities
         public int? TicketId { get; set; }
         public int? AssetId { get; set; }
         public int? CatalogId { get; set; }
+        /// <summary>⚠️ MaintenanceScheduleEntity در مدل فعلی وجود ندارد؛ فقط ستون نگه داشته شده (بدون navigation) تا داده از دست نرود. تصمیم: حذف ستون یا بازگرداندن انتیتی.</summary>
         public int? MaintenanceScheduleId { get; set; }
 
         // ===== اولویت و وضعیت =====
@@ -42,6 +43,10 @@ namespace Core.Entities
         public int? SupervisorId { get; set; }          // User
         public int? WorkflowInstanceId { get; set; }
 
+        // ===== مالکیت (IOwnedByUnit) =====
+        /// <summary>واحد مالک سند؛ پیش‌فرض: واحد اصلی کاربر ثبت‌کننده. دید سند از همین واحد می‌آید.</summary>
+        public int? OwnerOrgUnitId { get; set; }
+
         // ===== روابط =====
         public virtual WorkflowInstanceEntity? WorkflowInstance { get; set; }
         public virtual SystemEnumEntity WorkOrderReason { get; set; } = null!;
@@ -51,10 +56,10 @@ namespace Core.Entities
         public virtual SystemEnumEntity? ConditionBefore { get; set; }
         public virtual SystemEnumEntity? ConditionAfter { get; set; }
 
+        public virtual OrganizationUnitEntity? OwnerOrgUnit { get; set; }
         public virtual TicketEntity? Ticket { get; set; }
         public virtual AssetEntity? Asset { get; set; }
         public virtual CatalogEntity? Catalog { get; set; }
-        public virtual MaintenanceScheduleEntity? MaintenanceSchedule { get; set; }
         public virtual UserEntity? Supervisor { get; set; }
 
         // ===== مجموعه‌ها =====
@@ -66,6 +71,5 @@ namespace Core.Entities
         public virtual ICollection<AttachmentEntity> Attachments { get; set; } = new List<AttachmentEntity>();
         public virtual ICollection<StockDocumentEntity> StockDocuments { get; set; } = new List<StockDocumentEntity>();
         public virtual ICollection<HSEClearanceEntity> HSEClearances { get; set; } = new List<HSEClearanceEntity>();
-        public virtual ICollection<IsolationCertificateEntity> IsolationCertificates { get; set; } = new List<IsolationCertificateEntity>();
     }
 }

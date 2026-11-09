@@ -9,10 +9,11 @@ namespace Core.Entities
     /// <summary>
     /// کاتالوگ مرکزی تمام اقلام (کالا، کتاب، سند، تجهیزات)
     /// </summary>
-    public class CatalogEntity : BaseEntity
+    public class CatalogEntity : BaseEntity, IShareable
     {
         // کلیدهای خارجی به SystemEnum
-        public int EntryTypeId { get; set; }          // SystemEnumTypes.EntryType
+        public CatalogType Type { get; set; } = CatalogType.Materials;
+        //public int EntryTypeId { get; set; }          // SystemEnumTypes.EntryType
         public int CirculationModeId { get; set; }    // SystemEnumTypes.CirculationMode
         public int CategoryId { get; set; }
         public int? SubCategoryId { get; set; }
@@ -56,12 +57,30 @@ namespace Core.Entities
         [Column(TypeName = "nvarchar(max)")]
         public string? ExtendedMetadataJson { get; set; }
 
+        // ===== مالکیت و دید (IShareable) =====
+        /// <summary>
+        /// واحد مالک/نگهدارنده. برای Visibility ≠ Organization الزامی است (CK_{Table}_Visibility).
+        /// برای سازمانی می‌تواند خالی (مرکزی) یا واحد مبدأ باشد.
+        /// </summary>
+        public int? OwnerOrgUnitId { get; set; }
+
+        /// <summary>
+        /// سازمانی (Organization) / اختصاصی واحد (Unit) / محدود (Restricted).
+        /// تعریف یا تغییر به/از Organization فقط با claim «{Resource}.ManageShared».
+        /// </summary>
+        public VisibilityLevel Visibility { get; set; } = VisibilityLevel.Organization;
+
+        /// <summary>آخرین تغییر سطح دید (ارتقا/تنزل) — برای حسابرسی</summary>
+        public DateTime? VisibilityChangedDate { get; set; }
+        public int? VisibilityChangedById { get; set; }
         // روابط
-        public virtual SystemEnumEntity EntryType { get; set; } = null!;
+        //public virtual SystemEnumEntity EntryType { get; set; } = null!;
         public virtual SystemEnumEntity CirculationMode { get; set; } = null!;
         public virtual CatalogCategoryEntity Category { get; set; } = null!;
         public virtual CatalogCategoryEntity? SubCategory { get; set; }
         public virtual WarehouseEntity? PrimaryWarehouse { get; set; }
+        public virtual OrganizationUnitEntity? OwnerOrgUnit { get; set; }
+        public virtual UserEntity? VisibilityChangedBy { get; set; }
 
         public virtual ICollection<CatalogAttributeValueEntity> AttributeValues { get; set; } = new List<CatalogAttributeValueEntity>();
         public virtual ICollection<AttachmentEntity> Attachments { get; set; } = new List<AttachmentEntity>();
@@ -71,6 +90,22 @@ namespace Core.Entities
         public virtual ICollection<MaintenanceChecklistAssignmentEntity> ChecklistAssignments { get; set; }
             = new List<MaintenanceChecklistAssignmentEntity>();
         public virtual ICollection<MaintenanceActivityEntity> MaintenanceActivities { get; set; } = new List<MaintenanceActivityEntity>();
+    }
+
+
+    /// <summary>
+    /// نوع ورودی کاتالوگ — «بیت‌مسک» (می‌تواند همزمان چند مقدار داشته باشد؛ مثلاً کالای انبار + تجهیز تولید = 1 + 2 = 3).
+    /// مقدارها با Code رکوردهای SystemEnums (ریشهٔ EntryType) یکی است و آن جدول فقط «منبع برچسب» است (بدون کلید خارجی).
+    /// </summary>
+    [Flags]
+    public enum CatalogType
+    {
+        None = 0,
+        Materials = 1,            // کالاهای انبار
+        GenerationAssets = 2,     // تجهیزات تولید
+        OrganizationAssets = 4,   // اموال سازمانی
+        Tools = 8,                // ابزار کار
+        Documents = 16            // مستندات
     }
 
 }

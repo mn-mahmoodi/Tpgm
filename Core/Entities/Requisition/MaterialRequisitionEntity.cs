@@ -5,13 +5,18 @@ namespace Core.Entities
     /// <summary>
     /// درخواست کالا از انبار
     /// </summary>
-    public class MaterialRequisitionEntity : BaseEntity
+    public class MaterialRequisitionEntity : BaseEntity, IOwnedByUnit
     {
         public string RequisitionNumber { get; set; } = string.Empty;
         public DateTime RequisitionDate { get; set; } = DateTime.UtcNow;
 
         public int RequesterId { get; set; }
+        /// <summary>⚠️ منسوخ‌شونده (بدون FK بود). جایگزین: OwnerOrgUnitId — پس از backfill حذف شود.</summary>
         public int? DepartmentId { get; set; }
+
+        // ===== مالکیت (IOwnedByUnit) =====
+        /// <summary>واحد مالک سند؛ پیش‌فرض: واحد اصلی کاربر ثبت‌کننده. دید سند از همین واحد می‌آید.</summary>
+        public int? OwnerOrgUnitId { get; set; }
         public int? CostCenterId { get; set; }
         public int StatusId { get; set; }            // SystemEnumTypes.RequisitionStatus
         public int PriorityId { get; set; }          // SystemEnumTypes.RequisitionPriority
@@ -25,6 +30,7 @@ namespace Core.Entities
         public DateTime? ApprovedDate { get; set; }
 
         public virtual UserEntity Requester { get; set; } = null!;
+        public virtual OrganizationUnitEntity? OwnerOrgUnit { get; set; }
         public virtual UserEntity? ApprovedBy { get; set; }
         public virtual WarehouseEntity? Warehouse { get; set; }
         public virtual SystemEnumEntity Status { get; set; } = null!;
@@ -36,12 +42,5 @@ namespace Core.Entities
         // رابطه چندبه‌چند با PurchaseRequisition
         public virtual ICollection<PurchaseRequisitionMaterialRequisitionEntity> PurchaseRequisitionLinks { get; set; } = new List<PurchaseRequisitionMaterialRequisitionEntity>();
     }
-
-
-
-
-
-
-
 
 }

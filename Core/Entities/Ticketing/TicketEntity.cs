@@ -5,7 +5,7 @@ namespace Core.Entities
     /// <summary>
     /// تیکت (شامل درخواست خدمات، خرابی، عمومی)
     /// </summary>
-    public class TicketEntity : BaseEntity
+    public class TicketEntity : BaseEntity, IOwnedByUnit
     {
         public string Title { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
@@ -27,9 +27,14 @@ namespace Core.Entities
         public DateTime? ResolvedDate { get; set; }
         public DateTime? ClosedDate { get; set; }
 
+        // ===== مالکیت (IOwnedByUnit) =====
+        /// <summary>واحد مالک سند؛ پیش‌فرض: واحد اصلی کاربر ثبت‌کننده. دید سند از همین واحد می‌آید.</summary>
+        public int? OwnerOrgUnitId { get; set; }
+
         public int? CreatedById { get; set; }
         public int? WorkflowInstanceId { get; set; }
         public virtual WorkflowInstanceEntity? WorkflowInstance { get; set; }
+        public virtual OrganizationUnitEntity? OwnerOrgUnit { get; set; }
         public virtual SystemEnumEntity Category { get; set; } = null!;
         public virtual SystemEnumEntity Priority { get; set; } = null!;
         public virtual SystemEnumEntity Status { get; set; } = null!;
@@ -41,5 +46,4 @@ namespace Core.Entities
         public virtual ICollection<CommentEntity> Comments { get; set; } = new List<CommentEntity>();
         public virtual ICollection<AttachmentEntity> Attachments { get; set; } = new List<AttachmentEntity>();
     }
-
 }

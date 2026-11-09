@@ -6,7 +6,6 @@ namespace Application.Interfaces.Maintenance
 {
     public interface IMaintenanceActivityService : IService<MaintenanceActivityEntity, MaintenanceActivityDto, MaintenanceActivityDto, int>
     {
-        Task<IEnumerable<MaintenanceActivityDto>> GetByScheduleAsync(int scheduleId);
         Task<IEnumerable<MaintenanceActivityDto>> GetByCatalogCategoryAsync(int categoryId);
         Task<IEnumerable<MaintenanceActivityDto>> GetByCatalogAsync(int catalogId);
         Task<IEnumerable<MaintenanceActivityDto>> GetByAssetAsync(int assetId);

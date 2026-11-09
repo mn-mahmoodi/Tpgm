@@ -49,7 +49,7 @@ namespace Core.Entities.ActivityReport
         /// <summary>
         /// تغییرات وضعیت دارایی‌های این واحد
         /// </summary>
-        public virtual ICollection<AssetStatusEntity> AssetStatuses { get; set; }
-            = new List<AssetStatusEntity>();
+        public virtual ICollection<AssetStatusHistoryEntity> AssetStatuses { get; set; }
+            = new List<AssetStatusHistoryEntity>();
     }
 }

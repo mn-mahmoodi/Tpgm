@@ -114,9 +114,9 @@ namespace Infrastructure.Data.Configurations
                 .HasForeignKey(e => e.MaintenanceActivityResultId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            builder.HasOne(e => e.AssetStatus)
+            builder.HasOne(e => e.AssetStatusHistory)
                 .WithMany(s => s.ChecklistResults)
-                .HasForeignKey(e => e.AssetStatusId)
+                .HasForeignKey(e => e.AssetStatusHistoryId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasOne(e => e.ActivityReportAttributeValue)
@@ -132,7 +132,7 @@ namespace Infrastructure.Data.Configurations
 
             builder.HasIndex(e => e.MaintenanceChecklistId);
             builder.HasIndex(e => e.MaintenanceActivityResultId);
-            builder.HasIndex(e => e.AssetStatusId);
+            builder.HasIndex(e => e.AssetStatusHistoryId);
             builder.HasIndex(e => e.ActivityReportAttributeValueId);
 
             builder.HasQueryFilter(e => !e.IsDeleted);

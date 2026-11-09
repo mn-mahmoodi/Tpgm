@@ -8,12 +8,16 @@ namespace Core.Entities
     /// <summary>
     /// درخواست خرید (برای شارژ انبار یا تأمین درخواست کالا)
     /// </summary>
-    public class PurchaseRequisitionEntity : BaseEntity
+    public class PurchaseRequisitionEntity : BaseEntity, IOwnedByUnit
     {
         public string PurchaseRequisitionNumber { get; set; } = string.Empty;
         public DateTime RequisitionDate { get; set; } = DateTime.UtcNow;
 
         public int RequesterId { get; set; }
+
+        // ===== مالکیت (IOwnedByUnit) =====
+        /// <summary>واحد مالک سند؛ پیش‌فرض: واحد اصلی کاربر ثبت‌کننده. دید سند از همین واحد می‌آید.</summary>
+        public int? OwnerOrgUnitId { get; set; }
         public int StatusId { get; set; }            // SystemEnumTypes.PurchaseRequisitionStatus
         public int PriorityId { get; set; }          // SystemEnumTypes.RequisitionPriority
 
@@ -30,6 +34,7 @@ namespace Core.Entities
         public int? ReceivedDocumentId { get; set; } // رسید انبار پس از خرید
 
         public virtual UserEntity Requester { get; set; } = null!;
+        public virtual OrganizationUnitEntity? OwnerOrgUnit { get; set; }
         public virtual UserEntity? ApprovedBy { get; set; }
         public virtual WarehouseEntity? Warehouse { get; set; }
         public virtual SystemEnumEntity Status { get; set; } = null!;

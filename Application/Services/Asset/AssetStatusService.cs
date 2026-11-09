@@ -18,13 +18,13 @@ namespace Application.Services.Asset
 
     public class AssetStatusService : IAssetStatusService
     {
-        private readonly IRepository<AssetStatusEntity, int> _repo;
+        private readonly IRepository<AssetStatusHistoryEntity, int> _repo;
         private readonly IRepository<AssetEntity, int> _assetRepo;
         private readonly ICurrentUserService _currentUser;
         private readonly IMapper _mapper;
 
         public AssetStatusService(
-            IRepository<AssetStatusEntity, int> repo,
+            IRepository<AssetStatusHistoryEntity, int> repo,
             IRepository<AssetEntity, int> assetRepo,
             ICurrentUserService currentUser,
             IMapper mapper)
@@ -68,7 +68,7 @@ namespace Application.Services.Asset
 
             var previousStatusId = asset.StatusId;
 
-            var entity = _mapper.Map<AssetStatusEntity>(dto);
+            var entity = _mapper.Map<AssetStatusHistoryEntity>(dto);
             entity.PreviousStatusId = previousStatusId;
             entity.ChangedAt = DateTime.UtcNow;
             entity.ChangedById = _currentUser.UserId;

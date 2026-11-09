@@ -16,7 +16,7 @@ namespace Application.Services.ActivityReport
     {
         private readonly IRepository<ActivityReportItemEntity, int> _itemRepository;
         private readonly IRepository<AssetEntity, int> _assetRepository;
-        private readonly IRepository<AssetStatusEntity, int> _assetStatusRepository;
+        private readonly IRepository<AssetStatusHistoryEntity, int> _assetStatusRepository;
         private readonly IRepository<MaintenanceActivityResultEntity, int> _activityResultRepository;
         private readonly IRepository<ActivityReportAttributeValueEntity, int> _attributeValueRepository;
 
@@ -24,7 +24,7 @@ namespace Application.Services.ActivityReport
             IRepository<ActivityReportEntity, int> repository,
             IRepository<ActivityReportItemEntity, int> itemRepository,
             IRepository<AssetEntity, int> assetRepository,
-            IRepository<AssetStatusEntity, int> assetStatusRepository,
+            IRepository<AssetStatusHistoryEntity, int> assetStatusRepository,
             IRepository<MaintenanceActivityResultEntity, int> activityResultRepository,
             IRepository<ActivityReportAttributeValueEntity, int> attributeValueRepository,
             IMapper mapper,
@@ -123,8 +123,6 @@ namespace Application.Services.ActivityReport
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.MaintenanceActivity)
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.Asset)
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.ResultStatus)
-                .Include(r => r.ActivityResults).ThenInclude(ar => ar.PreviousAssetStatus)
-                .Include(r => r.ActivityResults).ThenInclude(ar => ar.NewAssetStatus)
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.PerformedBy)
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.PartUsages).ThenInclude(p => p.Catalog)
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.PersonnelUsages).ThenInclude(p => p.User)
@@ -140,8 +138,6 @@ namespace Application.Services.ActivityReport
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.MaintenanceActivity)
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.ResultStatus)
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.Asset)
-                .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.PreviousAssetStatus)
-                .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.NewAssetStatus)
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.PerformedBy)
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.PartUsages).ThenInclude(p => p.Catalog)
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.PersonnelUsages).ThenInclude(p => p.User)

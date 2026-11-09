@@ -30,7 +30,7 @@ namespace Infrastructure.Data
         public DbSet<AssetLocationHistoryEntity> AssetLocationHistories { get; set; }
         public DbSet<AssetAttributeEntity> AssetAttributes => Set<AssetAttributeEntity>();
         public DbSet<AssetTransactionEntity> AssetTransactions => Set<AssetTransactionEntity>();
-        public DbSet<AssetStatusEntity> AssetStatuses => Set<AssetStatusEntity>();
+        public DbSet<AssetStatusHistoryEntity> AssetStatuses => Set<AssetStatusHistoryEntity>();
         public DbSet<AssetTaggingEntity> AssetTags => Set<AssetTaggingEntity>();
         public DbSet<AssetComponentEntity> AssetComponents { get; set; }
         //Catalog
@@ -52,11 +52,6 @@ namespace Infrastructure.Data
         //Maintenance
         public DbSet<MaintenanceActivityEntity> MaintenanceActivities => Set<MaintenanceActivityEntity>();
         public DbSet<MaintenanceActivityAssignmentEntity> MaintenanceActivityAssignments => Set<MaintenanceActivityAssignmentEntity>();
-        public DbSet<MaintenanceHSERequirementEntity> MaintenanceHSERequirements => Set<MaintenanceHSERequirementEntity>();
-        public DbSet<MaintenancePermitRequirementEntity> MaintenancePermitRequirements => Set<MaintenancePermitRequirementEntity>();
-        public DbSet<MaintenanceScheduleAssetEntity> MaintenanceScheduleAssets => Set<MaintenanceScheduleAssetEntity>();
-        public DbSet<MaintenanceScheduleEntity> MaintenanceSchedules => Set<MaintenanceScheduleEntity>();
-        public DbSet<IsolationCertificateEntity> IsolationCertificates => Set<IsolationCertificateEntity>();
         public DbSet<MaintenanceEventTypeEntity> MaintenanceEventTypes { get; set; }
         
         public DbSet<MaintenanceChecklistAssignmentEntity> MaintenanceChecklistAssignments { get; set; }
@@ -155,11 +150,7 @@ namespace Infrastructure.Data
             modelBuilder.ApplyConfiguration(new MaintenanceActivityConfiguration());
             modelBuilder.ApplyConfiguration(new MaintenanceActivityAssignmentConfiguration());
             modelBuilder.ApplyConfiguration(new MaintenanceActivityResultConfiguration());
-            modelBuilder.ApplyConfiguration(new MaintenanceHSERequirementConfiguration());
-            modelBuilder.ApplyConfiguration(new MaintenanceScheduleAssetConfiguration());
-            modelBuilder.ApplyConfiguration(new MaintenanceScheduleConfiguration());
             modelBuilder.ApplyConfiguration(new MaintenancePermitRequirementConfiguration());
-            modelBuilder.ApplyConfiguration(new IsolationCertificateConfiguration());
             //ActivityReport
             modelBuilder.ApplyConfiguration(new ActivityReportConfiguration());
             modelBuilder.ApplyConfiguration(new ActivityReportItemConfiguration());
@@ -271,10 +262,8 @@ namespace Infrastructure.Data
             });
 
             // ===== AssetStatusEntity =====
-            modelBuilder.Entity<AssetStatusEntity>(entity =>
+            modelBuilder.Entity<AssetStatusHistoryEntity>(entity =>
             {
-                entity.HasIndex(e => new { e.AssetId, e.ChangedAt });
-                entity.HasIndex(e => new { e.StatusId, e.ChangedAt });
                 entity.HasIndex(e => new { e.ChangeSourceTypeId, e.SourceId });
 
                 entity.HasOne(e => e.Asset).WithMany(a => a.StatusHistory)

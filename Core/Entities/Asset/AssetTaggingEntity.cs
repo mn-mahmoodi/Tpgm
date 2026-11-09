@@ -22,14 +22,14 @@ namespace Core.Entities
         public DateTime TaggingDate { get; set; }
 
         // تاریخ پایان الصاق
-        public DateTime ToDate { get; set; }
+        public DateTime? ToDate { get; set; }   // ⭐ nullable: برچسب فعال تاریخ پایان ندارد
 
         // شخص الصاق‌کننده
         public int? TaggedById { get; set; }
 
         // وضعیت (فعال، منسوخ، ...)
         public int StatusId { get; set; }   // SystemEnumTypes.AssetTaggingStatus
-        public int LocationId { get; set; }
+        public int? LocationId { get; set; }   // ⭐ nullable: دارایی ممکن است مکان نداشته باشد
 
         // توضیحات
         public string? Notes { get; set; }
@@ -40,10 +40,11 @@ namespace Core.Entities
 
         // روابط
         public virtual AssetEntity Asset { get; set; } = null!;
-        public virtual LocationEntity Location { get; set; } = null!;
+        public virtual LocationEntity? Location { get; set; }
         public virtual SystemEnumEntity TagType { get; set; } = null!;
         public virtual SystemEnumEntity Status { get; set; } = null!;
-        public virtual UserEntity TaggedBy { get; set; } = null!;
+        public virtual UserEntity? TaggedBy { get; set; }   // ⭐ nullable (TaggedById هم nullable است)
         public virtual UserEntity? VerifiedBy { get; set; }
     }
+
 }

@@ -62,11 +62,6 @@ namespace Infrastructure.Data.Configurations
                 .OnDelete(DeleteBehavior.Restrict);
 
             // سایر روابط
-            builder.HasOne(e => e.MaintenanceSchedule)
-                .WithMany(s => s.WorkOrders)
-                .HasForeignKey(e => e.MaintenanceScheduleId)
-                .OnDelete(DeleteBehavior.Restrict);
-
             builder.HasOne(e => e.Ticket)
                 .WithOne(t => t.WorkOrder)
                 .HasForeignKey<WorkOrderEntity>(e => e.TicketId)

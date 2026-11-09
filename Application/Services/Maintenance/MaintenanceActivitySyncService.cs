@@ -140,7 +140,6 @@ namespace Application.Services.Maintenance
                 .Include(a => a.TaskType)
                 .Include(a => a.Criticality)
                 .Include(a => a.TriggerType)
-                .Include(a => a.RiskLevel)
                 .Where(a => a.IsActive && !a.IsDeleted)
                 .AsQueryable();
 

@@ -32,22 +32,12 @@ namespace Application.Services.Maintenance
             return _activityRepository.Query()
                 .Include(a => a.ActivityType).Include(a => a.TaskType)
                 .Include(a => a.TriggerType).Include(a => a.Criticality)
-                .Include(a => a.RiskLevel).Include(a => a.SourceActivity)
                 //.Include(a => a.Assignments).ThenInclude(x => x.MaintenanceSchedule)
                 //.Include(a => a.Assignments).ThenInclude(x => x.CatalogCategory)
                 //.Include(a => a.Assignments).ThenInclude(x => x.Catalog)
                 //.Include(a => a.Assignments).ThenInclude(x => x.Asset)
                 .Include(a => a.Assignments)
                 .Where(a => !a.IsDeleted);
-        }
-
-        public async Task<IEnumerable<MaintenanceActivityDto>> GetByScheduleAsync(int scheduleId)
-        {
-            var entities = await BuildQuery()
-                .Where(a => a.Assignments.Any(x => x.MaintenanceScheduleId == scheduleId && x.IsActive && !x.IsDeleted))
-                .OrderBy(a => a.SortOrder)
-                .ToListAsync();
-            return _mapper.Map<IEnumerable<MaintenanceActivityDto>>(entities);
         }
 
         public async Task<IEnumerable<MaintenanceActivityDto>> GetByCatalogCategoryAsync(int categoryId)
@@ -94,9 +84,6 @@ namespace Application.Services.Maintenance
                 };
                 switch (ownerType.ToLower())
                 {
-                    case "schedule":
-                        assignment.MaintenanceScheduleId = ownerId;
-                        break;
                     case "catalogcategory":
                         assignment.CatalogCategoryId = ownerId;
                         break;

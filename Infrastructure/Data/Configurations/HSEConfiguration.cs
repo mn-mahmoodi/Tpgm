@@ -65,55 +65,8 @@ namespace Infrastructure.Data.Configurations
                 .HasForeignKey(e => e.PermitRequirementId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne(e => e.IsolationCertificate)
-                .WithMany(i => i.HSEClearances)
-                .HasForeignKey(e => e.IsolationCertificateId)
-                .OnDelete(DeleteBehavior.Restrict);
-
             builder.HasQueryFilter(e => !e.IsDeleted);
         }
     }
 
-    public class MaintenanceHSERequirementConfiguration : IEntityTypeConfiguration<MaintenanceHSERequirementEntity>
-    {
-        public void Configure(EntityTypeBuilder<MaintenanceHSERequirementEntity> builder)
-        {
-            builder.HasKey(e => e.Id);
-
-            builder.Property(e => e.ConditionsDescription).HasMaxLength(2000);
-
-            builder.HasIndex(e => e.CatalogId);
-            builder.HasIndex(e => e.CategoryId);
-            builder.HasIndex(e => e.MaintenanceActivityId);
-            builder.HasIndex(e => e.MaintenanceTypeId);
-            builder.HasIndex(e => e.Priority);
-
-            builder.HasOne(e => e.Catalog)
-                .WithMany()
-                .HasForeignKey(e => e.CatalogId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.Category)
-                .WithMany()
-                .HasForeignKey(e => e.CategoryId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.MaintenanceActivity)
-                .WithMany(a => a.HSERequirements)
-                .HasForeignKey(e => e.MaintenanceActivityId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.MaintenanceType)
-                .WithMany()
-                .HasForeignKey(e => e.MaintenanceTypeId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.HSEClearanceType)
-                .WithMany()
-                .HasForeignKey(e => e.HSEClearanceTypeId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasQueryFilter(e => !e.IsDeleted);
-        }
-    }
 }

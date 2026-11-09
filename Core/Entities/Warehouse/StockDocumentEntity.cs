@@ -7,7 +7,7 @@ namespace Core.Entities
     /// <summary>
     /// سند یکپارچه انبار (رسید، حواله، انتقال، تعدیل، رسید/حواله انبارک)
     /// </summary>
-    public class StockDocumentEntity : BaseEntity
+    public class StockDocumentEntity : BaseEntity, IOwnedByUnit
     {
         public int DocumentTypeId { get; set; }    // SystemEnumTypes.StockDocumentType
         public string DocumentNumber { get; set; } = string.Empty;
@@ -53,6 +53,7 @@ namespace Core.Entities
         public string? TrackingNumber { get; set; }
 
         public string? Purpose { get; set; }
+        /// <summary>⚠️ منسوخ‌شونده (رشتهٔ آزاد). جایگزین: OwnerOrgUnitId</summary>
         public string? Department { get; set; }
         public string? GLAccountCode { get; set; }
 
@@ -60,7 +61,12 @@ namespace Core.Entities
         public string? RejectionReason { get; set; }
         public string? AttachmentIds { get; set; }
         public int? CostCenterId { get; set; }
+
+        // ===== مالکیت (IOwnedByUnit) =====
+        /// <summary>واحد مالک سند؛ پیش‌فرض: واحد اصلی کاربر ثبت‌کننده. دید سند از همین واحد می‌آید.</summary>
+        public int? OwnerOrgUnitId { get; set; }
         public virtual CostCenterEntity? CostCenter { get; set; }
+        public virtual OrganizationUnitEntity? OwnerOrgUnit { get; set; }
         public virtual WarehouseEntity Warehouse { get; set; } = null!;
         public virtual FiscalYearEntity? FiscalYear { get; set; }
         public virtual SystemEnumEntity DocumentType { get; set; } = null!;

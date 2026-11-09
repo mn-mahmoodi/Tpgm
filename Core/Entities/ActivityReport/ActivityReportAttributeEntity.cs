@@ -116,8 +116,8 @@ namespace Core.Entities.ActivityReport
         /// <summary>
         /// تغییرات وضعیت دارایی
         /// </summary>
-        public virtual ICollection<AssetStatusEntity> AssetStatuses { get; set; }
-            = new List<AssetStatusEntity>();
+        public virtual ICollection<AssetStatusHistoryEntity> AssetStatuses { get; set; }
+            = new List<AssetStatusHistoryEntity>();
 
         public virtual ICollection<MaintenanceChecklistAssignmentEntity> ChecklistAssignments { get; set; }
             = new List<MaintenanceChecklistAssignmentEntity>();

@@ -6,7 +6,7 @@ namespace Core.Entities.ActivityReport
     /// <summary>
     /// گزارش عملیاتی روزانه
     /// </summary>
-    public class ActivityReportEntity : BaseEntity
+    public class ActivityReportEntity : BaseEntity, IOwnedByUnit
     {
         // ===== نوع گزارش =====
         /// <summary>
@@ -18,6 +18,10 @@ namespace Core.Entities.ActivityReport
         /// بخش مرتبط (SystemEnumTypes.HotelDepartment)
         /// </summary>
         public int? DepartmentId { get; set; }
+
+        // ===== مالکیت (IOwnedByUnit) =====
+        /// <summary>واحد مالک سند؛ پیش‌فرض: واحد اصلی کاربر ثبت‌کننده. دید سند از همین واحد می‌آید.</summary>
+        public int? OwnerOrgUnitId { get; set; }
 
         // ===== اطلاعات شیفت =====
         public int ShiftId { get; set; }
@@ -40,6 +44,7 @@ namespace Core.Entities.ActivityReport
 
         // ===== روابط =====
         public virtual ActivityReportTypeEntity? ReportType { get; set; }
+        public virtual OrganizationUnitEntity? OwnerOrgUnit { get; set; }
         public virtual SystemEnumEntity? Department { get; set; }
         public virtual SystemEnumEntity ShiftType { get; set; } = null!;
         [ForeignKey("ShiftId")]
@@ -69,8 +74,8 @@ namespace Core.Entities.ActivityReport
         /// <summary>
         /// تغییرات وضعیت دارایی‌ها
         /// </summary>
-        public virtual ICollection<AssetStatusEntity> AssetStatuses { get; set; }
-            = new List<AssetStatusEntity>();
+        public virtual ICollection<AssetStatusHistoryEntity> AssetStatuses { get; set; }
+            = new List<AssetStatusHistoryEntity>();
 
         /// <summary>
         /// پیوست‌های گزارش

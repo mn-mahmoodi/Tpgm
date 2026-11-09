@@ -42,7 +42,6 @@ namespace Application.Services.Asset
                 .Include(a => a.Status)
                 .Include(a => a.Condition)
                 .Include(a => a.CurrentHolder).ThenInclude(m => m!.People)
-                .Include(a => a.Department)
                 .Include(a => a.MaintenanceActivities)
                     .ThenInclude(ma => ma.MaintenanceActivity)
                 .Include(a => a.Components).ThenInclude(c => c.CatalogItem)

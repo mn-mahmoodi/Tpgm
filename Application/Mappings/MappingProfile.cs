@@ -230,7 +230,6 @@ namespace Application.Mappings
                 .ForMember(dest => dest.Id, opt => opt.Ignore())
                 .ForMember(dest => dest.MaintenanceActivityId, opt => opt.Ignore())
                 .ForMember(dest => dest.MaintenanceActivity, opt => opt.Ignore())
-                .ForMember(dest => dest.MaintenanceSchedule, opt => opt.Ignore())
                 .ForMember(dest => dest.CatalogCategory, opt => opt.Ignore())
                 .ForMember(dest => dest.Catalog, opt => opt.Ignore())
                 .ForMember(dest => dest.Asset, opt => opt.Ignore());
@@ -239,7 +238,6 @@ namespace Application.Mappings
                 .ForMember(dest => dest.Id, opt => opt.Ignore())
                 .ForMember(dest => dest.MaintenanceActivityId, opt => opt.Ignore())
                 .ForMember(dest => dest.MaintenanceActivity, opt => opt.Ignore())
-                .ForMember(dest => dest.MaintenanceSchedule, opt => opt.Ignore())
                 .ForMember(dest => dest.CatalogCategory, opt => opt.Ignore())
                 .ForMember(dest => dest.Catalog, opt => opt.Ignore())
                 .ForMember(dest => dest.Asset, opt => opt.Ignore());
@@ -249,7 +247,6 @@ namespace Application.Mappings
                 .ForMember(dest => dest.TaskTypeName, opt => opt.MapFrom(src => src.TaskType != null ? src.TaskType.Title : null))
                 .ForMember(dest => dest.CriticalityName, opt => opt.MapFrom(src => src.Criticality != null ? src.Criticality.Title : null))
                 .ForMember(dest => dest.TriggerTypeName, opt => opt.MapFrom(src => src.TriggerType != null ? src.TriggerType.Title : null))
-                .ForMember(dest => dest.RiskLevelName, opt => opt.MapFrom(src => src.RiskLevel != null ? src.RiskLevel.Title : null))
                 .ForMember(dest => dest.SourceActivityName, opt => opt.MapFrom(src => src.SourceActivity != null ? src.SourceActivity.Name : null))
                 .ForMember(dest => dest.Assignments, opt => opt.MapFrom(src => src.Assignments.Where(x => !x.IsDeleted).OrderBy(x => x.SortOrder).ToList()))
                 .ForMember(dest => dest.AssignmentId, opt => opt.MapFrom(src => src.Assignments.FirstOrDefault() != null ? src.Assignments.FirstOrDefault().Id : (int?)null))
@@ -271,10 +268,7 @@ namespace Application.Mappings
                 .ForMember(dest => dest.Criticality, opt => opt.Ignore())
                 .ForMember(dest => dest.RequiredSkillLevel, opt => opt.Ignore())
                 .ForMember(dest => dest.ExecutionLevel, opt => opt.Ignore())
-                .ForMember(dest => dest.RiskLevel, opt => opt.Ignore())
-                .ForMember(dest => dest.InheritedActivities, opt => opt.Ignore())
-                .ForMember(dest => dest.PermitRequirements, opt => opt.Ignore())
-                .ForMember(dest => dest.HSERequirements, opt => opt.Ignore());
+                .ForMember(dest => dest.InheritedActivities, opt => opt.Ignore());
 
             // Asset mappings
             CreateMap<AssetEntity, AssetDto>()
@@ -319,7 +313,6 @@ namespace Application.Mappings
                 .ForMember(dest => dest.MaintenanceRecords, opt => opt.Ignore())
                 .ForMember(dest => dest.Reservations, opt => opt.Ignore())
                 .ForMember(dest => dest.Taggings, opt => opt.Ignore())
-                .ForMember(dest => dest.MaintenanceSchedules, opt => opt.Ignore())
                 .ForMember(dest => dest.Attributes, opt => opt.Ignore())
                 .ForMember(dest => dest.MaintenanceActivities, opt => opt.Ignore())
                 .ForMember(dest => dest.Components, opt => opt.Ignore());
@@ -334,7 +327,6 @@ namespace Application.Mappings
                 .ForMember(dest => dest.MaintenanceRecords, opt => opt.Ignore())
                 .ForMember(dest => dest.Reservations, opt => opt.Ignore())
                 .ForMember(dest => dest.Taggings, opt => opt.Ignore())
-                .ForMember(dest => dest.MaintenanceSchedules, opt => opt.Ignore())
                 .ForMember(dest => dest.Attributes, opt => opt.Ignore());
 
             // ⭐ مپ کردن قطعات

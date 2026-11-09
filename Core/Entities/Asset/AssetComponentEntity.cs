@@ -3,27 +3,21 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Core.Entities.Asset
 {
-    public enum AssetComponentType
-    {
-        CatalogItem = 1,
-        SubAsset = 2
-    }
-
     public class AssetComponentEntity : BaseEntity
     {
-        // ⭐ کلید خارجی به دارایی اصلی
+        /// <summary>کلید خارجی به دارایی اصلی</summary>
         public int ParentAssetId { get; set; }
 
-        // ⭐ نوع قطعه (کاتالوگ یا زیردارایی)
+        /// <summary>نوع قطعه (کاتالوگ یا زیردارایی)</summary>
         public AssetComponentType ComponentType { get; set; }
 
-        // ⭐ شناسه کاتالوگ (در صورت انتخاب از کاتالوگ)
+        /// <summary>شناسه کاتالوگ (در صورت انتخاب از کاتالوگ)</summary>
         public int? CatalogItemId { get; set; }
 
-        // ⭐ شناسه زیردارایی (در صورت انتخاب دارایی)
+        /// <summary>شناسه زیردارایی (در صورت انتخاب دارایی)</summary>
         public int? ChildAssetId { get; set; }
 
-        // تعداد (فقط برای قطعات کاتالوگی معنا دارد)
+        /// <summary>تعداد (فقط برای قطعات کاتالوگی معنا دارد)</summary>
         public int Quantity { get; set; } = 1;
 
         public string? Notes { get; set; }
@@ -38,4 +32,14 @@ namespace Core.Entities.Asset
         [ForeignKey(nameof(ChildAssetId))]
         public virtual AssetEntity? ChildAsset { get; set; }
     }
+
+    public enum AssetComponentType
+    {
+        [Display(Name = "کاتالوگ")]
+        CatalogItem = 1,
+
+        [Display(Name = "دارایی")]
+        SubAsset = 2
+    }
+
 }

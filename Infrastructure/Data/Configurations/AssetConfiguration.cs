@@ -21,13 +21,19 @@ namespace Infrastructure.Data.Configurations
             builder.Property(e => e.QRCode).HasMaxLength(500);
             builder.Property(e => e.Supplier).HasMaxLength(200);
             builder.Property(e => e.PurchaseOrderNumber).HasMaxLength(50);
-            builder.Property(e => e.CallNumber).HasMaxLength(50);
-            builder.Property(e => e.DeweyDecimal).HasMaxLength(50);
-            builder.Property(e => e.Edition).HasMaxLength(50);
-            builder.Property(e => e.Volume).HasMaxLength(50);
-            builder.Property(e => e.CopyNumber).HasMaxLength(50);
-            builder.Property(e => e.MaintenanceNotes).HasMaxLength(1000);
-            builder.Property(e => e.AcquisitionCost).HasPrecision(18, 2);
+
+            builder.HasIndex(a => new { a.OwnerOrgUnitId, a.Visibility });
+            builder.HasIndex(a => a.ParentAssetId);
+            builder.HasOne(a => a.ParentAsset).WithMany(a => a.ChildAssets)
+                   .HasForeignKey(a => a.ParentAssetId).OnDelete(DeleteBehavior.Restrict);
+            builder.Property(a => a.IsUnderWarranty)
+                   .HasComputedColumnSql(
+                       "CASE WHEN [WarrantyEndDate] IS NOT NULL AND [WarrantyEndDate] > GETUTCDATE() THEN CAST(1 AS BIT) ELSE CAST(0 AS BIT) END",
+                       stored: false);
+            builder.Property(a => a.AgeInDays)
+                   .HasComputedColumnSql(
+                       "CASE WHEN [CommissioningDate] IS NULL THEN NULL ELSE DATEDIFF(DAY, [CommissioningDate], GETUTCDATE()) END",
+                       stored: false);
 
             builder.HasOne(e => e.Catalog)
                 .WithMany(e => e.Assets)
@@ -180,9 +186,9 @@ namespace Infrastructure.Data.Configurations
             builder.HasQueryFilter(e => !e.IsDeleted);
         }
     }
-    public class AssetStatusConfiguration : IEntityTypeConfiguration<AssetStatusEntity>
+    public class AssetStatusConfiguration : IEntityTypeConfiguration<AssetStatusHistoryEntity>
     {
-        public void Configure(EntityTypeBuilder<AssetStatusEntity> builder)
+        public void Configure(EntityTypeBuilder<AssetStatusHistoryEntity> builder)
         {
             builder.HasKey(e => e.Id);
 
@@ -192,6 +198,21 @@ namespace Infrastructure.Data.Configurations
                 .OnDelete(DeleteBehavior.SetNull);
 
             builder.HasQueryFilter(e => !e.IsDeleted);
+        }
+    }
+
+    public class AssetComponentConfiguration : IEntityTypeConfiguration<AssetComponentEntity>
+    {
+        public void Configure(EntityTypeBuilder<AssetComponentEntity> builder)
+        {
+            builder.HasIndex(c => new { c.ParentAssetId})
+                   .HasFilter("[RemovedAt] IS NULL");
+            builder.ToTable(t => t.HasCheckConstraint("CK_Component_OneSource",
+                "(CASE WHEN [CatalogId] IS NULL THEN 0 ELSE 1 END + " +
+                " CASE WHEN [ChildAssetId] IS NULL THEN 0 ELSE 1 END) = 1"));
+            builder.ToTable(t => t.HasCheckConstraint("CK_Component_TypeMatchesSource",
+                "([ComponentType] = 1 AND [CatalogId] IS NOT NULL AND [ChildAssetId] IS NULL) OR " +
+                "([ComponentType] = 2 AND [ChildAssetId] IS NOT NULL AND [CatalogId] IS NULL)"));
         }
     }
 

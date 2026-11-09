@@ -42,7 +42,6 @@
         public virtual UserEntity? ApprovedBy { get; set; }
         public virtual UserEntity? FireWatchPerson { get; set; }
         public virtual UserEntity? StandbyPerson { get; set; }
-        public virtual MaintenancePermitRequirementEntity? PermitRequirement { get; set; }
-        public virtual IsolationCertificateEntity? IsolationCertificate { get; set; }
+        public virtual MaintenanceRequirementEntity? PermitRequirement { get; set; }
     }
 }

@@ -45,6 +45,39 @@ namespace Core.Entities
     }
 
     /// <summary>
+    /// شناسهٔ ثابت مقادیر SystemEnum (به‌جای عدد خام در کد). با کاتالوگ DatabaseSeeder هم‌خوان است.
+    /// </summary>
+    public static class SystemEnumIds
+    {
+        public static class EntryType
+        {
+            public const int Materials = 1000, GenerationAssets = 1001, OrganizationAssets = 1002,
+            Tools = 1003, Documents = 1004, Custom = 1005;
+        }
+    
+        
+        public static class AssetStatus
+        {
+            public const int Available = 1020, CheckedOut = 1021, UnderRepair = 1022, Lost = 1023,
+            Damaged = 1024, Reserved = 1025, InTransit = 1026;
+        }
+        public static class TransactionStatus
+        {
+            public const int Active = 1070, Returned = 1071, Renewed = 1072;
+        }
+        public static class ReferenceType
+        {
+            public const int Catalogs = 1670, Assets = 1671, OperationReports = 1672,
+            MaintenanceActivities = 1673, Hse = 1674;
+        }
+        public static class AttachmentType
+        {
+            public const int Image = 1680, Video = 1681, Voice = 1682, Signature = 1683, Document = 1684;
+        }
+    }
+
+
+    /// <summary>
     /// ثابت‌های کد Enumها برای استفاده در کوئری‌ها
     /// </summary>
     public static class SystemEnumTypes

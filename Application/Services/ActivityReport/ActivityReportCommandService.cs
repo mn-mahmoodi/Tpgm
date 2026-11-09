@@ -23,7 +23,7 @@ namespace Application.Services.ActivityReport
         private readonly IRepository<MaintenanceActivityResultEntity, int> _activityResultRepository;
         private readonly IRepository<MaintenancePartUsageEntity, int> _partUsageRepository;
         private readonly IRepository<MaintenancePersonnelUsageEntity, int> _personnelUsageRepository;
-        private readonly IRepository<AssetStatusEntity, int> _assetStatusRepository;
+        private readonly IRepository<AssetStatusHistoryEntity, int> _assetStatusRepository;
         private readonly IRepository<AssetEntity, int> _assetRepository;
         private readonly IRepository<AttachmentEntity, int> _attachmentRepository;
         private readonly IRepository<MaintenanceChecklistResultEntity, int> _checklistResultRepository;
@@ -37,7 +37,7 @@ namespace Application.Services.ActivityReport
             IRepository<MaintenanceActivityResultEntity, int> activityResultRepository,
             IRepository<MaintenancePartUsageEntity, int> partUsageRepository,
             IRepository<MaintenancePersonnelUsageEntity, int> personnelUsageRepository,
-            IRepository<AssetStatusEntity, int> assetStatusRepository,
+            IRepository<AssetStatusHistoryEntity, int> assetStatusRepository,
             IRepository<AssetEntity, int> assetRepository,
             IRepository<AttachmentEntity, int> attachmentRepository,
             IRepository<MaintenanceChecklistResultEntity, int> checklistResultRepository,
@@ -211,7 +211,6 @@ namespace Application.Services.ActivityReport
                             MaintenanceChecklistId = resultDto.MaintenanceChecklistId,
                             ActivityReportAttributeValueId = av.Id, // اتصال به مقدار ثبت‌شده
                             MaintenanceActivityResultId = activityResultId, // اگر فیلد از نوع فعالیت بوده
-                            AssetStatusId = assetStatusId,                  // اگر فیلد از نوع وضعیت دارایی بوده
                             BooleanValue = resultDto.BooleanValue,
                             NumericValue = resultDto.NumericValue,
                             TextValue = resultDto.TextValue,
@@ -247,7 +246,6 @@ namespace Application.Services.ActivityReport
             var previousStatusId = asset.StatusId;
 
             result.AssetId = targetAssetId.Value;
-            result.PreviousAssetStatusId = previousStatusId;
 
             if (dto.NewAssetStatusId == null)
             {
@@ -256,12 +254,10 @@ namespace Application.Services.ActivityReport
                 return;
             }
 
-            result.NewAssetStatusId = dto.NewAssetStatusId.Value;
-
             // ذخیره موقت برای دریافت خودکار شناسه نتیجه
             await _activityResultRepository.SaveChangesAsync();
 
-            var assetStatus = new AssetStatusEntity
+            var assetStatus = new AssetStatusHistoryEntity
             {
                 AssetId = targetAssetId.Value,
                 StatusId = dto.NewAssetStatusId.Value,
@@ -274,7 +270,6 @@ namespace Application.Services.ActivityReport
                 AttributeId = attributeId,
                 SourceMaintenanceActivityResultId = result.Id,
                 Remarks = dto.AssetStatusRemarks,
-                ChangedAt = DateTime.UtcNow,
                 ChangedById = _currentUser.UserId
             };
             await _assetStatusRepository.AddAsync(assetStatus);
@@ -286,7 +281,6 @@ namespace Application.Services.ActivityReport
             await _assetRepository.SaveChangesAsync();
 
             // ثبت شناسه رکورد وضعیت روی نتیجه فعالیت
-            result.ResultingAssetStatusId = assetStatus.Id;
             _activityResultRepository.Update(result);
             await _activityResultRepository.SaveChangesAsync();
         }
@@ -321,14 +315,14 @@ namespace Application.Services.ActivityReport
             return result;
         }
 
-        private async Task<AssetStatusEntity> BuildAssetStatusAsync(
+        private async Task<AssetStatusHistoryEntity> BuildAssetStatusAsync(
             CreateAssetStatusDto dto, int reportId, int? itemId, int attributeId)
         {
             // خواندن وضعیت قبلی
             var asset = await _assetRepository.GetByIdAsync(dto.AssetId);
             var previousStatusId = asset?.StatusId;
 
-            var assetStatus = new AssetStatusEntity
+            var assetStatus = new AssetStatusHistoryEntity
             {
                 AssetId = dto.AssetId,
                 StatusId = dto.StatusId,
@@ -342,7 +336,6 @@ namespace Application.Services.ActivityReport
                 // گام ۵: ارجاع به Attribute تعریف‌شده در گزارش
                 AttributeId = attributeId,
                 Remarks = dto.Remarks,
-                ChangedAt = DateTime.UtcNow,
                 ChangedById = _currentUser.UserId
             };
 
@@ -429,8 +422,6 @@ namespace Application.Services.ActivityReport
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.MaintenanceActivity)
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.Asset)
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.ResultStatus)
-                .Include(r => r.ActivityResults).ThenInclude(ar => ar.PreviousAssetStatus)
-                .Include(r => r.ActivityResults).ThenInclude(ar => ar.NewAssetStatus)
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.PerformedBy)
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.PartUsages).ThenInclude(p => p.Catalog)
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.PersonnelUsages).ThenInclude(p => p.User)
@@ -448,8 +439,6 @@ namespace Application.Services.ActivityReport
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.MaintenanceActivity)
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.ResultStatus)
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.Asset)
-                .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.PreviousAssetStatus)
-                .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.NewAssetStatus)
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.PerformedBy)
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.PartUsages).ThenInclude(p => p.Catalog)
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.PersonnelUsages).ThenInclude(p => p.User)
