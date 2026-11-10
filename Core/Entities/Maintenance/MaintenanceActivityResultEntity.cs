@@ -1,5 +1,6 @@
 ﻿using Core.Entities.ActivityReport;
 using Core.Entities.Asset;
+using Core.Enums;
 
 namespace Core.Entities
 {
@@ -18,15 +19,15 @@ namespace Core.Entities
         public int? AssetStatusHistoryId { get; set; }
 
         /// <summary>SystemEnumTypes.AssetStatus.</summary>
-        public int? PreviousStatusValueId { get; set; }
+        public AssetStatus? PreviousStatusValue { get; set; }   // ⭐ enum (AssetStatus) — smallint؛ جایگزین PreviousStatusValueId + navigation
 
         /// <summary>SystemEnumTypes.AssetStatus.</summary>
-        public int? NewStatusValueId { get; set; }
+        public AssetStatus? NewStatusValue { get; set; }   // ⭐ enum (AssetStatus) — smallint؛ جایگزین NewStatusValueId + navigation
 
         // ===== منبع ثبت نتیجه =====
         /// <summary>SystemEnumTypes.MaintenanceResultSource:
         /// 1=ReportActivity, 2=ReportInspection, 3=WorkOrderTask, 4=DirectEntry</summary>
-        public int SourceTypeId { get; set; }
+        public MaintenanceResultSourceType SourceType { get; set; } = MaintenanceResultSourceType.ReportActivity;   // ⭐ enum (MaintenanceResultSourceType) — smallint؛ جایگزین SourceTypeId + navigation
 
         public int? SourceId { get; set; }
         public int? AttributeId { get; set; }
@@ -41,7 +42,7 @@ namespace Core.Entities
         // ===== نتیجه =====
         /// <summary>SystemEnumTypes.MaintenanceResultStatus:
         /// 1=Success, 2=Failed, 3=PartiallyCompleted, 4=Pending, 5=Cancelled, 6=Deferred</summary>
-        public int ResultStatusId { get; set; }
+        public MaintenanceResultStatus ResultStatus { get; set; } = MaintenanceResultStatus.Success;   // ⭐ enum (MaintenanceResultStatus) — smallint؛ جایگزین ResultStatusId + navigation
 
         public string? Findings { get; set; }
         public string? Actions { get; set; }
@@ -63,11 +64,7 @@ namespace Core.Entities
         public virtual MaintenanceActivityEntity? MaintenanceActivity { get; set; }
         public virtual AssetEntity? Asset { get; set; }
         public virtual AssetStatusHistoryEntity? AssetStatusHistory { get; set; }
-        public virtual SystemEnumEntity? PreviousStatusValue { get; set; }
-        public virtual SystemEnumEntity? NewStatusValue { get; set; }
         public virtual ActivityReportAttributeEntity? Attribute { get; set; }
-        public virtual SystemEnumEntity SourceType { get; set; } = null!;
-        public virtual SystemEnumEntity ResultStatus { get; set; } = null!;
         public virtual UserEntity? PerformedBy { get; set; }
         public virtual UserEntity? VerifiedBy { get; set; }
 
@@ -80,4 +77,37 @@ namespace Core.Entities
         public virtual ICollection<MaintenanceChecklistResultEntity> ChecklistResults { get; set; }
             = new List<MaintenanceChecklistResultEntity>();
     }
+
+    /// <summary>وضعیت نتیجه فعالیت. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «MaintenanceResultStatus»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
+    [SystemEnumFamily("MaintenanceResultStatus", Title = "وضعیت نتیجه فعالیت")]
+    public enum MaintenanceResultStatus : short
+    {
+        [EnumMeta("موفق", Color = "#28a745")]
+        Success = 1,
+        [EnumMeta("ناموفق", Color = "#dc3545")]
+        Failed = 2,
+        [EnumMeta("نیمه‌کاره", Color = "#fd7e14")]
+        PartiallyCompleted = 3,
+        [EnumMeta("در انتظار بررسی", Color = "#ffc107")]
+        Pending = 4,
+        [EnumMeta("لغو شده", Color = "#6c757d")]
+        Cancelled = 5,
+        [EnumMeta("به تعویق افتاده", Color = "#8b5cf6")]
+        Deferred = 6,
+    }
+
+    /// <summary>نوع منبع نتیجه فعالیت. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «MaintenanceResultSourceType»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
+    [SystemEnumFamily("MaintenanceResultSourceType", Title = "نوع منبع نتیجه فعالیت")]
+    public enum MaintenanceResultSourceType : short
+    {
+        [EnumMeta("از گزارش بهره‌برداری (فعالیت)")]
+        ReportActivity = 1,
+        [EnumMeta("از گزارش بهره‌برداری (بازدید)")]
+        ReportInspection = 2,
+        [EnumMeta("از تسک دستور کار")]
+        WorkOrderTask = 3,
+        [EnumMeta("ثبت مستقیم")]
+        DirectEntry = 4,
+    }
+
 }

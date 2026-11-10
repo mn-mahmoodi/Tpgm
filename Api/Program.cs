@@ -8,6 +8,7 @@ using Application.Services.Asset;
 using Application.Services.Maintenance;
 using Application.Services.System;
 using Core.Entities;
+using Core.Enums;
 using Core.Interfaces;
 using Infrastructure.Configuration;
 using Infrastructure.Configurations;
@@ -62,6 +63,13 @@ try
 
     // AutoMapper
     builder.Services.AddAutoMapper(typeof(MappingProfile));
+
+    // در متد AddInfrastructureServices
+    builder.Services.AddSingleton<IEnumLabelProvider, EnumLabelProvider>();
+
+    // در متد Configure برنامه (پس از Migrate و Seed دیتابیس):
+    var labelProvider = app.Services.GetRequiredService<IEnumLabelProvider>();
+    await labelProvider.ReloadAsync(); // بارگذاری اولیه کش
 
     // Operation Report Services
     builder.Services.AddScoped<IActivityReportAttributeService, ActivityReportAttributeService>();

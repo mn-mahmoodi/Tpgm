@@ -1,5 +1,7 @@
 ﻿
 
+using Core.Enums;
+
 namespace Core.Entities
 {
     public class WorkOrderEntity : BaseEntity, IOwnedByUnit
@@ -10,8 +12,8 @@ namespace Core.Entities
         public string Description { get; set; } = string.Empty;
 
         // ===== علت و نوع =====
-        public int WorkOrderReasonId { get; set; }      // SystemEnumTypes.WorkOrderReason
-        public int? MaintenanceTypeId { get; set; }     // SystemEnumTypes.MaintenanceType (اختیاری)
+        public WorkOrderReason WorkOrderReason { get; set; } = WorkOrderReason.Failure;   // ⭐ enum (WorkOrderReason) — smallint؛ جایگزین WorkOrderReasonId + navigation
+        public MaintenanceType? MaintenanceType { get; set; }   // ⭐ enum (MaintenanceType) — smallint؛ جایگزین MaintenanceTypeId + navigation
 
         // ===== ارجاعات =====
         public int? TicketId { get; set; }
@@ -21,8 +23,8 @@ namespace Core.Entities
         public int? MaintenanceScheduleId { get; set; }
 
         // ===== اولویت و وضعیت =====
-        public int PriorityId { get; set; }             // SystemEnumTypes.TicketPriority
-        public int StatusId { get; set; }               // SystemEnumTypes.WorkOrderStatus
+        public TicketPriority Priority { get; set; } = TicketPriority.Low;   // ⭐ enum (TicketPriority) — smallint؛ جایگزین PriorityId + navigation
+        public WorkOrderStatus Status { get; set; } = WorkOrderStatus.Planned;   // ⭐ enum (WorkOrderStatus) — smallint؛ جایگزین StatusId + navigation
 
         // ===== زمان‌بندی =====
         public DateTime? ScheduledStart { get; set; }
@@ -31,8 +33,8 @@ namespace Core.Entities
         public DateTime? ActualEnd { get; set; }
 
         // ===== شرایط قبل و بعد =====
-        public int? ConditionBeforeId { get; set; }     // SystemEnumTypes.Condition
-        public int? ConditionAfterId { get; set; }      // SystemEnumTypes.Condition
+        public Condition? ConditionBefore { get; set; }   // ⭐ enum (Condition) — smallint؛ جایگزین ConditionBeforeId + navigation
+        public Condition? ConditionAfter { get; set; }   // ⭐ enum (Condition) — smallint؛ جایگزین ConditionAfterId + navigation
 
         // ===== اطلاعات تکمیلی =====
         public string? IssuesFound { get; set; }        // مشکلات یافت شده
@@ -49,12 +51,6 @@ namespace Core.Entities
 
         // ===== روابط =====
         public virtual WorkflowInstanceEntity? WorkflowInstance { get; set; }
-        public virtual SystemEnumEntity WorkOrderReason { get; set; } = null!;
-        public virtual SystemEnumEntity? MaintenanceType { get; set; }
-        public virtual SystemEnumEntity Priority { get; set; } = null!;
-        public virtual SystemEnumEntity Status { get; set; } = null!;
-        public virtual SystemEnumEntity? ConditionBefore { get; set; }
-        public virtual SystemEnumEntity? ConditionAfter { get; set; }
 
         public virtual OrganizationUnitEntity? OwnerOrgUnit { get; set; }
         public virtual TicketEntity? Ticket { get; set; }
@@ -71,5 +67,53 @@ namespace Core.Entities
         public virtual ICollection<AttachmentEntity> Attachments { get; set; } = new List<AttachmentEntity>();
         public virtual ICollection<StockDocumentEntity> StockDocuments { get; set; } = new List<StockDocumentEntity>();
         public virtual ICollection<HSEClearanceEntity> HSEClearances { get; set; } = new List<HSEClearanceEntity>();
+    }
+
+    /// <summary>وضعیت دستور کار. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «WorkOrderStatus»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
+    [SystemEnumFamily("WorkOrderStatus", Title = "وضعیت دستور کار", Description = "برنامه‌ریزی، در حال انجام، در انتظار، تکمیل، لغو")]
+    public enum WorkOrderStatus : short
+    {
+        [EnumMeta("برنامه‌ریزی‌شده", Description = "زمان‌بندی شده")]
+        Planned = 360,
+        [EnumMeta("در حال انجام", Description = "در دست اجرا")]
+        InProgress = 361,
+        [EnumMeta("در انتظار", Description = "متوقف شده")]
+        OnHold = 362,
+        [EnumMeta("تکمیل‌شده", Description = "با موفقیت انجام شده")]
+        Completed = 363,
+        [EnumMeta("لغو‌شده", Description = "لغو شده")]
+        Cancelled = 364,
+    }
+
+    /// <summary>دلیل صدور دستور کار. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «WorkOrderReason»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
+    [SystemEnumFamily("WorkOrderReason", Title = "دلیل صدور دستور کار", Description = "خرابی، درخواست کاربر، سرویس دوره‌ای، بازرسی، سایر")]
+    public enum WorkOrderReason : short
+    {
+        [EnumMeta("خرابی", Description = "خرابی تجهیز")]
+        Failure = 460,
+        [EnumMeta("درخواست کاربر", Description = "درخواست کاربر")]
+        UserRequest = 461,
+        [EnumMeta("سرویس دوره‌ای", Description = "نگهداری پیشگیرانه")]
+        PreventiveMaintenance = 462,
+        [EnumMeta("بازرسی", Description = "بازرسی دوره‌ای")]
+        Inspection = 463,
+        [EnumMeta("سایر", Description = "سایر دلایل")]
+        Other = 464,
+    }
+
+    /// <summary>نوع نگهداری. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «MaintenanceType»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
+    [SystemEnumFamily("MaintenanceType", Title = "نوع نگهداری", Description = "پیشگیرانه، اصلاحی، سرویس و ...")]
+    public enum MaintenanceType : short
+    {
+        [EnumMeta("پیشگیرانه", Description = "انجام سرویس دوره‌ای برای جلوگیری از خرابی")]
+        Preventive = 200,
+        [EnumMeta("اصلاحی", Description = "تعمیر پس از خرابی")]
+        Corrective = 201,
+        [EnumMeta("سرویس", Description = "سرویس دوره‌ای و بررسی")]
+        Service = 202,
+        [EnumMeta("کالیبراسیون", Description = "تنظیم و کالیبره کردن")]
+        Calibration = 203,
+        [EnumMeta("نظافت", Description = "تمیزکاری و نظافت")]
+        Cleaning = 204,
     }
 }

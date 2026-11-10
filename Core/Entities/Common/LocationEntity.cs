@@ -1,4 +1,6 @@
 ﻿
+using Core.Enums;
+
 namespace Core.Entities
 {
     /// <summary>
@@ -16,7 +18,7 @@ namespace Core.Entities
         public string? Description { get; set; }
 
         // نوع مکان (انبار، واحد تولیدی، آزمایشگاه، ...)
-        public int TypeId { get; set; }   // SystemEnumTypes.LocationType
+        public LocationType Type { get; set; } = LocationType.Zone;   // ⭐ enum (LocationType) — smallint؛ جایگزین TypeId + navigation
 
         // ارجاع به انبار (اختیاری) – فقط در صورتی که مکان از نوع انبار باشد
         public int? WarehouseId { get; set; }
@@ -36,7 +38,6 @@ namespace Core.Entities
         public decimal? UsedCapacity { get; set; }
 
         // روابط
-        public virtual SystemEnumEntity Type { get; set; } = null!;
         public virtual WarehouseEntity? Warehouse { get; set; }
         public virtual LocationEntity? Parent { get; set; }
         public virtual ICollection<LocationEntity> ChildLocations { get; set; } = new List<LocationEntity>();
@@ -50,4 +51,23 @@ namespace Core.Entities
         // مجموعه محل‌های مصرف (در صورت لزوم)
         public virtual ICollection<CostCenterEntity> CostCenters { get; set; } = new List<CostCenterEntity>();
     }
+
+    /// <summary>نوع مکان. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «LocationType»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
+    [SystemEnumFamily("LocationType", Title = "نوع مکان", Description = "منطقه، راهرو، قفسه و ...")]
+    public enum LocationType : short
+    {
+        [EnumMeta("منطقه", Description = "منطقه انبار")]
+        Zone = 260,
+        [EnumMeta("راهرو", Description = "راهروی انبار")]
+        Aisle = 261,
+        [EnumMeta("قفسه", Description = "قفسه انبار")]
+        Rack = 262,
+        [EnumMeta("شلف", Description = "طبقه قفسه")]
+        Shelf = 263,
+        [EnumMeta("جایگاه", Description = "محل دقیق ذخیره‌سازی")]
+        Bin = 264,
+        [EnumMeta("کف", Description = "ذخیره‌سازی روی زمین")]
+        Floor = 265,
+    }
+
 }

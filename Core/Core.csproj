@@ -10,6 +10,7 @@
     <Compile Remove="Entities\AllEntities.cs" />
     <Compile Remove="Entities\Asset\Class1.cs" />
     <Compile Remove="Entities\Asset\Class2.cs" />
+    <Compile Remove="Entities\Class1.cs" />
   </ItemGroup>
 
   <ItemGroup>

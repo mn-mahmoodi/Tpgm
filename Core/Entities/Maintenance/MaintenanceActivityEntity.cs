@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Core.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace Core.Entities
 {
@@ -21,27 +22,27 @@ namespace Core.Entities
         public int? EstimatedDurationMinutes { get; set; }
 
         /// <summary>SystemEnumTypes.SkillLevel.</summary>
-        public int? RequiredSkillLevelId { get; set; }
+        public SkillLevel? RequiredSkillLevel { get; set; }   // ⭐ enum (SkillLevel) — smallint؛ جایگزین RequiredSkillLevelId + navigation
 
         /// <summary>SystemEnumTypes.MaintenanceExecutionLevel.</summary>
-        public int? ExecutionLevelId { get; set; }
+        public MaintenanceExecutionLevel? ExecutionLevel { get; set; }   // ⭐ enum (MaintenanceExecutionLevel) — smallint؛ جایگزین ExecutionLevelId + navigation
 
         public int? CrewSize { get; set; }
         public int SortOrder { get; set; }
 
         // ===== نوع و طبقه‌بندی =====
         /// <summary>SystemEnumTypes.MaintenanceActivityType.</summary>
-        public int? ActivityTypeId { get; set; }
+        public MaintenanceActivityType? ActivityType { get; set; }   // ⭐ enum (MaintenanceActivityType) — smallint؛ جایگزین ActivityTypeId + navigation
 
         /// <summary>SystemEnumTypes.MaintenanceTaskType.</summary>
-        public int? TaskTypeId { get; set; }
+        public MaintenanceTaskType? TaskType { get; set; }   // ⭐ enum (MaintenanceTaskType) — smallint؛ جایگزین TaskTypeId + navigation
 
         /// <summary>SystemEnumTypes.MaintenanceCriticality.</summary>
-        public int? CriticalityId { get; set; }
+        public MaintenanceCriticality? Criticality { get; set; }   // ⭐ enum (MaintenanceCriticality) — smallint؛ جایگزین CriticalityId + navigation
 
         // ===== محرک اجرا (Trigger) — تعریف پایه =====
         /// <summary>SystemEnumTypes.MaintenanceTriggerType.</summary>
-        public int? TriggerTypeId { get; set; }
+        public MaintenanceTriggerType? TriggerType { get; set; }   // ⭐ enum (MaintenanceTriggerType) — smallint؛ جایگزین TriggerTypeId + navigation
 
         public int? IntervalHours { get; set; }
         public int? IntervalDays { get; set; }
@@ -85,12 +86,6 @@ namespace Core.Entities
         public virtual ICollection<MaintenanceActivityEntity> InheritedActivities { get; set; }
             = new List<MaintenanceActivityEntity>();
 
-        public virtual SystemEnumEntity? ActivityType { get; set; }
-        public virtual SystemEnumEntity? TaskType { get; set; }
-        public virtual SystemEnumEntity? TriggerType { get; set; }
-        public virtual SystemEnumEntity? Criticality { get; set; }
-        public virtual SystemEnumEntity? RequiredSkillLevel { get; set; }
-        public virtual SystemEnumEntity? ExecutionLevel { get; set; }
 
         public virtual ICollection<MaintenanceRequirementEntity> Requirements { get; set; }
             = new List<MaintenanceRequirementEntity>();
@@ -101,4 +96,98 @@ namespace Core.Entities
         public virtual ICollection<MaintenanceChecklistAssignmentEntity> ChecklistAssignments { get; set; }
             = new List<MaintenanceChecklistAssignmentEntity>();
     }
+
+    /// <summary>سطح مهارت. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «SkillLevel»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
+    [SystemEnumFamily("SkillLevel", Title = "سطح مهارت", Description = "مبتدی، متوسط، پیشرفته، خبره")]
+    public enum SkillLevel : short
+    {
+        [EnumMeta("مبتدی", Description = "سطح مبتدی")]
+        Beginner = 450,
+        [EnumMeta("متوسط", Description = "سطح متوسط")]
+        Intermediate = 451,
+        [EnumMeta("پیشرفته", Description = "سطح پیشرفته")]
+        Advanced = 452,
+        [EnumMeta("خبره", Description = "سطح خبره")]
+        Expert = 453,
+    }
+
+    /// <summary>نوع محرک نگهداری. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «MaintenanceTriggerType»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
+    [SystemEnumFamily("MaintenanceTriggerType", Title = "نوع محرک نگهداری")]
+    public enum MaintenanceTriggerType : short
+    {
+        [EnumMeta("زمانی")]
+        Time = 1,
+        [EnumMeta("ساعت کارکرد")]
+        OperatingHours = 2,
+        [EnumMeta("تعداد سیکل")]
+        Cycles = 3,
+        [EnumMeta("شرطی")]
+        Condition = 4,
+        [EnumMeta("رویدادی")]
+        Event = 5,
+    }
+
+    /// <summary>نوع کار اجرایی. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «MaintenanceTaskType»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
+    [SystemEnumFamily("MaintenanceTaskType", Title = "نوع کار اجرایی")]
+    public enum MaintenanceTaskType : short
+    {
+        [EnumMeta("بازرسی بصری")]
+        VisualInspection = 1,
+        [EnumMeta("تعویض روغن")]
+        OilChange = 2,
+        [EnumMeta("روغن‌کاری")]
+        Greasing = 3,
+        [EnumMeta("تمیزکاری")]
+        Cleaning = 4,
+        [EnumMeta("تعویض فیلتر")]
+        FilterReplacement = 5,
+        [EnumMeta("تعویض تسمه")]
+        BeltReplacement = 6,
+        [EnumMeta("کالیبراسیون")]
+        Calibration = 7,
+        [EnumMeta("بالانس و تراز")]
+        Alignment = 8,
+        [EnumMeta("سفت‌کاری")]
+        Tightening = 9,
+        [EnumMeta("تست نشتی")]
+        LeakTest = 10,
+        [EnumMeta("نمونه‌برداری")]
+        Sampling = 11,
+        [EnumMeta("اورهال")]
+        Overhaul = 12,
+    }
+
+    /// <summary>سطح اجرای نگهداری. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «MaintenanceExecutionLevel»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
+    [SystemEnumFamily("MaintenanceExecutionLevel", Title = "سطح اجرای نگهداری")]
+    public enum MaintenanceExecutionLevel : short
+    {
+        [EnumMeta("اپراتور")]
+        Operator = 1,
+        [EnumMeta("تکنسین")]
+        Technician = 2,
+        [EnumMeta("متخصص")]
+        Specialist = 3,
+        [EnumMeta("سازنده")]
+        OEM = 4,
+    }
+
+    /// <summary>نوع فعالیت نگهداری. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «MaintenanceActivityType»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
+    [SystemEnumFamily("MaintenanceActivityType", Title = "نوع فعالیت نگهداری")]
+    public enum MaintenanceActivityType : short
+    {
+        [EnumMeta("نگهداری پیشگیرانه")]
+        PM = 1,
+        [EnumMeta("نگهداری مبتنی بر وضعیت")]
+        CBM = 2,
+        [EnumMeta("بازرسی")]
+        Inspection = 3,
+        [EnumMeta("اورهال")]
+        Overhaul = 4,
+        [EnumMeta("کالیبراسیون")]
+        Calibration = 5,
+        [EnumMeta("پیشگویانه")]
+        Predictive = 6,
+    }
+
+
 }

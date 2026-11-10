@@ -1,6 +1,7 @@
 ﻿
 using Core.Attributes;
 using Core.Entities.Asset;
+using Core.Enums;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Security.Cryptography.X509Certificates;
@@ -54,16 +55,16 @@ namespace Core.Entities
 
         // ===== طبقه‌بندی =====
         /// <summary>بحرانیت بر اساس FMEA/RCM (SystemEnumTypes.MaintenanceCriticality).</summary>
-        public int? CriticalityId { get; set; }
+        public MaintenanceCriticality? Criticality { get; set; }   // ⭐ enum (MaintenanceCriticality) — smallint؛ جایگزین CriticalityId + navigation
 
         public bool IsSafetyCritical { get; set; }
 
         // ===== وضعیت و شرایط =====
-        public int StatusId { get; set; }             // SystemEnumTypes.AssetStatus
-        public int? ConditionId { get; set; }          // SystemEnumTypes.Condition
+        public AssetStatus Status { get; set; } = AssetStatus.Available;   // ⭐ enum (AssetStatus) — smallint؛ جایگزین StatusId + navigation
+        public Condition? Condition { get; set; }   // ⭐ enum (Condition) — smallint؛ جایگزین ConditionId + navigation
 
         /// <summary>وضعیت چرخه عمر (SystemEnumTypes.LifecycleState: Planned/Installed/Idle/Retired/Disposed).</summary>
-        public int? LifecycleStateId { get; set; }
+        public LifecycleState? LifecycleState { get; set; }   // ⭐ enum (LifecycleState) — smallint؛ جایگزین LifecycleStateId + navigation
 
         // ===== خرید و تأمین =====
         [MaxLength(200)]
@@ -156,10 +157,6 @@ namespace Core.Entities
         public virtual ICollection<AssetEntity> ChildAssets { get; set; } = new List<AssetEntity>();
         public virtual LocationEntity? Location { get; set; }
         public virtual MemberEntity? CurrentHolder { get; set; }
-        public virtual SystemEnumEntity Status { get; set; } = null!;
-        public virtual SystemEnumEntity? Condition { get; set; }
-        public virtual SystemEnumEntity? Criticality { get; set; }
-        public virtual SystemEnumEntity? LifecycleState { get; set; }
         public virtual OrganizationUnitEntity? OwnerOrgUnit { get; set; }
         public virtual UserEntity? VisibilityChangedBy { get; set; }
 
@@ -194,13 +191,36 @@ namespace Core.Entities
             = new List<AssetComponentEntity>();
     }
 
-    public enum AssetOrigin
+    /// <summary>وضعیت چرخه عمر. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «LifecycleState»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
+    [SystemEnumFamily("LifecycleState", Title = "وضعیت چرخه عمر", Description = "برنامه‌ریزی، نصب، بلااستفاده، بازنشسته، اسقاط")]
+    public enum LifecycleState : short
     {
+        [EnumMeta("برنامه‌ریزی‌شده")]
+        Planned = 1,
+        [EnumMeta("نصب‌شده")]
+        Installed = 2,
+        [EnumMeta("بلااستفاده")]
+        Idle = 3,
+        [EnumMeta("بازنشسته")]
+        Retired = 4,
+        [EnumMeta("اسقاط‌شده")]
+        Disposed = 5,
+    }
+
+    public enum AssetOrigin : short
+    {
+        [EnumMeta("نامشخص")]
         Unknown = 0,
+        [EnumMeta("خریداری شده")]
         Purchased = 1,
+        [EnumMeta("بازیابی شده")]
         Salvaged = 2,
+        [EnumMeta("منتقل شده")]
         Transferred = 3,
+        [EnumMeta("اهدا شده")]
         Donated = 4
     }
+
+
 }
 

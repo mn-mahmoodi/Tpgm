@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Core.Enums;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Security.Cryptography.X509Certificates;
@@ -26,7 +27,7 @@ namespace Core.Entities
         public decimal? OriginalCountQuantity { get; set; }
         public string? RecountReason { get; set; }
 
-        public int? VarianceResolutionId { get; set; }   // SystemEnumTypes.VarianceResolution
+        public VarianceResolution? VarianceResolution { get; set; }   // ⭐ enum (VarianceResolution) — smallint؛ جایگزین VarianceResolutionId + navigation
         public string? VarianceExplanation { get; set; }
         public bool RequiresApproval { get; set; } = false;
         public bool IsApproved { get; set; } = false;
@@ -38,7 +39,7 @@ namespace Core.Entities
         public DateTime? VerifiedDate { get; set; }
         public string? VerifiedBy { get; set; }
 
-        public int? ItemConditionId { get; set; }     // SystemEnumTypes.Condition
+        public Condition? ItemCondition { get; set; }   // ⭐ enum (Condition) — smallint؛ جایگزین ItemConditionId + navigation
         public DateTime? ExpiryDate { get; set; }
         public string? Remarks { get; set; }
 
@@ -54,7 +55,18 @@ namespace Core.Entities
         public virtual InventoryBalanceEntity InventoryBalance { get; set; } = null!;
         public virtual LocationEntity? StorageLocation { get; set; }
         public virtual StockDocumentEntity? StockAdjustmentDocument { get; set; }
-        public virtual SystemEnumEntity? VarianceResolution { get; set; }
-        public virtual SystemEnumEntity? ItemCondition { get; set; }
     }
+
+    /// <summary>روش برخورد با اختلاف. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «VarianceResolution»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
+    [SystemEnumFamily("VarianceResolution", Title = "روش برخورد با اختلاف", Description = "تعدیل، بررسی، پذیرش")]
+    public enum VarianceResolution : short
+    {
+        [EnumMeta("تعدیل", Description = "اصلاح موجودی بر اساس شمارش")]
+        Adjust = 290,
+        [EnumMeta("بررسی", Description = "نیاز به بررسی بیشتر")]
+        Investigate = 291,
+        [EnumMeta("پذیرش", Description = "پذیرش اختلاف بدون تغییر")]
+        Accept = 292,
+    }
+
 }

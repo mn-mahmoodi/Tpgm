@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Core.Enums;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -9,10 +10,10 @@ namespace Core.Entities
     /// </summary>
     public class AttachmentEntity : BaseEntity
     {
-        public int ReferenceTypeId { get; set; }   // SystemEnumTypes (نوع مرجع)
+        public ReferenceType ReferenceType { get; set; } = ReferenceType.Catalogs;   // ⭐ enum (FK_RefrenceType) — smallint؛ جایگزین ReferenceTypeId + navigation
         public int ReferenceId { get; set; }       // کلید مرجع
 
-        public int AttachmentTypeId { get; set; }  // SystemEnumTypes (نوع فایل)
+        public AttachmentType AttachmentType { get; set; } = AttachmentType.Document;   // ⭐ enum (AttachmentType) — smallint؛ جایگزین AttachmentTypeId + navigation
 
         public string FileUrl { get; set; } = string.Empty;
         public string? ThumbnailUrl { get; set; }
@@ -37,8 +38,23 @@ namespace Core.Entities
         public bool IsInherited { get; set; }
         public bool IsOverridden { get; set; }
 
-        public virtual SystemEnumEntity ReferenceType { get; set; } = null!;
-        public virtual SystemEnumEntity AttachmentType { get; set; } = null!;
 
     }
+
+    /// <summary>نوع فایل پیوست. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «AttachmentType»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
+    [SystemEnumFamily("AttachmentType", Title = "نوع فایل پیوست", Description = "تصویر، ویدئو یا صوت، امضاء، مستندات")]
+    public enum AttachmentType : short
+    {
+        [EnumMeta("مستندات")]
+        Document = 1,
+        [EnumMeta("تصویر")]
+        Image = 2,   // ⚠️ Code در SystemEnums تکراری بود (1) و به 2 تغییر یافت؛ مهاجرت بر اساس Name است
+        [EnumMeta("ویدئو")]
+        Video = 3,   // ⚠️ Code در SystemEnums تکراری بود (2) و به 3 تغییر یافت؛ مهاجرت بر اساس Name است
+        [EnumMeta("صوت")]
+        Voice = 4,   // ⚠️ Code در SystemEnums تکراری بود (3) و به 4 تغییر یافت؛ مهاجرت بر اساس Name است
+        [EnumMeta("امضاء")]
+        Signature = 5,   // ⚠️ Code در SystemEnums تکراری بود (4) و به 5 تغییر یافت؛ مهاجرت بر اساس Name است
+    }
+
 }

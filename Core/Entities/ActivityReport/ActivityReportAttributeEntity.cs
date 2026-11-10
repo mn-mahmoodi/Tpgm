@@ -1,4 +1,5 @@
 ﻿using Core.Entities.Asset;
+using Core.Enums;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
@@ -17,7 +18,7 @@ namespace Core.Entities.ActivityReport
         /// 7013 = AssetStatus (وضعیت تجهیز)
         /// 7014 = Visit (بازدید)
         /// </summary>
-        public int RequirementTypeId { get; set; }
+        public ReportRequirementType RequirementType { get; set; } = ReportRequirementType.ReportField;   // ⭐ enum (ReportRequirementType) — smallint؛ جایگزین RequirementTypeId + navigation
 
         // ===== مالکیت =====
         public int? AssetId { get; set; }
@@ -38,7 +39,7 @@ namespace Core.Entities.ActivityReport
         public string? Icon { get; set; }
 
         // ===== فیلد پویا =====
-        public int? FieldTypeId { get; set; }        // SystemEnumTypes.ReportFieldType
+        public ReportFieldType? FieldType { get; set; }   // ⭐ enum (ReportFieldType) — smallint؛ جایگزین FieldTypeId + navigation
         public string? DefaultValue { get; set; }
         public string? Unit { get; set; }
         public decimal? MinValue { get; set; }
@@ -86,8 +87,6 @@ namespace Core.Entities.ActivityReport
         public int? AllowedStatusId { get; set; }
 
         // ===== روابط =====
-        public virtual SystemEnumEntity RequirementType { get; set; } = null!;
-        public virtual SystemEnumEntity? FieldType { get; set; }
         public virtual SystemEnumEntity? AllowedStatus { get; set; }
         public virtual SystemEnumEntity? Department { get; set; }
         public virtual MaintenanceActivityEntity? MaintenanceActivity { get; set; }
@@ -121,5 +120,45 @@ namespace Core.Entities.ActivityReport
 
         public virtual ICollection<MaintenanceChecklistAssignmentEntity> ChecklistAssignments { get; set; }
             = new List<MaintenanceChecklistAssignmentEntity>();
+    }
+
+    /// <summary>نوع نیازمندی گزارش. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «ReportRequirementType»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
+    [SystemEnumFamily("ReportRequirementType", Title = "نوع نیازمندی گزارش")]
+    public enum ReportRequirementType : short
+    {
+        [EnumMeta("فیلد پویا")]
+        ReportField = 1,
+        [EnumMeta("فعالیت")]
+        ReportActivity = 2,
+        [EnumMeta("تجهیز مشترک")]
+        GlobalEquipment = 3,
+        [EnumMeta("تجهیز وابسته به واحد")]
+        UnitEquipment = 4,
+        [EnumMeta("بازدید مشترک")]
+        GlobalVisit = 5,
+        [EnumMeta("بازدید وابسته به واحد")]
+        UnitVisit = 6,
+    }
+
+    /// <summary>نوع فیلد گزارش. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «ReportFieldType»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
+    [SystemEnumFamily("ReportFieldType", Title = "نوع فیلد گزارش")]
+    public enum ReportFieldType : short
+    {
+        [EnumMeta("عددی")]
+        Number = 1,
+        [EnumMeta("متن کوتاه")]
+        Text = 2,
+        [EnumMeta("متن بلند")]
+        TextArea = 3,
+        [EnumMeta("بله/خیر")]
+        Boolean = 4,
+        [EnumMeta("تاریخ")]
+        Date = 5,
+        [EnumMeta("ساعت")]
+        Time = 6,
+        [EnumMeta("انتخابی")]
+        Select = 7,
+        [EnumMeta("چندانتخابی")]
+        MultiSelect = 8,
     }
 }

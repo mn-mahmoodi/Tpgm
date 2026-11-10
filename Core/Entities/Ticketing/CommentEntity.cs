@@ -1,4 +1,6 @@
 ﻿
+using Core.Enums;
+
 namespace Core.Entities
 {
     /// <summary>
@@ -9,7 +11,7 @@ namespace Core.Entities
         /// <summary>
         /// نوع موجودیت مرجع (از SystemEnumTypes.EntityType)
         /// </summary>
-        public int ReferenceTypeId { get; set; }
+        public ReferenceType ReferenceType { get; set; } = ReferenceType.Catalogs;   // ⭐ enum (FK_RefrenceType) — smallint؛ جایگزین ReferenceTypeId + navigation
 
         /// <summary>
         /// شناسه موجودیت مرجع
@@ -42,7 +44,7 @@ namespace Core.Entities
         public string? MetadataJson { get; set; }
 
         // روابط
-        public virtual SystemEnumEntity ReferenceType { get; set; } = null!;
         public virtual ICollection<AttachmentEntity> Attachments { get; set; } = new List<AttachmentEntity>();
     }
+
 }

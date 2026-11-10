@@ -32,22 +32,21 @@ namespace Core.Entities
         public bool IncludeChildren { get; set; } = true;
 
         /// <summary>
-        /// محدودکنندهٔ اختیاری «نوع دارایی» (SystemEnum از EntryType) برای تقاطع «واحد × نوع».
+        /// محدودکنندهٔ اختیاری «نوع کاتالوگ» به‌صورت ماسک بیتی CatalogType برای تقاطع «واحد × نوع».
         /// مثال: مسئول IT واحد A → ScopeType=OrgUnit, ScopeId=A, EntryTypeId=1005 (اقلام اختصاصی).
         /// فقط با ScopeType ∈ {Global, OrgUnit, AssetCategory} معتبر است.
         /// </summary>
-        public int? EntryTypeId { get; set; }
+        public int? EntryTypeMask { get; set; }
 
         public virtual UserEntity User { get; set; } = null!;
         public virtual RoleEntity? Role { get; set; }
         public virtual SystemClaimEntity? SystemClaim { get; set; }
-        public virtual SystemEnumEntity? EntryType { get; set; }
     }
 
     /// <summary>
     /// نوع دامنهٔ یک سطر دسترسی (UserAccess). مقدار پیش‌فرض Global است تا ردیف‌های موجود سراسری بمانند.
     /// </summary>
-    public enum AccessScopeType
+    public enum AccessScopeType : short
     {
         /// <summary>سراسری (ScopeId باید null باشد)</summary>
         Global = 0,
@@ -66,4 +65,5 @@ namespace Core.Entities
         /// <summary>یک آیتم کاتالوگ مشخص (ScopeId = Catalog.Id) — برای دیدن آیتم‌های Restricted</summary>
         Catalog = 7
     }
+
 }

@@ -1,4 +1,5 @@
 ﻿
+using Core.Enums;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Core.Entities
@@ -27,7 +28,7 @@ namespace Core.Entities
 
         public bool IsActive { get; set; } = true;
 
-        public int WarehouseTypeId { get; set; }   // Main, Consignment, SubStore
+        public WarehouseType WarehouseType { get; set; } = WarehouseType.Main;   // ⭐ enum (WarehouseType) — smallint؛ جایگزین WarehouseTypeId + navigation
         public int? ParentWarehouseId { get; set; } // برای انبارک
         /// <summary>⚠️ منسوخ‌شونده: رشتهٔ غیرقابل کوئری ("Project:123" / "Department:IT"). جایگزین: OwnerOrgUnitId</summary>
         public string? AssignedToEntity { get; set; }
@@ -50,7 +51,6 @@ namespace Core.Entities
         public int? VisibilityChangedById { get; set; }
 
 
-        public virtual SystemEnumEntity WarehouseType { get; set; } = null!;
         public virtual OrganizationUnitEntity? OwnerOrgUnit { get; set; }
         public virtual UserEntity? VisibilityChangedBy { get; set; }
         public virtual WarehouseEntity? ParentWarehouse { get; set; }
@@ -58,6 +58,18 @@ namespace Core.Entities
         public virtual ICollection<LocationEntity> Locations { get; set; } = new List<LocationEntity>();
         public virtual ICollection<InventoryBalanceEntity> InventoryBalances { get; set; } = new List<InventoryBalanceEntity>();
         public virtual ICollection<MemberEntity> Staff { get; set; } = new List<MemberEntity>();
+    }
+
+    /// <summary>نوع انبار. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «WarehouseType»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
+    [SystemEnumFamily("WarehouseType", Title = "نوع انبار", Description = "اصلی، امانی، انبارک")]
+    public enum WarehouseType : short
+    {
+        [EnumMeta("اصلی", Description = "انبار رسمی سازمان")]
+        Main = 250,
+        [EnumMeta("امانی", Description = "انبار نگهداری موقت کالاهای نامشخص")]
+        Consignment = 251,
+        [EnumMeta("انبارک", Description = "انبار محل مصرف (پروژه، دپارتمان)")]
+        SubStore = 252,
     }
 
 

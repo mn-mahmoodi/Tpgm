@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Core.Enums;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -16,7 +17,7 @@ namespace Core.Entities
         public string? AttributeGroup { get; set; }
         public string? Category { get; set; }
 
-        public int DataTypeId { get; set; }   // SystemEnumTypes.AttributeDataType
+        public AttributeDataType DataType { get; set; } = AttributeDataType.Text;   // ⭐ enum (AttributeDataType) — smallint؛ جایگزین DataTypeId + navigation
         public string? DefaultUnit { get; set; }
         public string? AllowedUnits { get; set; }
         public string? ValidationRule { get; set; }
@@ -45,7 +46,25 @@ namespace Core.Entities
         public bool AllowCustomValues { get; set; }
         public bool IsMultiValue { get; set; }
 
-        public virtual SystemEnumEntity DataType { get; set; } = null!;
         public virtual ICollection<CatalogAttributeValueEntity> AttributeValues { get; set; } = new List<CatalogAttributeValueEntity>();
     }
+
+    /// <summary>نوع داده ویژگی. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «AttributeDataType»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
+    [SystemEnumFamily("AttributeDataType", Title = "نوع داده ویژگی", Description = "متن، عدد، بولی، تاریخ، لیست، JSON")]
+    public enum AttributeDataType : short
+    {
+        [EnumMeta("متن", Description = "مقدار متنی")]
+        Text = 320,
+        [EnumMeta("عدد", Description = "مقدار عددی")]
+        Number = 321,
+        [EnumMeta("بولی", Description = "درست/نادرست")]
+        Boolean = 322,
+        [EnumMeta("تاریخ", Description = "مقدار تاریخ")]
+        Date = 323,
+        [EnumMeta("لیست", Description = "انتخاب از لیست")]
+        List = 324,
+        [EnumMeta("JSON", Description = "داده پیچیده JSON")]
+        JSON = 325,
+    }
+
 }

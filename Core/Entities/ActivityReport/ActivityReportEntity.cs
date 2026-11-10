@@ -1,4 +1,5 @@
 ﻿using Core.Entities.Asset;
+using Core.Enums;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Core.Entities.ActivityReport
@@ -24,8 +25,8 @@ namespace Core.Entities.ActivityReport
         public int? OwnerOrgUnitId { get; set; }
 
         // ===== اطلاعات شیفت =====
-        public int ShiftId { get; set; }
-        public int? ShiftTypeId { get; set; }
+        public OperationShift Shift { get; set; } = OperationShift.A;   // ⭐ enum (OperationShift) — smallint؛ جایگزین ShiftId + navigation
+        public ShiftType? ShiftType { get; set; }   // ⭐ enum (ShiftType) — smallint؛ جایگزین ShiftTypeId + navigation
 
         [ForeignKey(nameof(ShiftEngineerId))]
         public int ShiftEngineerId { get; set; }
@@ -46,9 +47,6 @@ namespace Core.Entities.ActivityReport
         public virtual ActivityReportTypeEntity? ReportType { get; set; }
         public virtual OrganizationUnitEntity? OwnerOrgUnit { get; set; }
         public virtual SystemEnumEntity? Department { get; set; }
-        public virtual SystemEnumEntity ShiftType { get; set; } = null!;
-        [ForeignKey("ShiftId")]
-        public virtual SystemEnumEntity Shift { get; set; } = null!;
         [ForeignKey("ShiftEngineerId")]
         public virtual UserEntity ShiftEngineer { get; set; } = null!;
         public virtual UserEntity? ApprovedBy { get; set; }
@@ -83,4 +81,33 @@ namespace Core.Entities.ActivityReport
         public virtual ICollection<AttachmentEntity> Attachments { get; set; }
             = new List<AttachmentEntity>();
     }
+
+    /// <summary>نوع شیفت. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «ShiftType»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
+    [SystemEnumFamily("ShiftType", Title = "نوع شیفت", Description = "روزکار، عصرکار و شب کار")]
+    public enum ShiftType : short
+    {
+        [EnumMeta("روزکار")]
+        DayShift = 1,
+        [EnumMeta("عصرکار")]
+        AfternoonShift = 2,
+        [EnumMeta("شب کار")]
+        NightShift = 3,
+    }
+
+    /// <summary>نوع شیفت. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «OperationShift»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
+    [SystemEnumFamily("OperationShift", Title = "نوع شیفت", Description = "A, B, C, D, E")]
+    public enum OperationShift : short
+    {
+        [EnumMeta("شیفت A", Description = "شیفت A")]
+        A = 480,
+        [EnumMeta("شیفت B", Description = "شیفت B")]
+        B = 481,
+        [EnumMeta("شیفت C", Description = "شیفت C")]
+        C = 482,
+        [EnumMeta("شیفت D", Description = "شیفت D")]
+        D = 483,
+        [EnumMeta("شیفت E", Description = "شیفت E")]
+        E = 484,
+    }
+
 }

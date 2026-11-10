@@ -1,12 +1,14 @@
-﻿namespace Core.Entities
+﻿using Core.Enums;
+
+namespace Core.Entities
 {
     public class HSEClearanceEntity : BaseEntity
     {
         public int WorkOrderId { get; set; }
-        public int ClearanceTypeId { get; set; }   // SystemEnumTypes.HSEClearanceType
+        public HSEClearanceType ClearanceType { get; set; } = HSEClearanceType.HotWork;   // ⭐ enum (HSEClearanceType) — smallint؛ جایگزین ClearanceTypeId + navigation
         public DateTime? StartDate { get; set; }
         public DateTime? ExpiryDate { get; set; }
-        public int StatusId { get; set; }          // SystemEnumTypes.HSEClearanceStatus (Requested, Approved, Rejected, Cancelled, NotRequired)
+        public HSEClearanceStatus Status { get; set; } = HSEClearanceStatus.Requested;   // ⭐ enum (HSEClearanceStatus) — smallint؛ جایگزین StatusId + navigation
         public string? Conditions { get; set; }
         public int? RequestedById { get; set; }    // User
         public int? ApprovedById { get; set; }     // User
@@ -36,12 +38,27 @@
         public bool RescuePlanApproved { get; set; }
 
         public virtual WorkOrderEntity WorkOrder { get; set; } = null!;
-        public virtual SystemEnumEntity ClearanceType { get; set; } = null!;
-        public virtual SystemEnumEntity Status { get; set; } = null!;
         public virtual UserEntity? RequestedBy { get; set; }
         public virtual UserEntity? ApprovedBy { get; set; }
         public virtual UserEntity? FireWatchPerson { get; set; }
         public virtual UserEntity? StandbyPerson { get; set; }
         public virtual MaintenanceRequirementEntity? PermitRequirement { get; set; }
     }
+
+    /// <summary>وضعیت مجوز HSE. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «HSEClearanceStatus»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
+    [SystemEnumFamily("HSEClearanceStatus", Title = "وضعیت مجوز HSE", Description = "درخواست، تأیید، رد، لغو، نیاز نیست")]
+    public enum HSEClearanceStatus : short
+    {
+        [EnumMeta("درخواست", Description = "درخواست مجوز ثبت شده")]
+        Requested = 580,
+        [EnumMeta("تأیید", Description = "مجوز صادر شده")]
+        Approved = 581,
+        [EnumMeta("رد", Description = "مجوز رد شده")]
+        Rejected = 582,
+        [EnumMeta("لغو", Description = "مجوز لغو شده")]
+        Cancelled = 583,
+        [EnumMeta("نیاز نیست", Description = "نیازی به مجوز ندارد")]
+        NotRequired = 584,
+    }
+
 }

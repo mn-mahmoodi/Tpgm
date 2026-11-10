@@ -12,7 +12,7 @@ namespace Core.Entities.Asset
         public AssetComponentType ComponentType { get; set; }
 
         /// <summary>شناسه کاتالوگ (در صورت انتخاب از کاتالوگ)</summary>
-        public int? CatalogItemId { get; set; }
+        public int? CatalogId { get; set; }
 
         /// <summary>شناسه زیردارایی (در صورت انتخاب دارایی)</summary>
         public int? ChildAssetId { get; set; }
@@ -26,14 +26,14 @@ namespace Core.Entities.Asset
         [ForeignKey(nameof(ParentAssetId))]
         public virtual AssetEntity ParentAsset { get; set; } = null!;
 
-        [ForeignKey(nameof(CatalogItemId))]
+        [ForeignKey(nameof(CatalogId))]
         public virtual CatalogEntity? CatalogItem { get; set; }
 
         [ForeignKey(nameof(ChildAssetId))]
         public virtual AssetEntity? ChildAsset { get; set; }
     }
 
-    public enum AssetComponentType
+    public enum AssetComponentType : short
     {
         [Display(Name = "کاتالوگ")]
         CatalogItem = 1,

@@ -1,4 +1,5 @@
 ﻿
+using Core.Enums;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -13,8 +14,7 @@ namespace Core.Entities
     {
         // کلیدهای خارجی به SystemEnum
         public CatalogType Type { get; set; } = CatalogType.Materials;
-        //public int EntryTypeId { get; set; }          // SystemEnumTypes.EntryType
-        public int CirculationModeId { get; set; }    // SystemEnumTypes.CirculationMode
+        public CirculationMode CirculationMode { get; set; } = CirculationMode.Consumable;   // ⭐ enum (CirculationMode) — smallint؛ جایگزین CirculationModeId + navigation
         public int CategoryId { get; set; }
         public int? SubCategoryId { get; set; }
 
@@ -75,7 +75,6 @@ namespace Core.Entities
         public int? VisibilityChangedById { get; set; }
         // روابط
         //public virtual SystemEnumEntity EntryType { get; set; } = null!;
-        public virtual SystemEnumEntity CirculationMode { get; set; } = null!;
         public virtual CatalogCategoryEntity Category { get; set; } = null!;
         public virtual CatalogCategoryEntity? SubCategory { get; set; }
         public virtual WarehouseEntity? PrimaryWarehouse { get; set; }
@@ -92,20 +91,39 @@ namespace Core.Entities
         public virtual ICollection<MaintenanceActivityEntity> MaintenanceActivities { get; set; } = new List<MaintenanceActivityEntity>();
     }
 
+    /// <summary>حالت گردش. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «CirculationMode»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
+    [SystemEnumFamily("CirculationMode", Title = "حالت گردش", Description = "مشخص می‌کند کالا مصرفی، برگشت‌پذیر یا مرجع است")]
+    public enum CirculationMode : short
+    {
+        [EnumMeta("مصرفی", Description = "کالاهای مصرفی که پس از استفاده از بین می‌روند")]
+        Consumable = 110,
+        [EnumMeta("برگشت‌پذیر", Description = "کالاهای قابل امانت و بازگشت")]
+        Returnable = 111,
+        [EnumMeta("مرجع", Description = "فقط قابل مشاهده در محل")]
+        ReferenceOnly = 112,
+    }
+
 
     /// <summary>
     /// نوع ورودی کاتالوگ — «بیت‌مسک» (می‌تواند همزمان چند مقدار داشته باشد؛ مثلاً کالای انبار + تجهیز تولید = 1 + 2 = 3).
     /// مقدارها با Code رکوردهای SystemEnums (ریشهٔ EntryType) یکی است و آن جدول فقط «منبع برچسب» است (بدون کلید خارجی).
     /// </summary>
     [Flags]
-    public enum CatalogType
+    public enum CatalogType : short
     {
+        [EnumMeta("نامشخص")]
         None = 0,
+        [EnumMeta("کدینگ کالا")]
         Materials = 1,            // کالاهای انبار
+        [EnumMeta("کدینگ تجهیزات")]
         GenerationAssets = 2,     // تجهیزات تولید
+        [EnumMeta("اموال")]
         OrganizationAssets = 4,   // اموال سازمانی
+        [EnumMeta("ابزار")]
         Tools = 8,                // ابزار کار
+        [EnumMeta("اسناد")]
         Documents = 16            // مستندات
     }
+
 
 }

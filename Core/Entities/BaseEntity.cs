@@ -72,7 +72,7 @@ namespace Core.Entities
     /// سطح دید یک ردیف (برای هر انتیتی Master که IShareable را پیاده کند).
     /// مقدار پیش‌فرض Organization است تا داده‌های موجود تغییر رفتار ندهند.
     /// </summary>
-    public enum VisibilityLevel
+    public enum VisibilityLevel : short
     {
         /// <summary>سازمانی (Shared): برای همهٔ واحدها قابل مشاهده/استفاده است.</summary>
         Organization = 1,

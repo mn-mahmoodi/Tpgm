@@ -1,4 +1,6 @@
 ﻿
+using Core.Enums;
+
 namespace Core.Entities
 {
     /// <summary>
@@ -11,7 +13,7 @@ namespace Core.Entities
         public string? Description { get; set; }
 
         // نوع مرکز هزینه (از SystemEnumTypes.CostCenterType)
-        public int TypeId { get; set; }
+        public CostCenterType Type { get; set; } = CostCenterType.Department;   // ⭐ enum (CostCenterType) — smallint؛ جایگزین TypeId + navigation
 
         public bool IsActive { get; set; } = true;
 
@@ -25,7 +27,6 @@ namespace Core.Entities
         public int? ManagerId { get; set; }
 
         // روابط
-        public virtual SystemEnumEntity Type { get; set; } = null!;
         public virtual WarehouseEntity? SubStoreWarehouse { get; set; }
         public virtual CostCenterEntity? ParentCostCenter { get; set; }
         public virtual UserEntity? Manager { get; set; }
@@ -36,4 +37,17 @@ namespace Core.Entities
         public virtual ICollection<MaterialRequisitionEntity> MaterialRequisitions { get; set; } = new List<MaterialRequisitionEntity>();
         public virtual ICollection<StockDocumentEntity> StockDocuments { get; set; } = new List<StockDocumentEntity>();
     }
+
+    /// <summary>نوع مرکز هزینه. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «CostCenterType»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
+    [SystemEnumFamily("CostCenterType", Title = "نوع مرکز هزینه", Description = "دپارتمان، پروژه، واحد و ...")]
+    public enum CostCenterType : short
+    {
+        [EnumMeta("دپارتمان", Description = "دپارتمان سازمانی")]
+        Department = 530,
+        [EnumMeta("پروژه", Description = "پروژه")]
+        Project = 531,
+        [EnumMeta("واحد", Description = "واحد تولیدی")]
+        Unit = 532,
+    }
+
 }
