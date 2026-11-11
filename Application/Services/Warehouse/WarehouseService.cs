@@ -31,7 +31,7 @@ public class WarehouseService : BaseService<WarehouseEntity, WarehouseDto, Wareh
     public async Task<IEnumerable<WarehouseDto>> GetByTypeAsync(WarehouseType warehouseType)
     {
         var warehouses = await _repository.Query()
-            .Where(w => w.WarehouseTypeId == (int)warehouseType && !w.IsDeleted)
+            .Where(w => w.WarehouseType == warehouseType && !w.IsDeleted)
             .ToListAsync();
             
         return _mapper.Map<IEnumerable<WarehouseDto>>(warehouses);

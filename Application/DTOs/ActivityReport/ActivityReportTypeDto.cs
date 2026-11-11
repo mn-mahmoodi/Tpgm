@@ -36,4 +36,5 @@ namespace Application.DTOs.ActivityReport
         public int? PermissionId { get; set; }
         public int DisplayOrder { get; set; }
     }
+
 }

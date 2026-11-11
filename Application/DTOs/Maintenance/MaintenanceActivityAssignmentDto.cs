@@ -6,10 +6,10 @@ namespace Application.DTOs.Maintenance
     {
         public int Id { get; set; }
         public int MaintenanceActivityId { get; set; }
-        public string? MaintenanceActivityName { get; set; } // ⭐ نام فعالیت
+        public string? MaintenanceActivityName { get; set; }
         public int? AssetId { get; set; }
 
-        // تنظیمات زمان‌بندی
+        // NOTE: در Entity هنوز int است (FK SystemEnum)
         public int TriggerTypeId { get; set; }
         public int? IntervalValue { get; set; }
         public int? IntervalUnitId { get; set; }
@@ -17,7 +17,7 @@ namespace Application.DTOs.Maintenance
         public int? IntervalCycles { get; set; }
         public string? ConditionCriteria { get; set; }
         public int? EventTypeId { get; set; }
-        public MaintenanceEventTypeDto? EventType { get; set; } // اگر نیاز دارید نام رویداد نمایش داده شود
+        public MaintenanceEventTypeDto? EventType { get; set; }
 
         public int SortOrder { get; set; }
         public bool IsActive { get; set; }

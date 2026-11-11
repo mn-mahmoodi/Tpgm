@@ -20,7 +20,7 @@ namespace Application.Services.ActivityReport
     {
         // متد بهینه شده برای دریافت لیست فیلدهای پویای یک نوع گزارش
         Task<List<ActivityReportAttributeDto>> GetByReportTypeAsync(int reportTypeId);
-        Task<List<ActivityReportAttributeDto>> GetByFilterAsync(int? requirementTypeId, List<int>? scopeIds, int? unitNumber, List<int>? reportTypeIds);
+        Task<List<ActivityReportAttributeDto>> GetByFilterAsync(ReportRequirementType? requirementTypeId, List<int>? scopeIds, int? unitNumber, List<int>? reportTypeIds);
     }
 
     public class ActivityReportAttributeService : BaseService<ActivityReportAttributeEntity, ActivityReportAttributeDto, ActivityReportAttributeDto, int>, IActivityReportAttributeService
@@ -64,12 +64,12 @@ namespace Application.Services.ActivityReport
         }
 
         public async Task<List<ActivityReportAttributeDto>> GetByFilterAsync(
-            int? requirementTypeId, List<int>? scopeIds, int? unitNumber, List<int>? reportTypeIds)
+            ReportRequirementType? requirementTypeId, List<int>? scopeIds, int? unitNumber, List<int>? reportTypeIds)
         {
             var query = _repository.Query().AsNoTracking();
 
             if (requirementTypeId.HasValue)
-                query = query.Where(a => a.RequirementTypeId == requirementTypeId.Value);
+                query = query.Where(a => a.RequirementType == requirementTypeId.Value);
 
             if (scopeIds != null && scopeIds.Count > 0)
                 query = query.Where(a => a.Assignments.Any(x => scopeIds.Contains(x.ScopeId)));

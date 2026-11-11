@@ -1,3 +1,6 @@
+using Core.Entities;
+using Core.Enums;
+
 namespace Application.DTOs.Warehouse
 {
     public class PhysicalInventoryItemDto : BaseDto<int>
@@ -16,7 +19,12 @@ namespace Application.DTOs.Warehouse
         public bool IsAdjusted { get; set; }
         public int? AdjustmentId { get; set; }
 
-        // Navigation (for response)
+        // ⭐ enum (was VarianceResolutionId, ItemConditionId)
+        public VarianceResolution? VarianceResolution { get; set; }
+        public string? VarianceResolutionName { get; set; }
+        public Condition? ItemCondition { get; set; }
+        public string? ItemConditionName { get; set; }
+
         public string? CatalogItemCode { get; set; }
         public string? CatalogItemTitle { get; set; }
         public string? StorageLocationName { get; set; }

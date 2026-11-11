@@ -6,8 +6,10 @@ namespace Application.DTOs.Library
     {
         public string Name { get; set; } = string.Empty;
         public string? Description { get; set; }
+
+        // ⭐ enum (MemberType)
         public MemberType? ApplicableMemberType { get; set; }
-        public EntryType? ApplicableEntryType { get; set; }
+
         public int? CatalogItemId { get; set; }
         public int? CategoryId { get; set; }
         public int BorrowDurationDays { get; set; }
@@ -18,9 +20,10 @@ namespace Application.DTOs.Library
         public bool IsActive { get; set; } = true;
         public int Priority { get; set; }
 
-        // Navigation (for response)
         public string? CatalogItemTitle { get; set; }
         public string? CategoryName { get; set; }
+        public string? ApplicableMemberTypeName { get; set; }
     }
+
 }
 

@@ -105,29 +105,6 @@ namespace Infrastructure.Data.Configurations
         }
     }
 
-    public class UserSystemClaimConfiguration : IEntityTypeConfiguration<UserSystemClaimEntity>
-    {
-        public void Configure(EntityTypeBuilder<UserSystemClaimEntity> builder)
-        {
-            builder.HasKey(e => e.Id);
-
-            builder.HasIndex(e => e.UserId);
-            builder.HasIndex(e => e.SystemClaimId);
-            builder.HasIndex(e => new { e.UserId, e.SystemClaimId }).IsUnique();
-
-            builder.HasOne(e => e.User)
-                .WithMany()
-                .HasForeignKey(e => e.UserId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.SystemClaim)
-                .WithMany()
-                .HasForeignKey(e => e.SystemClaimId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasQueryFilter(e => !e.IsDeleted);
-        }
-    }
 
     public class UserLoginConfiguration : IEntityTypeConfiguration<IdentityUserLogin<int>>
     {

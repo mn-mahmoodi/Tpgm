@@ -1,3 +1,4 @@
+using Core.Entities;
 using Core.Enums;
 
 namespace Application.DTOs.Library
@@ -7,7 +8,10 @@ namespace Application.DTOs.Library
         public int MemberId { get; set; }
         public int? AssetId { get; set; }
         public int? TransactionId { get; set; }
+
+        // ⭐ enum (already was)
         public FineType FineType { get; set; }
+
         public decimal Amount { get; set; }
         public decimal AmountPaid { get; set; }
         public decimal Balance { get; set; }
@@ -21,9 +25,10 @@ namespace Application.DTOs.Library
         public int? WaivedById { get; set; }
         public DateTime? WaivedDate { get; set; }
 
-        // Navigation (for response)
         public string? MemberName { get; set; }
         public string? AssetNumber { get; set; }
+        public string? FineTypeName { get; set; }
     }
+
 }
 

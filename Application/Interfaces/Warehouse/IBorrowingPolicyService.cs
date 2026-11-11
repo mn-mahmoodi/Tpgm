@@ -9,7 +9,7 @@ namespace Application.Interfaces.Warehouse
     {
         Task<IEnumerable<BorrowingPolicyDto>> GetActiveAsync();
         Task<IEnumerable<BorrowingPolicyDto>> GetByMemberTypeAsync(MemberType memberType);
-        Task<IEnumerable<BorrowingPolicyDto>> GetByEntryTypeAsync(EntryType entryType);
+        Task<IEnumerable<BorrowingPolicyDto>> GetByEntryTypeAsync(CatalogType entryType);
         Task<BorrowingPolicyDto?> GetApplicablePolicyAsync(int catalogItemId, MemberType memberType);
         Task<int> CalculateDueDaysAsync(int catalogItemId, MemberType memberType);
         Task<decimal> CalculateFineAsync(int catalogItemId, MemberType memberType, int overdueDays);

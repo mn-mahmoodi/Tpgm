@@ -1,3 +1,4 @@
+using Core.Entities;
 using Core.Enums;
 
 namespace Application.DTOs.Warehouse
@@ -14,10 +15,12 @@ namespace Application.DTOs.Warehouse
         public decimal Capacity { get; set; }
         public decimal UsedCapacity { get; set; }
         public decimal AvailableCapacity { get; set; }
-        public LocationType LocationType { get; set; }
-        public bool IsActive { get; set; } = true;
 
-        // Navigation (for response)
+        // ⭐ enum
+        public LocationType LocationType { get; set; }
+        public string? LocationTypeName { get; set; }
+
+        public bool IsActive { get; set; } = true;
         public string? WarehouseName { get; set; }
     }
 }

@@ -11,15 +11,14 @@ namespace Application.DTOs.Warehouse
         public string? Color { get; set; }
         public int DisplayOrder { get; set; }
         public bool IsActive { get; set; } = true;
-        
-        // Library-specific
+
         public string? DeweyRangeStart { get; set; }
         public string? DeweyRangeEnd { get; set; }
         public string? LibraryOfCongressCode { get; set; }
-        
-        // Navigation (for response only)
+
         public string? ParentName { get; set; }
         public List<WarehouseCatalogCategoryDto>? Children { get; set; }
     }
+
 }
 

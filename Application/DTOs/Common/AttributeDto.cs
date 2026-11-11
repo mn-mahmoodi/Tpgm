@@ -1,3 +1,4 @@
+using Core.Entities;
 using Core.Enums;
 
 namespace Application.DTOs.Common
@@ -10,7 +11,10 @@ namespace Application.DTOs.Common
         public string? Code { get; set; }
         public string? AttributeGroup { get; set; }
         public string? Category { get; set; }
+
+        // ⭐ enum (already was enum)
         public AttributeDataType DataType { get; set; }
+
         public string? DefaultUnit { get; set; }
         public string? AllowedUnits { get; set; }
         public string? ValidationRule { get; set; }
@@ -37,5 +41,6 @@ namespace Application.DTOs.Common
         public bool AllowCustomValues { get; set; }
         public bool IsMultiValue { get; set; }
     }
+
 }
 

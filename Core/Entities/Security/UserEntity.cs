@@ -37,5 +37,11 @@ namespace Core.Entities
         public virtual ICollection<UserAccessEntity> UserAccesses { get; set; } = new List<UserAccessEntity>();
     }
 
+    public enum AuthenticationType
+    {
+        Database = 1500,   // احراز هویت داخلی (دیتابیس)
+        LDAP = 1501        // احراز هویت از طریق Active Directory
+    }
+
 
 }

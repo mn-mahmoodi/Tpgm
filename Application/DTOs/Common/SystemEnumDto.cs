@@ -19,9 +19,6 @@ namespace Application.DTOs.Common
         public List<SystemEnumDto>? Children { get; set; }
     }
 
-    /// <summary>
-    /// DTO درختی SystemEnum برای نمایش سلسله‌مراتبی (بدون محدودیت عمق)
-    /// </summary>
     public class SystemEnumTreeDto
     {
         public int Id { get; set; }
@@ -41,9 +38,6 @@ namespace Application.DTOs.Common
         public List<SystemEnumTreeDto> Children { get; set; } = new();
     }
 
-    /// <summary>
-    /// DTO تک‌رکوردی SystemEnum (بدون زیرمجموعه)
-    /// </summary>
     public class SystemEnumDetailDto
     {
         public int Id { get; set; }
@@ -62,9 +56,6 @@ namespace Application.DTOs.Common
         public string? LocalizationKey { get; set; }
     }
 
-    /// <summary>
-    /// DTO ایجاد SystemEnum؛ Id اختیاری است و در صورت ارسال، با IDENTITY_INSERT درج می‌شود
-    /// </summary>
     public class CreateSystemEnumDto
     {
         public int? Id { get; set; }
@@ -83,9 +74,6 @@ namespace Application.DTOs.Common
         public string? LocalizationKey { get; set; }
     }
 
-    /// <summary>
-    /// DTO ویرایش SystemEnum؛ Id اجباری و غیرقابل تغییر است
-    /// </summary>
     public class UpdateSystemEnumDto
     {
         public int Id { get; set; }

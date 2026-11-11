@@ -27,14 +27,14 @@ namespace Application.Services.Common
 
         // ===== ATTACHMENT MANAGEMENT =====
 
-        public async Task<List<AttachmentDto>> AddAttachmentsAsync(int referenceType, int referenceId, List<AttachmentDto> attachmentDtos)
+        public async Task<List<AttachmentDto>> AddAttachmentsAsync(ReferenceType referenceType, int referenceId, List<AttachmentDto> attachmentDtos)
         {
             var createdAttachments = new List<AttachmentDto>();
 
             foreach (var attachmentDto in attachmentDtos)
             {
                 var attachmentEntity = _mapper.Map<AttachmentEntity>(attachmentDto);
-                attachmentEntity.ReferenceTypeId = referenceType;
+                attachmentEntity.ReferenceType = referenceType;
                 attachmentEntity.ReferenceId = referenceId;
 
                 await _attachmentRepository.AddAsync(attachmentEntity);
@@ -46,12 +46,12 @@ namespace Application.Services.Common
             return createdAttachments;
         }
 
-        public async Task<IEnumerable<AttachmentDto>> GetAttachmentsAsync(int referenceType, int referenceId)
+        public async Task<IEnumerable<AttachmentDto>> GetAttachmentsAsync(ReferenceType referenceType, int referenceId)
         {
             var attachments = await _attachmentRepository.Query()
                 .AsNoTracking()
-                .Where(a => a.ReferenceTypeId == referenceType && a.ReferenceId == referenceId)
-                .OrderBy(a => a.AttachmentTypeId)
+                .Where(a => a.ReferenceType == referenceType && a.ReferenceId == referenceId)
+                .OrderBy(a => a.AttachmentType)
                 .ThenByDescending(a => a.IsPrimary)
                 .ThenBy(a => a.SortOrder)
                 .ToListAsync();
@@ -77,21 +77,21 @@ namespace Application.Services.Common
             await _attachmentRepository.SaveChangesAsync();
         }
 
-        public async Task SetPrimaryAttachmentAsync(int referenceType, int referenceId, int attachmentId)
+        public async Task SetPrimaryAttachmentAsync(ReferenceType referenceType, int referenceId, int attachmentId)
         {
             // Get the attachment to set as primary (without tracking CatalogItem navigation)
             var targetAttachment = await _attachmentRepository.Query()
                 .FirstOrDefaultAsync(a => a.Id == attachmentId);
 
-            if (targetAttachment == null || targetAttachment.ReferenceTypeId != referenceType)
+            if (targetAttachment == null || targetAttachment.ReferenceType != referenceType)
             {
                 throw new KeyNotFoundException($"Attachment with ID {attachmentId} not found for reference type {referenceType}");
             }
 
             // Unset all other primary attachments of the same type for this item
             var existingPrimaryAttachments = await _attachmentRepository.Query()
-                .Where(a => a.ReferenceTypeId == referenceType && a.ReferenceId == referenceId
-                    && a.AttachmentTypeId == targetAttachment.AttachmentTypeId
+                .Where(a => a.ReferenceType == referenceType && a.ReferenceId == referenceId
+                    && a.AttachmentType == targetAttachment.AttachmentType
                     && a.IsPrimary
                     && a.Id != attachmentId)
                 .ToListAsync();

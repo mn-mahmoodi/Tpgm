@@ -1,3 +1,4 @@
+using Core.Entities;
 using Core.Enums;
 
 namespace Application.DTOs.Warehouse
@@ -8,8 +9,13 @@ namespace Application.DTOs.Warehouse
         public DateTime CountDate { get; set; }
         public int WarehouseId { get; set; }
         public int? StorageLocationId { get; set; }
+
+        // ⭐ enum
         public InventoryCountType CountType { get; set; }
+        public string? CountTypeName { get; set; }
         public InventoryCountStatus Status { get; set; }
+        public string? StatusName { get; set; }
+
         public DateTime? ScheduledDate { get; set; }
         public int? FiscalYearId { get; set; }
         public DateTime? StartedDate { get; set; }
@@ -30,7 +36,6 @@ namespace Application.DTOs.Warehouse
         public decimal VariancePercentage { get; set; }
         public bool IsBlindCount { get; set; }
 
-        // Navigation (for response)
         public string? WarehouseName { get; set; }
         public string? StorageLocationName { get; set; }
         public List<PhysicalInventoryItemDto>? Items { get; set; }

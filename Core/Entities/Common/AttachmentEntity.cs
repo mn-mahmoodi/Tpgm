@@ -45,16 +45,16 @@ namespace Core.Entities
     [SystemEnumFamily("AttachmentType", Title = "نوع فایل پیوست", Description = "تصویر، ویدئو یا صوت، امضاء، مستندات")]
     public enum AttachmentType : short
     {
-        [EnumMeta("مستندات")]
-        Document = 1,
         [EnumMeta("تصویر")]
-        Image = 2,   // ⚠️ Code در SystemEnums تکراری بود (1) و به 2 تغییر یافت؛ مهاجرت بر اساس Name است
+        Image = 1681,   // ⚠️ Code در SystemEnums تکراری بود (1) و به 2 تغییر یافت؛ مهاجرت بر اساس Name است
         [EnumMeta("ویدئو")]
-        Video = 3,   // ⚠️ Code در SystemEnums تکراری بود (2) و به 3 تغییر یافت؛ مهاجرت بر اساس Name است
+        Video = 1682,   // ⚠️ Code در SystemEnums تکراری بود (2) و به 3 تغییر یافت؛ مهاجرت بر اساس Name است
         [EnumMeta("صوت")]
-        Voice = 4,   // ⚠️ Code در SystemEnums تکراری بود (3) و به 4 تغییر یافت؛ مهاجرت بر اساس Name است
+        Voice = 1683,   // ⚠️ Code در SystemEnums تکراری بود (3) و به 4 تغییر یافت؛ مهاجرت بر اساس Name است
         [EnumMeta("امضاء")]
-        Signature = 5,   // ⚠️ Code در SystemEnums تکراری بود (4) و به 5 تغییر یافت؛ مهاجرت بر اساس Name است
+        Signature = 1684,   // ⚠️ Code در SystemEnums تکراری بود (4) و به 5 تغییر یافت؛ مهاجرت بر اساس Name است
+        [EnumMeta("مستندات")]
+        Document = 1685,
     }
 
 }

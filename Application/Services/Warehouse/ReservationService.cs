@@ -48,7 +48,7 @@ namespace Application.Services.Warehouse
         public async Task<IEnumerable<ReservationDto>> GetByStatusAsync(ReservationStatus status)
         {
             var reservations = await _repository.Query()
-                .Where(r => r.StatusId == (int)status)
+                .Where(r => r.Status == status)
                 .Include(r => r.Member).ThenInclude(m => m.People)
                 .Include(r => r.Catalog)
                 .OrderBy(r => r.ReservationDate)
@@ -60,7 +60,7 @@ namespace Application.Services.Warehouse
         public async Task<IEnumerable<ReservationDto>> GetPendingAsync()
         {
             var reservations = await _repository.Query()
-.Where(r => r.StatusId == (int)ReservationStatus.Pending)
+.Where(r => r.Status == ReservationStatus.Pending)
                 .Include(r => r.Member).ThenInclude(m => m.People)
                 .Include(r => r.Catalog)
                 .OrderBy(r => r.ReservationDate)
@@ -73,7 +73,7 @@ namespace Application.Services.Warehouse
         {
             var now = DateTime.UtcNow;
             var reservations = await _repository.Query()
-                .Where(r => r.StatusId == (int)ReservationStatus.Pending && 
+                .Where(r => r.Status == ReservationStatus.Pending && 
                            r.PickupByDate != null && r.PickupByDate < now)
                 .Include(r => r.Member).ThenInclude(m => m.People)
                 .Include(r => r.Catalog)
@@ -93,7 +93,7 @@ namespace Application.Services.Warehouse
 
             return await _repository.Query()
                 .CountAsync(r => r.CatalogId == reservation.CatalogId &&
-                               r.StatusId == (int)ReservationStatus.Pending &&
+                               r.Status == ReservationStatus.Pending &&
                                r.ReservationDate < reservation.ReservationDate) + 1;
         }
 
@@ -103,10 +103,10 @@ namespace Application.Services.Warehouse
             if (reservation == null)
                 throw new NotFoundException($"Reservation with ID {id} not found");
 
-            if (reservation.StatusId == (int)ReservationStatus.Fulfilled)
+            if (reservation.Status == ReservationStatus.Fulfilled)
                 throw new BadRequestException("Fulfilled reservations cannot be cancelled");
 
-            reservation.StatusId = (int)ReservationStatus.Cancelled;
+            reservation.Status = ReservationStatus.Cancelled;
             
             _repository.Update(reservation);
             await _repository.SaveChangesAsync();
@@ -123,10 +123,10 @@ namespace Application.Services.Warehouse
             if (reservation == null)
                 throw new NotFoundException($"Reservation with ID {id} not found");
 
-            if (reservation.StatusId != (int)ReservationStatus.Pending)
+            if (reservation.Status != ReservationStatus.Pending)
                 throw new BadRequestException("Only pending reservations can be fulfilled");
 
-            reservation.StatusId = (int)ReservationStatus.Fulfilled;
+            reservation.Status = ReservationStatus.Fulfilled;
             reservation.PhysicalAssetId = assetId;
             
             _repository.Update(reservation);
@@ -141,7 +141,7 @@ namespace Application.Services.Warehouse
         public async Task NotifyNextInQueueAsync(int catalogItemId)
         {
             var nextReservation = await _repository.Query()
-                .Where(r => r.CatalogId == catalogItemId && r.StatusId == (int)ReservationStatus.Pending)
+                .Where(r => r.CatalogId == catalogItemId && r.Status == ReservationStatus.Pending)
                 .OrderBy(r => r.PositionInQueue)
                 .Include(r => r.Member).ThenInclude(m => m.People)
                 .FirstOrDefaultAsync();
@@ -163,13 +163,13 @@ namespace Application.Services.Warehouse
         public async Task CleanupExpiredReservationsAsync()
         {
             var expiredReservations = await _repository.Query()
-                .Where(r => r.StatusId == (int)ReservationStatus.Pending && 
+                .Where(r => r.Status == ReservationStatus.Pending && 
                            r.PickupByDate != null && r.PickupByDate < DateTime.UtcNow)
                 .ToListAsync();
 
             foreach (var reservation in expiredReservations)
             {
-                reservation.StatusId = (int)ReservationStatus.Expired;
+                reservation.Status = ReservationStatus.Cancelled; //Expired
                 _repository.Update(reservation);
             }
 
@@ -187,7 +187,7 @@ namespace Application.Services.Warehouse
         private async Task UpdateQueuePositionsAsync(int catalogItemId)
         {
             var reservations = await _repository.Query()
-                .Where(r => r.CatalogId == catalogItemId && r.StatusId == (int)ReservationStatus.Pending)
+                .Where(r => r.CatalogId == catalogItemId && r.Status == ReservationStatus.Pending)
                 .OrderBy(r => r.ReservationDate)
                 .ToListAsync();
 

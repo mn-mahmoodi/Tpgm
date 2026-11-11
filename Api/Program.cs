@@ -67,9 +67,6 @@ try
     // در متد AddInfrastructureServices
     builder.Services.AddSingleton<IEnumLabelProvider, EnumLabelProvider>();
 
-    // در متد Configure برنامه (پس از Migrate و Seed دیتابیس):
-    var labelProvider = app.Services.GetRequiredService<IEnumLabelProvider>();
-    await labelProvider.ReloadAsync(); // بارگذاری اولیه کش
 
     // Operation Report Services
     builder.Services.AddScoped<IActivityReportAttributeService, ActivityReportAttributeService>();
@@ -116,6 +113,10 @@ try
                           ?? new FileStorageSettings();
     var uploadsPath = Path.Combine(app.Environment.ContentRootPath, storageSettings.BaseUploadPath);
     EnsureUploadDirectoriesExist(uploadsPath, storageSettings, logger);
+
+    // در متد Configure برنامه (پس از Migrate و Seed دیتابیس):
+    var labelProvider = app.Services.GetRequiredService<IEnumLabelProvider>();
+    await labelProvider.ReloadAsync(); // بارگذاری اولیه کش
 
 
     app.UseStaticFiles(); // default wwwroot

@@ -4,6 +4,7 @@ using Application.Services;
 using AutoMapper;
 using Core.Entities;
 using Core.Entities.Asset;
+using Core.Enums;
 using Core.Exceptions;
 using Core.Interfaces;
 using Core.Specifications;
@@ -180,18 +181,6 @@ namespace Application.Services.Asset
             => query.OrderBy(a => a.AssetNumber);
 
 
-        // ⚠️ مقادیر را مطابق catalogEntryTypes که فرانت برای هر assetType می‌فرستد پر کنید
-        private static readonly Dictionary<string, int[]> AssetTypeEntryTypes =
-            new(StringComparer.OrdinalIgnoreCase)
-            {
-                ["it"] = new[] { 0 },
-                ["tasisat"] = new[] { 7, 8 },
-                ["library"] = new[] { 10, 11, 12, 13, 14 },
-                ["office"] = new[] { 3, 4, 5 },
-                ["tool"] = new[] { 6 },
-                ["other"] = new[] { 1, 2, 9 },
-            };
-
         // پشتیبانی از:  field eq value [and field eq value ...]
         private static IQueryable<AssetEntity> ApplyAssetFilter(IQueryable<AssetEntity> query, string? filter)
         {
@@ -209,27 +198,74 @@ namespace Application.Services.Asset
 
                 switch (field)
                 {
-                    case "assettype":
-                        if (!AssetTypeEntryTypes.TryGetValue(value, out var types))
-                            throw new BadRequestException($"Unknown assetType '{value}'");
-                        if (types.Length > 0)
-                            query = query.Where(a => types.Contains(a.Catalog.EntryTypeId)); // ⚠️ نام property را با CatalogEntity تطبیق دهید
-                        break;
+                    // ⭐ enum: AssetStatus — هم "status" و هم "statusid" پذیرفته می‌شود (سازگاری با فرانت فعلی)
+                    case "status":
                     case "statusid":
-                        query = query.Where(a => a.StatusId == ParseInt(value, field)); break;
+                        {
+                            var status = ParseEnum<AssetStatus>(value, field);
+                            query = query.Where(a => a.Status == status);
+                            break;
+                        }
+
+                    // ⭐ enum: Condition? (nullable) — هم "condition" و هم "conditionid"
+                    case "condition":
                     case "conditionid":
-                        query = query.Where(a => a.ConditionId == ParseInt(value, field)); break;
+                        {
+                            var condition = ParseEnum<Condition>(value, field);
+                            query = query.Where(a => a.Condition == condition);
+                            break;
+                        }
+
+                    // این‌ها همچنان int هستند — بدون تغییر
                     case "locationid":
-                        query = query.Where(a => a.LocationId == ParseInt(value, field)); break;
+                        query = query.Where(a => a.LocationId == ParseInt(value, field));
+                        break;
+
                     case "currentholderid":
-                        query = query.Where(a => a.CurrentHolderId == ParseInt(value, field)); break;
+                        query = query.Where(a => a.CurrentHolderId == ParseInt(value, field));
+                        break;
+
                     case "catalogid":
-                        query = query.Where(a => a.CatalogId == ParseInt(value, field)); break;
+                        query = query.Where(a => a.CatalogId == ParseInt(value, field));
+                        break;
+
                     default:
                         throw new BadRequestException($"Filtering by '{parts[0]}' is not allowed");
                 }
             }
             return query;
+        }
+
+        /// <summary>
+        /// پارس رشته به int — برای فیلدهایی که هنوز نوع int دارند.
+        /// </summary>
+        private static int ParseInt(string value, string field) =>
+            int.TryParse(value, out var n)
+                ? n
+                : throw new BadRequestException($"Invalid value for '{field}'");
+
+        /// <summary>
+        /// پارس رشته به enum — هم مقدار عددی (Code) و هم نام عضو را می‌پذیرد.
+        /// مقدار نامعتبر → BadRequestException.
+        /// </summary>
+        private static TEnum ParseEnum<TEnum>(string value, string field) where TEnum : struct, Enum
+        {
+            // 1) عدد → اعتبارسنجی و cast
+            if (int.TryParse(value, out var n))
+            {
+                if (!Enum.IsDefined(typeof(TEnum), n))
+                    throw new BadRequestException($"Invalid value '{value}' for '{field}'");
+                return (TEnum)Enum.ToObject(typeof(TEnum), n);
+            }
+
+            // 2) نام عضو (case-insensitive)
+            if (Enum.TryParse<TEnum>(value, ignoreCase: true, out var parsed)
+                && Enum.IsDefined(typeof(TEnum), parsed))
+            {
+                return parsed;
+            }
+
+            throw new BadRequestException($"Invalid value '{value}' for '{field}'");
         }
 
         protected override async Task EnrichListAsync(List<AssetListDto> items, List<AssetEntity> entities)
@@ -239,13 +275,13 @@ namespace Application.Services.Asset
             var catalogIds = entities.Select(e => e.CatalogId).Distinct().ToList();
 
             var own = await _attachmentRepo.Query().AsNoTracking()
-                .Where(a => a.ReferenceTypeId == 1671 && assetIds.Contains(a.ReferenceId)
+                .Where(a => a.ReferenceType == Core.Enums.ReferenceType.Assets && assetIds.Contains(a.ReferenceId)
                          && a.IsPrimary && !a.IsDeleted)
                 .Select(a => new { a.ReferenceId, Url = a.ThumbnailUrl ?? a.FileUrl })
                 .ToListAsync();
 
             var inherited = await _attachmentRepo.Query().AsNoTracking()
-                .Where(a => a.ReferenceTypeId == 1670 && a.AttachmentTypeId == 1680
+                .Where(a => a.ReferenceType == ReferenceType.Catalogs && a.AttachmentType == AttachmentType.Image
                          && catalogIds.Contains(a.ReferenceId) && !a.IsDeleted)
                 .OrderByDescending(a => a.IsPrimary).ThenBy(a => a.Id)
                 .Select(a => new { a.ReferenceId, Url = a.ThumbnailUrl ?? a.FileUrl })
@@ -262,9 +298,6 @@ namespace Application.Services.Asset
                 else { items[i].ImageSource = "none"; }
             }
         }
-
-        private static int ParseInt(string value, string field) =>
-            int.TryParse(value, out var n) ? n : throw new BadRequestException($"Invalid value for '{field}'");
 
         // جستجوی متنی مشترک بین Search و Query
         private static IQueryable<AssetEntity> ApplySearchTerm(IQueryable<AssetEntity> query, string? term)

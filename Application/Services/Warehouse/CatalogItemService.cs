@@ -44,9 +44,9 @@ namespace Application.Services.Warehouse
             var dto = _mapper.Map<CatalogDto>(item);
 
             // Load attachments via global AttachmentEntity and compute primary image URL
-            var attachments = await _attachmentRepository.GetByReferenceIdAsync(ReferenceType.Catalog, item.Id);
+            var attachments = await _attachmentRepository.GetByReferenceIdAsync(ReferenceType.Catalogs, item.Id);
             dto.PrimaryImageUrl = attachments?
-                .Where(a => a.AttachmentTypeId == (int)AttachmentType.Image)
+                .Where(a => a.AttachmentType == AttachmentType.Image)
                 .OrderByDescending(a => a.IsPrimary)
                 .ThenBy(a => a.SortOrder)
                 .FirstOrDefault()
@@ -57,7 +57,7 @@ namespace Application.Services.Warehouse
                 .AsNoTracking()
                 .Include(i => i.StockDocument)
                 .Where(i => i.CatalogId == id && 
-                           i.StockDocument.DocumentTypeId == (int)Core.Enums.StockDocumentType.OpeningBalance)
+                           i.StockDocument.DocumentType == StockDocumentType.OpeningBalance)
                 .FirstOrDefaultAsync();
 
             if (openingBalance != null)
@@ -82,9 +82,9 @@ namespace Application.Services.Warehouse
             // Set primary image URL for each item from global attachments
             foreach (var dto in dtos)
             {
-                var attachments = await _attachmentRepository.GetByReferenceIdAsync(ReferenceType.Catalog, dto.Id);
+                var attachments = await _attachmentRepository.GetByReferenceIdAsync(ReferenceType.Catalogs, dto.Id);
                 dto.PrimaryImageUrl = attachments?
-                    .Where(a => a.AttachmentTypeId == (int)AttachmentType.Image)
+                    .Where(a => a.AttachmentType == AttachmentType.Image)
                     .OrderByDescending(a => a.IsPrimary)
                     .ThenBy(a => a.SortOrder)
                     .FirstOrDefault()
@@ -147,9 +147,9 @@ namespace Application.Services.Warehouse
 
             foreach (var dto in dtos)
             {
-                var attachments = await _attachmentRepository.GetByReferenceIdAsync(ReferenceType.Catalog, dto.Id);
+                var attachments = await _attachmentRepository.GetByReferenceIdAsync(ReferenceType.Catalogs, dto.Id);
                 dto.PrimaryImageUrl = attachments?
-                    .Where(a => a.AttachmentTypeId == (int)AttachmentType.Image)
+                    .Where(a => a.AttachmentType == AttachmentType.Image)
                     .OrderByDescending(a => a.IsPrimary)
                     .ThenBy(a => a.SortOrder)
                     .FirstOrDefault()
@@ -183,10 +183,10 @@ namespace Application.Services.Warehouse
             
             // Set primary image URL from attachments (AttachmentType.Image = 0)
             dto.PrimaryImageUrl = item.Attachments?
-                .Where(a => a.AttachmentTypeId == (int)Core.Enums.AttachmentType.Image)
+                .Where(a => a.AttachmentType == AttachmentType.Image)
                 .FirstOrDefault(img => img.IsPrimary)?.FileUrl
                 ?? item.Attachments?
-                    .Where(a => a.AttachmentTypeId == (int)Core.Enums.AttachmentType.Image)
+                    .Where(a => a.AttachmentType == AttachmentType.Image)
                     .OrderBy(img => img.SortOrder)
                     .FirstOrDefault()?.FileUrl;
             
@@ -206,9 +206,9 @@ namespace Application.Services.Warehouse
 
             foreach (var dto in dtos)
             {
-                var attachments = await _attachmentRepository.GetByReferenceIdAsync(ReferenceType.Catalog, dto.Id);
+                var attachments = await _attachmentRepository.GetByReferenceIdAsync(ReferenceType.Catalogs, dto.Id);
                 dto.PrimaryImageUrl = attachments?
-                    .Where(a => a.AttachmentTypeId == (int)AttachmentType.Image)
+                    .Where(a => a.AttachmentType == AttachmentType.Image)
                     .OrderByDescending(a => a.IsPrimary)
                     .ThenBy(a => a.SortOrder)
                     .FirstOrDefault()
@@ -218,11 +218,11 @@ namespace Application.Services.Warehouse
             return dtos;
         }
 
-        public async Task<IEnumerable<CatalogDto>> GetByEntryTypeAsync(int entryTypeId)
+        public async Task<IEnumerable<CatalogDto>> GetByEntryTypeAsync(CatalogType Type)
         {
             var items = await _repository.Query()
                 .AsNoTracking()  
-                .Where(i => i.EntryTypeId == entryTypeId)
+                .Where(i => i.Type == Type)
                 .OrderBy(i => i.Title)
                 .ToListAsync();
 
@@ -230,9 +230,9 @@ namespace Application.Services.Warehouse
 
             foreach (var dto in dtos)
             {
-                var attachments = await _attachmentRepository.GetByReferenceIdAsync(ReferenceType.Catalog, dto.Id);
+                var attachments = await _attachmentRepository.GetByReferenceIdAsync(ReferenceType.Catalogs, dto.Id);
                 dto.PrimaryImageUrl = attachments?
-                    .Where(a => a.AttachmentTypeId == (int)AttachmentType.Image)
+                    .Where(a => a.AttachmentType == AttachmentType.Image)
                     .OrderByDescending(a => a.IsPrimary)
                     .ThenBy(a => a.SortOrder)
                     .FirstOrDefault()
@@ -259,10 +259,10 @@ namespace Application.Services.Warehouse
             {
                 var item = items.FirstOrDefault(i => i.Id == dto.Id);
                 dto.PrimaryImageUrl = item?.Attachments?
-                    .Where(a => a.AttachmentTypeId == (int)Core.Enums.AttachmentType.Image)
+                    .Where(a => a.AttachmentType == AttachmentType.Image)
                     .FirstOrDefault(img => img.IsPrimary)?.FileUrl
                     ?? item?.Attachments?
-                        .Where(a => a.AttachmentTypeId == (int)Core.Enums.AttachmentType.Image)
+                        .Where(a => a.AttachmentType == AttachmentType.Image)
                         .OrderBy(img => img.SortOrder)
                         .FirstOrDefault()?.FileUrl;
             }
@@ -303,9 +303,9 @@ namespace Application.Services.Warehouse
 
             foreach (var dto in dtos)
             {
-                var attachments = await _attachmentRepository.GetByReferenceIdAsync(ReferenceType.Catalog, dto.Id);
+                var attachments = await _attachmentRepository.GetByReferenceIdAsync(ReferenceType.Catalogs, dto.Id);
                 dto.PrimaryImageUrl = attachments?
-                    .Where(a => a.AttachmentTypeId == (int)AttachmentType.Image)
+                    .Where(a => a.AttachmentType == AttachmentType.Image)
                     .OrderByDescending(a => a.IsPrimary)
                     .ThenBy(a => a.SortOrder)
                     .FirstOrDefault()

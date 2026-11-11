@@ -66,17 +66,17 @@ namespace Application.Services.Asset
             var asset = await _assetRepo.GetByIdAsync(dto.AssetId);
             if (asset == null) throw new NotFoundException("Asset not found");
 
-            var previousStatusId = asset.StatusId;
+            var previousStatus = asset.Status;
 
             var entity = _mapper.Map<AssetStatusHistoryEntity>(dto);
-            entity.PreviousStatusId = previousStatusId;
+            entity.PreviousStatus = previousStatus;
             entity.ChangedAt = DateTime.UtcNow;
             entity.ChangedById = _currentUser.UserId;
 
             await _repo.AddAsync(entity);
 
             // به‌روزرسانی وضعیت جاری دارایی
-            asset.StatusId = dto.StatusId;
+            asset.Status = dto.Status;
             _assetRepo.Update(asset);
 
             await _repo.SaveChangesAsync();

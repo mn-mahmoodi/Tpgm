@@ -180,7 +180,7 @@ namespace Application.Services.ActivityReport
                 int? activityResultId = null;
                 int? assetStatusId = null;
 
-                if (attribute.RequirementTypeId == 7013 && avDto.AssetStatus != null)
+                if (attribute.RequirementType == 7013 && avDto.AssetStatus != null)
                 {
                     var assetStatus = await BuildAssetStatusAsync(avDto.AssetStatus, reportId, itemId, avDto.AttributeId);
                     await _assetStatusRepository.AddAsync(assetStatus);

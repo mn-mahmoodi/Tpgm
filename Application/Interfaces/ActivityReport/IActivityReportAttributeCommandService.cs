@@ -1,4 +1,5 @@
 ﻿using Application.DTOs.ActivityReport;
+using Core.Entities.ActivityReport;
 using Core.Specifications;
 
 namespace Application.Interfaces.ActivityReport
@@ -15,7 +16,7 @@ namespace Application.Interfaces.ActivityReport
     public interface IActivityReportAttributeQueryService
     {
         Task<List<ActivityReportAttributeDto>> GetByReportTypeAsync(int reportTypeId);
-        Task<List<ActivityReportAttributeDto>> GetByFilterAsync(int? requirementTypeId, List<int>? scopeIds, int? unitNumber, List<int>? reportTypeIds);
+        Task<List<ActivityReportAttributeDto>> GetByFilterAsync(ReportRequirementType? requirementTypeId, List<int>? scopeIds, int? unitNumber, List<int>? reportTypeIds);
         Task<ActivityReportAttributeDto?> GetByIdAsync(int id);
 
         // ⭐ متدهای جدید برای GetAll و Query

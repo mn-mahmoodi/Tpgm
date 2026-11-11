@@ -10,7 +10,7 @@ namespace Application.Interfaces.Warehouse
     {
         Task<CatalogDto?> GetByCodeAsync(string code);
         Task<IEnumerable<CatalogDto>> GetByCategoryAsync(int categoryId);
-        Task<IEnumerable<CatalogDto>> GetByEntryTypeAsync(int entryTypeId);
+        Task<IEnumerable<CatalogDto>> GetByEntryTypeAsync(CatalogType Type);
         Task<IEnumerable<CatalogDto>> GetActiveItemsAsync();
         Task<IEnumerable<CatalogDto>> GetLowStockItemsAsync();
         Task<PagedResult<CatalogDto>> SearchAsync(string searchTerm, int page = 1, int pageSize = 20);

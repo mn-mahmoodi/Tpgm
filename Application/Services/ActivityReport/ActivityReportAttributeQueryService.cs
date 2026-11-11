@@ -41,12 +41,12 @@ namespace Application.Services.ActivityReport
             return _mapper.Map<List<ActivityReportAttributeDto>>(entities);
         }
 
-        public async Task<List<ActivityReportAttributeDto>> GetByFilterAsync(int? requirementTypeId, List<int>? scopeIds, int? unitNumber, List<int>? reportTypeIds)
+        public async Task<List<ActivityReportAttributeDto>> GetByFilterAsync(ReportRequirementType? requirementTypeId, List<int>? scopeIds, int? unitNumber, List<int>? reportTypeIds)
         {
             var query = _repository.Query().AsNoTracking();
 
             if (requirementTypeId.HasValue)
-                query = query.Where(a => a.RequirementTypeId == requirementTypeId.Value);
+                query = query.Where(a => a.RequirementType == requirementTypeId.Value);
             if (scopeIds != null && scopeIds.Count > 0)
                 query = query.Where(a => a.Assignments.Any(x => scopeIds.Contains(x.ScopeId)));
             if (unitNumber.HasValue)

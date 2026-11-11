@@ -1,4 +1,5 @@
 ﻿using Application.DTOs.Checklist;
+using Core.Entities.ActivityReport;
 using System.ComponentModel.DataAnnotations;
 
 namespace Application.DTOs.ActivityReport
@@ -12,7 +13,7 @@ namespace Application.DTOs.ActivityReport
         public int Id { get; set; }
         public int ReportTypeId { get; set; }
         public string? ReportTypeTitle { get; set; }
-        public int ScopeId { get; set; }
+        public int ScopeId { get; set; }                 // FK به SystemEnum — still int
         public string? ScopeTitle { get; set; }
         public string? DisplayGroup { get; set; }
         public int DisplayOrder { get; set; }
@@ -45,20 +46,25 @@ namespace Application.DTOs.ActivityReport
 
     public class ActivityReportAttributeDto : BaseDto
     {
-        public int RequirementTypeId { get; set; }
+        // ⭐ enum جایگزین RequirementTypeId
+        public ReportRequirementType RequirementType { get; set; }
         public string? RequirementTypeName { get; set; }
+
         public int? AssetId { get; set; }
         public string? AssetName { get; set; }
         public int? UnitNumber { get; set; }
-        public int? DepartmentId { get; set; }
+        public int? DepartmentId { get; set; }        // FK به SystemEnum — still int
         public string? DepartmentName { get; set; }
+
         public string AttributeKey { get; set; } = "";
         public string Title { get; set; } = "";
         public string? Description { get; set; }
         public string? Icon { get; set; }
 
-        public int? FieldTypeId { get; set; }
+        // ⭐ enum جایگزین FieldTypeId
+        public ReportFieldType? FieldType { get; set; }
         public string? FieldTypeName { get; set; }
+
         public string? DefaultValue { get; set; }
         public string? Unit { get; set; }
         public decimal? MinValue { get; set; }
@@ -83,20 +89,17 @@ namespace Application.DTOs.ActivityReport
         public string? NumericFieldLabel { get; set; }
         public string? NumericFieldUnit { get; set; }
 
+        // FK به SystemEnum (AllowedStatus) — still int
         public int? AllowedStatusId { get; set; }
         public string? AllowedStatusName { get; set; }
 
-        /// <summary>
-        /// ⭐ انتساب‌های این Attribute به ترکیب‌های (ReportType, Scope)
-        /// هر انتساب چیدمان و وضعیت فعال/غیرفعال خود را دارد
-        /// </summary>
         public List<AttributeAssignmentDto> Assignments { get; set; } = new();
-        public List<ChecklistDto> Checklists { get; set; } = new List<ChecklistDto>();
+        public List<ChecklistDto> Checklists { get; set; } = new();
     }
 
     public class CreateActivityReportAttributeDto
     {
-        public int RequirementTypeId { get; set; }
+        public ReportRequirementType RequirementType { get; set; } = ReportRequirementType.ReportField;
         public int? AssetId { get; set; }
         public int? UnitNumber { get; set; }
         public int? DepartmentId { get; set; }
@@ -113,7 +116,7 @@ namespace Application.DTOs.ActivityReport
         [MaxLength(50)]
         public string? Icon { get; set; }
 
-        public int? FieldTypeId { get; set; }
+        public ReportFieldType? FieldType { get; set; }
         public string? DefaultValue { get; set; }
         public string? Unit { get; set; }
         public decimal? MinValue { get; set; }
@@ -139,10 +142,8 @@ namespace Application.DTOs.ActivityReport
 
         public int? AllowedStatusId { get; set; }
 
-        /// <summary>
-        /// ⭐ انتساب‌های این Attribute به ترکیب‌های (ReportType, Scope) با چیدمان هر کدام
-        /// </summary>
         public List<CreateAttributeAssignmentDto> Assignments { get; set; } = new();
-        public List<int> Checklists { get; set; } = new List<int>(); // ⭐ شناسه چک‌لیست‌های انتخاب‌شده
+        public List<int> Checklists { get; set; } = new();
     }
+
 }

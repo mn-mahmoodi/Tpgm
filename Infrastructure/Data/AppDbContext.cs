@@ -10,7 +10,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
-using System.Security.Cryptography.X509Certificates;
 
 namespace Infrastructure.Data
 {
@@ -53,11 +52,9 @@ namespace Infrastructure.Data
         public DbSet<MaintenanceActivityEntity> MaintenanceActivities => Set<MaintenanceActivityEntity>();
         public DbSet<MaintenanceActivityAssignmentEntity> MaintenanceActivityAssignments => Set<MaintenanceActivityAssignmentEntity>();
         public DbSet<MaintenanceEventTypeEntity> MaintenanceEventTypes { get; set; }
-        
         public DbSet<MaintenanceChecklistAssignmentEntity> MaintenanceChecklistAssignments { get; set; }
         public DbSet<MaintenanceChecklistEntity> MaintenanceChecklists { get; set; }
         public DbSet<MaintenanceChecklistResultEntity> MaintenanceChecklistResults { get; set; }
-
 
         //ActivityReport
         public DbSet<ActivityReportAttributeEntity> ActivityReportAttributes => Set<ActivityReportAttributeEntity>();
@@ -80,7 +77,6 @@ namespace Infrastructure.Data
         public DbSet<SystemClaimEntity> SystemClaims => Set<SystemClaimEntity>();
         public DbSet<UserEntity> Users => Set<UserEntity>();
         public DbSet<UserAccessEntity> UserAccesses => Set<UserAccessEntity>();
-        public DbSet<UserSystemClaimEntity> UserSystemClaims => Set<UserSystemClaimEntity>();
         //Ticketing
         public DbSet<CommentEntity> Comments => Set<CommentEntity>();
         public DbSet<TicketEntity> Tickets => Set<TicketEntity>();
@@ -112,7 +108,6 @@ namespace Infrastructure.Data
         public DbSet<MaintenanceActivityResultEntity> MaintenanceActivityResults => Set<MaintenanceActivityResultEntity>();
         public DbSet<MaintenancePartUsageEntity> MaintenancePartUsages => Set<MaintenancePartUsageEntity>();
         public DbSet<MaintenancePersonnelUsageEntity> MaintenancePersonnelUsages => Set<MaintenancePersonnelUsageEntity>();
-
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -170,7 +165,6 @@ namespace Infrastructure.Data
             modelBuilder.ApplyConfiguration(new SystemClaimConfiguration());
             modelBuilder.ApplyConfiguration(new UserConfiguration());
             modelBuilder.ApplyConfiguration(new UserAccessConfiguration());
-            modelBuilder.ApplyConfiguration(new UserSystemClaimConfiguration());
             //Ticketing
             modelBuilder.ApplyConfiguration(new CommentConfiguration());
             modelBuilder.ApplyConfiguration(new TicketConfiguration());
@@ -197,19 +191,30 @@ namespace Infrastructure.Data
             modelBuilder.ApplyConfiguration(new ReservationConfiguration());
             modelBuilder.ApplyConfiguration(new RenewalConfiguration());
             modelBuilder.ApplyConfiguration(new BorrowingPolicyConfiguration());
-            //DynamicReport
+
+            // =====================================================================
+            // ⭐ DynamicReport — RequirementType و FieldType حالا enum هستند
+            //     (FK به SystemEnum حذف شد)
+            // =====================================================================
             modelBuilder.Entity<ActivityReportAttributeEntity>(entity =>
             {
                 entity.HasIndex(e => e.AttributeKey).IsUnique();
 
-                entity.HasOne(e => e.RequirementType).WithMany()
-                    .HasForeignKey(e => e.RequirementTypeId).OnDelete(DeleteBehavior.Restrict);
-                entity.HasOne(e => e.FieldType).WithMany()
-                    .HasForeignKey(e => e.FieldTypeId).OnDelete(DeleteBehavior.Restrict);
+                // ⚠️ HasOne برای RequirementType و FieldType حذف شد — enum شدند
+                //entity.HasOne(e => e.RequirementType).WithMany()
+                //    .HasForeignKey(e => e.RequirementTypeId).OnDelete(DeleteBehavior.Restrict);
+                //entity.HasOne(e => e.FieldType).WithMany()
+                //    .HasForeignKey(e => e.FieldTypeId).OnDelete(DeleteBehavior.Restrict);
+
                 entity.HasOne(e => e.MaintenanceActivity).WithMany()
                     .HasForeignKey(e => e.MaintenanceActivityId).OnDelete(DeleteBehavior.SetNull);
+
                 entity.HasOne(e => e.AllowedStatus).WithMany()
                     .HasForeignKey(e => e.AllowedStatusId).OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.Department).WithMany()
+                    .HasForeignKey(e => e.DepartmentId).OnDelete(DeleteBehavior.Restrict);
+
                 entity.HasOne(e => e.Asset).WithMany()
                     .HasForeignKey(e => e.AssetId).OnDelete(DeleteBehavior.SetNull);
             });
@@ -259,31 +264,44 @@ namespace Infrastructure.Data
                     .HasForeignKey(e => e.ReportTypeId).OnDelete(DeleteBehavior.SetNull);
                 entity.HasOne(e => e.Department).WithMany()
                     .HasForeignKey(e => e.DepartmentId).OnDelete(DeleteBehavior.Restrict);
+                // ⚠️ Shift و ShiftType حالا enum هستند — FK حذف شد
             });
 
-            // ===== AssetStatusEntity =====
+            // =====================================================================
+            // ⭐ AssetStatusHistoryEntity — Status/PreviousStatus/ChangeSourceType حالا enum
+            // =====================================================================
             modelBuilder.Entity<AssetStatusHistoryEntity>(entity =>
             {
-                entity.HasIndex(e => new { e.ChangeSourceTypeId, e.SourceId });
+                // ⭐ ایندکس از ChangeSourceTypeId به ChangeSourceType تغییر کرد (enum → smallint)
+                entity.HasIndex(e => new { e.ChangeSourceType, e.SourceId });
 
                 entity.HasOne(e => e.Asset).WithMany(a => a.StatusHistory)
                     .HasForeignKey(e => e.AssetId).OnDelete(DeleteBehavior.Cascade);
-                entity.HasOne(e => e.Status).WithMany()
-                    .HasForeignKey(e => e.StatusId).OnDelete(DeleteBehavior.Restrict);
-                entity.HasOne(e => e.PreviousStatus).WithMany()
-                    .HasForeignKey(e => e.PreviousStatusId).OnDelete(DeleteBehavior.Restrict);
-                entity.HasOne(e => e.ChangeSourceType).WithMany()
-                    .HasForeignKey(e => e.ChangeSourceTypeId).OnDelete(DeleteBehavior.Restrict);
+
+                // ⚠️ HasOne برای Status, PreviousStatus, ChangeSourceType حذف شد — enum شدند
+                //entity.HasOne(e => e.Status).WithMany()
+                //    .HasForeignKey(e => e.StatusId).OnDelete(DeleteBehavior.Restrict);
+                //entity.HasOne(e => e.PreviousStatus).WithMany()
+                //    .HasForeignKey(e => e.PreviousStatusId).OnDelete(DeleteBehavior.Restrict);
+                //entity.HasOne(e => e.ChangeSourceType).WithMany()
+                //    .HasForeignKey(e => e.ChangeSourceTypeId).OnDelete(DeleteBehavior.Restrict);
+
                 entity.HasOne(e => e.ActivityReport).WithMany(r => r.AssetStatuses)
                     .HasForeignKey(e => e.ActivityReportId).OnDelete(DeleteBehavior.NoAction);
+
                 entity.HasOne(e => e.ActivityReportItem).WithMany(i => i.AssetStatuses)
                     .HasForeignKey(e => e.ActivityReportItemId).OnDelete(DeleteBehavior.NoAction);
+
                 entity.HasOne(e => e.Attribute).WithMany(a => a.AssetStatuses)
                     .HasForeignKey(e => e.AttributeId).OnDelete(DeleteBehavior.SetNull);
+
                 entity.HasOne(e => e.ChangedBy).WithMany()
                     .HasForeignKey(e => e.ChangedById).OnDelete(DeleteBehavior.SetNull);
             });
 
+            // =====================================================================
+            // ⭐ AssetComponentEntity — نام واقعی FK: CatalogId (نه CatalogItemId)
+            // =====================================================================
             modelBuilder.Entity<AssetComponentEntity>(entity =>
             {
                 entity.HasOne(e => e.ParentAsset)
@@ -293,7 +311,7 @@ namespace Infrastructure.Data
 
                 entity.HasOne(e => e.CatalogItem)
                       .WithMany()
-                      .HasForeignKey(e => e.CatalogItemId)
+                      .HasForeignKey(e => e.CatalogId)         // ⭐ تغییر یافت
                       .OnDelete(DeleteBehavior.Restrict);
 
                 entity.HasOne(e => e.ChildAsset)
@@ -302,26 +320,27 @@ namespace Infrastructure.Data
                       .OnDelete(DeleteBehavior.Restrict);
             });
 
-            // ⭐ تعریف صریح رابطه انتساب با دارایی
+            // ⭐ رابطه انتساب با دارایی
             modelBuilder.Entity<MaintenanceActivityAssignmentEntity>()
                 .HasOne(m => m.Asset)
                 .WithMany(a => a.MaintenanceActivities)
                 .HasForeignKey(m => m.AssetId)
-                .OnDelete(DeleteBehavior.Restrict); // یا Cascade بسته به نیاز شما
+                .OnDelete(DeleteBehavior.Restrict);
 
-            // ⭐ تعریف صریح رابطه انتساب با فعالیت
             modelBuilder.Entity<MaintenanceActivityAssignmentEntity>()
                 .HasOne(m => m.MaintenanceActivity)
                 .WithMany(a => a.Assignments)
                 .HasForeignKey(m => m.MaintenanceActivityId);
 
-            // ===== MaintenanceResult (Polymorphic Usage) =====
+            // =====================================================================
+            // ⭐ MaintenanceActivityResultEntity — SourceType و ResultStatus حالا enum
+            // =====================================================================
             modelBuilder.Entity<MaintenanceActivityResultEntity>(entity =>
             {
                 entity.HasIndex(e => new { e.MaintenanceActivityId, e.StartTime });
                 entity.HasIndex(e => new { e.AssetId, e.StartTime });
-                entity.HasIndex(e => new { e.ResultStatusId, e.StartTime });
-                entity.HasIndex(e => new { e.SourceTypeId, e.SourceId });
+                entity.HasIndex(e => new { e.ResultStatus, e.StartTime });   // ⭐ از ResultStatusId
+                entity.HasIndex(e => new { e.SourceType, e.SourceId });      // ⭐ از SourceTypeId
                 entity.HasIndex(e => e.AttributeId);
 
                 entity.HasOne(e => e.MaintenanceActivity)
@@ -332,11 +351,11 @@ namespace Infrastructure.Data
                 entity.HasOne(e => e.Asset).WithMany()
                     .HasForeignKey(e => e.AssetId).OnDelete(DeleteBehavior.SetNull);
 
-                entity.HasOne(e => e.SourceType).WithMany()
-                    .HasForeignKey(e => e.SourceTypeId).OnDelete(DeleteBehavior.Restrict);
-
-                entity.HasOne(e => e.ResultStatus).WithMany()
-                    .HasForeignKey(e => e.ResultStatusId).OnDelete(DeleteBehavior.Restrict);
+                // ⚠️ HasOne برای SourceType و ResultStatus حذف شد — enum شدند
+                //entity.HasOne(e => e.SourceType).WithMany()
+                //    .HasForeignKey(e => e.SourceTypeId).OnDelete(DeleteBehavior.Restrict);
+                //entity.HasOne(e => e.ResultStatus).WithMany()
+                //    .HasForeignKey(e => e.ResultStatusId).OnDelete(DeleteBehavior.Restrict);
 
                 entity.HasOne(e => e.PerformedBy).WithMany()
                     .HasForeignKey(e => e.PerformedById).OnDelete(DeleteBehavior.SetNull);
@@ -346,6 +365,9 @@ namespace Infrastructure.Data
 
                 entity.HasOne(e => e.Attribute).WithMany(a => a.ActivityResults)
                     .HasForeignKey(e => e.AttributeId).OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasOne(e => e.AssetStatusHistory).WithMany()
+                    .HasForeignKey(e => e.AssetStatusHistoryId).OnDelete(DeleteBehavior.SetNull);
             });
 
             modelBuilder.Entity<MaintenancePartUsageEntity>(entity =>
@@ -367,6 +389,9 @@ namespace Infrastructure.Data
 
                 entity.HasOne(e => e.Catalog).WithMany()
                     .HasForeignKey(e => e.CatalogId).OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.SerialAsset).WithMany()
+                    .HasForeignKey(e => e.SerialAssetId).OnDelete(DeleteBehavior.SetNull);
             });
 
             modelBuilder.Entity<MaintenancePersonnelUsageEntity>(entity =>
@@ -388,6 +413,9 @@ namespace Infrastructure.Data
 
                 entity.HasOne(e => e.User).WithMany()
                     .HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.Role).WithMany()
+                    .HasForeignKey(e => e.RoleId).OnDelete(DeleteBehavior.SetNull);
             });
 
             modelBuilder.Entity<WorkOrderTaskEntity>(entity =>
@@ -397,8 +425,6 @@ namespace Infrastructure.Data
                 entity.HasOne(e => e.MaintenanceActivityResult).WithMany()
                     .HasForeignKey(e => e.MaintenanceActivityResultId).OnDelete(DeleteBehavior.SetNull);
             });
-
-
 
             //AssetLocationHistory
             modelBuilder.Entity<AssetLocationHistoryEntity>(entity =>
@@ -427,10 +453,14 @@ namespace Infrastructure.Data
             // ===== Seed Data for Maintenance and HSE =====
             modelBuilder.SeedMaintenanceAndHseData();
             modelBuilder.SeedReportSystemData();
-
-            // ===== گام ۲۸: Seed فیلدهای هاردکد سابق به‌صورت Attribute پویا =====
             modelBuilder.SeedActivityReportAttributes();
 
+            // =====================================================================
+            // ⭐ (اختیاری، توصیه‌شده) — افزودن CHECK constraint خودکار + ستون محاسباتی {Prop}Name
+            //    برای همه enumها. اگر فعال کنید، در migration بعدی این ستون‌ها اضافه می‌شوند.
+            //    (فایل EnumModelBuilderExtensions.cs باید در پروژه باشد)
+            // =====================================================================
+            // modelBuilder.ApplyEnumConventions(addNameColumns: true);
 
             // ===== فیلتر نرم‌حذف برای همه موجودیت‌ها =====
             foreach (var entityType in modelBuilder.Model.GetEntityTypes())

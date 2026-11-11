@@ -1,5 +1,6 @@
 ﻿
 
+using Core.Entities;
 using Core.Enums;
 using Microsoft.AspNetCore.Http;
 
@@ -7,9 +8,11 @@ namespace Application.DTOs.Common
 {
     public class AttachmentDto : BaseDto<int>
     {
-        public int ReferenceTypeId { get; set; }
+        // ⭐ enum (ReferenceTypeId و AttachmentTypeId حذف شدند)
+        public ReferenceType ReferenceType { get; set; }
+        public AttachmentType AttachmentType { get; set; }
+
         public int ReferenceId { get; set; }
-        public int AttachmentTypeId { get; set; }
         public string FileUrl { get; set; } = string.Empty;
         public string? ThumbnailUrl { get; set; }
         public string? FileName { get; set; }
@@ -25,7 +28,6 @@ namespace Application.DTOs.Common
         public string? Description { get; set; }
         public string? Tags { get; set; }
 
-        // ===== Inheritance =====
         public int? SourceAttachmentId { get; set; }
         public int? OwnerType { get; set; }
         public bool IsInherited { get; set; }

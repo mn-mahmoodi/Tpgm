@@ -126,6 +126,14 @@ namespace Core.Entities.ActivityReport
     [SystemEnumFamily("ReportRequirementType", Title = "نوع نیازمندی گزارش")]
     public enum ReportRequirementType : short
     {
+        /*
+         * ReportField	1	1691	فیلد پویا
+ReportActivity	2	1692	فعالیت
+GlobalEquipment	3	1693	تجهیز مشترک
+UnitEquipment	4	1694	تجهیز وابسته به واحد
+GlobalVisit	5	1695	بازدید مشترک
+UnitVisit	6	1696	بازدید وابسته به واحد
+         */
         [EnumMeta("فیلد پویا")]
         ReportField = 1,
         [EnumMeta("فعالیت")]

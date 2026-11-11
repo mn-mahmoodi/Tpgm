@@ -1,11 +1,12 @@
-using AutoMapper;
 using Application.DTOs.Maintenance;
+using AutoMapper;
 using Core.Entities;
 using Core.Exceptions;
 using Core.Interfaces;
 using Core.Specifications;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using System.Security.AccessControl;
 
 namespace Application.Services.Maintenance
 {
@@ -33,8 +34,8 @@ namespace Application.Services.Maintenance
     {
         public int? MaintenanceActivityId { get; set; }
         public int? AssetId { get; set; }
-        public int? SourceTypeId { get; set; }
-        public int? ResultStatusId { get; set; }
+        public MaintenanceResultSourceType? SourceType { get; set; }
+        public MaintenanceResultStatus? ResultStatus { get; set; }
         public DateTime? FromDate { get; set; }
         public DateTime? ToDate { get; set; }
     }
@@ -104,10 +105,10 @@ namespace Application.Services.Maintenance
                 query = query.Where(r => r.MaintenanceActivityId == p.MaintenanceActivityId.Value);
             if (p.AssetId.HasValue)
                 query = query.Where(r => r.AssetId == p.AssetId.Value);
-            if (p.SourceTypeId.HasValue)
-                query = query.Where(r => r.SourceTypeId == p.SourceTypeId.Value);
-            if (p.ResultStatusId.HasValue)
-                query = query.Where(r => r.ResultStatusId == p.ResultStatusId.Value);
+            if (p.SourceType.HasValue)
+                query = query.Where(r => r.SourceType == p.SourceType.Value);
+            if (p.ResultStatus.HasValue)
+                query = query.Where(r => r.ResultStatus == p.ResultStatus.Value);
             if (p.FromDate.HasValue)
                 query = query.Where(r => r.StartTime >= p.FromDate.Value);
             if (p.ToDate.HasValue)
@@ -249,17 +250,15 @@ namespace Application.Services.Maintenance
                 .FirstOrDefaultAsync(a => a.Id == maintenanceActivityId)
                 ?? throw new NotFoundException($"MaintenanceActivity with id {maintenanceActivityId} not found");
 
-            var sourceTypeId = await ResolveEnumIdAsync(SystemEnumTypes.MaintenanceResultSourceType, 2);
-
             // جلوگیری از ایجاد تکراری برای همان تسک
             var existing = await _repo.Query()
-                .FirstOrDefaultAsync(r => r.SourceTypeId == sourceTypeId && r.SourceId == task.Id);
+                .FirstOrDefaultAsync(r => r.SourceType == MaintenanceResultSourceType.ReportInspection && r.SourceId == task.Id);
             if (existing != null)
                 return existing;
 
-            var resultStatusId = task.ActualEnd.HasValue
-                ? await ResolveEnumIdAsync(SystemEnumTypes.MaintenanceResultStatus, 1)     // Success
-                : await ResolveEnumIdAsync(SystemEnumTypes.MaintenanceResultStatus, 4);    // Pending
+            var resultStatus = task.ActualEnd.HasValue
+                ? MaintenanceResultStatus.Success
+                : MaintenanceResultStatus.Pending;
 
             int? durationMinutes = null;
             if (task.ActualStart.HasValue && task.ActualEnd.HasValue)
@@ -269,12 +268,12 @@ namespace Application.Services.Maintenance
             {
                 MaintenanceActivityId = maintenanceActivityId,
                 AssetId = task.WorkOrder?.AssetId ?? activity.Assignments.FirstOrDefault(x => x.AssetId != null)?.AssetId,
-                SourceTypeId = sourceTypeId,
+                SourceType = MaintenanceResultSourceType.ReportInspection,
                 SourceId = task.Id,
                 StartTime = task.ActualStart,
                 EndTime = task.ActualEnd,
                 DurationMinutes = durationMinutes,
-                ResultStatusId = resultStatusId,
+                ResultStatus = resultStatus,
                 Notes = task.CompletionNotes,
                 PerformedById = task.AssignedToId
             };
@@ -361,18 +360,5 @@ namespace Application.Services.Maintenance
 
         // ===== متدهای کمکی =====
 
-        private async Task<int> ResolveEnumIdAsync(string parentName, int childCode)
-        {
-            var childId = await _systemEnumRepository.Query()
-                .Where(c => c.Code == childCode && c.Parent != null && c.Parent.Name == parentName)
-                .Select(c => c.Id)
-                .FirstOrDefaultAsync();
-
-            if (childId == 0)
-                throw new InvalidOperationException(
-                    $"SystemEnum '{parentName}' child with Code={childCode} not found");
-
-            return childId;
-        }
     }
 }

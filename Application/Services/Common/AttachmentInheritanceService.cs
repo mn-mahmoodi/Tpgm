@@ -2,6 +2,7 @@ using Application.DTOs.Common;
 using Application.Interfaces.Common;
 using AutoMapper;
 using Core.Entities;
+using Core.Enums;
 using Core.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -28,12 +29,12 @@ namespace Application.Services.Common
         {
             var catalogAttachments = await _attachmentRepository.Query()
                 .AsNoTracking()
-                .Where(a => a.ReferenceTypeId == 1670 && a.ReferenceId == catalogId && !a.IsDeleted)
+                .Where(a => a.ReferenceType == Core.Enums.ReferenceType.Catalogs && a.ReferenceId == catalogId && !a.IsDeleted)
                 .ToListAsync();
 
             var existingAssetAttachments = await _attachmentRepository.Query()
                 .AsNoTracking()
-                .Where(a => a.ReferenceTypeId == 1671 && a.ReferenceId == assetId && !a.IsDeleted)
+                .Where(a => a.ReferenceType == ReferenceType.Assets && a.ReferenceId == assetId && !a.IsDeleted)
                 .ToListAsync();
 
             foreach (var catalogAtt in catalogAttachments)
@@ -43,9 +44,9 @@ namespace Application.Services.Common
 
                 var inherited = new AttachmentEntity
                 {
-                    ReferenceTypeId = 1671,
+                    ReferenceType = ReferenceType.Assets,
                     ReferenceId = assetId,
-                    AttachmentTypeId = catalogAtt.AttachmentTypeId,
+                    AttachmentType = catalogAtt.AttachmentType,
                     FileUrl = catalogAtt.FileUrl,
                     ThumbnailUrl = catalogAtt.ThumbnailUrl,
                     FileName = catalogAtt.FileName,
@@ -76,8 +77,8 @@ namespace Application.Services.Common
         {
             var attachments = await _attachmentRepository.Query()
                 .AsNoTracking()
-                .Where(a => a.ReferenceTypeId == 1671 && a.ReferenceId == assetId && !a.IsDeleted)
-                .OrderBy(a => a.AttachmentTypeId)
+                .Where(a => a.ReferenceType == ReferenceType.Assets && a.ReferenceId == assetId && !a.IsDeleted)
+                .OrderBy(a => a.AttachmentType)
                 .ThenByDescending(a => a.IsPrimary)
                 .ThenBy(a => a.SortOrder)
                 .ToListAsync();

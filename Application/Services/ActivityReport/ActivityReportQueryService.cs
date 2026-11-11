@@ -5,6 +5,7 @@ using AutoMapper;
 using Core.Entities;
 using Core.Entities.ActivityReport;
 using Core.Entities.Asset;
+using Core.Enums;
 using Core.Interfaces;
 using Core.Specifications;
 using Microsoft.EntityFrameworkCore;
@@ -19,6 +20,7 @@ namespace Application.Services.ActivityReport
         private readonly IRepository<AssetStatusHistoryEntity, int> _assetStatusRepository;
         private readonly IRepository<MaintenanceActivityResultEntity, int> _activityResultRepository;
         private readonly IRepository<ActivityReportAttributeValueEntity, int> _attributeValueRepository;
+        private readonly IEnumLabelProvider _enumLabelProvider;
 
         public ActivityReportQueryService(
             IRepository<ActivityReportEntity, int> repository,
@@ -27,6 +29,7 @@ namespace Application.Services.ActivityReport
             IRepository<AssetStatusHistoryEntity, int> assetStatusRepository,
             IRepository<MaintenanceActivityResultEntity, int> activityResultRepository,
             IRepository<ActivityReportAttributeValueEntity, int> attributeValueRepository,
+            IEnumLabelProvider enumLabelProvider,
             IMapper mapper,
             ILogger<ActivityReportQueryService> logger)
             : base(repository, mapper, logger)
@@ -36,6 +39,7 @@ namespace Application.Services.ActivityReport
             _assetStatusRepository = assetStatusRepository;
             _activityResultRepository = activityResultRepository;
             _attributeValueRepository = attributeValueRepository;
+            _enumLabelProvider = enumLabelProvider;
         }
 
         public override async Task<IEnumerable<ActivityReportListDto>> GetAllAsync()
@@ -312,8 +316,8 @@ namespace Application.Services.ActivityReport
                 .Select(a => new
                 {
                     a.Id,
-                    a.StatusId,
-                    StatusTitle = a.Status != null ? a.Status.Title : null
+                    a.Status,
+                    StatusTitle = a.Status != null ? a.Status.GetDisplayName() : null
                 })
                 .ToListAsync();
 
@@ -334,7 +338,7 @@ namespace Application.Services.ActivityReport
                 result[a.Id] = new AssetCurrentStatusDto
                 {
                     AssetId = a.Id,
-                    StatusId = a.StatusId,
+                    Status = a.Status,
                     StatusTitle = a.StatusTitle,
                     LastChangedAt = lastChanged.TryGetValue(a.Id, out var changedAt) ? changedAt : (DateTime?)null
                 };
@@ -500,10 +504,10 @@ namespace Application.Services.ActivityReport
                         return new AssetLastStatusChangeDto
                         {
                             AssetId = s.AssetId,
-                            PreviousStatusId = s.PreviousStatusId,
-                            PreviousStatusTitle = s.PreviousStatus?.Title,
-                            StatusId = s.StatusId,
-                            StatusTitle = s.Status?.Title,
+                            PreviousStatus = s.PreviousStatus,
+                            PreviousStatusTitle = s.PreviousStatus?.GetDisplayName(),
+                            Status = s.Status,
+                            StatusTitle = s.Status.GetDisplayName(),
                             ChangedAt = s.ChangedAt,
                             ChangedById = s.ChangedById,
                             ChangedByName = s.ChangedBy != null
@@ -534,10 +538,10 @@ namespace Application.Services.ActivityReport
                 .Select(s => new AssetLastStatusChangeDto
                 {
                     AssetId = s.AssetId,
-                    PreviousStatusId = s.PreviousStatusId,
-                    PreviousStatusTitle = s.PreviousStatus?.Title,
-                    StatusId = s.StatusId,
-                    StatusTitle = s.Status?.Title,
+                    PreviousStatus = s.PreviousStatus,
+                    PreviousStatusTitle = s.PreviousStatus?.GetDisplayName(),
+                    Status = s.Status,
+                    StatusTitle = s.Status.GetDisplayName(),
                     ChangedAt = s.ChangedAt,
                     ChangedById = s.ChangedById,
                     ChangedByName = s.ChangedBy != null
@@ -574,8 +578,8 @@ namespace Application.Services.ActivityReport
                     r.Findings,
                     r.Actions,
                     r.Recommendations,
-                    r.ResultStatusId,
-                    ResultStatusTitle = r.ResultStatus != null ? r.ResultStatus.Title : null,
+                    r.ResultStatus,
+                    ResultStatusTitle = r.ResultStatus != null ? r.ResultStatus.GetDisplayName() : null,
                     ReportId = EF.Property<int?>(r, "ActivityReportEntityId"),
                     ItemId = EF.Property<int?>(r, "ActivityReportItemEntityId")
                 })
@@ -661,7 +665,7 @@ namespace Application.Services.ActivityReport
                         Findings = r.Findings,
                         Actions = r.Actions,
                         Recommendations = r.Recommendations,
-                        ResultStatusId = r.ResultStatusId,
+                        ResultStatus = r.ResultStatus,
                         ResultStatusTitle = r.ResultStatusTitle
                     };
                 })

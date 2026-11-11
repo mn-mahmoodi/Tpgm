@@ -1,3 +1,6 @@
+using Core.Entities;
+using Core.Enums;
+
 namespace Application.DTOs.Maintenance
 {
     public class MaintenanceActivityResultDto : BaseDto
@@ -8,20 +11,28 @@ namespace Application.DTOs.Maintenance
         public int? AssetId { get; set; }
         public string? AssetNumber { get; set; }
         public string? AssetName { get; set; }
-        public int? ResultingAssetStatusId { get; set; }
-        public int? PreviousAssetStatusId { get; set; }
-        public string? PreviousAssetStatusName { get; set; }
-        public int? NewAssetStatusId { get; set; }
-        public string? NewAssetStatusName { get; set; }
-        public int SourceTypeId { get; set; }
+
+        // FK به AssetStatusHistory — still int
+        public int? AssetStatusHistoryId { get; set; }
+
+        // ⭐ enum (XxxId حذف شد)
+        public AssetStatus? PreviousStatusValue { get; set; }
+        public string? PreviousStatusValueName { get; set; }
+        public AssetStatus? NewStatusValue { get; set; }
+        public string? NewStatusValueName { get; set; }
+
+        public MaintenanceResultSourceType SourceType { get; set; }
         public string? SourceTypeName { get; set; }
+
         public int? SourceId { get; set; }
         public int? AttributeId { get; set; }
         public DateTime? StartTime { get; set; }
         public DateTime? EndTime { get; set; }
         public int? DurationMinutes { get; set; }
-        public int ResultStatusId { get; set; }
+
+        public MaintenanceResultStatus ResultStatus { get; set; }
         public string? ResultStatusName { get; set; }
+
         public string? Findings { get; set; }
         public string? Actions { get; set; }
         public string? Recommendations { get; set; }
@@ -56,25 +67,29 @@ namespace Application.DTOs.Maintenance
         public int UserId { get; set; }
         public string? UserName { get; set; }
         public decimal? HoursWorked { get; set; }
-        public string? Role { get; set; }
+        public string? Role { get; set; }                    // ⚠️ Entity uses RoleId (int) — mapping explicit
         public string? Notes { get; set; }
     }
 
     public class CreateMaintenanceActivityResultDto
     {
-        // آیا این فعالیت/بازدید انجام شده؟ (فقط برای فیلتر سمت سرور — ستون DB نیست)
         public bool IsPerformed { get; set; }
         public int? MaintenanceActivityId { get; set; }
         public int? AssetId { get; set; }
-        public int? NewAssetStatusId { get; set; }
+
+        // ⭐ enum (was NewAssetStatusId)
+        public AssetStatus? NewAssetStatus { get; set; }
         public string? AssetStatusRemarks { get; set; }
-        public int SourceTypeId { get; set; }
+
+        public MaintenanceResultSourceType SourceType { get; set; } = MaintenanceResultSourceType.ReportActivity;
         public int? SourceId { get; set; }
         public int? AttributeId { get; set; }
         public DateTime? StartTime { get; set; }
         public DateTime? EndTime { get; set; }
         public int? DurationMinutes { get; set; }
-        public int ResultStatusId { get; set; }
+
+        public MaintenanceResultStatus ResultStatus { get; set; } = MaintenanceResultStatus.Success;
+
         public string? Findings { get; set; }
         public string? Actions { get; set; }
         public string? Recommendations { get; set; }
@@ -83,6 +98,7 @@ namespace Application.DTOs.Maintenance
         public int? VerifiedById { get; set; }
         public DateTime? VerifiedAt { get; set; }
         public decimal? TotalCost { get; set; }
+
         public List<CreateMaintenancePartUsageDto> PartUsages { get; set; } = new();
         public List<CreateMaintenancePersonnelUsageDto> PersonnelUsages { get; set; } = new();
     }

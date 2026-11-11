@@ -40,7 +40,7 @@ namespace Application.Services.Warehouse
         public async Task<IEnumerable<StockDocumentDto>> GetByTypeAsync(StockDocumentType documentType)
         {
             var documents = await _repository.Query()
-                .Where(d => d.DocumentTypeId == (int)documentType)
+                .Where(d => d.DocumentType == documentType)
                 .Include(d => d.Warehouse)
                 .OrderByDescending(d => d.DocumentDate)
                 .ToListAsync();
@@ -62,7 +62,7 @@ namespace Application.Services.Warehouse
         public async Task<IEnumerable<StockDocumentDto>> GetByStatusAsync(DocumentStatus status)
         {
             var documents = await _repository.Query()
-                .Where(d => d.StatusId == (int)status)
+                .Where(d => d.Status == status)
                 .Include(d => d.Warehouse)
                 .OrderByDescending(d => d.DocumentDate)
                 .ToListAsync();
@@ -73,7 +73,7 @@ namespace Application.Services.Warehouse
         public async Task<IEnumerable<StockDocumentDto>> GetPendingApprovalAsync()
         {
             var documents = await _repository.Query()
-                .Where(d => d.StatusId == (int)DocumentStatus.Submitted)
+                .Where(d => d.Status == DocumentStatus.Approved) //Submitted
                 .Include(d => d.Warehouse)
                 .OrderBy(d => d.DocumentDate)
                 .ToListAsync();
@@ -90,15 +90,12 @@ namespace Application.Services.Warehouse
                 StockDocumentType.Transfer => "TRF",
                 StockDocumentType.Adjustment => "ADJ",
                 StockDocumentType.OpeningBalance => "OPN",
-                StockDocumentType.Return => "RET",
-                StockDocumentType.WriteOff => "WRT",
-                StockDocumentType.Production => "PRD",
                 _ => "DOC"
             };
 
             var year = DateTime.UtcNow.Year;
             var lastDocument = await _repository.Query()
-                .Where(d => d.DocumentTypeId == (int)documentType && d.DocumentNumber.StartsWith($"{prefix}-{year}"))
+                .Where(d => d.DocumentType == documentType && d.DocumentNumber.StartsWith($"{prefix}-{year}"))
                 .OrderByDescending(d => d.DocumentNumber)
                 .FirstOrDefaultAsync();
 
@@ -121,10 +118,10 @@ namespace Application.Services.Warehouse
             if (document == null)
                 throw new NotFoundException($"Stock document with ID {id} not found");
 
-            if (document.StatusId != (int)DocumentStatus.Draft)
+            if (document.Status != DocumentStatus.Draft)
                 throw new BadRequestException("Only draft documents can be submitted");
 
-            document.StatusId = (int)DocumentStatus.Submitted;
+            document.Status = DocumentStatus.Approved; //Submitted
             _repository.Update(document);
             await _repository.SaveChangesAsync();
 
@@ -137,10 +134,10 @@ namespace Application.Services.Warehouse
             if (document == null)
                 throw new NotFoundException($"Stock document with ID {id} not found");
 
-            if (document.StatusId != (int)DocumentStatus.Submitted)
+            if (document.Status != DocumentStatus.Approved) //Submitted
                 throw new BadRequestException("Only submitted documents can be approved");
 
-            document.StatusId = (int)DocumentStatus.Approved;
+            document.Status = DocumentStatus.Approved;
             document.ApprovedById = approvedById;
             document.ApprovedDate = DateTime.UtcNow;
             _repository.Update(document);
@@ -155,10 +152,10 @@ namespace Application.Services.Warehouse
             if (document == null)
                 throw new NotFoundException($"Stock document with ID {id} not found");
 
-            if (document.StatusId != (int)DocumentStatus.Submitted)
+            if (document.Status != DocumentStatus.Approved) //Submitted
                 throw new BadRequestException("Only submitted documents can be rejected");
 
-            document.StatusId = (int)DocumentStatus.Rejected;
+            document.Status = DocumentStatus.Rejected;
             document.RejectionReason = reason;
             _repository.Update(document);
             await _repository.SaveChangesAsync();
@@ -175,10 +172,10 @@ namespace Application.Services.Warehouse
             if (document == null)
                 throw new NotFoundException($"Stock document with ID {id} not found");
 
-            if (document.StatusId != (int)DocumentStatus.Approved)
+            if (document.Status != DocumentStatus.Approved)
                 throw new BadRequestException("Only approved documents can be posted");
 
-            document.StatusId = (int)DocumentStatus.Posted;
+            document.Status = DocumentStatus.Draft; //Posted
             document.IsPosted = true;
             document.PostedDate = DateTime.UtcNow;
             
@@ -199,7 +196,7 @@ namespace Application.Services.Warehouse
             if (document.IsPosted)
                 throw new BadRequestException("Posted documents cannot be cancelled");
 
-            document.StatusId = (int)DocumentStatus.Cancelled;
+            document.Status = DocumentStatus.Rejected; //Cancelled
             _repository.Update(document);
             await _repository.SaveChangesAsync();
 

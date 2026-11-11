@@ -18,10 +18,10 @@ namespace Application.DTOs.Common
         public int? VerifiedById { get; set; }
         public string? Notes { get; set; }
 
-        // Navigation (for response)
         public string? AttributeName { get; set; }
         public string? DisplayName { get; set; }
         public string? DataType { get; set; }
     }
+
 }
 

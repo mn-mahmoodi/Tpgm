@@ -52,15 +52,15 @@ namespace Core.Enums
     public enum ReferenceType : short
     {
         [EnumMeta("جدول کاتالوگ ها")]
-        Catalogs = 1,
+        Catalogs = 1671,
         [EnumMeta("جدول دارایی ها")]
-        Assets = 2,
+        Assets = 1672,
         [EnumMeta("جدول گزارش های بهره برداری")]
-        OperationReports = 3,
+        OperationReports = 1673,
         [EnumMeta("جدول فعالیت های نگهداری")]
-        MaintenanceActivities = 4,
+        MaintenanceActivities = 1674,
         [EnumMeta("HSE")]
-        HSE = 5,   // ⚠️ Code در SystemEnums تکراری بود (1) و به 5 تغییر یافت؛ مهاجرت بر اساس Name است
+        HSE = 1675,   // ⚠️ Code در SystemEnums تکراری بود (1) و به 5 تغییر یافت؛ مهاجرت بر اساس Name است
     }
 
     /// <summary>نوع مجوز HSE. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «HSEClearanceType»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>

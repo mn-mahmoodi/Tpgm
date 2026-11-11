@@ -13,4 +13,5 @@
         public int? ActivityReportId { get; set; }
         public DateTime? ReportDate { get; set; }
     }
+
 }

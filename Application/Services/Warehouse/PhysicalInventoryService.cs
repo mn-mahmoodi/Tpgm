@@ -45,7 +45,7 @@ namespace Application.Services.Warehouse
         public async Task<IEnumerable<PhysicalInventoryDto>> GetByStatusAsync(InventoryCountStatus status)
         {
             var inventories = await _repository.Query()
-                .Where(i => i.StatusId == (int)status)
+                .Where(i => i.Status == status)
                 .Include(i => i.Warehouse)
                 .OrderByDescending(i => i.CountDate)
                 .ToListAsync();
@@ -56,7 +56,7 @@ namespace Application.Services.Warehouse
         public async Task<IEnumerable<PhysicalInventoryDto>> GetInProgressAsync()
         {
             var inventories = await _repository.Query()
-                .Where(i => i.StatusId == (int)InventoryCountStatus.InProgress)
+                .Where(i => i.Status == InventoryCountStatus.InProgress)
                 .Include(i => i.Warehouse)
                 .OrderBy(i => i.StartedDate)
                 .ToListAsync();
@@ -91,10 +91,10 @@ namespace Application.Services.Warehouse
             if (inventory == null)
                 throw new NotFoundException($"Physical inventory with ID {id} not found");
 
-            if (inventory.StatusId != (int)InventoryCountStatus.Planned)
+            if (inventory.Status != InventoryCountStatus.Planned)
                 throw new BadRequestException("Only planned inventories can be started");
 
-            inventory.StatusId = (int)InventoryCountStatus.InProgress;
+            inventory.Status = InventoryCountStatus.InProgress;
             inventory.StartedDate = DateTime.UtcNow;
             
             _repository.Update(inventory);
@@ -112,10 +112,10 @@ namespace Application.Services.Warehouse
             if (inventory == null)
                 throw new NotFoundException($"Physical inventory with ID {id} not found");
 
-            if (inventory.StatusId != (int)InventoryCountStatus.InProgress)
+            if (inventory.Status != InventoryCountStatus.InProgress)
                 throw new BadRequestException("Only in-progress inventories can be completed");
 
-            inventory.StatusId = (int)InventoryCountStatus.Completed;
+            inventory.Status = InventoryCountStatus.Completed;
             inventory.CompletedDate = DateTime.UtcNow;
             inventory.TotalItemsCounted = inventory.Items.Count;
             inventory.ItemsWithVariance = inventory.Items.Count(i => i.Variance != 0);
@@ -133,10 +133,10 @@ namespace Application.Services.Warehouse
             if (inventory == null)
                 throw new NotFoundException($"Physical inventory with ID {id} not found");
 
-            if (inventory.StatusId != (int)InventoryCountStatus.Completed)
+            if (inventory.Status != InventoryCountStatus.Completed)
                 throw new BadRequestException("Only completed inventories can be approved");
 
-            inventory.StatusId = (int)InventoryCountStatus.Approved;
+            inventory.Status = InventoryCountStatus.Completed; //مقادیر اشتباه بر ای اینام ثبت شده است
             inventory.ApprovedById = approvedById;
             inventory.ApprovedDate = DateTime.UtcNow;
             
@@ -152,10 +152,10 @@ namespace Application.Services.Warehouse
             if (inventory == null)
                 throw new NotFoundException($"Physical inventory with ID {id} not found");
 
-            if (inventory.StatusId == (int)InventoryCountStatus.Approved)
+            if (inventory.Status == InventoryCountStatus.Completed) ////مقادیر اشتباه بر ای اینام ثبت شده است - Approved
                 throw new BadRequestException("Approved inventories cannot be cancelled");
 
-            inventory.StatusId = (int)InventoryCountStatus.Cancelled;
+            inventory.Status = InventoryCountStatus.Cancelled;
             
             _repository.Update(inventory);
             await _repository.SaveChangesAsync();
@@ -173,7 +173,7 @@ namespace Application.Services.Warehouse
             if (inventory == null)
                 throw new NotFoundException($"Physical inventory with ID {physicalInventoryId} not found");
 
-            if (inventory.StatusId != (int)InventoryCountStatus.Approved)
+            if (inventory.Status != InventoryCountStatus.Completed) //Approved
                 throw new BadRequestException("Adjustments can only be created from approved inventories");
 
             // TODO: Create StockDocument entries with DocumentTypeId = Adjustment for items with variance

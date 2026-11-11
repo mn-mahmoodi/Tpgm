@@ -15,7 +15,7 @@ namespace Application.DTOs.Auth
         public string FullName => $"{FirstName} {LastName}";
         public bool IsActive { get; set; }
         public string Roles { get; set; } = string.Empty;
-        public List<string> Permissions { get; set; } = new List<string>();
+        public List<string> Permissions { get; set; } = new();
         public DateTime? LastLogin { get; set; }
     }
 }

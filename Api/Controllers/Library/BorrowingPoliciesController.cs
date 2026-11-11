@@ -29,7 +29,7 @@ namespace Api.Controllers.Library
         }
 
         [HttpGet("by-entry-type/{entryType}")]
-        public async Task<ActionResult<IEnumerable<BorrowingPolicyDto>>> GetByEntryType(EntryType entryType)
+        public async Task<ActionResult<IEnumerable<BorrowingPolicyDto>>> GetByEntryType(CatalogType entryType)
         {
             var result = await _policyService.GetByEntryTypeAsync(entryType);
             return Ok(result);

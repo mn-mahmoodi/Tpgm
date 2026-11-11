@@ -1,4 +1,6 @@
-﻿namespace Application.DTOs.ActivityReport
+﻿using Core.Entities;
+
+namespace Application.DTOs.ActivityReport
 {
     public class ActivityHistoryDto
     {
@@ -14,7 +16,8 @@
         public string? Findings { get; set; }
         public string? Actions { get; set; }
         public string? Recommendations { get; set; }
-        public int ResultStatusId { get; set; }
-        public string? ResultStatusTitle { get; set; }
+
+        public MaintenanceResultStatus ResultStatus { get; set; }
+        public string? ResultStatusTitle { get; set; }   // از IEnumLabelProvider
     }
 }

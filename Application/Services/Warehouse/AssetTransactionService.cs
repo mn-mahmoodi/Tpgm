@@ -55,7 +55,7 @@ namespace Application.Services.Warehouse
         public async Task<IEnumerable<AssetTransactionDto>> GetActiveByMemberAsync(int memberId)
         {
             var transactions = await _repository.Query()
-                .Where(t => t.MemberId == memberId && t.StatusId == (int)TransactionStatus.Active)
+                .Where(t => t.MemberId == memberId && t.Status == TransactionStatus.Active)
                 .Include(t => t.Asset).ThenInclude(a => a.Catalog)
                 .Include(t => t.Member).ThenInclude(m => m.People)
                 .OrderBy(t => t.DueDate)
@@ -67,7 +67,7 @@ namespace Application.Services.Warehouse
         public async Task<IEnumerable<AssetTransactionDto>> GetByStatusAsync(TransactionStatus status)
         {
             var transactions = await _repository.Query()
-                .Where(t => t.StatusId == (int)status)
+                .Where(t => t.Status == status)
                 .Include(t => t.Asset).ThenInclude(a => a.Catalog)
                 .Include(t => t.Member).ThenInclude(m => m.People)
                 .OrderByDescending(t => t.TransactionDate)
@@ -79,7 +79,7 @@ namespace Application.Services.Warehouse
         public async Task<IEnumerable<AssetTransactionDto>> GetOverdueAsync()
         {
             var transactions = await _repository.Query()
-                .Where(t => t.StatusId == (int)TransactionStatus.Active && 
+                .Where(t => t.Status == TransactionStatus.Active && 
                            t.DueDate != null && 
                            t.DueDate < DateTime.UtcNow)
                 .Include(t => t.Asset).ThenInclude(a => a.Catalog)
@@ -93,7 +93,7 @@ namespace Application.Services.Warehouse
         public async Task<AssetTransactionDto?> GetActiveByAssetAsync(int assetId)
         {
             var transaction = await _repository.Query()
-                .Where(t => t.PhysicalAssetId == assetId && t.StatusId == (int)TransactionStatus.Active)
+                .Where(t => t.PhysicalAssetId == assetId && t.Status == TransactionStatus.Active)
                 .Include(t => t.Asset).ThenInclude(a => a.Catalog)
                 .Include(t => t.Member).ThenInclude(m => m.People)
                 .FirstOrDefaultAsync();
@@ -107,15 +107,15 @@ namespace Application.Services.Warehouse
             if (asset == null)
                 throw new NotFoundException($"Asset with ID {assetId} not found");
 
-            if (asset.StatusId != (int)AssetStatus.Available)
-                throw new BadRequestException($"Asset is not available for checkout. Current status: {asset.StatusId}");
+            if (asset.Status != AssetStatus.Available)
+                throw new BadRequestException($"Asset is not available for checkout. Current status: {asset.Status}");
 
             var member = await _memberRepository.Query()
                 .FirstOrDefaultAsync(m => m.Id == memberId);
             if (member == null)
                 throw new NotFoundException($"Member with ID {memberId} not found");
 
-            if (member.StatusId != (int)MemberStatus.Active)
+            if (member.Status != MemberStatus.Active)
                 throw new BadRequestException("Member is not active");
 
             if (member.CurrentBorrowedCount >= member.MaxBorrowLimit)
@@ -128,15 +128,15 @@ namespace Application.Services.Warehouse
             {
                 PhysicalAssetId = assetId,
                 MemberId = memberId,
-                TransactionTypeId = (int)TransactionType.CheckOut,
+                TransactionType = TransactionType.CheckOut,
                 TransactionDate = DateTime.UtcNow,
                 DueDate = dueDate,
-                StatusId = (int)TransactionStatus.Active,
+                Status = TransactionStatus.Active,
                 RenewalCount = 0
             };
 
             // Update asset and member
-            asset.StatusId = (int)AssetStatus.CheckedOut;
+            asset.Status = AssetStatus.CheckedOut;
             asset.CurrentHolderId = memberId;
             member.CurrentBorrowedCount++;
 
@@ -158,11 +158,11 @@ namespace Application.Services.Warehouse
             if (transaction == null)
                 throw new NotFoundException($"Transaction with ID {transactionId} not found");
 
-            if (transaction.StatusId != (int)TransactionStatus.Active)
+            if (transaction.Status != TransactionStatus.Active)
                 throw new BadRequestException("Transaction is not active");
 
             transaction.ActualReturnDate = DateTime.UtcNow;
-            transaction.StatusId = (int)TransactionStatus.Completed;
+            transaction.Status = TransactionStatus.Active;
             transaction.CheckInNotes = notes;
 
             // Calculate fine if overdue
@@ -175,7 +175,7 @@ namespace Application.Services.Warehouse
             // Update asset and member
             if (transaction.Asset != null)
             {
-                transaction.Asset.StatusId = (int)AssetStatus.Available;
+                transaction.Asset.Status = AssetStatus.Available;
                 transaction.Asset.CurrentHolderId = null;
                 _assetRepository.Update(transaction.Asset);
             }
@@ -200,7 +200,7 @@ namespace Application.Services.Warehouse
             if (transaction == null)
                 throw new NotFoundException($"Transaction with ID {transactionId} not found");
 
-            if (transaction.StatusId != (int)TransactionStatus.Active)
+            if (transaction.Status != TransactionStatus.Active)
                 throw new BadRequestException("Only active transactions can be renewed");
 
             var maxRenewals = 2; // Default max renewals

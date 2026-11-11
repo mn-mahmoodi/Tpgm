@@ -1,3 +1,4 @@
+using Core.Entities;
 using Core.Enums;
 
 namespace Application.DTOs.Asset
@@ -5,11 +6,11 @@ namespace Application.DTOs.Asset
     public class AssetMaintenanceDto : BaseDto<int>
     {
         public int AssetId { get; set; }
-        public MaintenanceType MaintenanceType { get; set; }
+        public MaintenanceType MaintenanceType { get; set; }   // ⭐ enum
         public DateTime ScheduledDate { get; set; }
         public DateTime? StartDate { get; set; }
         public DateTime? CompletionDate { get; set; }
-        public MaintenanceStatus Status { get; set; }
+        public MaintenanceResultStatus Status { get; set; }    // ⭐ enum
         public string? Description { get; set; }
         public string? WorkPerformed { get; set; }
         public decimal? Cost { get; set; }
@@ -18,9 +19,11 @@ namespace Application.DTOs.Asset
         public string? Notes { get; set; }
         public DateTime? NextScheduledDate { get; set; }
 
-        // Navigation (for response)
         public string? AssetNumber { get; set; }
         public string? CatalogItemTitle { get; set; }
+        public string? MaintenanceTypeName { get; set; }
+        public string? StatusName { get; set; }
     }
+
 }
 

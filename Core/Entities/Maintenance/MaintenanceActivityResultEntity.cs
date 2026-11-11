@@ -83,17 +83,17 @@ namespace Core.Entities
     public enum MaintenanceResultStatus : short
     {
         [EnumMeta("موفق", Color = "#28a745")]
-        Success = 1,
+        Success = 1741,
         [EnumMeta("ناموفق", Color = "#dc3545")]
-        Failed = 2,
+        Failed = 1742,
         [EnumMeta("نیمه‌کاره", Color = "#fd7e14")]
-        PartiallyCompleted = 3,
+        PartiallyCompleted = 1743,
         [EnumMeta("در انتظار بررسی", Color = "#ffc107")]
-        Pending = 4,
+        Pending = 1744,
         [EnumMeta("لغو شده", Color = "#6c757d")]
-        Cancelled = 5,
+        Cancelled = 1745,
         [EnumMeta("به تعویق افتاده", Color = "#8b5cf6")]
-        Deferred = 6,
+        Deferred = 1746,
     }
 
     /// <summary>نوع منبع نتیجه فعالیت. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «MaintenanceResultSourceType»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
@@ -101,13 +101,13 @@ namespace Core.Entities
     public enum MaintenanceResultSourceType : short
     {
         [EnumMeta("از گزارش بهره‌برداری (فعالیت)")]
-        ReportActivity = 1,
+        ReportActivity = 1731,
         [EnumMeta("از گزارش بهره‌برداری (بازدید)")]
-        ReportInspection = 2,
+        ReportInspection = 1732,
         [EnumMeta("از تسک دستور کار")]
-        WorkOrderTask = 3,
+        WorkOrderTask = 1733,
         [EnumMeta("ثبت مستقیم")]
-        DirectEntry = 4,
+        DirectEntry = 1734,
     }
 
 }

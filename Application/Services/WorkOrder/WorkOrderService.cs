@@ -15,9 +15,6 @@ namespace Application.Services.WorkOrder
 {
     public class WorkOrderService : IWorkOrderService
     {
-        private static readonly string[] CompletedStatusNames =
-            { "Completed", "Complete", "Closed", "Done", "Finished" };
-
         private readonly IRepository<WorkOrderEntity, int> _workOrderRepository;
         private readonly IRepository<MaintenancePartUsageEntity, int> _partUsageRepository;
         private readonly IRepository<MaintenancePersonnelUsageEntity, int> _personnelUsageRepository;
@@ -133,7 +130,7 @@ namespace Application.Services.WorkOrder
                 .FirstOrDefaultAsync(w => w.Id == workOrderId)
                 ?? throw new NotFoundException($"WorkOrder with id {workOrderId} not found");
 
-            entity.StatusId = await ResolveCompletedStatusIdAsync();
+            entity.Status = WorkOrderStatus.Completed;
             entity.ActualEnd ??= DateTime.UtcNow;
 
             foreach (var task in entity.Tasks.Where(t => !t.ActualEnd.HasValue))
@@ -181,22 +178,5 @@ namespace Application.Services.WorkOrder
                 throw new NotFoundException($"WorkOrder with id {workOrderId} not found");
         }
 
-        private async Task<int> ResolveCompletedStatusIdAsync()
-        {
-            var candidates = await _systemEnumRepository.Query()
-                .Where(c => c.Parent != null && c.Parent.Name == SystemEnumTypes.WorkOrderStatus)
-                .ToListAsync();
-
-            var completed = candidates
-                .Where(c => CompletedStatusNames.Contains(c.Name))
-                .OrderBy(c => Array.IndexOf(CompletedStatusNames, c.Name))
-                .FirstOrDefault();
-
-            if (completed == null)
-                throw new InvalidOperationException(
-                    $"WorkOrderStatus 'Completed' value not found (tried: {string.Join(", ", CompletedStatusNames)})");
-
-            return completed.Id;
-        }
     }
 }

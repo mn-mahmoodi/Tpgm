@@ -47,7 +47,7 @@ namespace Application.Services.Warehouse
         public async Task<IEnumerable<FineDto>> GetByStatusAsync(FineType fineType)
         {
             var fines = await _repository.Query()
-                .Where(f => f.FineTypeId == (int)fineType)
+                .Where(f => f.FineType == fineType)
                 .Include(f => f.Member).ThenInclude(m => m.People)
                 .Include(f => f.Asset)
                 .OrderByDescending(f => f.IssuedDate)

@@ -45,13 +45,13 @@ namespace Application.Services.Warehouse
             return _mapper.Map<IEnumerable<BorrowingPolicyDto>>(policies);
         }
 
-        public async Task<IEnumerable<BorrowingPolicyDto>> GetByEntryTypeAsync(EntryType entryType)
+        public async Task<IEnumerable<BorrowingPolicyDto>> GetByEntryTypeAsync(CatalogType entryType)
         {
             // Filter by CatalogItem's entry type
             var policies = await _repository.Query()
                 .Include(p => p.CatalogItem)
                 .Include(p => p.Category)
-                .Where(p => p.CatalogItem != null && p.CatalogItem.EntryTypeId == (int)entryType)
+                .Where(p => p.CatalogItem != null && p.CatalogItem.Type == entryType)
                 .ToListAsync();
             
             return _mapper.Map<IEnumerable<BorrowingPolicyDto>>(policies);

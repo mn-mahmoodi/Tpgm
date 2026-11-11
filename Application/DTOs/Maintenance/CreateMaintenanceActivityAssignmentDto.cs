@@ -10,25 +10,16 @@ namespace Application.DTOs.Maintenance
         public int? AssetId { get; set; }
         public bool? IsOverridden { get; set; }
 
-        // ⭐ مکانیزم فعال‌سازی
+        // NOTE: این فیلدها در Entity همچنان int هستند (FK به SystemEnum) — تغییر نکرده‌اند
         public int TriggerTypeId { get; set; }
-
-        // ⭐ حالت زمانی (Time-based)
         public int? IntervalValue { get; set; }
         public int? IntervalUnitId { get; set; }
-
-        // ⭐ حالت ساعت کارکرد (Operating Hours)
         public decimal? IntervalOperatingHours { get; set; }
-
-        // ⭐ حالت سیکل (Cycles)
         public int? IntervalCycles { get; set; }
-
-        // ⭐ حالت شرطی (Condition)
         public string? ConditionCriteria { get; set; }
 
-        // ⭐ حالت رویدادی (Event)
+        // FK به MaintenanceEventTypeEntity (نه enum)
         public int? EventTypeId { get; set; }
-        public virtual MaintenanceEventTypeEntity? EventType { get; set; }
 
         public int SortOrder { get; set; }
         public bool IsActive { get; set; } = true;

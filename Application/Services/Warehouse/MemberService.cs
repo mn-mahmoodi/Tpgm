@@ -33,7 +33,7 @@ namespace Application.Services.Warehouse
         public async Task<IEnumerable<MemberDto>> GetByTypeAsync(MemberType memberType)
         {
             var members = await _repository.Query()
-                .Where(m => m.MemberTypeId == (int)memberType)
+                .Where(m => m.MemberType == memberType)
                 .Include(m => m.People)
                 .Include(m => m.AssignedWarehouse)
                 .OrderBy(m => m.People.LastName)
@@ -46,7 +46,7 @@ namespace Application.Services.Warehouse
         public async Task<IEnumerable<MemberDto>> GetByStatusAsync(MemberStatus status)
         {
             var members = await _repository.Query()
-                .Where(m => m.StatusId == (int)status)
+                .Where(m => m.Status == status)
                 .Include(m => m.People)
                 .Include(m => m.AssignedWarehouse)
                 .OrderBy(m => m.People.LastName)
@@ -70,7 +70,7 @@ namespace Application.Services.Warehouse
         public async Task<IEnumerable<MemberDto>> GetActiveWithFinesAsync()
         {
             var members = await _repository.Query()
-                .Where(m => m.StatusId == (int)MemberStatus.Active && m.TotalFinesBalance > 0)
+                .Where(m => m.Status == MemberStatus.Active && m.TotalFinesBalance > 0)
                 .Include(m => m.People)
                 .Include(m => m.AssignedWarehouse)
                 .OrderByDescending(m => m.TotalFinesBalance)
@@ -92,7 +92,7 @@ namespace Application.Services.Warehouse
             // - Current borrowed count is less than max limit
             // - No excessive fines (using a reasonable threshold)
             // - Membership hasn't expired
-            return member.StatusId == (int)MemberStatus.Active &&
+            return member.Status == MemberStatus.Active &&
                    member.CurrentBorrowedCount < member.MaxBorrowLimit &&
                    !member.HasOverdueItems &&
                    (member.MembershipEnd == null || member.MembershipEnd > DateTime.UtcNow);
