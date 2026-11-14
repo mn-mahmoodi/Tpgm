@@ -157,17 +157,12 @@ try
     // هدایت درخواست‌های مسیرهای Angular به index.html
     app.MapFallbackToFile("index.html");
 
+
+
     // ========== 5. Seeding data (development only) ==========
     if (app.Environment.IsDevelopment())
     {
-        await DbInitializer.SeedDefaultUserAsync(app.Services);
-        await DbInitializer.SeedDefaultOAuth2ClientAsync(app.Services);
-
-        using (var scope = app.Services.CreateScope())
-        {
-            var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            await SystemEnumSeeder.SeedReportSystemEnumsAsync(dbContext);
-        }
+        await DbInitializer.InitializeAsync(app.Services);
     }
 
     logger.Info("Application started successfully");

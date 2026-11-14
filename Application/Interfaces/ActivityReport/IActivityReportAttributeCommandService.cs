@@ -16,7 +16,7 @@ namespace Application.Interfaces.ActivityReport
     public interface IActivityReportAttributeQueryService
     {
         Task<List<ActivityReportAttributeDto>> GetByReportTypeAsync(int reportTypeId);
-        Task<List<ActivityReportAttributeDto>> GetByFilterAsync(ReportRequirementType? requirementTypeId, List<int>? scopeIds, int? unitNumber, List<int>? reportTypeIds);
+        Task<List<ActivityReportAttributeDto>> GetByFilterAsync(ActivityReportAttributeType? typeId, List<int>? scopeIds, List<int>? reportTypeIds);
         Task<ActivityReportAttributeDto?> GetByIdAsync(int id);
 
         // ⭐ متدهای جدید برای GetAll و Query

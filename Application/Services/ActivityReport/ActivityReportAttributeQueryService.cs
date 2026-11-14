@@ -27,12 +27,11 @@ namespace Application.Services.ActivityReport
                 .AsNoTracking()
                 .Where(a => a.Assignments.Any(x => x.ReportTypeId == reportTypeId && x.IsActive))
                 .OrderBy(a => a.Assignments.Where(x => x.ReportTypeId == reportTypeId && x.IsActive).Min(x => x.DisplayOrder))
-                .Include(a => a.RequirementType)
+                .Include(a => a.Type)
                 .Include(a => a.FieldType)
                 .Include(a => a.MaintenanceActivity)
-                .Include(a => a.Department)
                 .Include(a => a.Asset)
-                .Include(a => a.AllowedStatus)
+                .Include(a => a.StatusType)
                 .Include(a => a.Assignments.Where(x => x.ReportTypeId == reportTypeId && x.IsActive)).ThenInclude(x => x.Scope)
                 .Include(a => a.Assignments.Where(x => x.ReportTypeId == reportTypeId && x.IsActive)).ThenInclude(x => x.ReportType)
                 .Include(a => a.ChecklistAssignments).ThenInclude(ca => ca.MaintenanceChecklist)
@@ -41,16 +40,14 @@ namespace Application.Services.ActivityReport
             return _mapper.Map<List<ActivityReportAttributeDto>>(entities);
         }
 
-        public async Task<List<ActivityReportAttributeDto>> GetByFilterAsync(ReportRequirementType? requirementTypeId, List<int>? scopeIds, int? unitNumber, List<int>? reportTypeIds)
+        public async Task<List<ActivityReportAttributeDto>> GetByFilterAsync(ActivityReportAttributeType? typeId, List<int>? scopeIds, List<int>? reportTypeIds)
         {
             var query = _repository.Query().AsNoTracking();
 
-            if (requirementTypeId.HasValue)
-                query = query.Where(a => a.RequirementType == requirementTypeId.Value);
+            if (typeId.HasValue)
+                query = query.Where(a => a.Type == typeId.Value);
             if (scopeIds != null && scopeIds.Count > 0)
                 query = query.Where(a => a.Assignments.Any(x => scopeIds.Contains(x.ScopeId)));
-            if (unitNumber.HasValue)
-                query = query.Where(a => a.UnitNumber == null || a.UnitNumber == unitNumber.Value);
             if (reportTypeIds != null && reportTypeIds.Count > 0)
                 query = query.Where(a => a.Assignments.Any(x => reportTypeIds.Contains(x.ReportTypeId)));
 

@@ -46,15 +46,17 @@ namespace Application.DTOs.ActivityReport
 
     public class ActivityReportAttributeDto : BaseDto
     {
-        // ⭐ enum جایگزین RequirementTypeId
-        public ReportRequirementType RequirementType { get; set; }
-        public string? RequirementTypeName { get; set; }
+        public ActivityReportAttributeType Type { get; set; }
+        public string? TypeName { get; set; }
 
         public int? AssetId { get; set; }
         public string? AssetName { get; set; }
-        public int? UnitNumber { get; set; }
-        public int? DepartmentId { get; set; }        // FK به SystemEnum — still int
-        public string? DepartmentName { get; set; }
+        // FK به SystemEnum (AllowedStatus) — still int
+        public int? StatusTypeId { get; set; }
+        public string? StatusTypeTitle { get; set; }
+        public int? MaintenanceActivityId { get; set; }
+        public string? MaintenanceActivityName { get; set; }
+
 
         public string AttributeKey { get; set; } = "";
         public string Title { get; set; } = "";
@@ -78,8 +80,6 @@ namespace Application.DTOs.ActivityReport
         public string? Placeholder { get; set; }
         public string? HelpText { get; set; }
 
-        public int? MaintenanceActivityId { get; set; }
-        public string? MaintenanceActivityName { get; set; }
         public bool RequiresPerformedFlag { get; set; }
         public bool RequiresNote { get; set; }
         public bool RequiresDuration { get; set; }
@@ -89,9 +89,6 @@ namespace Application.DTOs.ActivityReport
         public string? NumericFieldLabel { get; set; }
         public string? NumericFieldUnit { get; set; }
 
-        // FK به SystemEnum (AllowedStatus) — still int
-        public int? AllowedStatusId { get; set; }
-        public string? AllowedStatusName { get; set; }
 
         public List<AttributeAssignmentDto> Assignments { get; set; } = new();
         public List<ChecklistDto> Checklists { get; set; } = new();
@@ -99,10 +96,10 @@ namespace Application.DTOs.ActivityReport
 
     public class CreateActivityReportAttributeDto
     {
-        public ReportRequirementType RequirementType { get; set; } = ReportRequirementType.ReportField;
+        public ActivityReportAttributeType Type { get; set; } = ActivityReportAttributeType.Value;
         public int? AssetId { get; set; }
-        public int? UnitNumber { get; set; }
-        public int? DepartmentId { get; set; }
+        public int? MaintenanceActivityId { get; set; }
+        public int? AllowedStatusId { get; set; }
 
         [Required, MaxLength(100)]
         public string AttributeKey { get; set; } = "";
@@ -130,7 +127,6 @@ namespace Application.DTOs.ActivityReport
         public string? Placeholder { get; set; }
         public string? HelpText { get; set; }
 
-        public int? MaintenanceActivityId { get; set; }
         public bool RequiresPerformedFlag { get; set; }
         public bool RequiresNote { get; set; }
         public bool RequiresDuration { get; set; }
@@ -140,7 +136,6 @@ namespace Application.DTOs.ActivityReport
         public string? NumericFieldLabel { get; set; }
         public string? NumericFieldUnit { get; set; }
 
-        public int? AllowedStatusId { get; set; }
 
         public List<CreateAttributeAssignmentDto> Assignments { get; set; } = new();
         public List<int> Checklists { get; set; } = new();

@@ -22,7 +22,6 @@ namespace Application.DTOs.WorkOrder
         public int? TicketId { get; set; }
         public int? AssetId { get; set; }
         public int? CatalogId { get; set; }
-        public int? MaintenanceScheduleId { get; set; }
 
         public DateTime? ScheduledStart { get; set; }
         public DateTime? ScheduledEnd { get; set; }

@@ -16,7 +16,7 @@ namespace Infrastructure.Data.Configurations
             builder.Property(e => e.Summary).HasMaxLength(2000);
 
             builder.HasIndex(e => e.ShiftId);
-            builder.HasIndex(e => e.ShiftTypeId);
+            builder.HasIndex(e => e.ShiftType);
             builder.HasIndex(e => e.ShiftEngineerId);
             builder.HasIndex(e => e.ApprovedById);
             builder.HasIndex(e => e.ReportDate);
@@ -25,11 +25,6 @@ namespace Infrastructure.Data.Configurations
             builder.HasOne(e => e.Shift)
                 .WithMany()
                 .HasForeignKey(e => e.ShiftId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.ShiftType)
-                .WithMany()
-                .HasForeignKey(e => e.ShiftTypeId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(e => e.ShiftEngineer)
@@ -46,6 +41,8 @@ namespace Infrastructure.Data.Configurations
                 .WithOne(i => i.ActivityReport)
                 .HasForeignKey(i => i.ActivityReportId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.ConfigureShareable();
 
             builder.HasQueryFilter(e => !e.IsDeleted);
         }
@@ -77,20 +74,13 @@ namespace Infrastructure.Data.Configurations
         {
             builder.HasKey(e => e.Id);
 
-            builder.HasIndex(e => e.RequirementTypeId);
+            builder.HasIndex(e => e.Type);
             builder.HasIndex(e => e.AssetId);
-            builder.HasIndex(e => e.UnitNumber);
-            builder.HasIndex(e => e.AllowedStatusId);
+            builder.HasIndex(e => e.StatusTypeId);
 
-            builder.HasOne(e => e.RequirementType)
+            builder.HasOne(e => e.StatusType)
                 .WithMany()
-                .HasForeignKey(e => e.RequirementTypeId)
-                .OnDelete(DeleteBehavior.Restrict)
-                .IsRequired();
-
-            builder.HasOne(e => e.AllowedStatus)
-                .WithMany()
-                .HasForeignKey(e => e.AllowedStatusId)
+                .HasForeignKey(e => e.StatusTypeId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasQueryFilter(e => !e.IsDeleted);

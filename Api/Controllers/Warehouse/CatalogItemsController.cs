@@ -54,9 +54,9 @@ namespace Api.Controllers.Warehouse
         }
 
         [HttpGet("by-entry-type/{entryTypeId}")]
-        public async Task<ActionResult<IEnumerable<CatalogDto>>> GetByEntryType(int entryTypeId)
+        public async Task<ActionResult<IEnumerable<CatalogDto>>> GetByEntryType(CatalogType type)
         {
-            var result = await _catalogItemService.GetByEntryTypeAsync(entryTypeId);
+            var result = await _catalogItemService.GetByEntryTypeAsync(type);
             return Ok(result);
         }
 
@@ -156,7 +156,7 @@ namespace Api.Controllers.Warehouse
 
             // Check if an opening balance document exists for this fiscal year + warehouse
             var existingDocument = await _stockDocumentRepository.Query()
-                .Where(d => d.DocumentTypeId == (int)StockDocumentType.OpeningBalance &&
+                .Where(d => d.DocumentType == StockDocumentType.OpeningBalance &&
                            d.WarehouseId == warehouseId &&
                            d.FiscalYearId == activeFiscalYear.Id)
                 .FirstOrDefaultAsync();
@@ -172,12 +172,12 @@ namespace Api.Controllers.Warehouse
                 
                 stockDocument = new StockDocumentEntity
                 {
-                    DocumentTypeId = (int)StockDocumentType.OpeningBalance,
+                    DocumentType = StockDocumentType.OpeningBalance,
                     DocumentNumber = documentNumber,
                     DocumentDate = activeFiscalYear.StartDate,
                     WarehouseId = warehouseId,
                     FiscalYearId = activeFiscalYear.Id,
-                    StatusId = (int)DocumentStatus.Posted, // Auto-post opening balance
+                    Status = DocumentStatus.Closed,  // .Posted, // Auto-post opening balance
                     IsPosted = true,
                     PostedDate = DateTime.UtcNow,
                     ProcessedById = 1, // System user - you may want to get current user ID

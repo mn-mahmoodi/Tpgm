@@ -33,7 +33,7 @@ namespace Core.Entities
         /// 1=ActivityReport, 2=WorkOrder, 3=Borrow, 4=Return,
         /// 5=Transfer, 6=Disposal, 7=ManualEntry
         /// </summary>
-        public AssetStatusChangeSource ChangeSourceType { get; set; } = AssetStatusChangeSource.OperationReport;   // ⭐ enum (AssetStatusChangeSource) — smallint؛ جایگزین ChangeSourceTypeId + navigation
+        public AssetStatusChangeSource ChangeSourceType { get; set; } = AssetStatusChangeSource.ActivityReport;   // ⭐ enum (AssetStatusChangeSource) — smallint؛ جایگزین ChangeSourceTypeId + navigation
 
         /// <summary>شناسه منبع (polymorphic).</summary>
         public int? SourceId { get; set; }
@@ -69,7 +69,7 @@ namespace Core.Entities
     public enum AssetStatusChangeSource : short
     {
         [EnumMeta("گزارش بهره‌برداری")]
-        OperationReport = 1,
+        ActivityReport = 1,
         [EnumMeta("دستور کار")]
         WorkOrder = 2,
         [EnumMeta("امانت")]

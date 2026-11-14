@@ -1,6 +1,7 @@
 ﻿using Api.Configurations;
 using Application.DTOs.ActivityReport;
 using Application.Interfaces.ActivityReport;
+using Core.Entities.ActivityReport;
 using Core.Specifications;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -49,9 +50,9 @@ namespace Api.Controllers.ActivityReport
         }
 
         [HttpGet("filter")]
-        public async Task<IActionResult> GetByFilter([FromQuery] int? requirementTypeId, [FromQuery] string? scopeIds, [FromQuery] int? unitNumber, [FromQuery] string? reportTypeIds)
+        public async Task<IActionResult> GetByFilter([FromQuery] ActivityReportAttributeType? typeId, [FromQuery] string? scopeIds, [FromQuery] string? reportTypeIds)
         {
-            return Ok(await _queryService.GetByFilterAsync(requirementTypeId, ParseIds(scopeIds), unitNumber, ParseIds(reportTypeIds)));
+            return Ok(await _queryService.GetByFilterAsync(typeId, ParseIds(scopeIds), ParseIds(reportTypeIds)));
         }
 
         [HttpGet("{id}")]

@@ -32,14 +32,13 @@ namespace Application.Mappings
 
             // Attribute → AttributeDto
             CreateMap<ActivityReportAttributeEntity, ActivityReportAttributeDto>()
-                .ForMember(d => d.RequirementTypeName, o => o.MapFrom(s => labels.GetTitle(s.RequirementType)))
+                .ForMember(d => d.TypeName, o => o.MapFrom(s => labels.GetTitle(s.Type)))
                 .ForMember(d => d.AssetName, o => o.MapFrom(s => s.Asset != null ? s.Asset.Title : null))
-                .ForMember(d => d.DepartmentName, o => o.MapFrom(s => s.Department != null ? s.Department.Title : null))
                 .ForMember(d => d.FieldTypeName, o => o.MapFrom(s =>
                     s.FieldType.HasValue ? labels.GetTitle(s.FieldType.Value) : null))
                 .ForMember(d => d.MaintenanceActivityName, o => o.MapFrom(s =>
                     s.MaintenanceActivity != null ? s.MaintenanceActivity.Name : null))
-                .ForMember(d => d.AllowedStatusName, o => o.MapFrom(s => s.AllowedStatus != null ? s.AllowedStatus.Title : null))
+                .ForMember(d => d.StatusTypeTitle, o => o.MapFrom(s => s.StatusType != null ? s.StatusType.Title : null))
                 .ForMember(d => d.Assignments, o => o.MapFrom(s => s.Assignments
                     .Where(x => !x.IsDeleted)
                     .OrderBy(x => x.DisplayOrder)
@@ -66,8 +65,7 @@ namespace Application.Mappings
                 .ForMember(d => d.AssetStatuses, o => o.Ignore())
                 .ForMember(d => d.Assignments, o => o.Ignore())
                 .ForMember(d => d.ChecklistAssignments, o => o.Ignore())
-                .ForMember(d => d.AllowedStatus, o => o.Ignore())
-                .ForMember(d => d.Department, o => o.Ignore())
+                .ForMember(d => d.StatusType, o => o.Ignore())
                 .ForMember(d => d.MaintenanceActivity, o => o.Ignore())
                 .ForMember(d => d.Asset, o => o.Ignore());
         }

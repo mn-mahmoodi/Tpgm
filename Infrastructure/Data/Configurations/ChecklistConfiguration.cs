@@ -36,7 +36,7 @@ namespace Infrastructure.Data.Configurations
             builder.HasOne(e => e.MaintenanceChecklist)
                 .WithMany(i => i.Assignments)
                 .HasForeignKey(e => e.MaintenanceChecklistId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(e => e.CatalogCategory)
                 .WithMany(c => c.ChecklistAssignments)
@@ -69,13 +69,6 @@ namespace Infrastructure.Data.Configurations
                 .HasForeignKey(e => e.InheritedFromAssignmentId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Check Constraint: فقط یکی از مالکین باید مقدار داشته باشد
-            builder.HasCheckConstraint("CK_MaintenanceChecklistAssignment_OneOwner",
-                "(CASE WHEN CatalogCategoryId IS NULL THEN 0 ELSE 1 END + " +
-                " CASE WHEN CatalogId IS NULL THEN 0 ELSE 1 END + " +
-                " CASE WHEN AssetId IS NULL THEN 0 ELSE 1 END + " +
-                " CASE WHEN MaintenanceActivityId IS NULL THEN 0 ELSE 1 END + " +
-                " CASE WHEN ActivityReportAttributeId IS NULL THEN 0 ELSE 1 END) = 1");
 
             // ایندکس‌ها برای جستجوی سریع
             builder.HasIndex(e => e.MaintenanceChecklistId);
@@ -112,23 +105,25 @@ namespace Infrastructure.Data.Configurations
             builder.HasOne(e => e.MaintenanceActivityResult)
                 .WithMany(r => r.ChecklistResults)
                 .HasForeignKey(e => e.MaintenanceActivityResultId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(e => e.AssetStatusHistory)
                 .WithMany(s => s.ChecklistResults)
                 .HasForeignKey(e => e.AssetStatusHistoryId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(e => e.ActivityReportAttributeValue)
                 .WithMany(v => v.ChecklistResults)
                 .HasForeignKey(e => e.ActivityReportAttributeValueId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Restrict);
 
             // Check Constraint: یک پاسخ باید حداقل به یکی از بسترها متصل باشد
-            builder.HasCheckConstraint("CK_MaintenanceChecklistResult_OneSource",
-                "(CASE WHEN MaintenanceActivityResultId IS NULL THEN 0 ELSE 1 END + " +
-                " CASE WHEN AssetStatusId IS NULL THEN 0 ELSE 1 END + " +
-                " CASE WHEN ActivityReportAttributeValueId IS NULL THEN 0 ELSE 1 END) >= 1");
+
+            builder.ToTable(t => t.HasCheckConstraint(
+                    "CK_MaintenanceChecklistResult_OneSource",
+                    "(CASE WHEN MaintenanceActivityResultId IS NULL THEN 0 ELSE 1 END + " +
+                    " CASE WHEN AssetStatusHistoryId IS NULL THEN 0 ELSE 1 END + " +
+                    " CASE WHEN ActivityReportAttributeValueId IS NULL THEN 0 ELSE 1 END) >= 1"));
 
             builder.HasIndex(e => e.MaintenanceChecklistId);
             builder.HasIndex(e => e.MaintenanceActivityResultId);

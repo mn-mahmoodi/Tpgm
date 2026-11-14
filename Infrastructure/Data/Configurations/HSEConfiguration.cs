@@ -15,10 +15,10 @@ namespace Infrastructure.Data.Configurations
             builder.Property(e => e.GasTestResults).HasMaxLength(2000);
             builder.Property(e => e.SIMOPSResolution).HasMaxLength(500);
 
-            builder.HasIndex(e => new { e.WorkOrderId, e.StatusId });
+            builder.HasIndex(e => new { e.WorkOrderId, e.Status });
             builder.HasIndex(e => e.WorkOrderId);
-            builder.HasIndex(e => e.ClearanceTypeId);
-            builder.HasIndex(e => e.StatusId);
+            builder.HasIndex(e => e.ClearanceType);
+            builder.HasIndex(e => e.Status);
             builder.HasIndex(e => e.RequestedById);
             builder.HasIndex(e => e.ApprovedById);
             builder.HasIndex(e => e.ExpiryDate);
@@ -28,16 +28,6 @@ namespace Infrastructure.Data.Configurations
             builder.HasOne(e => e.WorkOrder)
                 .WithMany(w => w.HSEClearances)
                 .HasForeignKey(e => e.WorkOrderId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.ClearanceType)
-                .WithMany()
-                .HasForeignKey(e => e.ClearanceTypeId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.Status)
-                .WithMany()
-                .HasForeignKey(e => e.StatusId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(e => e.RequestedBy)

@@ -154,7 +154,7 @@ namespace Application.Services.Asset
                 {
                     ParentAssetId = assetId,
                     ComponentType = (AssetComponentType)item.ComponentType,
-                    CatalogItemId = item.CatalogItemId,
+                    CatalogId = item.CatalogId,
                     ChildAssetId = item.ChildAssetId,
                     Quantity = item.Quantity,
                     Notes = item.Notes

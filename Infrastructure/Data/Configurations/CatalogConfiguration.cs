@@ -62,17 +62,7 @@ namespace Infrastructure.Data.Configurations
                 .HasForeignKey(e => e.PrimaryWarehouseId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne(e => e.EntryType)
-                .WithMany()
-                .HasForeignKey(e => e.EntryTypeId)
-                .OnDelete(DeleteBehavior.Restrict)
-                .IsRequired();
-
-            builder.HasOne(e => e.CirculationMode)
-                .WithMany()
-                .HasForeignKey(e => e.CirculationModeId)
-                .OnDelete(DeleteBehavior.Restrict)
-                .IsRequired();
+            builder.ConfigureShareable();
 
             builder.HasQueryFilter(e => !e.IsDeleted);
         }

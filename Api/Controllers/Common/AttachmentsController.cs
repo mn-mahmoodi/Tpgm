@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Microsoft.OpenApi;
 
 
 namespace Api.Controllers.Common
@@ -36,10 +37,10 @@ namespace Api.Controllers.Common
         [HttpPost("Upload")]
         [Consumes("multipart/form-data")]
         public async Task<ActionResult<AttachmentDto>> UploadAttachment(
-            [FromForm] int referenceTypeId,
+            [FromForm] Core.Enums.ReferenceType referenceType,
             [FromForm] int referenceId,
             IFormFile file,
-            [FromForm] int attachmentTypeId,
+            [FromForm] AttachmentType attachmentType,
             [FromForm] string? title,
             [FromForm] string? description,
             [FromForm] string? altText,
@@ -50,13 +51,13 @@ namespace Api.Controllers.Common
                 return BadRequest("No file provided");
             }
 
-            var fileUrl = await SaveFileAsync(file, referenceTypeId, attachmentTypeId, referenceId);
+            var fileUrl = await SaveFileAsync(file, referenceType, attachmentType, referenceId);
 
             var attachment = new AttachmentDto
             {
-                ReferenceTypeId = referenceTypeId,
+                ReferenceType = referenceType,
                 ReferenceId = referenceId,
-                AttachmentTypeId = attachmentTypeId,
+                AttachmentType = attachmentType,
                 FileUrl = fileUrl,
                 FileName = file.FileName,
                 MimeType = file.ContentType,
@@ -68,7 +69,7 @@ namespace Api.Controllers.Common
                 SortOrder = 0
             };
 
-            var savedAttachments = await _attachmentService.AddAttachmentsAsync(referenceTypeId, referenceId, new List<AttachmentDto> { attachment });
+            var savedAttachments = await _attachmentService.AddAttachmentsAsync(referenceType, referenceId, new List<AttachmentDto> { attachment });
 
             return Ok(savedAttachments.FirstOrDefault());
         }
@@ -78,7 +79,7 @@ namespace Api.Controllers.Common
         /// Get all attachments for a referenceId
         /// </summary>
         [HttpGet("GetAttachments")]
-        public async Task<ActionResult<IEnumerable<AttachmentDto>>> GetAttachments(int referenceType, int referenceId)
+        public async Task<ActionResult<IEnumerable<AttachmentDto>>> GetAttachments(Core.Enums.ReferenceType referenceType, int referenceId)
         {
             var attachments = await _attachmentService.GetAttachmentsAsync(referenceType, referenceId);
             return Ok(attachments);
@@ -148,7 +149,7 @@ namespace Api.Controllers.Common
             var dto = await _service.GetByIdAsync(id);
             if (dto == null) return NotFound();
 
-            await _attachmentService.SetPrimaryAttachmentAsync(dto.ReferenceTypeId, dto.ReferenceId, id);
+            await _attachmentService.SetPrimaryAttachmentAsync(dto.ReferenceType, dto.ReferenceId, id);
             return Ok(new { success = true });
         }
 
@@ -156,7 +157,7 @@ namespace Api.Controllers.Common
         /// دریافت لیست پیوست‌های یک موجودیت
         /// </summary>
         [HttpGet("by-reference")]
-        public async Task<IActionResult> GetByReference([FromQuery] int referenceType, [FromQuery] int referenceId)
+        public async Task<IActionResult> GetByReference([FromQuery] Core.Enums.ReferenceType referenceType, [FromQuery] int referenceId)
         {
             var attachments = await _attachmentService.GetAttachmentsAsync(referenceType, referenceId);
             return Ok(attachments);
@@ -182,7 +183,7 @@ namespace Api.Controllers.Common
             return Ok(new { success = true });
         }
 
-        private async Task<string> SaveFileAsync(IFormFile file, int referenceType, int attachmentType, int referenceId)
+        private async Task<string> SaveFileAsync(IFormFile file, Core.Enums.ReferenceType referenceType, AttachmentType attachmentType, int referenceId)
         {
             try
             {

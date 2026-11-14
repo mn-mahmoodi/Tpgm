@@ -7,7 +7,7 @@ namespace Core.Entities.ActivityReport
     /// <summary>
     /// گزارش عملیاتی روزانه
     /// </summary>
-    public class ActivityReportEntity : BaseEntity, IOwnedByUnit
+    public class ActivityReportEntity : BaseEntity, IShareable
     {
         // ===== نوع گزارش =====
         /// <summary>
@@ -23,6 +23,9 @@ namespace Core.Entities.ActivityReport
         // ===== مالکیت (IOwnedByUnit) =====
         /// <summary>واحد مالک سند؛ پیش‌فرض: واحد اصلی کاربر ثبت‌کننده. دید سند از همین واحد می‌آید.</summary>
         public int? OwnerOrgUnitId { get; set; }
+        public VisibilityLevel Visibility { get; set; } = VisibilityLevel.Organization;
+        public DateTime? VisibilityChangedDate { get; set; }
+        public int? VisibilityChangedById { get; set; }
 
         // ===== اطلاعات شیفت =====
         public int ShiftId { get; set; }   
@@ -51,6 +54,7 @@ namespace Core.Entities.ActivityReport
         [ForeignKey("ShiftEngineerId")]
         public virtual UserEntity ShiftEngineer { get; set; } = null!;
         public virtual UserEntity? ApprovedBy { get; set; }
+        public virtual UserEntity? VisibilityChangedBy { get; set; }
 
         /// <summary>
         /// آیتم‌های گزارش (یک رکورد برای هر واحد/بخش)

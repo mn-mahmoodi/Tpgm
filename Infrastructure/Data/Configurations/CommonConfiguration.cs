@@ -34,8 +34,8 @@ namespace Infrastructure.Data.Configurations
             builder.Property(e => e.Tags).HasMaxLength(500);
 
             builder.HasIndex(e => e.ReferenceId);
-            builder.HasIndex(e => e.ReferenceTypeId);
-            builder.HasIndex(e => e.AttachmentTypeId);
+            builder.HasIndex(e => e.ReferenceType);
+            builder.HasIndex(e => e.AttachmentType);
             builder.HasIndex(e => e.IsPrimary);
 
             builder.Property(e => e.SourceAttachmentId).IsRequired(false);
@@ -43,16 +43,6 @@ namespace Infrastructure.Data.Configurations
             builder.Property(e => e.IsInherited).HasDefaultValue(false);
             builder.Property(e => e.IsOverridden).HasDefaultValue(false);
             builder.HasIndex(e => e.SourceAttachmentId);
-
-            builder.HasOne(e => e.ReferenceType)
-                .WithMany()
-                .HasForeignKey(e => e.ReferenceTypeId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.AttachmentType)
-                .WithMany()
-                .HasForeignKey(e => e.AttachmentTypeId)
-                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasQueryFilter(e => !e.IsDeleted);
         }
@@ -94,15 +84,10 @@ namespace Infrastructure.Data.Configurations
             builder.Property(e => e.Name).IsRequired().HasMaxLength(200);
             builder.Property(e => e.Description).HasMaxLength(500);
 
-            builder.HasIndex(e => e.TypeId);
+            builder.HasIndex(e => e.Type);
             builder.HasIndex(e => e.ParentCostCenterId);
             builder.HasIndex(e => e.SubStoreWarehouseId);
             builder.HasIndex(e => e.ManagerId);
-
-            builder.HasOne(e => e.Type)
-                .WithMany()
-                .HasForeignKey(e => e.TypeId)
-                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(e => e.ParentCostCenter)
                 .WithMany(e => e.ChildCostCenters)

@@ -19,9 +19,6 @@ namespace Core.Entities
         public int? TicketId { get; set; }
         public int? AssetId { get; set; }
         public int? CatalogId { get; set; }
-        /// <summary>⚠️ MaintenanceScheduleEntity در مدل فعلی وجود ندارد؛ فقط ستون نگه داشته شده (بدون navigation) تا داده از دست نرود. تصمیم: حذف ستون یا بازگرداندن انتیتی.</summary>
-        public int? MaintenanceScheduleId { get; set; }
-
         // ===== اولویت و وضعیت =====
         public TicketPriority Priority { get; set; } = TicketPriority.Low;   // ⭐ enum (TicketPriority) — smallint؛ جایگزین PriorityId + navigation
         public WorkOrderStatus Status { get; set; } = WorkOrderStatus.Planned;   // ⭐ enum (WorkOrderStatus) — smallint؛ جایگزین StatusId + navigation

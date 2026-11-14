@@ -20,7 +20,7 @@ namespace Application.Services.ActivityReport
     {
         // متد بهینه شده برای دریافت لیست فیلدهای پویای یک نوع گزارش
         Task<List<ActivityReportAttributeDto>> GetByReportTypeAsync(int reportTypeId);
-        Task<List<ActivityReportAttributeDto>> GetByFilterAsync(ReportRequirementType? requirementTypeId, List<int>? scopeIds, int? unitNumber, List<int>? reportTypeIds);
+        Task<List<ActivityReportAttributeDto>> GetByFilterAsync(ActivityReportAttributeType? typeId, List<int>? scopeIds, int? unitNumber, List<int>? reportTypeIds);
     }
 
     public class ActivityReportAttributeService : BaseService<ActivityReportAttributeEntity, ActivityReportAttributeDto, ActivityReportAttributeDto, int>, IActivityReportAttributeService
@@ -46,12 +46,11 @@ namespace Application.Services.ActivityReport
                     .Where(x => x.ReportTypeId == reportTypeId && x.IsActive)
                     .Min(x => x.DisplayOrder))
                 .ThenBy(a => a.Id)
-                .Include(a => a.RequirementType)
+                .Include(a => a.Type)
                 .Include(a => a.FieldType)
                 .Include(a => a.MaintenanceActivity)
-                .Include(a => a.Department)
                 .Include(a => a.Asset)
-                .Include(a => a.AllowedStatus)
+                .Include(a => a.StatusType)
                 .Include(a => a.Assignments.Where(x => x.ReportTypeId == reportTypeId && x.IsActive))
                     .ThenInclude(x => x.Scope)
                 .Include(a => a.Assignments.Where(x => x.ReportTypeId == reportTypeId && x.IsActive))
@@ -64,18 +63,15 @@ namespace Application.Services.ActivityReport
         }
 
         public async Task<List<ActivityReportAttributeDto>> GetByFilterAsync(
-            ReportRequirementType? requirementTypeId, List<int>? scopeIds, int? unitNumber, List<int>? reportTypeIds)
+            ActivityReportAttributeType? typeId, List<int>? scopeIds, int? unitNumber, List<int>? reportTypeIds)
         {
             var query = _repository.Query().AsNoTracking();
 
-            if (requirementTypeId.HasValue)
-                query = query.Where(a => a.RequirementType == requirementTypeId.Value);
+            if (typeId.HasValue)
+                query = query.Where(a => a.Type == typeId.Value);
 
             if (scopeIds != null && scopeIds.Count > 0)
                 query = query.Where(a => a.Assignments.Any(x => scopeIds.Contains(x.ScopeId)));
-
-            if (unitNumber.HasValue)
-                query = query.Where(a => a.UnitNumber == null || a.UnitNumber == unitNumber.Value);
 
             if (reportTypeIds != null && reportTypeIds.Count > 0)
                 query = query.Where(a => a.Assignments.Any(x => reportTypeIds.Contains(x.ReportTypeId)));

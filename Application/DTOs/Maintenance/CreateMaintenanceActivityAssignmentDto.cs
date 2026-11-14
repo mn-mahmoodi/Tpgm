@@ -4,7 +4,6 @@ namespace Application.DTOs.Maintenance
 {
     public class CreateMaintenanceActivityAssignmentDto
     {
-        public int? MaintenanceScheduleId { get; set; }
         public int? CatalogCategoryId { get; set; }
         public int? CatalogId { get; set; }
         public int? AssetId { get; set; }

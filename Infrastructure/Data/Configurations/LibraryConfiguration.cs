@@ -33,21 +33,6 @@ namespace Infrastructure.Data.Configurations
                 .HasForeignKey(e => e.AssignedWarehouseId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne(e => e.NotificationPreferences)
-                .WithMany()
-                .HasForeignKey(e => e.NotificationPreferencesId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.MemberType)
-                .WithMany()
-                .HasForeignKey(e => e.MemberTypeId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.Status)
-                .WithMany()
-                .HasForeignKey(e => e.StatusId)
-                .OnDelete(DeleteBehavior.Restrict);
-
             builder.HasQueryFilter(e => !e.IsDeleted);
         }
     }
@@ -58,7 +43,7 @@ namespace Infrastructure.Data.Configurations
         {
             builder.HasIndex(e => e.MemberId);
             builder.HasIndex(e => e.CatalogId);
-            builder.HasIndex(e => e.StatusId);
+            builder.HasIndex(e => e.Status);
 
             builder.Property(e => e.Notes).HasMaxLength(1000);
 
@@ -78,16 +63,6 @@ namespace Infrastructure.Data.Configurations
                 .HasForeignKey(e => e.MemberId)
                 .OnDelete(DeleteBehavior.Restrict)
                 .IsRequired();
-
-            builder.HasOne(r => r.Status)
-                .WithMany()
-                .HasForeignKey(r => r.StatusId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(r => r.NotificationMethod)
-                .WithMany()
-                .HasForeignKey(r => r.NotificationMethodId)
-                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasQueryFilter(e => !e.IsDeleted);
         }

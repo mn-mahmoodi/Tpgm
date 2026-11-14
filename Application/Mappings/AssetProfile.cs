@@ -104,15 +104,15 @@ namespace Application.Mappings
 
             // ===== AssetComponent =====
             CreateMap<AssetComponentEntity, AssetComponentDto>()
-                .ForMember(d => d.CatalogItemId, o => o.MapFrom(s => s.CatalogId))
-                .ForMember(d => d.CatalogItemCode, o => o.MapFrom(s => s.CatalogItem != null ? s.CatalogItem.Code : null))
-                .ForMember(d => d.CatalogItemTitle, o => o.MapFrom(s => s.CatalogItem != null ? s.CatalogItem.Title : null))
+                .ForMember(d => d.CatalogId, o => o.MapFrom(s => s.CatalogId))
+                .ForMember(d => d.CatalogItemCode, o => o.MapFrom(s => s.Catalog != null ? s.Catalog.Code : null))
+                .ForMember(d => d.CatalogItemTitle, o => o.MapFrom(s => s.Catalog != null ? s.Catalog.Title : null))
                 .ForMember(d => d.ChildAssetNumber, o => o.MapFrom(s => s.ChildAsset != null ? s.ChildAsset.AssetNumber : null));
 
             CreateMap<AssetComponentDto, AssetComponentEntity>()
-                .ForMember(d => d.CatalogId, o => o.MapFrom(s => s.CatalogItemId))
+                .ForMember(d => d.CatalogId, o => o.MapFrom(s => s.CatalogId))
                 .ForMember(d => d.ParentAsset, o => o.Ignore())
-                .ForMember(d => d.CatalogItem, o => o.Ignore())
+                .ForMember(d => d.Catalog, o => o.Ignore())
                 .ForMember(d => d.ChildAsset, o => o.Ignore());
 
             // ===== AssetStatus =====

@@ -38,15 +38,12 @@ namespace Infrastructure.Data.Configurations
             builder.Property(e => e.TotalCapacity).HasPrecision(18, 2);
             builder.Property(e => e.UsedCapacity).HasPrecision(18, 2);
 
-            builder.HasOne(e => e.WarehouseType)
-                .WithMany()
-                .HasForeignKey(e => e.WarehouseTypeId)
-                .OnDelete(DeleteBehavior.Restrict);
-
             builder.HasOne(e => e.ParentWarehouse)
                 .WithMany(e => e.ChildWarehouses)
                 .HasForeignKey(e => e.ParentWarehouseId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.ConfigureShareable();
 
             builder.HasQueryFilter(e => !e.IsDeleted);
         }
@@ -56,7 +53,9 @@ namespace Infrastructure.Data.Configurations
     {
         public void Configure(EntityTypeBuilder<LocationEntity> builder)
         {
-            builder.HasIndex(e => new { e.WarehouseId, e.Code }).IsUnique();
+            builder.HasIndex(e => new { e.WarehouseId, e.Code })
+                .IsUnique()
+                .HasFilter("[WarehouseId] IS NOT NULL");
 
             builder.Property(e => e.Code).IsRequired().HasMaxLength(100);
             builder.Property(e => e.Name).IsRequired().HasMaxLength(200);
@@ -71,11 +70,6 @@ namespace Infrastructure.Data.Configurations
             builder.HasOne(e => e.Parent)
                 .WithMany(e => e.ChildLocations)
                 .HasForeignKey(e => e.ParentId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.Type)
-                .WithMany()
-                .HasForeignKey(e => e.TypeId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasQueryFilter(e => !e.IsDeleted);
@@ -113,16 +107,6 @@ namespace Infrastructure.Data.Configurations
                 .HasForeignKey(e => e.FiscalYearId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne(e => e.CountType)
-                .WithMany()
-                .HasForeignKey(e => e.CountTypeId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.Status)
-                .WithMany()
-                .HasForeignKey(e => e.StatusId)
-                .OnDelete(DeleteBehavior.Restrict);
-
             builder.HasQueryFilter(e => !e.IsDeleted);
         }
     }
@@ -158,6 +142,11 @@ namespace Infrastructure.Data.Configurations
                 .HasForeignKey(e => e.PhysicalInventoryId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            builder.HasOne(e => e.StockAdjustmentDocument)
+                .WithMany()
+                .HasForeignKey(e => e.StockAdjustmentDocumentId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             builder.HasOne(e => e.Catalog)
                 .WithMany()
                 .HasForeignKey(e => e.CatalogId)
@@ -171,16 +160,6 @@ namespace Infrastructure.Data.Configurations
             builder.HasOne(e => e.StorageLocation)
                 .WithMany()
                 .HasForeignKey(e => e.StorageLocationId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.VarianceResolution)
-                .WithMany()
-                .HasForeignKey(e => e.VarianceResolutionId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.ItemCondition)
-                .WithMany()
-                .HasForeignKey(e => e.ItemConditionId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasQueryFilter(e => !e.IsDeleted);
@@ -211,6 +190,10 @@ namespace Infrastructure.Data.Configurations
                 .WithMany(e => e.InventoryBalances)
                 .HasForeignKey(e => e.CatalogId)
                 .OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne(e => e.Asset)
+                .WithMany()
+                .HasForeignKey(e => e.AssetId)
+                .OnDelete(DeleteBehavior.SetNull);
 
             builder.HasOne(e => e.Warehouse)
                 .WithMany(e => e.InventoryBalances)
@@ -255,22 +238,12 @@ namespace Infrastructure.Data.Configurations
             builder.Property(e => e.TotalAmount).HasPrecision(18, 2);
 
             builder.HasIndex(e => e.DocumentNumber).IsUnique();
-            builder.HasIndex(e => e.DocumentTypeId);
-            builder.HasIndex(e => e.StatusId);
+            builder.HasIndex(e => e.DocumentType);
+            builder.HasIndex(e => e.Status);
             builder.HasIndex(e => e.WarehouseId);
             builder.HasIndex(e => e.FiscalYearId);
             builder.HasIndex(e => e.WorkOrderId);
             builder.HasIndex(e => e.WorkOrderTaskId);
-
-            builder.HasOne(e => e.DocumentType)
-                .WithMany()
-                .HasForeignKey(e => e.DocumentTypeId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.Status)
-                .WithMany()
-                .HasForeignKey(e => e.StatusId)
-                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(e => e.Warehouse)
                 .WithMany()

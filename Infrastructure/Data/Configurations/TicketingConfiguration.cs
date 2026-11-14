@@ -15,29 +15,14 @@ namespace Infrastructure.Data.Configurations
             builder.Property(e => e.Location).HasMaxLength(500);
             builder.Property(e => e.Resolution).HasMaxLength(2000);
 
-            builder.HasIndex(e => e.CategoryId);
-            builder.HasIndex(e => e.PriorityId);
-            builder.HasIndex(e => e.StatusId);
+            builder.HasIndex(e => e.Category);
+            builder.HasIndex(e => e.Priority);
+            builder.HasIndex(e => e.Status);
             builder.HasIndex(e => e.AssignedToId);
             builder.HasIndex(e => e.AssetId);
             builder.HasIndex(e => e.CatalogId);
             builder.HasIndex(e => e.WorkOrderId);
             builder.HasIndex(e => e.CreatedById);
-
-            builder.HasOne(e => e.Category)
-                .WithMany()
-                .HasForeignKey(e => e.CategoryId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.Priority)
-                .WithMany()
-                .HasForeignKey(e => e.PriorityId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.Status)
-                .WithMany()
-                .HasForeignKey(e => e.StatusId)
-                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(e => e.AssignedTo)
                 .WithMany()
@@ -58,6 +43,7 @@ namespace Infrastructure.Data.Configurations
                 .WithOne(wo => wo.Ticket)
                 .HasForeignKey<TicketEntity>(e => e.WorkOrderId)
                 .OnDelete(DeleteBehavior.Restrict);
+
 
             builder.HasQueryFilter(e => !e.IsDeleted);
         }

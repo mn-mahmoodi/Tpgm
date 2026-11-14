@@ -16,7 +16,7 @@ namespace Infrastructure.Repositories
         public async Task<IEnumerable<AttachmentEntity>> GetByReferenceIdAsync(ReferenceType referenceType, int referenceId)
         {
             return await _dbSet
-                .Where(a => a.ReferenceTypeId == (int)referenceType && a.ReferenceId == referenceId && !a.IsDeleted)
+                .Where(a => a.ReferenceType == referenceType && a.ReferenceId == referenceId && !a.IsDeleted)
                 .ToListAsync();
         }
 

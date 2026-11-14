@@ -69,7 +69,7 @@ namespace Application.Services.Warehouse
         public async Task<IEnumerable<AssetListDto>> GetByStatusAsync(AssetStatus status)
         {
             var assets = await _repository.Query()
-                .Where(a => a.StatusId == (int)status)
+                .Where(a => a.Status == status)
                 .Include(a => a.Catalog)
                 .Include(a => a.Location)
                 .OrderBy(a => a.AssetNumber)
@@ -81,7 +81,7 @@ namespace Application.Services.Warehouse
         public async Task<IEnumerable<AssetListDto>> GetAvailableAssetsAsync(int catalogItemId)
         {
             var assets = await _repository.Query()
-                .Where(a => a.CatalogId == catalogItemId && a.StatusId == (int)AssetStatus.Available)
+                .Where(a => a.CatalogId == catalogItemId && a.Status == AssetStatus.Available)
                 .Include(a => a.Catalog)
                 .Include(a => a.Location)
                 .OrderBy(a => a.AssetNumber)

@@ -27,7 +27,7 @@ namespace Core.Entities.Asset
         public virtual AssetEntity ParentAsset { get; set; } = null!;
 
         [ForeignKey(nameof(CatalogId))]
-        public virtual CatalogEntity? CatalogItem { get; set; }
+        public virtual CatalogEntity? Catalog { get; set; }
 
         [ForeignKey(nameof(ChildAssetId))]
         public virtual AssetEntity? ChildAsset { get; set; }

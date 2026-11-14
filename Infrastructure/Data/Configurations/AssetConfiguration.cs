@@ -51,15 +51,7 @@ namespace Infrastructure.Data.Configurations
                 .HasForeignKey(e => e.CurrentHolderId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne(e => e.Status)
-                .WithMany()
-                .HasForeignKey(e => e.StatusId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.Condition)
-                .WithMany()
-                .HasForeignKey(e => e.ConditionId)
-                .OnDelete(DeleteBehavior.Restrict);
+            builder.ConfigureShareable();
 
             builder.HasQueryFilter(e => !e.IsDeleted);
         }
@@ -81,18 +73,13 @@ namespace Infrastructure.Data.Configurations
 
             builder.HasIndex(e => e.TagValue);
             builder.HasIndex(e => e.AssetId);
-            builder.HasIndex(e => e.StatusId);
+            builder.HasIndex(e => e.Status);
             builder.HasIndex(e => e.TaggedById);
             builder.HasIndex(e => e.VerifiedById);
 
             builder.HasOne(e => e.Asset)
                 .WithMany(a => a.Taggings)
                 .HasForeignKey(e => e.AssetId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.Status)
-                .WithMany()
-                .HasForeignKey(e => e.StatusId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(e => e.TaggedBy)
@@ -136,11 +123,6 @@ namespace Infrastructure.Data.Configurations
             builder.HasOne(e => e.ReceivedBy)
                 .WithMany()
                 .HasForeignKey(e => e.ReceivedById)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.TransactionType)
-                .WithMany()
-                .HasForeignKey(e => e.TransactionTypeId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(e => e.Asset)
@@ -205,8 +187,8 @@ namespace Infrastructure.Data.Configurations
     {
         public void Configure(EntityTypeBuilder<AssetComponentEntity> builder)
         {
-            builder.HasIndex(c => new { c.ParentAssetId})
-                   .HasFilter("[RemovedAt] IS NULL");
+            builder.HasIndex(c => new { c.ParentAssetId });
+
             builder.ToTable(t => t.HasCheckConstraint("CK_Component_OneSource",
                 "(CASE WHEN [CatalogId] IS NULL THEN 0 ELSE 1 END + " +
                 " CASE WHEN [ChildAssetId] IS NULL THEN 0 ELSE 1 END) = 1"));

@@ -21,14 +21,6 @@ namespace Infrastructure.Data.Configurations
                 .HasForeignKey(e => e.SourceActivityId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Enum navigations
-            builder.HasOne(e => e.ActivityType).WithMany().HasForeignKey(e => e.ActivityTypeId).OnDelete(DeleteBehavior.Restrict);
-            builder.HasOne(e => e.TaskType).WithMany().HasForeignKey(e => e.TaskTypeId).OnDelete(DeleteBehavior.Restrict);
-            builder.HasOne(e => e.TriggerType).WithMany().HasForeignKey(e => e.TriggerTypeId).OnDelete(DeleteBehavior.Restrict);
-            builder.HasOne(e => e.Criticality).WithMany().HasForeignKey(e => e.CriticalityId).OnDelete(DeleteBehavior.Restrict);
-            builder.HasOne(e => e.RequiredSkillLevel).WithMany().HasForeignKey(e => e.RequiredSkillLevelId).OnDelete(DeleteBehavior.Restrict);
-            builder.HasOne(e => e.ExecutionLevel).WithMany().HasForeignKey(e => e.ExecutionLevelId).OnDelete(DeleteBehavior.Restrict);
-
             // Indexes
             builder.HasIndex(e => e.SourceActivityId);
             builder.HasIndex(e => e.IsActive);
@@ -46,7 +38,7 @@ namespace Infrastructure.Data.Configurations
             builder.HasOne(a => a.MaintenanceActivity)
                 .WithMany(m => m.Assignments)
                 .HasForeignKey(a => a.MaintenanceActivityId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(a => a.CatalogCategory)
                 .WithMany()
@@ -65,8 +57,7 @@ namespace Infrastructure.Data.Configurations
 
             // Check constraint: at most one owner FK per assignment
             builder.HasCheckConstraint("CK_MaintenanceActivityAssignment_OneOwner",
-                "(CASE WHEN MaintenanceScheduleId IS NULL THEN 0 ELSE 1 END + " +
-                " CASE WHEN CatalogCategoryId IS NULL THEN 0 ELSE 1 END + " +
+                "(CASE WHEN CatalogCategoryId IS NULL THEN 0 ELSE 1 END + " +
                 " CASE WHEN CatalogId IS NULL THEN 0 ELSE 1 END + " +
                 " CASE WHEN AssetId IS NULL THEN 0 ELSE 1 END) <= 1");
 
@@ -89,16 +80,11 @@ namespace Infrastructure.Data.Configurations
             builder.Property(e => e.Condition).HasMaxLength(500);
 
             builder.HasIndex(e => e.MaintenanceActivityId);
-            builder.HasIndex(e => e.PermitTypeId);
+            builder.HasIndex(e => e.PermitType);
 
             builder.HasOne(e => e.Activity)
                 .WithMany(a => a.Requirements)
                 .HasForeignKey(e => e.MaintenanceActivityId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            builder.HasOne(e => e.PermitType)
-                .WithMany()
-                .HasForeignKey(e => e.PermitTypeId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasQueryFilter(e => !e.IsDeleted);
@@ -115,15 +101,6 @@ namespace Infrastructure.Data.Configurations
                 .WithMany()
                 .HasForeignKey(e => e.AssetId)
                 .OnDelete(DeleteBehavior.Restrict);
-
-            // انحراف از Spec (اجبار SQL Server): جفت FK دایره‌ای بین نتیجه و وضعیت دارایی
-            // با دو ON DELETE SET NULL مسیر کاسکاد چندگانه می‌سازد (خطای 1785)؛ این سمت Restrict شد
-            builder.HasOne(e => e.ResultStatus)
-                .WithMany()
-                .HasForeignKey(e => e.ResultStatusId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-
 
             builder.HasQueryFilter(e => !e.IsDeleted);
         }

@@ -88,7 +88,6 @@ namespace Core.Entities
         public virtual ICollection<BorrowingPolicyEntity> BorrowingPolicies { get; set; } = new List<BorrowingPolicyEntity>();
         public virtual ICollection<MaintenanceChecklistAssignmentEntity> ChecklistAssignments { get; set; }
             = new List<MaintenanceChecklistAssignmentEntity>();
-        public virtual ICollection<MaintenanceActivityEntity> MaintenanceActivities { get; set; } = new List<MaintenanceActivityEntity>();
     }
 
     /// <summary>حالت گردش. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «CirculationMode»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>

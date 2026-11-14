@@ -45,7 +45,7 @@ namespace Application.Services.Asset
                 .Include(a => a.CurrentHolder).ThenInclude(m => m!.People)
                 .Include(a => a.MaintenanceActivities)
                     .ThenInclude(ma => ma.MaintenanceActivity)
-                .Include(a => a.Components).ThenInclude(c => c.CatalogItem)
+                .Include(a => a.Components).ThenInclude(c => c.Catalog)
                 .Include(a => a.Components).ThenInclude(c => c.ChildAsset)
                 .FirstOrDefaultAsync(a => a.Id == id);
 

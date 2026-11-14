@@ -11,19 +11,13 @@ namespace Core.Entities.ActivityReport
     /// </summary>
     public class ActivityReportAttributeEntity : BaseEntity
     {
-        /// <summary>
-        /// نوع نیازمندی (SystemEnumTypes.ReportRequirementType)
-        /// 7011 = ReportField (فیلد پویا)
-        /// 7012 = ReportActivity (فعالیت نگهداری)
-        /// 7013 = AssetStatus (وضعیت تجهیز)
-        /// 7014 = Visit (بازدید)
-        /// </summary>
-        public ReportRequirementType RequirementType { get; set; } = ReportRequirementType.ReportField;   // ⭐ enum (ReportRequirementType) — smallint؛ جایگزین RequirementTypeId + navigation
+        public ActivityReportAttributeType Type { get; set; } = ActivityReportAttributeType.Value; 
 
         // ===== مالکیت =====
         public int? AssetId { get; set; }
-        public int? UnitNumber { get; set; }
-        public int? DepartmentId { get; set; }
+        public int? MaintenanceActivityId { get; set; }
+        public int? StatusTypeId { get; set; }
+
 
         // ===== اطلاعات پایه =====
         [Required, MaxLength(100)]
@@ -53,17 +47,6 @@ namespace Core.Entities.ActivityReport
         public string? Placeholder { get; set; }
         public string? HelpText { get; set; }
 
-        // ===== فعالیت/بازدید =====
-        /// <summary>
-        /// ارجاع به MaintenanceActivityEntity (اختیاری)
-        /// اگر پر باشد، این Attribute یک فعالیت نگهداری یا یک بازدید مشخص است.
-        /// برای فعالیت‌های نگهداری: RequirementTypeId = 7012
-        /// برای بازدیدها: RequirementTypeId = 1511
-        /// تشخیص اینکه این MaintenanceActivity یک بازدید است یا فعالیتِ جاری،
-        /// از روی فیلد ActivityTypeId در MaintenanceActivityEntity انجام می‌شود:
-        /// 5613 = بازدید (Visit)، 5617 = فعالیت نگهداری جاری (Ongoing Operation) و ...
-        /// </summary>
-        public int? MaintenanceActivityId { get; set; }
 
         public bool RequiresPerformedFlag { get; set; } = true;
         public bool RequiresNote { get; set; } = true;
@@ -74,21 +57,9 @@ namespace Core.Entities.ActivityReport
         public string? NumericFieldLabel { get; set; }
         public string? NumericFieldUnit { get; set; }
 
-        // ===== تجهیز =====
-        /// <summary>
-        /// شناسه وضعیت والد مجاز (FK به SystemEnum)
-        /// - اگر پر باشد، وضعیت‌های مجاز برای این Attribute،
-        ///   همه Childهای این وضعیت والد هستند.
-        /// - مثال: اگر AllowedStatusId = "AssetStatus" (والد) باشد،
-        ///   وضعیت‌های مجاز شامل Available, CheckedOut, UnderRepair, ...
-        /// - توجه: لیست دقیق وضعیت‌های مجاز هر دارایی از
-        ///   AssetAttributeEntity خوانده می‌شود.
-        /// </summary>
-        public int? AllowedStatusId { get; set; }
 
         // ===== روابط =====
-        public virtual SystemEnumEntity? AllowedStatus { get; set; }
-        public virtual SystemEnumEntity? Department { get; set; }
+        public virtual SystemEnumEntity? StatusType { get; set; }
         public virtual MaintenanceActivityEntity? MaintenanceActivity { get; set; }
         public virtual AssetEntity? Asset { get; set; }
 
@@ -123,29 +94,15 @@ namespace Core.Entities.ActivityReport
     }
 
     /// <summary>نوع نیازمندی گزارش. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «ReportRequirementType»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
-    [SystemEnumFamily("ReportRequirementType", Title = "نوع نیازمندی گزارش")]
-    public enum ReportRequirementType : short
+    [SystemEnumFamily("ActivityReportAttributeType", Title = "نوع فیلد پویای گزارش فعالیت ها")]
+    public enum ActivityReportAttributeType : short
     {
-        /*
-         * ReportField	1	1691	فیلد پویا
-ReportActivity	2	1692	فعالیت
-GlobalEquipment	3	1693	تجهیز مشترک
-UnitEquipment	4	1694	تجهیز وابسته به واحد
-GlobalVisit	5	1695	بازدید مشترک
-UnitVisit	6	1696	بازدید وابسته به واحد
-         */
-        [EnumMeta("فیلد پویا")]
-        ReportField = 1,
+        [EnumMeta("دارایی")]
+        Asset = 1691,
         [EnumMeta("فعالیت")]
-        ReportActivity = 2,
-        [EnumMeta("تجهیز مشترک")]
-        GlobalEquipment = 3,
-        [EnumMeta("تجهیز وابسته به واحد")]
-        UnitEquipment = 4,
-        [EnumMeta("بازدید مشترک")]
-        GlobalVisit = 5,
-        [EnumMeta("بازدید وابسته به واحد")]
-        UnitVisit = 6,
+        Activity = 1692,
+        [EnumMeta("مقدار")]
+        Value = 1693,
     }
 
     /// <summary>نوع فیلد گزارش. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «ReportFieldType»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>

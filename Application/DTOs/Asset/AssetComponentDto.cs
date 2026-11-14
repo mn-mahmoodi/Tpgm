@@ -9,7 +9,7 @@ namespace Application.DTOs.Asset
         // ⭐ enum جایگزین int ComponentType
         public AssetComponentType ComponentType { get; set; }
 
-        public int? CatalogItemId { get; set; }              // NOTE: entity uses CatalogId — mapping explicit
+        public int? CatalogId { get; set; }              // NOTE: entity uses CatalogId — mapping explicit
         public string? CatalogItemCode { get; set; }
         public string? CatalogItemTitle { get; set; }
         public int? ChildAssetId { get; set; }

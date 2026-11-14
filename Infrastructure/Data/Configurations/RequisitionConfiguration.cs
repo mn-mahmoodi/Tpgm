@@ -16,8 +16,8 @@ namespace Infrastructure.Data.Configurations
 
             builder.HasIndex(e => e.RequisitionNumber).IsUnique();
             builder.HasIndex(e => e.RequesterId);
-            builder.HasIndex(e => e.StatusId);
-            builder.HasIndex(e => e.PriorityId);
+            builder.HasIndex(e => e.Status);
+            builder.HasIndex(e => e.Priority);
             builder.HasIndex(e => e.WarehouseId);
             builder.HasIndex(e => e.CostCenterId);
             builder.HasIndex(e => e.ApprovedById);
@@ -41,16 +41,6 @@ namespace Infrastructure.Data.Configurations
             builder.HasOne(e => e.CostCenter)
                 .WithMany(mc => mc.MaterialRequisitions)
                 .HasForeignKey(e => e.CostCenterId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.Status)
-                .WithMany()
-                .HasForeignKey(e => e.StatusId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.Priority)
-                .WithMany()
-                .HasForeignKey(e => e.PriorityId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasMany(e => e.Items)
@@ -112,9 +102,9 @@ namespace Infrastructure.Data.Configurations
 
             builder.HasIndex(e => e.PurchaseRequisitionNumber).IsUnique();
             builder.HasIndex(e => e.RequesterId);
-            builder.HasIndex(e => e.StatusId);
-            builder.HasIndex(e => e.PriorityId);
-            builder.HasIndex(e => e.PurposeId);
+            builder.HasIndex(e => e.Status);
+            builder.HasIndex(e => e.Priority);
+            builder.HasIndex(e => e.Purpose);
             builder.HasIndex(e => e.WarehouseId);
             builder.HasIndex(e => e.ApprovedById);
             builder.HasIndex(e => e.ReceivedDocumentId);
@@ -133,21 +123,6 @@ namespace Infrastructure.Data.Configurations
             builder.HasOne(e => e.Warehouse)
                 .WithMany()
                 .HasForeignKey(e => e.WarehouseId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.Status)
-                .WithMany()
-                .HasForeignKey(e => e.StatusId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.Priority)
-                .WithMany()
-                .HasForeignKey(e => e.PriorityId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.Purpose)
-                .WithMany()
-                .HasForeignKey(e => e.PurposeId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(e => e.ReceivedDocument)

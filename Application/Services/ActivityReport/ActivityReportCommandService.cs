@@ -180,7 +180,7 @@ namespace Application.Services.ActivityReport
                 int? activityResultId = null;
                 int? assetStatusId = null;
 
-                if (attribute.RequirementType == 7013 && avDto.AssetStatus != null)
+                if (attribute.Type == ActivityReportAttributeType.Asset && avDto.AssetStatus != null)
                 {
                     var assetStatus = await BuildAssetStatusAsync(avDto.AssetStatus, reportId, itemId, avDto.AttributeId);
                     await _assetStatusRepository.AddAsync(assetStatus);
@@ -188,7 +188,7 @@ namespace Application.Services.ActivityReport
                     assetStatusId = assetStatus.Id;
                 }
 
-                if ((attribute.RequirementTypeId == 7012 || attribute.RequirementTypeId == 7014)
+                if ((attribute.Type == ActivityReportAttributeType.Activity)
                     && avDto.ActivityResult != null && avDto.ActivityResult.IsPerformed == true)
                 {
                     var ar = await BuildActivityResultAsync(avDto.ActivityResult, reportId, itemId, avDto.AttributeId);
@@ -243,11 +243,11 @@ namespace Application.Services.ActivityReport
             if (asset == null)
                 return;
 
-            var previousStatusId = asset.StatusId;
+            var previousStatusId = asset.Status;
 
             result.AssetId = targetAssetId.Value;
 
-            if (dto.NewAssetStatusId == null)
+            if (dto.NewAssetStatus == null)
             {
                 // بدون تغییر وضعیت — فقط دارایی هدف روی نتیجه ثبت شد
                 _activityResultRepository.Update(result);
@@ -260,10 +260,10 @@ namespace Application.Services.ActivityReport
             var assetStatus = new AssetStatusHistoryEntity
             {
                 AssetId = targetAssetId.Value,
-                StatusId = dto.NewAssetStatusId.Value,
-                PreviousStatusId = previousStatusId,
+                Status = dto.NewAssetStatus.Value,
+                PreviousStatus = previousStatusId,
                 // 7318 = MaintenanceActivity (فرزند AssetStatusChangeSource)
-                ChangeSourceTypeId = 7318,
+                ChangeSourceType = AssetStatusChangeSource.MaintenanceActivity,
                 SourceId = reportId,
                 ActivityReportId = reportId,
                 ActivityReportItemId = itemId,
@@ -276,7 +276,7 @@ namespace Application.Services.ActivityReport
             await _assetStatusRepository.SaveChangesAsync();
 
             // به‌روزرسانی وضعیت جاری دارایی
-            asset.StatusId = dto.NewAssetStatusId.Value;
+            asset.Status = dto.NewAssetStatus.Value;
             _assetRepository.Update(asset);
             await _assetRepository.SaveChangesAsync();
 
@@ -320,16 +320,16 @@ namespace Application.Services.ActivityReport
         {
             // خواندن وضعیت قبلی
             var asset = await _assetRepository.GetByIdAsync(dto.AssetId);
-            var previousStatusId = asset?.StatusId;
+            var previousStatus = asset?.Status;
 
             var assetStatus = new AssetStatusHistoryEntity
             {
                 AssetId = dto.AssetId,
-                StatusId = dto.StatusId,
-                PreviousStatusId = previousStatusId,
+                Status = dto.Status,
+                PreviousStatus = previousStatus,
                 // Forced fix (اعلام‌شده): فرانت changeSourceTypeId نمی‌فرستد؛ صفر با FK SystemEnum (7301) تداخل دارد
                 // 7311 = ActivityReport (فرزند AssetStatusChangeSource)
-                ChangeSourceTypeId = dto.ChangeSourceTypeId != 0 ? dto.ChangeSourceTypeId : 7311,
+                ChangeSourceType = dto.ChangeSourceType != 0 ? dto.ChangeSourceType : AssetStatusChangeSource.ActivityReport,
                 SourceId = dto.SourceId,
                 ActivityReportId = reportId,
                 ActivityReportItemId = itemId,
@@ -342,7 +342,7 @@ namespace Application.Services.ActivityReport
             // به‌روزرسانی وضعیت جاری دارایی
             if (asset != null)
             {
-                asset.StatusId = dto.StatusId;
+                asset.Status = dto.Status;
                 _assetRepository.Update(asset);
             }
 

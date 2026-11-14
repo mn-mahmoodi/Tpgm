@@ -13,14 +13,9 @@ namespace Infrastructure.Data.Configurations
             builder.Property(e => e.Name).IsRequired().HasMaxLength(200);
             builder.Property(e => e.Description).HasMaxLength(1000);
 
-            builder.HasIndex(e => e.DocumentTypeId);
+            builder.HasIndex(e => e.DocumentType);
             builder.HasIndex(e => e.IsActive);
             builder.HasIndex(e => e.Name);
-
-            builder.HasOne(e => e.DocumentType)
-                .WithMany()
-                .HasForeignKey(e => e.DocumentTypeId)
-                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasMany(e => e.Steps)
                 .WithOne(s => s.Definition)
@@ -118,17 +113,12 @@ namespace Infrastructure.Data.Configurations
             builder.HasIndex(e => e.WorkflowDefinitionId);
             builder.HasIndex(e => e.DocumentId);
             builder.HasIndex(e => e.DocumentTypeId);
-            builder.HasIndex(e => e.StatusId);
+            builder.HasIndex(e => e.Status);
             builder.HasIndex(e => e.ParentWorkflowInstanceId);
 
             builder.HasOne(e => e.Definition)
                 .WithMany(d => d.Instances)
                 .HasForeignKey(e => e.WorkflowDefinitionId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.Status)
-                .WithMany()
-                .HasForeignKey(e => e.StatusId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(e => e.ParentInstance)
@@ -155,7 +145,7 @@ namespace Infrastructure.Data.Configurations
 
             builder.HasIndex(e => e.WorkflowInstanceId);
             builder.HasIndex(e => e.WorkflowStepId);
-            builder.HasIndex(e => e.StatusId);
+            builder.HasIndex(e => e.Status);
             builder.HasIndex(e => e.AssignedToId);
             builder.HasIndex(e => e.RequiredRoleId);
             builder.HasIndex(e => e.ParentTaskId);
@@ -169,11 +159,6 @@ namespace Infrastructure.Data.Configurations
             builder.HasOne(e => e.Step)
                 .WithMany(s => s.Tasks)
                 .HasForeignKey(e => e.WorkflowStepId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.Status)
-                .WithMany()
-                .HasForeignKey(e => e.StatusId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(e => e.AssignedTo)
@@ -196,11 +181,6 @@ namespace Infrastructure.Data.Configurations
                 .HasForeignKey(e => e.ActionById)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne(e => e.ActionType)
-                .WithMany()
-                .HasForeignKey(e => e.ActionTypeId)
-                .OnDelete(DeleteBehavior.Restrict);
-
             builder.HasMany(e => e.Actions)
                 .WithOne(a => a.Task)
                 .HasForeignKey(a => a.WorkflowTaskId)
@@ -220,17 +200,12 @@ namespace Infrastructure.Data.Configurations
             builder.Property(e => e.Metadata).HasMaxLength(2000);
 
             builder.HasIndex(e => e.WorkflowTaskId);
-            builder.HasIndex(e => e.ActionTypeId);
+            builder.HasIndex(e => e.ActionType);
             builder.HasIndex(e => e.ActionById);
 
             builder.HasOne(e => e.Task)
                 .WithMany(t => t.Actions)
                 .HasForeignKey(e => e.WorkflowTaskId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.ActionType)
-                .WithMany()
-                .HasForeignKey(e => e.ActionTypeId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(e => e.ActionBy)

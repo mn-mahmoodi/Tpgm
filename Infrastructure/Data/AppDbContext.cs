@@ -5,7 +5,7 @@ using Core.Entities.Asset;
 using Core.Entities.Maintenance;
 using Core.Interfaces;
 using Infrastructure.Data.Configurations;
-using Infrastructure.Data.SeedData;
+using Infrastructure.Data.Seed;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -44,6 +44,8 @@ namespace Infrastructure.Data
         public DbSet<LocationEntity> Locations => Set<LocationEntity>();
         public DbSet<PeopleEntity> People => Set<PeopleEntity>();
         public DbSet<SystemEnumEntity> SystemEnums => Set<SystemEnumEntity>();
+        public DbSet<OrganizationUnitEntity> OrganizationUnits => Set<OrganizationUnitEntity>();
+        public DbSet<UserOrganizationUnitEntity> UserOrganizationUnits => Set<UserOrganizationUnitEntity>();
         //HSE
         public DbSet<HSEAssessmentEntity> HSEAssessments => Set<HSEAssessmentEntity>();
         public DbSet<HSERecordEntity> HSERecords => Set<HSERecordEntity>();
@@ -134,8 +136,10 @@ namespace Infrastructure.Data
             modelBuilder.ApplyConfiguration(new AttributeConfiguration());
             modelBuilder.ApplyConfiguration(new CostCenterConfiguration());
             modelBuilder.ApplyConfiguration(new FiscalYearConfiguration());
-            modelBuilder.ApplyConfiguration(new LocationConfiguration());
+            modelBuilder.ApplyConfiguration(new LocationConfiguration());           
             modelBuilder.ApplyConfiguration(new PeopleConfiguration());
+            modelBuilder.ApplyConfiguration(new OrganizationUnitConfiguration());
+            modelBuilder.ApplyConfiguration(new UserOrganizationUnitConfiguration());
             modelBuilder.ApplyConfiguration(new SystemEnumConfiguration());
             //HSE
             modelBuilder.ApplyConfiguration(new HSEAssessmentConfiguration());
@@ -209,11 +213,8 @@ namespace Infrastructure.Data
                 entity.HasOne(e => e.MaintenanceActivity).WithMany()
                     .HasForeignKey(e => e.MaintenanceActivityId).OnDelete(DeleteBehavior.SetNull);
 
-                entity.HasOne(e => e.AllowedStatus).WithMany()
-                    .HasForeignKey(e => e.AllowedStatusId).OnDelete(DeleteBehavior.Restrict);
-
-                entity.HasOne(e => e.Department).WithMany()
-                    .HasForeignKey(e => e.DepartmentId).OnDelete(DeleteBehavior.Restrict);
+                entity.HasOne(e => e.StatusType).WithMany()
+                    .HasForeignKey(e => e.StatusTypeId).OnDelete(DeleteBehavior.Restrict);
 
                 entity.HasOne(e => e.Asset).WithMany()
                     .HasForeignKey(e => e.AssetId).OnDelete(DeleteBehavior.SetNull);
@@ -226,11 +227,11 @@ namespace Infrastructure.Data
                 entity.HasIndex(e => new { e.AttributeId, e.ReportTypeId, e.ScopeId }).IsUnique();
 
                 entity.HasOne(e => e.Attribute).WithMany(a => a.Assignments)
-                    .HasForeignKey(e => e.AttributeId).OnDelete(DeleteBehavior.Cascade);
+                    .HasForeignKey(e => e.AttributeId).OnDelete(DeleteBehavior.Restrict);
                 entity.HasOne(e => e.ReportType).WithMany(t => t.AttributeAssignments)
-                    .HasForeignKey(e => e.ReportTypeId).OnDelete(DeleteBehavior.Cascade);
+                    .HasForeignKey(e => e.ReportTypeId).OnDelete(DeleteBehavior.Restrict);
                 entity.HasOne(e => e.Scope).WithMany()
-                    .HasForeignKey(e => e.ScopeId).OnDelete(DeleteBehavior.Cascade);
+                    .HasForeignKey(e => e.ScopeId).OnDelete(DeleteBehavior.Restrict);
             });
 
             modelBuilder.Entity<ActivityReportAttributeValueEntity>(entity =>
@@ -239,10 +240,10 @@ namespace Infrastructure.Data
                 entity.HasIndex(e => new { e.ActivityReportItemId, e.AttributeId });
 
                 entity.HasOne(e => e.ActivityReport).WithMany(r => r.AttributeValues)
-                    .HasForeignKey(e => e.ActivityReportId).OnDelete(DeleteBehavior.Cascade);
+                    .HasForeignKey(e => e.ActivityReportId).OnDelete(DeleteBehavior.Restrict);
 
                 entity.HasOne(e => e.ActivityReportItem).WithMany(i => i.AttributeValues)
-                    .HasForeignKey(e => e.ActivityReportItemId).OnDelete(DeleteBehavior.NoAction);
+                    .HasForeignKey(e => e.ActivityReportItemId).OnDelete(DeleteBehavior.Restrict);
 
                 entity.HasOne(e => e.Attribute).WithMany(a => a.Values)
                     .HasForeignKey(e => e.AttributeId).OnDelete(DeleteBehavior.Restrict);
@@ -276,7 +277,7 @@ namespace Infrastructure.Data
                 entity.HasIndex(e => new { e.ChangeSourceType, e.SourceId });
 
                 entity.HasOne(e => e.Asset).WithMany(a => a.StatusHistory)
-                    .HasForeignKey(e => e.AssetId).OnDelete(DeleteBehavior.Cascade);
+                    .HasForeignKey(e => e.AssetId).OnDelete(DeleteBehavior.Restrict);
 
                 // ⚠️ HasOne برای Status, PreviousStatus, ChangeSourceType حذف شد — enum شدند
                 //entity.HasOne(e => e.Status).WithMany()
@@ -287,10 +288,10 @@ namespace Infrastructure.Data
                 //    .HasForeignKey(e => e.ChangeSourceTypeId).OnDelete(DeleteBehavior.Restrict);
 
                 entity.HasOne(e => e.ActivityReport).WithMany(r => r.AssetStatuses)
-                    .HasForeignKey(e => e.ActivityReportId).OnDelete(DeleteBehavior.NoAction);
+                    .HasForeignKey(e => e.ActivityReportId).OnDelete(DeleteBehavior.Restrict);
 
                 entity.HasOne(e => e.ActivityReportItem).WithMany(i => i.AssetStatuses)
-                    .HasForeignKey(e => e.ActivityReportItemId).OnDelete(DeleteBehavior.NoAction);
+                    .HasForeignKey(e => e.ActivityReportItemId).OnDelete(DeleteBehavior.Restrict);
 
                 entity.HasOne(e => e.Attribute).WithMany(a => a.AssetStatuses)
                     .HasForeignKey(e => e.AttributeId).OnDelete(DeleteBehavior.SetNull);
@@ -307,9 +308,9 @@ namespace Infrastructure.Data
                 entity.HasOne(e => e.ParentAsset)
                       .WithMany(a => a.Components)
                       .HasForeignKey(e => e.ParentAssetId)
-                      .OnDelete(DeleteBehavior.Cascade);
+                      .OnDelete(DeleteBehavior.Restrict);
 
-                entity.HasOne(e => e.CatalogItem)
+                entity.HasOne(e => e.Catalog)
                       .WithMany()
                       .HasForeignKey(e => e.CatalogId)         // ⭐ تغییر یافت
                       .OnDelete(DeleteBehavior.Restrict);
@@ -382,10 +383,10 @@ namespace Infrastructure.Data
                     " CASE WHEN MaintenanceActivityResultId IS NULL THEN 0 ELSE 1 END) <= 1");
 
                 entity.HasOne(e => e.WorkOrder).WithMany(w => w.PartUsages)
-                    .HasForeignKey(e => e.WorkOrderId).OnDelete(DeleteBehavior.Cascade);
+                    .HasForeignKey(e => e.WorkOrderId).OnDelete(DeleteBehavior.Restrict);
 
                 entity.HasOne(e => e.MaintenanceActivityResult).WithMany(r => r.PartUsages)
-                    .HasForeignKey(e => e.MaintenanceActivityResultId).OnDelete(DeleteBehavior.Cascade);
+                    .HasForeignKey(e => e.MaintenanceActivityResultId).OnDelete(DeleteBehavior.Restrict);
 
                 entity.HasOne(e => e.Catalog).WithMany()
                     .HasForeignKey(e => e.CatalogId).OnDelete(DeleteBehavior.Restrict);
@@ -406,10 +407,10 @@ namespace Infrastructure.Data
                     " CASE WHEN MaintenanceActivityResultId IS NULL THEN 0 ELSE 1 END) <= 1");
 
                 entity.HasOne(e => e.WorkOrder).WithMany(w => w.PersonnelUsages)
-                    .HasForeignKey(e => e.WorkOrderId).OnDelete(DeleteBehavior.Cascade);
+                    .HasForeignKey(e => e.WorkOrderId).OnDelete(DeleteBehavior.Restrict);
 
                 entity.HasOne(e => e.MaintenanceActivityResult).WithMany(r => r.PersonnelUsages)
-                    .HasForeignKey(e => e.MaintenanceActivityResultId).OnDelete(DeleteBehavior.Cascade);
+                    .HasForeignKey(e => e.MaintenanceActivityResultId).OnDelete(DeleteBehavior.Restrict);
 
                 entity.HasOne(e => e.User).WithMany()
                     .HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.Restrict);
@@ -432,7 +433,7 @@ namespace Infrastructure.Data
                 entity.HasOne(e => e.Asset)
                       .WithMany(a => a.LocationHistory)
                       .HasForeignKey(e => e.AssetId)
-                      .OnDelete(DeleteBehavior.Cascade);
+                      .OnDelete(DeleteBehavior.Restrict);
 
                 entity.HasOne(e => e.Location)
                       .WithMany()
@@ -451,9 +452,7 @@ namespace Infrastructure.Data
             });
 
             // ===== Seed Data for Maintenance and HSE =====
-            modelBuilder.SeedMaintenanceAndHseData();
-            modelBuilder.SeedReportSystemData();
-            modelBuilder.SeedActivityReportAttributes();
+            //modelBuilder.SeedActivityReportAttributes();
 
             // =====================================================================
             // ⭐ (اختیاری، توصیه‌شده) — افزودن CHECK constraint خودکار + ستون محاسباتی {Prop}Name
