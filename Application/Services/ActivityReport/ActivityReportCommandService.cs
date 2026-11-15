@@ -408,12 +408,7 @@ namespace Application.Services.ActivityReport
             return await _repository.Query()
                 .AsSplitQuery()
                 .Include(r => r.ReportType)
-                .Include(r => r.Department)
-                .Include(r => r.Shift)
-                .Include(r => r.ShiftType)
-                .Include(r => r.ShiftEngineer)
                 .Include(r => r.ApprovedBy)
-                // AttributeValues سطح گزارش (فقط سطح گزارش — سطح آیتم از Include آیتم‌ها می‌آید)
                 .Include(r => r.AttributeValues.Where(v => v.ActivityReportItemId == null)).ThenInclude(v => v.Attribute)
                     .ThenInclude(a => a.Assignments).ThenInclude(x => x.Scope)
                 .Include(r => r.AttributeValues.Where(v => v.ActivityReportItemId == null)).ThenInclude(v => v.Attribute)
@@ -421,15 +416,12 @@ namespace Application.Services.ActivityReport
                 // ActivityResults سطح گزارش
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.MaintenanceActivity)
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.Asset)
-                .Include(r => r.ActivityResults).ThenInclude(ar => ar.ResultStatus)
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.PerformedBy)
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.PartUsages).ThenInclude(p => p.Catalog)
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.PersonnelUsages).ThenInclude(p => p.User)
                 // AssetStatuses سطح گزارش (فقط سطح گزارش — سطح آیتم از Include آیتم‌ها می‌آید)
-                .Include(r => r.AssetStatuses.Where(s => s.ActivityReportItemId == null)).ThenInclude(s => s.Status)
                 .Include(r => r.AssetStatuses.Where(s => s.ActivityReportItemId == null)).ThenInclude(s => s.Asset)
                 // آیتم‌ها
-                .Include(r => r.ReportItems).ThenInclude(i => i.Department)
                 .Include(r => r.ReportItems).ThenInclude(i => i.AttributeValues).ThenInclude(v => v.Attribute)
                     .ThenInclude(a => a.Assignments).ThenInclude(x => x.Scope)
                 .Include(r => r.ReportItems).ThenInclude(i => i.AttributeValues).ThenInclude(v => v.Attribute)
@@ -437,12 +429,10 @@ namespace Application.Services.ActivityReport
                 .Include(r => r.AttributeValues).ThenInclude(v => v.ChecklistResults)
                     .ThenInclude(cr => cr.MaintenanceChecklist) // برای دسترسی به متن سوال
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.MaintenanceActivity)
-                .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.ResultStatus)
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.Asset)
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.PerformedBy)
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.PartUsages).ThenInclude(p => p.Catalog)
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.PersonnelUsages).ThenInclude(p => p.User)
-                .Include(r => r.ReportItems).ThenInclude(i => i.AssetStatuses).ThenInclude(s => s.Status)
                 .Include(r => r.ReportItems).ThenInclude(i => i.AssetStatuses).ThenInclude(s => s.Asset)
                 .FirstOrDefaultAsync(r => r.Id == id);
         }

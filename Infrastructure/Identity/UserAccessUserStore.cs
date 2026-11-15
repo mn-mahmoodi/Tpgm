@@ -39,7 +39,7 @@ namespace Infrastructure.Identity
                 {
                     UserId = user.Id,
                     RoleId = role.Id,
-                    CreatedBy = 0
+                    CreatedById = 0
                 };
 
                 await AppContext.UserAccesses.AddAsync(userAccess, cancellationToken);
@@ -64,7 +64,7 @@ namespace Infrastructure.Identity
             {
                 userAccess.IsDeleted = true;
                 userAccess.ModifyDate = DateTime.UtcNow;
-                userAccess.ModifiedBy = 0;
+                userAccess.ModifiedById = 0;
                 AppContext.UserAccesses.Update(userAccess);
             }
         }

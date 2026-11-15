@@ -13,9 +13,29 @@ namespace Application.Mappings
     public class MappingProfile : Profile
     {
         public MappingProfile() {
+
             // Generic base
+            // ⭐ ۱. پیکربندی پایه برای BaseEntity به BaseDto
+            CreateMap<BaseEntity, BaseDto>()
+                .ForMember(dest => dest.CreatedByName, opt => opt.MapFrom(src =>
+                    src.CreatedBy != null ? src.CreatedBy.UserName : null))
+                .ForMember(dest => dest.CreatedByPeopleName, opt => opt.MapFrom(src =>
+                    src.CreatedBy != null && src.CreatedBy.People != null
+                        ? src.CreatedBy.People.Name + " " + src.CreatedBy.People.LastName
+                        : null))
+                .ForMember(dest => dest.ModifiedByName, opt => opt.MapFrom(src =>
+                    src.ModifiedBy != null ? src.ModifiedBy.UserName : null))
+                .ForMember(dest => dest.ModifiedByPeopleName, opt => opt.MapFrom(src =>
+                    src.ModifiedBy != null && src.ModifiedBy.People != null
+                        ? src.ModifiedBy.People.Name + " " + src.ModifiedBy.People.LastName
+                        : null));
+
+            // ⭐ ۲. استفاده از Include برای اعمال این تنظیمات به تمام مپینگ‌های فرزند
             CreateMap(typeof(BaseEntity<>), typeof(BaseDto<>))
+                .Include(typeof(BaseEntity), typeof(BaseDto))
                 .ForMember("Id", opt => opt.MapFrom("Id"));
+
+            //CreateMap(typeof(BaseEntity<>), typeof(BaseDto<>)).ForMember("Id", opt => opt.MapFrom("Id"));
 
             // Attachment
             CreateMap<AttachmentEntity, AttachmentDto>();

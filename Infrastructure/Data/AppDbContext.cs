@@ -263,8 +263,6 @@ namespace Infrastructure.Data
             {
                 entity.HasOne(e => e.ReportType).WithMany(r => r.Reports)
                     .HasForeignKey(e => e.ReportTypeId).OnDelete(DeleteBehavior.SetNull);
-                entity.HasOne(e => e.Department).WithMany()
-                    .HasForeignKey(e => e.DepartmentId).OnDelete(DeleteBehavior.Restrict);
                 // ⚠️ Shift و ShiftType حالا enum هستند — FK حذف شد
             });
 
@@ -461,6 +459,31 @@ namespace Infrastructure.Data
             // =====================================================================
             // modelBuilder.ApplyEnumConventions(addNameColumns: true);
 
+            // =====================================================================
+            // ⭐ پیکربندی خودکار کلیدهای خارجی CreatedBy و ModifiedBy برای همه انتیتی‌ها
+            // =====================================================================
+            foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+            {
+                if (typeof(BaseEntity).IsAssignableFrom(entityType.ClrType) ||
+                    (entityType.ClrType.BaseType != null &&
+                     entityType.ClrType.BaseType.IsGenericType &&
+                     entityType.ClrType.BaseType.GetGenericTypeDefinition() == typeof(BaseEntity<>)))
+                {
+                    var builder = modelBuilder.Entity(entityType.ClrType);
+
+                    // رابطه CreatedByUser
+                    builder.HasOne(typeof(UserEntity), nameof(BaseEntity.CreatedBy))
+                           .WithMany()
+                           .HasForeignKey(nameof(BaseEntity.CreatedById)) // ⭐ اصلاح شد
+                           .OnDelete(DeleteBehavior.Restrict);
+
+                    // رابطه ModifiedByUser
+                    builder.HasOne(typeof(UserEntity), nameof(BaseEntity.ModifiedBy))
+                           .WithMany()
+                           .HasForeignKey(nameof(BaseEntity.ModifiedById)) // ⭐ اصلاح شد
+                           .OnDelete(DeleteBehavior.Restrict);
+                }
+            }
             // ===== فیلتر نرم‌حذف برای همه موجودیت‌ها =====
             foreach (var entityType in modelBuilder.Model.GetEntityTypes())
             {
@@ -510,12 +533,12 @@ namespace Infrastructure.Data
                 if (entry.State == EntityState.Added)
                 {
                     entity.CreateDate = currentTime;
-                    entity.CreatedBy = _currentUserService.UserId;
+                    entity.CreatedById = _currentUserService.UserId;
                 }
                 else
                 {
                     entity.ModifyDate = currentTime;
-                    entity.ModifiedBy = _currentUserService.UserId;
+                    entity.ModifiedById = _currentUserService.UserId;
                 }
             }
         }

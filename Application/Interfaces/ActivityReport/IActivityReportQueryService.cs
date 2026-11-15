@@ -11,7 +11,7 @@ namespace Application.Interfaces.ActivityReport
         Task<IEnumerable<ActivityReportDto>> GetByDateRangeAsync(DateTime from, DateTime to);
         Task<IEnumerable<ActivityReportDto>> GetByShiftEngineerAsync(int shiftEngineerId);
         Task<IEnumerable<ActivityReportDto>> GetPendingApprovalAsync();
-        Task<string?> GetPreviousNextShiftRemarksAsync(int currentId);
+        Task<string?> GetPreviousNextReportRemarksAsync(int currentId);
         Task<bool> ExistsAsync(int shiftTypeId, DateTime reportDate);
         Task<Dictionary<int, AssetCurrentStatusDto>> GetCurrentAssetStatusesAsync(List<int> assetIds);
         Task<Dictionary<int, LastActivityResultDto>> GetLastActivityResultsAsync(List<int> attributeIds);

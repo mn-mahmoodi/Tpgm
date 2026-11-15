@@ -13,12 +13,10 @@ namespace Core.Entities
         public DateTime RequisitionDate { get; set; } = DateTime.UtcNow;
 
         public int RequesterId { get; set; }
-        /// <summary>⚠️ منسوخ‌شونده (بدون FK بود). جایگزین: OwnerOrgUnitId — پس از backfill حذف شود.</summary>
-        public int? DepartmentId { get; set; }
 
         // ===== مالکیت (IOwnedByUnit) =====
         /// <summary>واحد مالک سند؛ پیش‌فرض: واحد اصلی کاربر ثبت‌کننده. دید سند از همین واحد می‌آید.</summary>
-        public int? OwnerOrgUnitId { get; set; }
+        public int OwnerOrgUnitId { get; set; }
         public int? CostCenterId { get; set; }
         public RequisitionStatus Status { get; set; } = RequisitionStatus.Draft;   // ⭐ enum (RequisitionStatus) — smallint؛ جایگزین StatusId + navigation
         public RequisitionPriority Priority { get; set; } = RequisitionPriority.Low;   // ⭐ enum (RequisitionPriority) — smallint؛ جایگزین PriorityId + navigation

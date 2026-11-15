@@ -109,7 +109,7 @@ namespace Core.Entities
         public bool IsSystemDefault { get; set; }
 
         // ===== مالکیت و دید (IShareable) =====
-        public int? OwnerOrgUnitId { get; set; }
+        public int OwnerOrgUnitId { get; set; }
         public AssetOrigin Origin { get; set; } = AssetOrigin.Unknown;
         public VisibilityLevel Visibility { get; set; } = VisibilityLevel.Organization;
         public DateTime? VisibilityChangedDate { get; set; }

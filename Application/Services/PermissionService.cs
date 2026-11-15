@@ -67,7 +67,7 @@ namespace Application.Services
                     RoleId = null,
                     FromDate = fromDate,
                     ToDate = toDate,
-                    CreatedBy = 0
+                    CreatedById = 0
                 };
                 await _permissionRepository.AddUserDirectAccessAsync(userAccess);
             }
@@ -93,7 +93,7 @@ namespace Application.Services
                 {
                     RoleId = roleId,
                     SystemClaimId = systemClaimId,
-                    CreatedBy = 0
+                    CreatedById = 0
                 };
                 await _permissionRepository.AddRoleClaimAsync(roleSystemClaim);
                 await _permissionRepository.SaveChangesAsync();

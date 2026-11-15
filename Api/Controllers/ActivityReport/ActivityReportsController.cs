@@ -124,9 +124,9 @@ namespace Api.Controllers.ActivityReport
         }
 
         [HttpGet("previous-remarks/{currentId}")]
-        public async Task<ActionResult<string>> GetPreviousNextShiftRemarks(int currentId)
+        public async Task<ActionResult<string>> GetPreviousNextReportRemarks(int currentId)
         {
-            var result = await _queryService.GetPreviousNextShiftRemarksAsync(currentId);
+            var result = await _queryService.GetPreviousNextReportRemarksAsync(currentId);
             return Ok(result);
         }
 

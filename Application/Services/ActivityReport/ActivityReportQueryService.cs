@@ -1,6 +1,7 @@
 using Application.DTOs;
 using Application.DTOs.ActivityReport;
 using Application.Interfaces.ActivityReport;
+using Application.Interfaces.Common;
 using AutoMapper;
 using Core.Entities;
 using Core.Entities.ActivityReport;
@@ -46,9 +47,7 @@ namespace Application.Services.ActivityReport
         {
             var query = _repository.Query()
                 .AsNoTracking()
-                .Include(r => r.Shift)
-                .Include(r => r.ShiftType)
-                .Include(r => r.ShiftEngineer)
+                .Include(r => r.CreatedBy)
                     .ThenInclude(se => se.People)
                 .Include(r => r.ApprovedBy)
                 .OrderByDescending(r => r.ReportDate);
@@ -62,10 +61,7 @@ namespace Application.Services.ActivityReport
             IQueryable<ActivityReportEntity> query = _repository.Query()
                 .AsNoTracking()
                 .Include(r => r.ReportType)
-                .Include(r => r.Department)
-                .Include(r => r.Shift)
-                .Include(r => r.ShiftType)
-                .Include(r => r.ShiftEngineer)
+                .Include(r => r.CreatedBy)
                     .ThenInclude(se => se.People)
                 .Include(r => r.ApprovedBy);
 
@@ -115,10 +111,7 @@ namespace Application.Services.ActivityReport
                 .AsNoTracking()
                 .AsSplitQuery()
                 .Include(r => r.ReportType)
-                .Include(r => r.Department)
-                .Include(r => r.Shift)
-                .Include(r => r.ShiftType)
-                .Include(r => r.ShiftEngineer).ThenInclude(se => se.People)
+                .Include(r => r.CreatedBy).ThenInclude(se => se.People)
                 .Include(r => r.ApprovedBy)
                 .Include(r => r.AttributeValues).ThenInclude(v => v.Attribute)
                     .ThenInclude(a => a.Assignments).ThenInclude(x => x.Scope)
@@ -126,13 +119,10 @@ namespace Application.Services.ActivityReport
                     .ThenInclude(a => a.Assignments).ThenInclude(x => x.ReportType)
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.MaintenanceActivity)
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.Asset)
-                .Include(r => r.ActivityResults).ThenInclude(ar => ar.ResultStatus)
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.PerformedBy)
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.PartUsages).ThenInclude(p => p.Catalog)
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.PersonnelUsages).ThenInclude(p => p.User)
-                .Include(r => r.AssetStatuses).ThenInclude(s => s.Status)
                 .Include(r => r.AssetStatuses).ThenInclude(s => s.Asset)
-                .Include(r => r.ReportItems).ThenInclude(i => i.Department)
                 .Include(r => r.ReportItems).ThenInclude(i => i.AttributeValues).ThenInclude(v => v.Attribute)
                     .ThenInclude(a => a.Assignments).ThenInclude(x => x.Scope)
                 .Include(r => r.ReportItems).ThenInclude(i => i.AttributeValues).ThenInclude(v => v.Attribute)
@@ -140,12 +130,10 @@ namespace Application.Services.ActivityReport
                 .Include(r => r.AttributeValues).ThenInclude(v => v.ChecklistResults)
                     .ThenInclude(cr => cr.MaintenanceChecklist) // برای دسترسی به متن سوال
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.MaintenanceActivity)
-                .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.ResultStatus)
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.Asset)
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.PerformedBy)
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.PartUsages).ThenInclude(p => p.Catalog)
                 .Include(r => r.ReportItems).ThenInclude(i => i.ActivityResults).ThenInclude(ar => ar.PersonnelUsages).ThenInclude(p => p.User)
-                .Include(r => r.ReportItems).ThenInclude(i => i.AssetStatuses).ThenInclude(s => s.Status)
                 .Include(r => r.ReportItems).ThenInclude(i => i.AssetStatuses).ThenInclude(s => s.Asset)
                 .FirstOrDefaultAsync(r => r.Id == id);
 
@@ -234,8 +222,8 @@ namespace Application.Services.ActivityReport
             var reports = await _repository.Query()
                 .AsNoTracking()
                 .Where(r => r.ReportDate >= from && r.ReportDate <= to)
-                .Include(r => r.ShiftType)
-                .Include(r => r.ShiftEngineer)
+                // ❌ .Include(r => r.ShiftType) --> حذف شد
+                .Include(r => r.CreatedBy)
                 .Include(r => r.ApprovedBy)
                 .Include(r => r.ReportItems)
                 .OrderByDescending(r => r.ReportDate)
@@ -244,13 +232,12 @@ namespace Application.Services.ActivityReport
             return _mapper.Map<IEnumerable<ActivityReportDto>>(reports);
         }
 
-        public async Task<IEnumerable<ActivityReportDto>> GetByShiftEngineerAsync(int shiftEngineerId)
+        public async Task<IEnumerable<ActivityReportDto>> GetByShiftEngineerAsync(int createdById)
         {
             var reports = await _repository.Query()
                 .AsNoTracking()
-                .Where(r => r.ShiftEngineerId == shiftEngineerId)
-                .Include(r => r.ShiftType)
-                .Include(r => r.ShiftEngineer)
+                .Where(r => r.CreatedById == createdById)
+                .Include(r => r.CreatedBy)
                 .Include(r => r.ReportItems)
                 .OrderByDescending(r => r.ReportDate)
                 .ToListAsync();
@@ -263,8 +250,8 @@ namespace Application.Services.ActivityReport
             var reports = await _repository.Query()
                 .AsNoTracking()
                 .Where(r => !r.IsApproved)
-                .Include(r => r.ShiftType)
-                .Include(r => r.ShiftEngineer)
+                // ❌ .Include(r => r.ShiftType) --> حذف شد
+                .Include(r => r.CreatedBy)
                 .Include(r => r.ReportItems)
                 .OrderByDescending(r => r.ReportDate)
                 .ToListAsync();
@@ -272,7 +259,7 @@ namespace Application.Services.ActivityReport
             return _mapper.Map<IEnumerable<ActivityReportDto>>(reports);
         }
 
-        public async Task<string?> GetPreviousNextShiftRemarksAsync(int currentId)
+        public async Task<string?> GetPreviousNextReportRemarksAsync(int currentId)
         {
             ActivityReportEntity? previous;
 
@@ -292,14 +279,14 @@ namespace Application.Services.ActivityReport
                     .FirstOrDefaultAsync();
             }
 
-            return previous?.NextShiftRemarks;
+            return previous?.NextReportRemarks;
         }
 
-        public async Task<bool> ExistsAsync(int shiftTypeId, DateTime reportDate)
+        public async Task<bool> ExistsAsync(int orgUnitId, DateTime reportDate)
         {
             return await _repository.Query()
                 .AsNoTracking()
-                .AnyAsync(r => r.ShiftId == shiftTypeId && r.ReportDate.Date == reportDate.Date && !r.IsDeleted);
+                .AnyAsync(r => r.OwnerOrgUnitId == orgUnitId && r.ReportDate.Date == reportDate.Date && !r.IsDeleted);
         }
 
         public async Task<Dictionary<int, AssetCurrentStatusDto>> GetCurrentAssetStatusesAsync(List<int> assetIds)
@@ -309,15 +296,14 @@ namespace Application.Services.ActivityReport
 
             var ids = assetIds.Distinct().ToList();
 
-            // وضعیت فعلی هر دارایی (به‌همراه عنوان وضعیت از SystemEnum)
+            // وضعیت فعلی هر دارایی (به‌همراه عنوان وضعیت از EnumLabelProvider)
             var assets = await _assetRepository.Query()
                 .AsNoTracking()
                 .Where(a => ids.Contains(a.Id))
                 .Select(a => new
                 {
                     a.Id,
-                    a.Status,
-                    StatusTitle = a.Status != null ? a.Status.GetDisplayName() : null
+                    a.Status
                 })
                 .ToListAsync();
 
@@ -339,7 +325,7 @@ namespace Application.Services.ActivityReport
                 {
                     AssetId = a.Id,
                     Status = a.Status,
-                    StatusTitle = a.StatusTitle,
+                    StatusTitle = _enumLabelProvider.GetTitle(a.Status),
                     LastChangedAt = lastChanged.TryGetValue(a.Id, out var changedAt) ? changedAt : (DateTime?)null
                 };
             }
@@ -482,12 +468,12 @@ namespace Application.Services.ActivityReport
 
             var ids = assetIds.Distinct().ToList();
 
-            // آخرین تغییر وضعیت هر دارایی (تاریخچه AssetStatus به‌همراه Status / PreviousStatus / ChangedBy)
+            // آخرین تغییر وضعیت هر دارایی
             var rows = await _assetStatusRepository.Query()
                 .AsNoTracking()
                 .Where(s => ids.Contains(s.AssetId) && !s.IsDeleted)
-                .Include(s => s.Status)
-                .Include(s => s.PreviousStatus)
+                // ❌ .Include(s => s.Status) --> حذف شد
+                // ❌ .Include(s => s.PreviousStatus) --> حذف شد
                 .Include(s => s.ChangedBy)
                     .ThenInclude(u => u!.People)
                 .OrderByDescending(s => s.ChangedAt)
@@ -505,9 +491,11 @@ namespace Application.Services.ActivityReport
                         {
                             AssetId = s.AssetId,
                             PreviousStatus = s.PreviousStatus,
-                            PreviousStatusTitle = s.PreviousStatus?.GetDisplayName(),
+                            PreviousStatusTitle = s.PreviousStatus.HasValue
+                                ? _enumLabelProvider.GetTitle(s.PreviousStatus.Value)
+                                : null,
                             Status = s.Status,
-                            StatusTitle = s.Status.GetDisplayName(),
+                            StatusTitle = _enumLabelProvider.GetTitle(s.Status),
                             ChangedAt = s.ChangedAt,
                             ChangedById = s.ChangedById,
                             ChangedByName = s.ChangedBy != null
@@ -526,8 +514,8 @@ namespace Application.Services.ActivityReport
             var rows = await _assetStatusRepository.Query()
                 .AsNoTracking()
                 .Where(s => s.AssetId == assetId && !s.IsDeleted)
-                .Include(s => s.Status)
-                .Include(s => s.PreviousStatus)
+                // ❌ .Include(s => s.Status) --> حذف شد
+                // ❌ .Include(s => s.PreviousStatus) --> حذف شد
                 .Include(s => s.ChangedBy)
                     .ThenInclude(u => u!.People)
                 .OrderByDescending(s => s.ChangedAt)
@@ -539,9 +527,11 @@ namespace Application.Services.ActivityReport
                 {
                     AssetId = s.AssetId,
                     PreviousStatus = s.PreviousStatus,
-                    PreviousStatusTitle = s.PreviousStatus?.GetDisplayName(),
+                    PreviousStatusTitle = s.PreviousStatus.HasValue
+                        ? _enumLabelProvider.GetTitle(s.PreviousStatus.Value)
+                        : null,
                     Status = s.Status,
-                    StatusTitle = s.Status.GetDisplayName(),
+                    StatusTitle = _enumLabelProvider.GetTitle(s.Status),
                     ChangedAt = s.ChangedAt,
                     ChangedById = s.ChangedById,
                     ChangedByName = s.ChangedBy != null
@@ -578,8 +568,7 @@ namespace Application.Services.ActivityReport
                     r.Findings,
                     r.Actions,
                     r.Recommendations,
-                    r.ResultStatus,
-                    ResultStatusTitle = r.ResultStatus != null ? r.ResultStatus.GetDisplayName() : null,
+                    r.ResultStatus, // ❗ ResultStatus یک enum است، مستقیماً Select می‌شود
                     ReportId = EF.Property<int?>(r, "ActivityReportEntityId"),
                     ItemId = EF.Property<int?>(r, "ActivityReportItemEntityId")
                 })
@@ -589,7 +578,6 @@ namespace Application.Services.ActivityReport
                 return new List<ActivityHistoryDto>();
 
             // ۲) گزارش مرتبط: FK سایه‌ای مستقیم، یا از طریق آیتم گزارش
-            // (MaintenanceActivityResultEntity هیچ nav مستقیمی به ActivityReportEntity ندارد)
             var itemIds = rows
                 .Where(r => r.ReportId == null && r.ItemId != null)
                 .Select(r => r.ItemId!.Value)
@@ -612,7 +600,7 @@ namespace Application.Services.ActivityReport
                 reportIdByRow[r.Id] = reportId;
             }
 
-            // ۳) fallback (طبق محدودیت پرامپت): اگر گزارش از FK پیدا نشد، از ActivityReportAttributeValue
+            // ۳) fallback: اگر گزارش از FK پیدا نشد، از ActivityReportAttributeValue
             var unresolvedRows = reportIdByRow.Where(x => x.Value == null).Select(x => x.Key).ToList();
             if (unresolvedRows.Count > 0)
             {
@@ -666,7 +654,8 @@ namespace Application.Services.ActivityReport
                         Actions = r.Actions,
                         Recommendations = r.Recommendations,
                         ResultStatus = r.ResultStatus,
-                        ResultStatusTitle = r.ResultStatusTitle
+                        // ⭐ تبدیل Enum به متن با استفاده از سرویس تزریق شده
+                        ResultStatusTitle = _enumLabelProvider.GetTitle(r.ResultStatus)
                     };
                 })
                 .ToList();

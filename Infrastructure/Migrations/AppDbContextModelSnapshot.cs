@@ -37,7 +37,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<string>("DisplayGroup")
@@ -67,7 +67,7 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -86,6 +86,10 @@ namespace Infrastructure.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("ReportTypeId");
 
@@ -119,7 +123,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<string>("DefaultValue")
@@ -163,7 +167,7 @@ namespace Infrastructure.Migrations
                     b.Property<decimal?>("MinValue")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -220,7 +224,11 @@ namespace Infrastructure.Migrations
                     b.HasIndex("AttributeKey")
                         .IsUnique();
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("MaintenanceActivityId");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("StatusTypeId");
 
@@ -252,7 +260,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("DateValue")
@@ -264,7 +272,7 @@ namespace Infrastructure.Migrations
                     b.Property<string>("JsonValue")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -285,6 +293,10 @@ namespace Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AttributeId");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("ActivityReportId", "AttributeId");
 
@@ -310,10 +322,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("DepartmentId")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<bool>("IsApproved")
@@ -322,30 +331,24 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("NextShiftRemarks")
+                    b.Property<string>("NextReportRemarks")
                         .IsRequired()
                         .HasMaxLength(4000)
                         .HasColumnType("nvarchar(4000)");
 
-                    b.Property<int?>("OwnerOrgUnitId")
+                    b.Property<int>("OwnerOrgUnitId")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("ReportDate")
                         .HasColumnType("datetime2");
 
                     b.Property<int?>("ReportTypeId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("ShiftEngineerId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("ShiftId")
                         .HasColumnType("int");
 
                     b.Property<short?>("ShiftType")
@@ -373,17 +376,15 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("ApprovedById");
 
-                    b.HasIndex("DepartmentId");
+                    b.HasIndex("CreatedById");
 
                     b.HasIndex("IsApproved");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("ReportDate");
 
                     b.HasIndex("ReportTypeId");
-
-                    b.HasIndex("ShiftEngineerId");
-
-                    b.HasIndex("ShiftId");
 
                     b.HasIndex("ShiftType");
 
@@ -408,13 +409,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("DepartmentId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("FloorNumber")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<string>("GeneralNote")
@@ -424,22 +419,19 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("UnitNumber")
-                        .HasColumnType("int");
-
                     b.HasKey("Id");
 
                     b.HasIndex("ActivityReportId");
 
-                    b.HasIndex("DepartmentId");
+                    b.HasIndex("CreatedById");
 
-                    b.HasIndex("UnitNumber");
+                    b.HasIndex("ModifiedById");
 
                     b.ToTable("ActivityReportItems");
                 });
@@ -455,7 +447,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<int?>("DepartmentId")
@@ -478,7 +470,7 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -502,7 +494,11 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("DepartmentId");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("PermissionId");
 
@@ -532,13 +528,13 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -558,6 +554,10 @@ namespace Infrastructure.Migrations
                     b.HasIndex("CatalogId");
 
                     b.HasIndex("ChildAssetId");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("ParentAssetId");
 
@@ -584,7 +584,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<int>("DisplayOrder")
@@ -596,7 +596,7 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -613,6 +613,10 @@ namespace Infrastructure.Migrations
                     b.HasIndex("AttributeTypeId");
 
                     b.HasIndex("AttributeValueId");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
 
                     b.ToTable("AssetAttributes");
                 });
@@ -657,7 +661,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<short?>("Criticality")
@@ -740,7 +744,7 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -758,7 +762,7 @@ namespace Infrastructure.Migrations
                     b.Property<short>("Origin")
                         .HasColumnType("smallint");
 
-                    b.Property<int?>("OwnerOrgUnitId")
+                    b.Property<int>("OwnerOrgUnitId")
                         .HasColumnType("int");
 
                     b.Property<int?>("ParentAssetId")
@@ -843,9 +847,13 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("CatalogId");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("CurrentHolderId");
 
                     b.HasIndex("LocationId");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("ParentAssetId");
 
@@ -881,7 +889,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("FromDate")
@@ -896,7 +904,7 @@ namespace Infrastructure.Migrations
                     b.Property<int?>("LocationId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -915,9 +923,13 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("ChangedById");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("HolderId");
 
                     b.HasIndex("LocationId");
+
+                    b.HasIndex("ModifiedById");
 
                     b.ToTable("AssetLocationHistories");
                 });
@@ -957,7 +969,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("FromDate")
@@ -966,7 +978,7 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -1005,6 +1017,10 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("ChangedById");
 
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
+
                     b.HasIndex("SourceMaintenanceActivityResultId");
 
                     b.HasIndex("ChangeSourceType", "SourceId");
@@ -1026,7 +1042,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<bool>("IsDeleted")
@@ -1035,7 +1051,7 @@ namespace Infrastructure.Migrations
                     b.Property<int?>("LocationId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -1075,7 +1091,11 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("AssetId");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("LocationId");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("Status");
 
@@ -1116,7 +1136,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<decimal?>("DamageFee")
@@ -1142,7 +1162,7 @@ namespace Infrastructure.Migrations
                     b.Property<int>("MemberId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -1175,9 +1195,13 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("IssuedById");
 
                     b.HasIndex("MemberId");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("PhysicalAssetId");
 
@@ -1213,7 +1237,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<string>("Description")
@@ -1257,7 +1281,7 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -1308,7 +1332,11 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("CommentEntityId");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("IsPrimary");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("ReferenceId");
 
@@ -1370,7 +1398,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<short>("DataType")
@@ -1444,7 +1472,7 @@ namespace Infrastructure.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -1467,6 +1495,10 @@ namespace Infrastructure.Migrations
                         .IsUnique();
 
                     b.HasIndex("Code");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
 
                     b.ToTable("Attributes");
                 });
@@ -1500,7 +1532,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<decimal>("DailyLateFee")
@@ -1540,7 +1572,7 @@ namespace Infrastructure.Migrations
                     b.Property<int>("MinimumMembershipDays")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -1558,7 +1590,11 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("CategoryId");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("MemberEntityId");
+
+                    b.HasIndex("ModifiedById");
 
                     b.ToTable("BorrowingPolicies");
                 });
@@ -1587,7 +1623,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("DateValue")
@@ -1606,7 +1642,7 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(4000)
                         .HasColumnType("nvarchar(4000)");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -1641,6 +1677,10 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("AttributeId");
 
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
+
                     b.HasIndex("CatalogId", "AttributeId")
                         .IsUnique();
 
@@ -1665,7 +1705,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<string>("Description")
@@ -1697,7 +1737,7 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -1720,6 +1760,10 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("Code")
                         .IsUnique();
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("ParentId");
 
@@ -1756,7 +1800,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<string>("Description")
@@ -1795,7 +1839,7 @@ namespace Infrastructure.Migrations
                     b.Property<int?>("MinStockLevel")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -1804,7 +1848,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime?>("ObsoleteDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("OwnerOrgUnitId")
+                    b.Property<int>("OwnerOrgUnitId")
                         .HasColumnType("int");
 
                     b.Property<int?>("PrimaryWarehouseId")
@@ -1872,6 +1916,10 @@ namespace Infrastructure.Migrations
                     b.HasIndex("Code")
                         .IsUnique();
 
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
+
                     b.HasIndex("PrimaryWarehouseId");
 
                     b.HasIndex("SubCategoryId");
@@ -1899,7 +1947,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<bool>("HasAttachments")
@@ -1917,7 +1965,7 @@ namespace Infrastructure.Migrations
                     b.Property<string>("MetadataJson")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -1934,7 +1982,11 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("IsInternal");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("TicketEntityId");
 
@@ -1957,7 +2009,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<string>("Description")
@@ -1976,7 +2028,7 @@ namespace Infrastructure.Migrations
                     b.Property<int?>("ManagerId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -2001,9 +2053,13 @@ namespace Infrastructure.Migrations
                     b.HasIndex("Code")
                         .IsUnique();
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("LocationEntityId");
 
                     b.HasIndex("ManagerId");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("ParentCostCenterId");
 
@@ -2033,7 +2089,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<string>("Description")
@@ -2059,7 +2115,7 @@ namespace Infrastructure.Migrations
                     b.Property<int>("MemberId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -2090,7 +2146,11 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("MemberId");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("PhysicalAssetId");
 
@@ -2118,7 +2178,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<string>("Description")
@@ -2136,7 +2196,7 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -2149,6 +2209,10 @@ namespace Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("Year")
                         .IsUnique();
@@ -2177,13 +2241,13 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -2211,6 +2275,10 @@ namespace Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AssessmentMonth");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("PeopleId");
 
@@ -2243,7 +2311,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ExpiryDate")
@@ -2271,7 +2339,7 @@ namespace Infrastructure.Migrations
                     b.Property<int?>("IsolationCertificateId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -2312,11 +2380,15 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("ClearanceType");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("ExpiryDate");
 
                     b.HasIndex("FireWatchPersonId");
 
                     b.HasIndex("IsolationCertificateId");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("PermitRequirementId");
 
@@ -2352,7 +2424,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<bool>("HeadphonesCompliant")
@@ -2371,7 +2443,7 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -2401,6 +2473,10 @@ namespace Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ApprovedByManagerId");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("Month");
 
@@ -2438,7 +2514,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ExpiryDate")
@@ -2466,7 +2542,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime?>("ManufactureDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -2497,7 +2573,11 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("CatalogId");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("LocationId");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("WarehouseId", "CatalogId", "LocationId")
                         .IsUnique()
@@ -2530,7 +2610,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<string>("Description")
@@ -2545,7 +2625,7 @@ namespace Infrastructure.Migrations
                     b.Property<string>("Metadata")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -2572,6 +2652,10 @@ namespace Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("ParentId");
 
@@ -2600,7 +2684,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<string>("Description")
@@ -2618,7 +2702,7 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("IsFailure")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -2634,7 +2718,11 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("FailureCategoryId");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("SeverityId");
 
@@ -2665,7 +2753,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<int?>("EventTypeId")
@@ -2695,7 +2783,7 @@ namespace Infrastructure.Migrations
                     b.Property<int>("MaintenanceActivityId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -2713,7 +2801,11 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("EventTypeId");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("AssetId", "IsActive");
 
@@ -2757,7 +2849,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<int?>("CrewSize")
@@ -2802,7 +2894,7 @@ namespace Infrastructure.Migrations
                     b.Property<string>("MeasuringInstruments")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -2850,7 +2942,11 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("IsActive");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("SourceActivityId");
 
@@ -2886,7 +2982,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<int?>("DurationMinutes")
@@ -2907,7 +3003,7 @@ namespace Infrastructure.Migrations
                     b.Property<int?>("MaintenanceActivityId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -2959,6 +3055,10 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("AttributeId");
 
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
+
                     b.HasIndex("PerformedById");
 
                     b.HasIndex("VerifiedById");
@@ -2997,7 +3097,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<int>("DisplayOrder")
@@ -3021,7 +3121,7 @@ namespace Infrastructure.Migrations
                     b.Property<int>("MaintenanceChecklistId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -3040,11 +3140,15 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("CatalogId");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("InheritedFromAssignmentId");
 
                     b.HasIndex("MaintenanceActivityId");
 
                     b.HasIndex("MaintenanceChecklistId");
+
+                    b.HasIndex("ModifiedById");
 
                     b.ToTable("MaintenanceChecklistAssignments");
                 });
@@ -3060,7 +3164,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<int>("InputTypeId")
@@ -3081,7 +3185,7 @@ namespace Infrastructure.Migrations
                     b.Property<decimal?>("MinValue")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -3100,6 +3204,10 @@ namespace Infrastructure.Migrations
                         .HasColumnType("nvarchar(50)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
 
                     b.ToTable("MaintenanceChecklists");
                 });
@@ -3124,7 +3232,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<bool>("IsDeleted")
@@ -3136,7 +3244,7 @@ namespace Infrastructure.Migrations
                     b.Property<int>("MaintenanceChecklistId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -3158,9 +3266,13 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("AssetStatusHistoryId");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("MaintenanceActivityResultId");
 
                     b.HasIndex("MaintenanceChecklistId");
+
+                    b.HasIndex("ModifiedById");
 
                     b.ToTable("MaintenanceChecklistResults");
                 });
@@ -3183,7 +3295,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<bool>("IsDeleted")
@@ -3192,7 +3304,7 @@ namespace Infrastructure.Migrations
                     b.Property<int?>("MaintenanceActivityResultId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -3224,7 +3336,11 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("CatalogId");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("MaintenanceActivityResultId");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("SerialAssetId");
 
@@ -3247,7 +3363,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<decimal?>("HourlyRate")
@@ -3262,7 +3378,7 @@ namespace Infrastructure.Migrations
                     b.Property<int?>("MaintenanceActivityResultId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -3286,7 +3402,11 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("MaintenanceActivityResultId");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("RoleId");
 
@@ -3315,7 +3435,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<int?>("DefaultExpiryHours")
@@ -3336,7 +3456,7 @@ namespace Infrastructure.Migrations
                     b.Property<int>("MaintenanceActivityId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -3378,7 +3498,11 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("MaintenanceActivityId");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("PermitType");
 
@@ -3407,20 +3531,17 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<string>("DeliveryAddress")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
-                    b.Property<int?>("DepartmentId")
-                        .HasColumnType("int");
-
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -3430,7 +3551,7 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
-                    b.Property<int?>("OwnerOrgUnitId")
+                    b.Property<int>("OwnerOrgUnitId")
                         .HasColumnType("int");
 
                     b.Property<short>("Priority")
@@ -3461,6 +3582,10 @@ namespace Infrastructure.Migrations
                     b.HasIndex("ApprovedById");
 
                     b.HasIndex("CostCenterId");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("OwnerOrgUnitId");
 
@@ -3494,7 +3619,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<bool>("IsDeleted")
@@ -3503,7 +3628,7 @@ namespace Infrastructure.Migrations
                     b.Property<int>("MaterialRequisitionId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -3533,7 +3658,11 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("CatalogId");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("MaterialRequisitionId");
+
+                    b.HasIndex("ModifiedById");
 
                     b.ToTable("MaterialRequisitionItems");
                 });
@@ -3560,7 +3689,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<int>("CurrentBorrowedCount")
@@ -3600,7 +3729,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("MembershipStart")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -3642,8 +3771,12 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("AssignedWarehouseId");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("MemberNumber")
                         .IsUnique();
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("PeopleId")
                         .IsUnique();
@@ -3680,7 +3813,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("ExpiresAt")
@@ -3692,7 +3825,7 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("IsUsed")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -3718,6 +3851,10 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("Code")
                         .IsUnique();
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
 
                     b.ToTable("OAuth2AuthorizationCodes");
                 });
@@ -3754,7 +3891,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<string>("Description")
@@ -3767,7 +3904,7 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -3793,6 +3930,10 @@ namespace Infrastructure.Migrations
                     b.HasIndex("ClientId")
                         .IsUnique();
 
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
+
                     b.ToTable("OAuth2Clients");
                 });
 
@@ -3816,7 +3957,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<string>("DeviceType")
@@ -3839,7 +3980,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime?>("LastUsedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -3871,6 +4012,10 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
+
                     b.HasIndex("TokenHash")
                         .IsUnique();
 
@@ -3896,7 +4041,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<int>("Depth")
@@ -3911,7 +4056,7 @@ namespace Infrastructure.Migrations
                     b.Property<int?>("ManagerUserId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -3937,9 +4082,13 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("CostCenterId");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("IsActive");
 
                     b.HasIndex("ManagerUserId");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("ParentId");
 
@@ -3963,7 +4112,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<string>("Email")
@@ -3985,7 +4134,7 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -4001,6 +4150,10 @@ namespace Infrastructure.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
 
                     b.ToTable("People");
                 });
@@ -4055,7 +4208,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("CutoffDateTime")
@@ -4088,7 +4241,7 @@ namespace Infrastructure.Migrations
                     b.Property<int?>("LocationId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -4139,9 +4292,13 @@ namespace Infrastructure.Migrations
                     b.HasIndex("CountNumber")
                         .IsUnique();
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("FiscalYearId");
 
                     b.HasIndex("LocationId");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("WarehouseId");
 
@@ -4176,7 +4333,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ExpiryDate")
@@ -4201,7 +4358,7 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -4268,7 +4425,11 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("CatalogId");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("InventoryBalanceId");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("StockAdjustmentDocumentId");
 
@@ -4296,7 +4457,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<bool>("IsDeleted")
@@ -4306,7 +4467,7 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -4316,7 +4477,7 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
-                    b.Property<int?>("OwnerOrgUnitId")
+                    b.Property<int>("OwnerOrgUnitId")
                         .HasColumnType("int");
 
                     b.Property<short>("Priority")
@@ -4351,6 +4512,10 @@ namespace Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ApprovedById");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("OwnerOrgUnitId");
 
@@ -4388,7 +4553,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<decimal>("EstimatedUnitCost")
@@ -4398,7 +4563,7 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -4423,6 +4588,10 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("CatalogId");
 
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
+
                     b.HasIndex("PurchaseRequisitionId");
 
                     b.ToTable("PurchaseRequisitionItems");
@@ -4439,7 +4608,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<bool>("IsDeleted")
@@ -4448,7 +4617,7 @@ namespace Infrastructure.Migrations
                     b.Property<int>("MaterialRequisitionId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -4467,7 +4636,11 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("MaterialRequisitionId");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("PurchaseRequisitionId");
 
@@ -4485,7 +4658,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<bool>("IsAutomatic")
@@ -4494,7 +4667,7 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -4521,6 +4694,10 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
+
                     b.HasIndex("RenewedById");
 
                     b.HasIndex("TransactionId");
@@ -4545,7 +4722,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<bool>("IsDeleted")
@@ -4554,7 +4731,7 @@ namespace Infrastructure.Migrations
                     b.Property<int>("MemberId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -4595,7 +4772,11 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("CatalogId");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("MemberId");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("PhysicalAssetId");
 
@@ -4651,13 +4832,13 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -4670,6 +4851,10 @@ namespace Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("SystemClaimId");
 
@@ -4706,7 +4891,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<string>("CurrencyCode")
@@ -4717,10 +4902,6 @@ namespace Infrastructure.Migrations
                     b.Property<string>("DeliveryNoteNumber")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
-
-                    b.Property<string>("Department")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
 
                     b.Property<DateTime>("DocumentDate")
                         .HasColumnType("datetime2");
@@ -4754,7 +4935,7 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("IsPosted")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -4764,7 +4945,7 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
-                    b.Property<int?>("OwnerOrgUnitId")
+                    b.Property<int>("OwnerOrgUnitId")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("PostedDate")
@@ -4840,12 +5021,16 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("CostCenterId");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("DocumentNumber")
                         .IsUnique();
 
                     b.HasIndex("DocumentType");
 
                     b.HasIndex("FiscalYearId");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("OwnerOrgUnitId");
 
@@ -4882,7 +5067,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ExpiryDate")
@@ -4910,7 +5095,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime?>("ManufactureDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -4961,11 +5146,15 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("CatalogId");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("FromLocationId");
 
                     b.HasIndex("FromWarehouseId");
 
                     b.HasIndex("InventoryBalanceId");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("StockDocumentId");
 
@@ -4990,7 +5179,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<string>("Description")
@@ -5000,7 +5189,7 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -5019,6 +5208,10 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("Code")
                         .IsUnique();
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("Name")
                         .IsUnique();
@@ -5049,7 +5242,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<string>("Description")
@@ -5079,7 +5272,7 @@ namespace Infrastructure.Migrations
                     b.Property<string>("Metadata")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -5098,6 +5291,10 @@ namespace Infrastructure.Migrations
                         .HasColumnType("nvarchar(200)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("ParentId");
 
@@ -5130,10 +5327,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("CreatedById")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<string>("Description")
@@ -5151,13 +5345,13 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("OwnerOrgUnitId")
+                    b.Property<int>("OwnerOrgUnitId")
                         .HasColumnType("int");
 
                     b.Property<short>("Priority")
@@ -5196,6 +5390,8 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("CreatedById");
 
+                    b.HasIndex("ModifiedById");
+
                     b.HasIndex("OwnerOrgUnitId");
 
                     b.HasIndex("Priority");
@@ -5222,7 +5418,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<int?>("EntryTypeMask")
@@ -5237,7 +5433,7 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -5262,6 +5458,10 @@ namespace Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("RoleId");
 
@@ -5300,7 +5500,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<string>("Email")
@@ -5325,7 +5525,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTimeOffset?>("LockoutEnd")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -5393,7 +5593,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("FromDate")
@@ -5405,7 +5605,7 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("IsPrimary")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -5421,6 +5621,10 @@ namespace Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("OrganizationUnitId");
 
@@ -5467,7 +5671,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<string>("Description")
@@ -5484,7 +5688,7 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -5495,7 +5699,7 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
-                    b.Property<int?>("OwnerOrgUnitId")
+                    b.Property<int>("OwnerOrgUnitId")
                         .HasColumnType("int");
 
                     b.Property<int?>("ParentWarehouseId")
@@ -5538,6 +5742,10 @@ namespace Infrastructure.Migrations
                     b.HasIndex("Code")
                         .IsUnique();
 
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
+
                     b.HasIndex("ParentWarehouseId");
 
                     b.HasIndex("VisibilityChangedById");
@@ -5579,7 +5787,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<string>("Description")
@@ -5597,7 +5805,7 @@ namespace Infrastructure.Migrations
                     b.Property<short?>("MaintenanceType")
                         .HasColumnType("smallint");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -5607,7 +5815,7 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
 
-                    b.Property<int?>("OwnerOrgUnitId")
+                    b.Property<int>("OwnerOrgUnitId")
                         .HasColumnType("int");
 
                     b.Property<short>("Priority")
@@ -5660,7 +5868,11 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("ConditionBefore");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("MaintenanceType");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("OwnerOrgUnitId");
 
@@ -5708,7 +5920,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<string>("Description")
@@ -5725,7 +5937,7 @@ namespace Infrastructure.Migrations
                     b.Property<int?>("MaintenanceActivityResultId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -5747,9 +5959,13 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("AssignedToId");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("MaintenanceActivityId");
 
                     b.HasIndex("MaintenanceActivityResultId");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("Status");
 
@@ -5782,7 +5998,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<bool>("IsDeleted")
@@ -5792,7 +6008,7 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -5806,6 +6022,10 @@ namespace Infrastructure.Migrations
                     b.HasIndex("ActionById");
 
                     b.HasIndex("ActionType");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("WorkflowTaskId");
 
@@ -5823,7 +6043,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<int?>("DefaultPriority")
@@ -5842,7 +6062,7 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -5859,9 +6079,13 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("DocumentType");
 
                     b.HasIndex("IsActive");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("Name");
 
@@ -5882,7 +6106,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<int>("DocumentId")
@@ -5894,7 +6118,7 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -5914,9 +6138,13 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("DocumentId");
 
                     b.HasIndex("DocumentTypeId");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("ParentWorkflowInstanceId");
 
@@ -5938,7 +6166,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<string>("Description")
@@ -5955,7 +6183,7 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("IsParallel")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -5985,6 +6213,10 @@ namespace Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("ParentStepId");
 
@@ -6029,13 +6261,13 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -6065,6 +6297,10 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("AssignedToId");
 
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
+
                     b.HasIndex("ParentTaskId");
 
                     b.HasIndex("RequiredRoleId");
@@ -6093,7 +6329,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedBy")
+                    b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<int>("FromStepId")
@@ -6106,7 +6342,7 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<int?>("ModifiedBy")
+                    b.Property<int?>("ModifiedById")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifyDate")
@@ -6120,7 +6356,11 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedById");
+
                     b.HasIndex("FromStepId");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("Priority");
 
@@ -6192,6 +6432,17 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.ActivityReport.ActivityReportTypeEntity", "ReportType")
                         .WithMany("AttributeAssignments")
                         .HasForeignKey("ReportTypeId")
@@ -6206,6 +6457,10 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("Attribute");
 
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
+
                     b.Navigation("ReportType");
 
                     b.Navigation("Scope");
@@ -6218,10 +6473,21 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("AssetId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Core.Entities.MaintenanceActivityEntity", "MaintenanceActivity")
                         .WithMany()
                         .HasForeignKey("MaintenanceActivityId")
                         .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Core.Entities.SystemEnumEntity", "StatusType")
                         .WithMany()
@@ -6230,7 +6496,11 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("Asset");
 
+                    b.Navigation("CreatedBy");
+
                     b.Navigation("MaintenanceActivity");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("StatusType");
                 });
@@ -6254,11 +6524,26 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("ActivityReport");
 
                     b.Navigation("ActivityReportItem");
 
                     b.Navigation("Attribute");
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
                 });
 
             modelBuilder.Entity("Core.Entities.ActivityReport.ActivityReportEntity", b =>
@@ -6268,32 +6553,27 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("ApprovedById")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("Core.Entities.SystemEnumEntity", "Department")
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
                         .WithMany()
-                        .HasForeignKey("DepartmentId")
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Core.Entities.OrganizationUnitEntity", "OwnerOrgUnit")
                         .WithMany()
                         .HasForeignKey("OwnerOrgUnitId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.HasOne("Core.Entities.ActivityReport.ActivityReportTypeEntity", "ReportType")
                         .WithMany("Reports")
                         .HasForeignKey("ReportTypeId")
                         .OnDelete(DeleteBehavior.SetNull);
-
-                    b.HasOne("Core.Entities.UserEntity", "ShiftEngineer")
-                        .WithMany()
-                        .HasForeignKey("ShiftEngineerId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Core.Entities.SystemEnumEntity", "Shift")
-                        .WithMany()
-                        .HasForeignKey("ShiftId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
 
                     b.HasOne("Core.Entities.UserEntity", "VisibilityChangedBy")
                         .WithMany()
@@ -6302,15 +6582,13 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("ApprovedBy");
 
-                    b.Navigation("Department");
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("OwnerOrgUnit");
 
                     b.Navigation("ReportType");
-
-                    b.Navigation("Shift");
-
-                    b.Navigation("ShiftEngineer");
 
                     b.Navigation("VisibilityChangedBy");
                 });
@@ -6323,20 +6601,40 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Core.Entities.SystemEnumEntity", "Department")
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
                         .WithMany()
-                        .HasForeignKey("DepartmentId");
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("ActivityReport");
 
-                    b.Navigation("Department");
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
                 });
 
             modelBuilder.Entity("Core.Entities.ActivityReport.ActivityReportTypeEntity", b =>
                 {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Core.Entities.SystemEnumEntity", "Department")
                         .WithMany()
                         .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Core.Entities.SystemClaimEntity", "Permission")
@@ -6344,7 +6642,11 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("PermissionId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.Navigation("CreatedBy");
+
                     b.Navigation("Department");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("Permission");
                 });
@@ -6361,6 +6663,17 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("ChildAssetId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.AssetEntity", "ParentAsset")
                         .WithMany("Components")
                         .HasForeignKey("ParentAssetId")
@@ -6370,6 +6683,10 @@ namespace Infrastructure.Migrations
                     b.Navigation("Catalog");
 
                     b.Navigation("ChildAsset");
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("ParentAsset");
                 });
@@ -6394,11 +6711,26 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Asset");
 
                     b.Navigation("AttributeType");
 
                     b.Navigation("AttributeValue");
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
                 });
 
             modelBuilder.Entity("Core.Entities.AssetEntity", b =>
@@ -6406,6 +6738,12 @@ namespace Infrastructure.Migrations
                     b.HasOne("Core.Entities.CatalogEntity", "Catalog")
                         .WithMany("Assets")
                         .HasForeignKey("CatalogId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -6419,10 +6757,16 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("LocationId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.OrganizationUnitEntity", "OwnerOrgUnit")
                         .WithMany()
                         .HasForeignKey("OwnerOrgUnitId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.HasOne("Core.Entities.AssetEntity", "ParentAsset")
                         .WithMany("ChildAssets")
@@ -6436,9 +6780,13 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("Catalog");
 
+                    b.Navigation("CreatedBy");
+
                     b.Navigation("CurrentHolder");
 
                     b.Navigation("Location");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("OwnerOrgUnit");
 
@@ -6460,6 +6808,12 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("ChangedById")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Core.Entities.MemberEntity", "Holder")
                         .WithMany()
                         .HasForeignKey("HolderId")
@@ -6470,13 +6824,22 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("LocationId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Asset");
 
                     b.Navigation("ChangedBy");
 
+                    b.Navigation("CreatedBy");
+
                     b.Navigation("Holder");
 
                     b.Navigation("Location");
+
+                    b.Navigation("ModifiedBy");
                 });
 
             modelBuilder.Entity("Core.Entities.AssetStatusHistoryEntity", b =>
@@ -6511,6 +6874,17 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("ChangedById")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.MaintenanceActivityResultEntity", "SourceMaintenanceActivityResult")
                         .WithMany()
                         .HasForeignKey("SourceMaintenanceActivityResultId")
@@ -6526,6 +6900,10 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("ChangedBy");
 
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
+
                     b.Navigation("SourceMaintenanceActivityResult");
                 });
 
@@ -6537,9 +6915,20 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Core.Entities.LocationEntity", "Location")
                         .WithMany()
                         .HasForeignKey("LocationId");
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Core.Entities.UserEntity", "TaggedBy")
                         .WithMany()
@@ -6553,7 +6942,11 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("Asset");
 
+                    b.Navigation("CreatedBy");
+
                     b.Navigation("Location");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("TaggedBy");
 
@@ -6562,6 +6955,12 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Core.Entities.AssetTransactionEntity", b =>
                 {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Core.Entities.MemberEntity", "IssuedBy")
                         .WithMany()
                         .HasForeignKey("IssuedById")
@@ -6572,6 +6971,11 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("MemberId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Core.Entities.AssetEntity", "Asset")
                         .WithMany("Transactions")
@@ -6586,9 +6990,13 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("Asset");
 
+                    b.Navigation("CreatedBy");
+
                     b.Navigation("IssuedBy");
 
                     b.Navigation("Member");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("ReceivedBy");
                 });
@@ -6607,6 +7015,17 @@ namespace Infrastructure.Migrations
                         .WithMany("Attachments")
                         .HasForeignKey("CommentEntityId");
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.TicketEntity", null)
                         .WithMany("Attachments")
                         .HasForeignKey("TicketEntityId");
@@ -6614,6 +7033,28 @@ namespace Infrastructure.Migrations
                     b.HasOne("Core.Entities.WorkOrderEntity", null)
                         .WithMany("Attachments")
                         .HasForeignKey("WorkOrderEntityId");
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
+                });
+
+            modelBuilder.Entity("Core.Entities.AttributeEntity", b =>
+                {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
                 });
 
             modelBuilder.Entity("Core.Entities.BorrowingPolicyEntity", b =>
@@ -6628,13 +7069,28 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Core.Entities.MemberEntity", null)
                         .WithMany("BorrowingPolicies")
                         .HasForeignKey("MemberEntityId");
 
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("CatalogItem");
 
                     b.Navigation("Category");
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
                 });
 
             modelBuilder.Entity("Core.Entities.CatalogAttributeValueEntity", b =>
@@ -6651,17 +7107,47 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Attribute");
 
                     b.Navigation("CatalogItem");
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
                 });
 
             modelBuilder.Entity("Core.Entities.CatalogCategoryEntity", b =>
                 {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.CatalogCategoryEntity", "Parent")
                         .WithMany("Children")
                         .HasForeignKey("ParentId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("Parent");
                 });
@@ -6674,10 +7160,22 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.OrganizationUnitEntity", "OwnerOrgUnit")
                         .WithMany()
                         .HasForeignKey("OwnerOrgUnitId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.HasOne("Core.Entities.WarehouseEntity", "PrimaryWarehouse")
                         .WithMany()
@@ -6696,6 +7194,10 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("Category");
 
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
+
                     b.Navigation("OwnerOrgUnit");
 
                     b.Navigation("PrimaryWarehouse");
@@ -6707,13 +7209,34 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Core.Entities.CommentEntity", b =>
                 {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.TicketEntity", null)
                         .WithMany("Comments")
                         .HasForeignKey("TicketEntityId");
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
                 });
 
             modelBuilder.Entity("Core.Entities.CostCenterEntity", b =>
                 {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Core.Entities.LocationEntity", null)
                         .WithMany("CostCenters")
                         .HasForeignKey("LocationEntityId");
@@ -6721,6 +7244,11 @@ namespace Infrastructure.Migrations
                     b.HasOne("Core.Entities.UserEntity", "Manager")
                         .WithMany()
                         .HasForeignKey("ManagerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Core.Entities.CostCenterEntity", "ParentCostCenter")
@@ -6733,7 +7261,11 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("SubStoreWarehouseId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.Navigation("CreatedBy");
+
                     b.Navigation("Manager");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("ParentCostCenter");
 
@@ -6742,11 +7274,22 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Core.Entities.FineEntity", b =>
                 {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Core.Entities.MemberEntity", "Member")
                         .WithMany("Fines")
                         .HasForeignKey("MemberId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Core.Entities.AssetEntity", "Asset")
                         .WithMany()
@@ -6765,15 +7308,48 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("Asset");
 
+                    b.Navigation("CreatedBy");
+
                     b.Navigation("Member");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("Transaction");
 
                     b.Navigation("WaivedBy");
                 });
 
+            modelBuilder.Entity("Core.Entities.FiscalYearEntity", b =>
+                {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
+                });
+
             modelBuilder.Entity("Core.Entities.HSEAssessmentEntity", b =>
                 {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.PeopleEntity", "People")
                         .WithMany()
                         .HasForeignKey("PeopleId")
@@ -6785,6 +7361,10 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("StatusId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("People");
 
@@ -6798,9 +7378,20 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("ApprovedById")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Core.Entities.UserEntity", "FireWatchPerson")
                         .WithMany()
                         .HasForeignKey("FireWatchPersonId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Core.Entities.MaintenanceRequirementEntity", "PermitRequirement")
@@ -6826,7 +7417,11 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("ApprovedBy");
 
+                    b.Navigation("CreatedBy");
+
                     b.Navigation("FireWatchPerson");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("PermitRequirement");
 
@@ -6842,6 +7437,17 @@ namespace Infrastructure.Migrations
                     b.HasOne("Core.Entities.UserEntity", "ApprovedByManager")
                         .WithMany()
                         .HasForeignKey("ApprovedByManagerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Core.Entities.PeopleEntity", "People")
@@ -6864,6 +7470,10 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("ApprovedByManager");
 
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
+
                     b.Navigation("People");
 
                     b.Navigation("SafetyOfficer");
@@ -6884,9 +7494,20 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Core.Entities.LocationEntity", "StorageLocation")
                         .WithMany("InventoryBalances")
                         .HasForeignKey("LocationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Core.Entities.WarehouseEntity", "Warehouse")
@@ -6899,6 +7520,10 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("Catalog");
 
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
+
                     b.Navigation("StorageLocation");
 
                     b.Navigation("Warehouse");
@@ -6906,6 +7531,17 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Core.Entities.LocationEntity", b =>
                 {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.LocationEntity", "Parent")
                         .WithMany("ChildLocations")
                         .HasForeignKey("ParentId")
@@ -6920,6 +7556,10 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("WarehouseId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
+
                     b.Navigation("Parent");
 
                     b.Navigation("Warehouse");
@@ -6927,15 +7567,30 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Core.Entities.Maintenance.MaintenanceEventTypeEntity", b =>
                 {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Core.Entities.SystemEnumEntity", "FailureCategory")
                         .WithMany()
                         .HasForeignKey("FailureCategoryId");
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Core.Entities.SystemEnumEntity", "Severity")
                         .WithMany()
                         .HasForeignKey("SeverityId");
 
+                    b.Navigation("CreatedBy");
+
                     b.Navigation("FailureCategory");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("Severity");
                 });
@@ -6957,6 +7612,12 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("CatalogId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Core.Entities.Maintenance.MaintenanceEventTypeEntity", "EventType")
                         .WithMany()
                         .HasForeignKey("EventTypeId");
@@ -6967,23 +7628,47 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Asset");
 
                     b.Navigation("Catalog");
 
                     b.Navigation("CatalogCategory");
 
+                    b.Navigation("CreatedBy");
+
                     b.Navigation("EventType");
 
                     b.Navigation("MaintenanceActivity");
+
+                    b.Navigation("ModifiedBy");
                 });
 
             modelBuilder.Entity("Core.Entities.MaintenanceActivityEntity", b =>
                 {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.MaintenanceActivityEntity", "SourceActivity")
                         .WithMany("InheritedActivities")
                         .HasForeignKey("SourceActivityId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("SourceActivity");
                 });
@@ -7013,9 +7698,20 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("AttributeId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Core.Entities.MaintenanceActivityEntity", "MaintenanceActivity")
                         .WithMany("Results")
                         .HasForeignKey("MaintenanceActivityId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Core.Entities.UserEntity", "PerformedBy")
@@ -7034,7 +7730,11 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("Attribute");
 
+                    b.Navigation("CreatedBy");
+
                     b.Navigation("MaintenanceActivity");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("PerformedBy");
 
@@ -7059,6 +7759,12 @@ namespace Infrastructure.Migrations
                         .WithMany("ChecklistAssignments")
                         .HasForeignKey("CatalogId");
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Core.Entities.MaintenanceChecklistAssignmentEntity", "InheritedFromAssignment")
                         .WithMany()
                         .HasForeignKey("InheritedFromAssignmentId");
@@ -7073,6 +7779,11 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("ActivityReportAttribute");
 
                     b.Navigation("Asset");
@@ -7081,11 +7792,33 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("CatalogCategory");
 
+                    b.Navigation("CreatedBy");
+
                     b.Navigation("InheritedFromAssignment");
 
                     b.Navigation("MaintenanceActivity");
 
                     b.Navigation("MaintenanceChecklist");
+
+                    b.Navigation("ModifiedBy");
+                });
+
+            modelBuilder.Entity("Core.Entities.MaintenanceChecklistEntity", b =>
+                {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
                 });
 
             modelBuilder.Entity("Core.Entities.MaintenanceChecklistResultEntity", b =>
@@ -7098,6 +7831,12 @@ namespace Infrastructure.Migrations
                         .WithMany("ChecklistResults")
                         .HasForeignKey("AssetStatusHistoryId");
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Core.Entities.MaintenanceActivityResultEntity", "MaintenanceActivityResult")
                         .WithMany("ChecklistResults")
                         .HasForeignKey("MaintenanceActivityResultId");
@@ -7108,13 +7847,22 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("ActivityReportAttributeValue");
 
                     b.Navigation("AssetStatusHistory");
 
+                    b.Navigation("CreatedBy");
+
                     b.Navigation("MaintenanceActivityResult");
 
                     b.Navigation("MaintenanceChecklist");
+
+                    b.Navigation("ModifiedBy");
                 });
 
             modelBuilder.Entity("Core.Entities.MaintenancePartUsageEntity", b =>
@@ -7125,9 +7873,20 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Core.Entities.MaintenanceActivityResultEntity", "MaintenanceActivityResult")
                         .WithMany("PartUsages")
                         .HasForeignKey("MaintenanceActivityResultId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Core.Entities.AssetEntity", "SerialAsset")
@@ -7142,7 +7901,11 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("Catalog");
 
+                    b.Navigation("CreatedBy");
+
                     b.Navigation("MaintenanceActivityResult");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("SerialAsset");
 
@@ -7151,9 +7914,20 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Core.Entities.MaintenancePersonnelUsageEntity", b =>
                 {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Core.Entities.MaintenanceActivityResultEntity", "MaintenanceActivityResult")
                         .WithMany("PersonnelUsages")
                         .HasForeignKey("MaintenanceActivityResultId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Core.Entities.SystemEnumEntity", "Role")
@@ -7172,7 +7946,11 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("WorkOrderId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.Navigation("CreatedBy");
+
                     b.Navigation("MaintenanceActivityResult");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("Role");
 
@@ -7183,11 +7961,22 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Core.Entities.MaintenanceRequirementEntity", b =>
                 {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Core.Entities.MaintenanceActivityEntity", "Activity")
                         .WithMany("Requirements")
                         .HasForeignKey("MaintenanceActivityId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Core.Entities.SystemEnumEntity", "RequirementType")
                         .WithMany()
@@ -7196,6 +7985,10 @@ namespace Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Activity");
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("RequirementType");
                 });
@@ -7212,9 +8005,22 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("CostCenterId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.OrganizationUnitEntity", "OwnerOrgUnit")
                         .WithMany()
-                        .HasForeignKey("OwnerOrgUnitId");
+                        .HasForeignKey("OwnerOrgUnitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("Core.Entities.UserEntity", "Requester")
                         .WithMany()
@@ -7231,6 +8037,10 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("CostCenter");
 
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
+
                     b.Navigation("OwnerOrgUnit");
 
                     b.Navigation("Requester");
@@ -7246,13 +8056,28 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Core.Entities.MaterialRequisitionEntity", "Requisition")
                         .WithMany("Items")
                         .HasForeignKey("MaterialRequisitionId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Catalog");
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("Requisition");
                 });
@@ -7264,6 +8089,17 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("AssignedWarehouseId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.PeopleEntity", "People")
                         .WithOne()
                         .HasForeignKey("Core.Entities.MemberEntity", "PeopleId")
@@ -7272,7 +8108,65 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("AssignedWarehouse");
 
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
+
                     b.Navigation("People");
+                });
+
+            modelBuilder.Entity("Core.Entities.OAuth2AuthorizationCodeEntity", b =>
+                {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
+                });
+
+            modelBuilder.Entity("Core.Entities.OAuth2ClientEntity", b =>
+                {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
+                });
+
+            modelBuilder.Entity("Core.Entities.OAuth2RefreshTokenEntity", b =>
+                {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
                 });
 
             modelBuilder.Entity("Core.Entities.OrganizationUnitEntity", b =>
@@ -7282,10 +8176,21 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("CostCenterId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Core.Entities.UserEntity", "Manager")
                         .WithMany()
                         .HasForeignKey("ManagerUserId")
                         .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Core.Entities.OrganizationUnitEntity", "Parent")
                         .WithMany("Children")
@@ -7294,13 +8199,41 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("CostCenter");
 
+                    b.Navigation("CreatedBy");
+
                     b.Navigation("Manager");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("Parent");
                 });
 
+            modelBuilder.Entity("Core.Entities.PeopleEntity", b =>
+                {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
+                });
+
             modelBuilder.Entity("Core.Entities.PhysicalInventoryEntity", b =>
                 {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Core.Entities.FiscalYearEntity", "FiscalYear")
                         .WithMany()
                         .HasForeignKey("FiscalYearId")
@@ -7311,15 +8244,24 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("LocationId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.WarehouseEntity", "Warehouse")
                         .WithMany()
                         .HasForeignKey("WarehouseId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.Navigation("CreatedBy");
+
                     b.Navigation("FiscalYear");
 
                     b.Navigation("Location");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("Warehouse");
                 });
@@ -7332,11 +8274,22 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Core.Entities.InventoryBalanceEntity", "InventoryBalance")
                         .WithMany()
                         .HasForeignKey("InventoryBalanceId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Core.Entities.PhysicalInventoryEntity", "PhysicalInventory")
                         .WithMany("Items")
@@ -7356,7 +8309,11 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("Catalog");
 
+                    b.Navigation("CreatedBy");
+
                     b.Navigation("InventoryBalance");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("PhysicalInventory");
 
@@ -7372,9 +8329,22 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("ApprovedById")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.OrganizationUnitEntity", "OwnerOrgUnit")
                         .WithMany()
-                        .HasForeignKey("OwnerOrgUnitId");
+                        .HasForeignKey("OwnerOrgUnitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("Core.Entities.StockDocumentEntity", "ReceivedDocument")
                         .WithMany()
@@ -7394,6 +8364,10 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("ApprovedBy");
 
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
+
                     b.Navigation("OwnerOrgUnit");
 
                     b.Navigation("ReceivedDocument");
@@ -7411,6 +8385,17 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.PurchaseRequisitionEntity", "Requisition")
                         .WithMany("Items")
                         .HasForeignKey("PurchaseRequisitionId")
@@ -7419,16 +8404,31 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("Catalog");
 
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
+
                     b.Navigation("Requisition");
                 });
 
             modelBuilder.Entity("Core.Entities.PurchaseRequisitionMaterialRequisitionEntity", b =>
                 {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Core.Entities.MaterialRequisitionEntity", "MaterialRequisition")
                         .WithMany("PurchaseRequisitionLinks")
                         .HasForeignKey("MaterialRequisitionId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Core.Entities.PurchaseRequisitionEntity", "PurchaseRequisition")
                         .WithMany("MaterialRequisitionLinks")
@@ -7436,13 +8436,28 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.Navigation("CreatedBy");
+
                     b.Navigation("MaterialRequisition");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("PurchaseRequisition");
                 });
 
             modelBuilder.Entity("Core.Entities.RenewalEntity", b =>
                 {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.MemberEntity", "RenewedBy")
                         .WithMany()
                         .HasForeignKey("RenewedById")
@@ -7454,6 +8469,10 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("TransactionId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("RenewedBy");
 
@@ -7468,11 +8487,22 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Core.Entities.MemberEntity", "Member")
                         .WithMany("Reservations")
                         .HasForeignKey("MemberId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Core.Entities.AssetEntity", "Asset")
                         .WithMany("Reservations")
@@ -7483,11 +8513,26 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("Catalog");
 
+                    b.Navigation("CreatedBy");
+
                     b.Navigation("Member");
+
+                    b.Navigation("ModifiedBy");
                 });
 
             modelBuilder.Entity("Core.Entities.RoleSystemClaimEntity", b =>
                 {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.RoleEntity", "Role")
                         .WithMany()
                         .HasForeignKey("RoleId")
@@ -7499,6 +8544,10 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("SystemClaimId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("Role");
 
@@ -7512,14 +8561,27 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("CostCenterId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Core.Entities.FiscalYearEntity", "FiscalYear")
                         .WithMany()
                         .HasForeignKey("FiscalYearId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.OrganizationUnitEntity", "OwnerOrgUnit")
                         .WithMany()
-                        .HasForeignKey("OwnerOrgUnitId");
+                        .HasForeignKey("OwnerOrgUnitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("Core.Entities.WarehouseEntity", "Warehouse")
                         .WithMany()
@@ -7539,7 +8601,11 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("CostCenter");
 
+                    b.Navigation("CreatedBy");
+
                     b.Navigation("FiscalYear");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("OwnerOrgUnit");
 
@@ -7558,6 +8624,12 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Core.Entities.LocationEntity", "FromLocation")
                         .WithMany()
                         .HasForeignKey("FromLocationId")
@@ -7571,6 +8643,11 @@ namespace Infrastructure.Migrations
                     b.HasOne("Core.Entities.InventoryBalanceEntity", "InventoryBalance")
                         .WithMany()
                         .HasForeignKey("InventoryBalanceId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Core.Entities.StockDocumentEntity", "StockDocument")
@@ -7591,11 +8668,15 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("Catalog");
 
+                    b.Navigation("CreatedBy");
+
                     b.Navigation("FromLocation");
 
                     b.Navigation("FromWarehouse");
 
                     b.Navigation("InventoryBalance");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("StockDocument");
 
@@ -7604,12 +8685,45 @@ namespace Infrastructure.Migrations
                     b.Navigation("ToWarehouse");
                 });
 
+            modelBuilder.Entity("Core.Entities.SystemClaimEntity", b =>
+                {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
+                });
+
             modelBuilder.Entity("Core.Entities.SystemEnumEntity", b =>
                 {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.SystemEnumEntity", "Parent")
                         .WithMany("Children")
                         .HasForeignKey("ParentId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("Parent");
                 });
@@ -7631,9 +8745,22 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("CatalogId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.OrganizationUnitEntity", "OwnerOrgUnit")
                         .WithMany()
-                        .HasForeignKey("OwnerOrgUnitId");
+                        .HasForeignKey("OwnerOrgUnitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("Core.Entities.WorkflowInstanceEntity", "WorkflowInstance")
                         .WithMany()
@@ -7645,6 +8772,10 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("Catalog");
 
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
+
                     b.Navigation("OwnerOrgUnit");
 
                     b.Navigation("WorkflowInstance");
@@ -7652,6 +8783,17 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Core.Entities.UserAccessEntity", b =>
                 {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.RoleEntity", "Role")
                         .WithMany("UserAccesses")
                         .HasForeignKey("RoleId")
@@ -7667,6 +8809,10 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("Role");
 
@@ -7687,6 +8833,17 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Core.Entities.UserOrganizationUnitEntity", b =>
                 {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.OrganizationUnitEntity", "OrganizationUnit")
                         .WithMany("Members")
                         .HasForeignKey("OrganizationUnitId")
@@ -7699,6 +8856,10 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
+
                     b.Navigation("OrganizationUnit");
 
                     b.Navigation("User");
@@ -7706,10 +8867,22 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Core.Entities.WarehouseEntity", b =>
                 {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.OrganizationUnitEntity", "OwnerOrgUnit")
                         .WithMany()
                         .HasForeignKey("OwnerOrgUnitId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.HasOne("Core.Entities.WarehouseEntity", "ParentWarehouse")
                         .WithMany("ChildWarehouses")
@@ -7720,6 +8893,10 @@ namespace Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("VisibilityChangedById")
                         .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("OwnerOrgUnit");
 
@@ -7744,9 +8921,22 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("CatalogId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.OrganizationUnitEntity", "OwnerOrgUnit")
                         .WithMany()
-                        .HasForeignKey("OwnerOrgUnitId");
+                        .HasForeignKey("OwnerOrgUnitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("Core.Entities.UserEntity", "Supervisor")
                         .WithMany()
@@ -7766,6 +8956,10 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("Catalog");
 
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
+
                     b.Navigation("OwnerOrgUnit");
 
                     b.Navigation("Supervisor");
@@ -7782,6 +8976,12 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("AssignedToId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Core.Entities.MaintenanceActivityEntity", "MaintenanceActivity")
                         .WithMany()
                         .HasForeignKey("MaintenanceActivityId")
@@ -7792,6 +8992,11 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("MaintenanceActivityResultId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.WorkOrderEntity", "WorkOrder")
                         .WithMany("Tasks")
                         .HasForeignKey("WorkOrderId")
@@ -7800,9 +9005,13 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("AssignedTo");
 
+                    b.Navigation("CreatedBy");
+
                     b.Navigation("MaintenanceActivity");
 
                     b.Navigation("MaintenanceActivityResult");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("WorkOrder");
                 });
@@ -7814,6 +9023,17 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("ActionById")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.WorkflowTaskEntity", "Task")
                         .WithMany("Actions")
                         .HasForeignKey("WorkflowTaskId")
@@ -7822,11 +9042,44 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("ActionBy");
 
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
+
                     b.Navigation("Task");
+                });
+
+            modelBuilder.Entity("Core.Entities.WorkflowDefinitionEntity", b =>
+                {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
                 });
 
             modelBuilder.Entity("Core.Entities.WorkflowInstanceEntity", b =>
                 {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.WorkflowInstanceEntity", "ParentInstance")
                         .WithMany("ChildInstances")
                         .HasForeignKey("ParentWorkflowInstanceId")
@@ -7838,13 +9091,28 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.Navigation("CreatedBy");
+
                     b.Navigation("Definition");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("ParentInstance");
                 });
 
             modelBuilder.Entity("Core.Entities.WorkflowStepEntity", b =>
                 {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.WorkflowStepEntity", "ParentStep")
                         .WithMany("ChildSteps")
                         .HasForeignKey("ParentStepId")
@@ -7866,7 +9134,11 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.Navigation("CreatedBy");
+
                     b.Navigation("Definition");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("ParentStep");
 
@@ -7885,6 +9157,17 @@ namespace Infrastructure.Migrations
                     b.HasOne("Core.Entities.UserEntity", "AssignedTo")
                         .WithMany()
                         .HasForeignKey("AssignedToId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Core.Entities.WorkflowTaskEntity", "ParentTask")
@@ -7913,7 +9196,11 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("AssignedTo");
 
+                    b.Navigation("CreatedBy");
+
                     b.Navigation("Instance");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("ParentTask");
 
@@ -7924,18 +9211,33 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Core.Entities.WorkflowTransitionEntity", b =>
                 {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Core.Entities.WorkflowStepEntity", "FromStep")
                         .WithMany("Transitions")
                         .HasForeignKey("FromStepId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Core.Entities.WorkflowStepEntity", "ToStep")
                         .WithMany()
                         .HasForeignKey("ToStepId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.Navigation("CreatedBy");
+
                     b.Navigation("FromStep");
+
+                    b.Navigation("ModifiedBy");
 
                     b.Navigation("ToStep");
                 });

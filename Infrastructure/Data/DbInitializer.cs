@@ -64,7 +64,7 @@ public static class DbInitializer
         await using var tx = await context.Database.BeginTransactionAsync();
         try
         {
-            var people = new PeopleEntity { Name = "System", LastName = "Administrator", Email = "admin@tpgm.com", CreatedBy = 0 };
+            var people = new PeopleEntity { Name = "System", LastName = "Administrator", Email = "admin@tpgm.com", CreatedById = 0 };
             context.People.Add(people);
             await context.SaveChangesAsync();
 
@@ -74,7 +74,7 @@ public static class DbInitializer
                 Email = "admin@tpgm.com",
                 PeopleId = people.Id,
                 IsActive = true,
-                CreatedBy = 0,
+                CreatedById = 0,
             };
             var result = await userManager.CreateAsync(admin, "Admin@123");
             if (!result.Succeeded)
@@ -118,7 +118,7 @@ public static class DbInitializer
                 AllowedScopes = "read write",
                 RequirePkce = false,
                 IsActive = true,
-                CreatedBy = 0,
+                CreatedById = 0,
             };
             await repo.AddAsync(client);
             await repo.SaveChangesAsync();

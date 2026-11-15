@@ -231,7 +231,6 @@ namespace Infrastructure.Data.Configurations
             builder.Property(e => e.Carrier).HasMaxLength(100);
             builder.Property(e => e.TrackingNumber).HasMaxLength(100);
             builder.Property(e => e.Purpose).HasMaxLength(200);
-            builder.Property(e => e.Department).HasMaxLength(100);
             builder.Property(e => e.GLAccountCode).HasMaxLength(50);
             builder.Property(e => e.Notes).HasMaxLength(1000);
             builder.Property(e => e.RejectionReason).HasMaxLength(500);

@@ -205,7 +205,7 @@ namespace Application.Services
                 Name = registerRequest.FirstName,
                 LastName = registerRequest.LastName,
                 Email = registerRequest.Email,
-                CreatedBy = 0
+                CreatedById = 0
             };
             var createdPeople = await _peopleRepository.CreatePeopleAsync(people);
 
@@ -215,7 +215,7 @@ namespace Application.Services
                 Email = registerRequest.Email,
                 PeopleId = createdPeople.Id,
                 IsActive = true,
-                CreatedBy = 0
+                CreatedById = 0
             };
 
             var result = await _userManager.CreateAsync(user, registerRequest.Password);

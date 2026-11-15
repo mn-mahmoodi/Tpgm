@@ -18,7 +18,7 @@ namespace Core.Entities
 
         // ===== مالکیت (IOwnedByUnit) =====
         /// <summary>واحد مالک سند؛ پیش‌فرض: واحد اصلی کاربر ثبت‌کننده. دید سند از همین واحد می‌آید.</summary>
-        public int? OwnerOrgUnitId { get; set; }
+        public int OwnerOrgUnitId { get; set; }
         public PurchaseRequisitionStatus Status { get; set; } = PurchaseRequisitionStatus.Draft;   // ⭐ enum (PurchaseRequisitionStatus) — smallint؛ جایگزین StatusId + navigation
         public RequisitionPriority Priority { get; set; } = RequisitionPriority.Low;   // ⭐ enum (RequisitionPriority) — smallint؛ جایگزین PriorityId + navigation
 

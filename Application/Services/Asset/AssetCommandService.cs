@@ -199,7 +199,7 @@ namespace Application.Services.Asset
                     IsActive = item.IsActive,
                     IsDeleted = false,
                     CreateDate = DateTime.UtcNow,
-                    CreatedBy = _currentUser.UserId
+                    CreatedById = _currentUser.UserId
                 };
                 await _assignmentRepo.AddAsync(newAssignment);
             }

@@ -25,9 +25,9 @@ namespace Core.Entities
 
         // فیلدهای حسابرسی
         public DateTime CreateDate { get; set; } = DateTime.UtcNow;
-        public int CreatedBy { get; set; } = 0;
+        public int CreatedById { get; set; } = 0;
         public DateTime? ModifyDate { get; set; }
-        public int? ModifiedBy { get; set; }
+        public int? ModifiedById { get; set; }
 
         // حذف نرم
         public bool IsDeleted { get; set; } = false;

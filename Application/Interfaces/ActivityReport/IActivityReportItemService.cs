@@ -9,6 +9,5 @@ namespace Application.Interfaces.ActivityReport
     public interface IActivityReportItemService : IService<ActivityReportItemEntity, ActivityReportItemDto, ActivityReportItemDto, int>
     {
         Task<IEnumerable<ActivityReportItemDto>> GetByReportAsync(int operationReportId);
-        Task<IEnumerable<ActivityReportItemDto>> GetByUnitAsync(int unitNumber);
     }
 }

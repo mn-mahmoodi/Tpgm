@@ -22,7 +22,6 @@ namespace Infrastructure.Data.Configurations
             builder.HasIndex(e => e.AssetId);
             builder.HasIndex(e => e.CatalogId);
             builder.HasIndex(e => e.WorkOrderId);
-            builder.HasIndex(e => e.CreatedById);
 
             builder.HasOne(e => e.AssignedTo)
                 .WithMany()

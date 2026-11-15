@@ -28,11 +28,5 @@ namespace Api.Controllers.ActivityReport
             return Ok(result);
         }
 
-        [HttpGet("by-unit/{unitNumber}")]
-        public async Task<ActionResult<IEnumerable<ActivityReportItemDto>>> GetByUnit(int unitNumber)
-        {
-            var result = await _operationReportItemService.GetByUnitAsync(unitNumber);
-            return Ok(result);
-        }
     }
 }

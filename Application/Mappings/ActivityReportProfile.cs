@@ -77,19 +77,14 @@ namespace Application.Mappings
         {
             // ===== ActivityReport → ActivityReportDto =====
             CreateMap<ActivityReportEntity, ActivityReportDto>()
-                .ForMember(d => d.ReportTypeName, o => o.MapFrom(s => s.ReportType != null ? s.ReportType.Title : null))
-                .ForMember(d => d.DepartmentName, o => o.MapFrom(s => s.Department != null ? s.Department.Title : null))
-                .ForMember(d => d.ShiftName, o => o.MapFrom(s => s.Shift != null ? s.Shift.Title : null))
-                .ForMember(d => d.ShiftTypeName, o => o.MapFrom(s =>
+                .ForMember(d => d.ReportTypeTitle, o => o.MapFrom(s => s.ReportType != null ? s.ReportType.Title : null))
+                .ForMember(d => d.ShiftTypeTitle, o => o.MapFrom(s =>
                     s.ShiftType.HasValue ? labels.GetTitle(s.ShiftType.Value) : null))
-                .ForMember(d => d.ShiftEngineerName, o => o.MapFrom(s =>
-                    s.ShiftEngineer != null ? s.ShiftEngineer.UserName : null))
                 .ForMember(d => d.ApprovedByName, o => o.MapFrom(s =>
                     s.ApprovedBy != null ? s.ApprovedBy.UserName : null));
 
             // ===== ActivityReportItem =====
-            CreateMap<ActivityReportItemEntity, ActivityReportItemDto>()
-                .ForMember(d => d.DepartmentName, o => o.MapFrom(s => s.Department != null ? s.Department.Title : null));
+            CreateMap<ActivityReportItemEntity, ActivityReportItemDto>();
 
             // ===== ActivityReportAttributeValue =====
             CreateMap<ActivityReportAttributeValueEntity, ActivityReportAttributeValueDto>()
@@ -105,14 +100,11 @@ namespace Application.Mappings
                 .ForMember(d => d.AssetStatuses, o => o.Ignore())
                 .ForMember(d => d.Attachments, o => o.Ignore())
                 .ForMember(d => d.ReportType, o => o.Ignore())
-                .ForMember(d => d.Department, o => o.Ignore())
-                .ForMember(d => d.ShiftEngineer, o => o.Ignore())
                 .ForMember(d => d.ApprovedBy, o => o.Ignore())
                 .ForMember(d => d.OwnerOrgUnit, o => o.Ignore());
 
             CreateMap<CreateActivityReportItemDto, ActivityReportItemEntity>()
                 .ForMember(d => d.ActivityReport, o => o.Ignore())
-                .ForMember(d => d.Department, o => o.Ignore())
                 .ForMember(d => d.AttributeValues, o => o.Ignore())
                 .ForMember(d => d.ActivityResults, o => o.Ignore())
                 .ForMember(d => d.AssetStatuses, o => o.Ignore())
@@ -137,35 +129,19 @@ namespace Application.Mappings
                 .ForMember(d => d.AssetStatuses, o => o.Ignore())
                 .ForMember(d => d.Attachments, o => o.Ignore())
                 .ForMember(d => d.ReportType, o => o.Ignore())
-                .ForMember(d => d.Department, o => o.Ignore())
-                .ForMember(d => d.ShiftEngineer, o => o.Ignore())
                 .ForMember(d => d.ApprovedBy, o => o.Ignore())
                 .ForMember(d => d.OwnerOrgUnit, o => o.Ignore());
 
             CreateMap<UpdateActivityReportItemDto, ActivityReportItemEntity>()
                 .ForMember(d => d.Id, o => o.Ignore())
                 .ForMember(d => d.ActivityReportId, o => o.Ignore())
-                .ForMember(d => d.Department, o => o.Ignore())
                 .ForMember(d => d.AttributeValues, o => o.Ignore())
                 .ForMember(d => d.ActivityResults, o => o.Ignore())
                 .ForMember(d => d.AssetStatuses, o => o.Ignore());
 
             // ===== List =====
             CreateMap<ActivityReportEntity, ActivityReportListDto>()
-                .ForMember(d => d.ShiftTypeName, o => o.MapFrom(s =>
-                    s.ShiftType.HasValue ? labels.GetTitle(s.ShiftType.Value) : null))
-                .ForMember(d => d.ShiftName, o => o.MapFrom(s => s.Shift != null ? s.Shift.Title : null))
-                .ForMember(d => d.ShiftTypeTitle, o => o.MapFrom(s =>
-                    s.ShiftType.HasValue ? labels.GetTitle(s.ShiftType.Value) : null))
-                .ForMember(d => d.ShiftTitle, o => o.MapFrom(s => s.Shift != null ? s.Shift.Title : null))
-                .ForMember(d => d.ShiftFullTitle, o => o.MapFrom(s =>
-                    s.ShiftType.HasValue
-                        ? s.Shift != null ? s.Shift.Title : null + " " + labels.GetTitle(s.ShiftType.Value)
-                        : s.Shift != null ? s.Shift.Title : null))
-                .ForMember(d => d.ShiftEngineerName, o => o.MapFrom(s =>
-                    s.ShiftEngineer != null && s.ShiftEngineer.People != null
-                        ? s.ShiftEngineer.People.Name + " " + s.ShiftEngineer.People.LastName
-                        : (s.ShiftEngineer != null ? s.ShiftEngineer.UserName : null)));
+                .ForMember(d => d.ShiftTypeTitle, o => o.MapFrom(s => s.ShiftType.HasValue ? labels.GetTitle(s.ShiftType.Value) : null));
         }
     }
 }

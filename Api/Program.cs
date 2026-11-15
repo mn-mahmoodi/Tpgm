@@ -1,41 +1,25 @@
 ﻿using Api.Configuration;
-using Application.Interfaces.ActivityReport;
-using Application.Interfaces.Asset;
-using Application.Interfaces.System;
+using Application.Interfaces.Common;
 using Application.Mappings;
-using Application.Services.ActivityReport;
-using Application.Services.Asset;
-using Application.Services.Maintenance;
-using Application.Services.System;
-using Core.Entities;
 using Core.Enums;
-using Core.Interfaces;
 using Infrastructure.Configuration;
 using Infrastructure.Configurations;
 using Infrastructure.Data;
-using Infrastructure.Data.Seed;
 using Infrastructure.Middleware;
 using Infrastructure.Services;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-using Microsoft.AspNetCore.Http.Features;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.FileProviders;
 using NLog;
 using NLog.Extensions.Logging;
-using System.Data;
-using System.Reflection;
-using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ========== 1. Logging during startup ==========
 LogManager.LoadConfiguration("nlog.config");
 var logger = LogManager.GetCurrentClassLogger();
 
 try
 {
-    // Log startup URLs
     var urls = builder.Configuration["ASPNETCORE_URLS"] ?? builder.Configuration["urls"] ?? "http://localhost:5000";
     logger.Info("═══════════════════════════════════════════════════════════");
     logger.Info("🚀 TPGM API Server (Improved Architecture)");
@@ -55,41 +39,21 @@ try
     builder.Services.AddCustomIdentity(builder.Configuration);
     builder.Services.AddJwtAuthentication(builder.Configuration);
     builder.Services.AddOAuth2Configuration(builder.Configuration);
-    builder.Services.AddInfrastructureServices();  // ICurrentUserService, memory cache
+
+    builder.Services.AddInfrastructureServices();
     builder.Services.AddRepositories();
-    builder.Services.AddApplicationServices();     // auto-registers warehouse services
+    builder.Services.AddApplicationServices();
     builder.Services.AddCustomHealthChecks(builder.Configuration);
     builder.Services.AddFileUploadLimits();
 
-    // AutoMapper
-    builder.Services.AddAutoMapper(typeof(MappingProfile));
+    // ⭐ استفاده از متد جدید AutoMapper با پشتیبانی از DI درون Profileها
+    builder.Services.AddCustomAutoMapper(typeof(MappingProfile).Assembly);
 
-    // در متد AddInfrastructureServices
-    builder.Services.AddSingleton<IEnumLabelProvider, EnumLabelProvider>();
-
-
-    // Operation Report Services
-    builder.Services.AddScoped<IActivityReportAttributeService, ActivityReportAttributeService>();
-    builder.Services.AddScoped<IActivityReportTypeService, ActivityReportTypeService>();
-
-    // Maintenance Services
-    builder.Services.AddScoped<IMaintenanceActivityResultService, MaintenanceActivityResultService>();
-    // در Program.cs یا DependencyInjection
-    builder.Services.AddScoped<IActivityReportAttributeCommandService, ActivityReportAttributeCommandService>();
-    builder.Services.AddScoped<IActivityReportAttributeQueryService, ActivityReportAttributeQueryService>();
-    // Asset Services
-    builder.Services.AddScoped<IAssetStatusService, AssetStatusService>();
-    builder.Services.AddScoped<IAssetCommandService, AssetCommandService>();
-    builder.Services.AddScoped<IAssetQueryService, AssetQueryService>();
-
-    // SystemEnum Management Services (CQRS)
-    builder.Services.AddScoped<ISystemEnumQueryService, SystemEnumQueryService>();
-    builder.Services.AddScoped<ISystemEnumCommandService, SystemEnumCommandService>();
-
+    // تنظیمات
     builder.Services.Configure<QuerySettings>(builder.Configuration.GetSection("QuerySettings"));
     builder.Services.Configure<FileStorageSettings>(builder.Configuration.GetSection("FileStorageSettings"));
-
     builder.Services.Configure<LdapSettings>(builder.Configuration.GetSection("LdapSettings"));
+
     // Logging
     builder.Logging.ClearProviders();
     builder.Logging.AddNLog();
@@ -101,25 +65,21 @@ try
     app.UseMiddleware<ExceptionHandlingMiddleware>();
     app.UseMiddleware<RequestLoggingMiddleware>();
 
-    // Swagger only in development
     if (app.Environment.IsDevelopment())
     {
         app.UseSwagger();
         app.UseSwaggerUI();
     }
 
-    // Static files for uploads (secure configuration)
     var storageSettings = app.Configuration.GetSection("FileStorageSettings").Get<FileStorageSettings>()
                           ?? new FileStorageSettings();
     var uploadsPath = Path.Combine(app.Environment.ContentRootPath, storageSettings.BaseUploadPath);
     EnsureUploadDirectoriesExist(uploadsPath, storageSettings, logger);
 
-    // در متد Configure برنامه (پس از Migrate و Seed دیتابیس):
     var labelProvider = app.Services.GetRequiredService<IEnumLabelProvider>();
-    await labelProvider.ReloadAsync(); // بارگذاری اولیه کش
+    await labelProvider.ReloadAsync();
 
-
-    app.UseStaticFiles(); // default wwwroot
+    app.UseStaticFiles();
     app.UseStaticFiles(new StaticFileOptions
     {
         FileProvider = new PhysicalFileProvider(uploadsPath),
@@ -127,7 +87,6 @@ try
         ServeUnknownFileTypes = true,
         OnPrepareResponse = ctx =>
         {
-            // No per-file logging to reduce log volume
             ctx.Context.Response.Headers.Append("Cache-Control", "public,max-age=600");
         }
     });
@@ -137,7 +96,6 @@ try
     app.UseAuthentication();
     app.UseAuthorization();
 
-    // Health check endpoint
     app.MapHealthChecks("health", new HealthCheckOptions
     {
         ResponseWriter = async (context, report) =>
@@ -154,12 +112,8 @@ try
     });
 
     app.MapControllers();
-    // هدایت درخواست‌های مسیرهای Angular به index.html
     app.MapFallbackToFile("index.html");
 
-
-
-    // ========== 5. Seeding data (development only) ==========
     if (app.Environment.IsDevelopment())
     {
         await DbInitializer.InitializeAsync(app.Services);
@@ -178,7 +132,6 @@ finally
     LogManager.Shutdown();
 }
 
-// ========== Helper Methods ==========
 void EnsureUploadDirectoriesExist(string basePath, FileStorageSettings settings, NLog.Logger log)
 {
     try

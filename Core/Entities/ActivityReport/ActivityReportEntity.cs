@@ -15,28 +15,17 @@ namespace Core.Entities.ActivityReport
         /// </summary>
         public int? ReportTypeId { get; set; }
 
-        /// <summary>
-        /// بخش مرتبط (SystemEnumTypes.HotelDepartment)
-        /// </summary>
-        public int? DepartmentId { get; set; }
-
         // ===== مالکیت (IOwnedByUnit) =====
         /// <summary>واحد مالک سند؛ پیش‌فرض: واحد اصلی کاربر ثبت‌کننده. دید سند از همین واحد می‌آید.</summary>
-        public int? OwnerOrgUnitId { get; set; }
+        public int OwnerOrgUnitId { get; set; }
         public VisibilityLevel Visibility { get; set; } = VisibilityLevel.Organization;
-        public DateTime? VisibilityChangedDate { get; set; }
-        public int? VisibilityChangedById { get; set; }
 
         // ===== اطلاعات شیفت =====
-        public int ShiftId { get; set; }   
         public ShiftType? ShiftType { get; set; }   // ⭐ enum (ShiftType) — smallint؛ جایگزین ShiftTypeId + navigation
-
-        [ForeignKey(nameof(ShiftEngineerId))]
-        public int ShiftEngineerId { get; set; }
 
         public DateTime ReportDate { get; set; } = DateTime.UtcNow;
         public string WorkReport { get; set; } = string.Empty;
-        public string NextShiftRemarks { get; set; } = string.Empty;
+        public string NextReportRemarks { get; set; } = string.Empty;
         public string? Summary { get; set; }
 
         // ⚠️ MealCount و OutsideCalls حذف شدند (به AttributeValue منتقل شدند)
@@ -45,14 +34,13 @@ namespace Core.Entities.ActivityReport
         public bool IsApproved { get; set; } = false;
         public DateTime? ApprovedDate { get; set; }
         public int? ApprovedById { get; set; }
+        public DateTime? VisibilityChangedDate { get; set; }
+        public int? VisibilityChangedById { get; set; }
+
 
         // ===== روابط =====
         public virtual ActivityReportTypeEntity? ReportType { get; set; }
         public virtual OrganizationUnitEntity? OwnerOrgUnit { get; set; }
-        public virtual SystemEnumEntity? Department { get; set; }
-        public virtual SystemEnumEntity? Shift { get; set; }
-        [ForeignKey("ShiftEngineerId")]
-        public virtual UserEntity ShiftEngineer { get; set; } = null!;
         public virtual UserEntity? ApprovedBy { get; set; }
         public virtual UserEntity? VisibilityChangedBy { get; set; }
 

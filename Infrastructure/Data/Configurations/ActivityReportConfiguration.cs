@@ -12,25 +12,15 @@ namespace Infrastructure.Data.Configurations
             builder.HasKey(e => e.Id);
 
             builder.Property(e => e.WorkReport).IsRequired().HasMaxLength(4000);
-            builder.Property(e => e.NextShiftRemarks).HasMaxLength(4000);
+            builder.Property(e => e.NextReportRemarks).HasMaxLength(4000);
             builder.Property(e => e.Summary).HasMaxLength(2000);
 
-            builder.HasIndex(e => e.ShiftId);
             builder.HasIndex(e => e.ShiftType);
-            builder.HasIndex(e => e.ShiftEngineerId);
             builder.HasIndex(e => e.ApprovedById);
             builder.HasIndex(e => e.ReportDate);
             builder.HasIndex(e => e.IsApproved);
 
-            builder.HasOne(e => e.Shift)
-                .WithMany()
-                .HasForeignKey(e => e.ShiftId)
-                .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne(e => e.ShiftEngineer)
-                .WithMany()
-                .HasForeignKey(e => e.ShiftEngineerId)
-                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(e => e.ApprovedBy)
                 .WithMany()
@@ -57,7 +47,6 @@ namespace Infrastructure.Data.Configurations
             builder.Property(e => e.GeneralNote).HasMaxLength(2000);
 
             builder.HasIndex(e => e.ActivityReportId);
-            builder.HasIndex(e => e.UnitNumber);
 
             builder.HasOne(e => e.ActivityReport)
                 .WithMany(r => r.ReportItems)

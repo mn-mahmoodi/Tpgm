@@ -25,21 +25,10 @@ namespace Application.Services.ActivityReport
             var items = await _repository.Query()
                 .AsNoTracking()
                 .Where(i => i.ActivityReportId == operationReportId)
-                .OrderBy(i => i.UnitNumber)
                 .ToListAsync();
 
             return _mapper.Map<IEnumerable<ActivityReportItemDto>>(items);
         }
 
-        public async Task<IEnumerable<ActivityReportItemDto>> GetByUnitAsync(int unitNumber)
-        {
-            var items = await _repository.Query()
-                .AsNoTracking()
-                .Where(i => i.UnitNumber == unitNumber)
-                .OrderByDescending(i => i.Id)
-                .ToListAsync();
-
-            return _mapper.Map<IEnumerable<ActivityReportItemDto>>(items);
-        }
     }
 }

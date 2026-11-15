@@ -13,13 +13,17 @@ namespace Core.Entities
 
         public DateTime CreateDate { get; set; } = DateTime.UtcNow;
 
-        public int CreatedBy { get; set; } = 0;
+        public int CreatedById { get; set; } = 0;
 
         public DateTime? ModifyDate { get; set; }
 
-        public int? ModifiedBy { get; set; }
+        public int? ModifiedById { get; set; }
 
         public bool IsDeleted { get; set; } = false;
+
+        public virtual UserEntity? CreatedBy { get; set; }
+
+        public virtual UserEntity? ModifiedBy { get; set; }
     }
 
     /// <summary>
@@ -33,9 +37,9 @@ namespace Core.Entities
     public interface IAuditable
     {
         DateTime CreateDate { get; set; }
-        int CreatedBy { get; set; }
+        int CreatedById { get; set; }
         DateTime? ModifyDate { get; set; }
-        int? ModifiedBy { get; set; }
+        int? ModifiedById { get; set; }
     }
 
     /// <summary>
@@ -52,8 +56,8 @@ namespace Core.Entities
     /// </summary>
     public interface IOwnedByUnit
     {
-        int? OwnerOrgUnitId { get; set; }
-        OrganizationUnitEntity? OwnerOrgUnit { get; set; }
+        int OwnerOrgUnitId { get; set; }
+        OrganizationUnitEntity OwnerOrgUnit { get; set; }
     }
 
     /// <summary>
@@ -75,14 +79,14 @@ namespace Core.Entities
     public enum VisibilityLevel : short
     {
         /// <summary>سازمانی (Shared): برای همهٔ واحدها قابل مشاهده/استفاده است.</summary>
-        Organization = 1,
+        Organization = 1821,
         /// <summary>اختصاصی واحد (OwnerOnly): فقط اعضای واحد مالک (و دارندگان Grant) می‌بینند. مالک الزامی است.</summary>
-        Unit = 2,
+        Unit = 1822,
         /// <summary>
         /// محدود: فقط دارندگان Grant صریح (Asset / EntryType / AssetCategory / Warehouse ...) یا claim «ViewAll».
         /// عضویت در واحد مالک و Grantهای OrgUnit این ردیف را «باز نمی‌کنند». مالک (متصدی) الزامی است.
         /// </summary>
-        Restricted = 3
+        Restricted = 1823
     }
 
 }

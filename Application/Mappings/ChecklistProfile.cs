@@ -21,8 +21,7 @@ namespace Application.Mappings
                 .ForMember(d => d.MaxValue, o => o.MapFrom(s => s.MaintenanceChecklist != null ? s.MaintenanceChecklist.MaxValue : null))
                 .ForMember(d => d.IsRequired, o => o.MapFrom(s => s.MaintenanceChecklist != null && s.MaintenanceChecklist.IsRequired))
                 .ForMember(d => d.SortOrder, o => o.MapFrom(s => s.SortOrder))
-                .ForMember(d => d.CreateDate, o => o.MapFrom(s => s.CreateDate))
-                .ForMember(d => d.CreatedBy, o => o.MapFrom(s => s.CreatedBy));
+                .ForMember(d => d.CreateDate, o => o.MapFrom(s => s.CreateDate));
 
             // Checklist result → dto
             CreateMap<MaintenanceChecklistResultEntity, ChecklistResultDto>()

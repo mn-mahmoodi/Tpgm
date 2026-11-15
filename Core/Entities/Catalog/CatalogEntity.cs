@@ -62,7 +62,7 @@ namespace Core.Entities
         /// واحد مالک/نگهدارنده. برای Visibility ≠ Organization الزامی است (CK_{Table}_Visibility).
         /// برای سازمانی می‌تواند خالی (مرکزی) یا واحد مبدأ باشد.
         /// </summary>
-        public int? OwnerOrgUnitId { get; set; }
+        public int OwnerOrgUnitId { get; set; }
 
         /// <summary>
         /// سازمانی (Organization) / اختصاصی واحد (Unit) / محدود (Restricted).

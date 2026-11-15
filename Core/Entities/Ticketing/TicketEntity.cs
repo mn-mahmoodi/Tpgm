@@ -30,9 +30,8 @@ namespace Core.Entities
 
         // ===== مالکیت (IOwnedByUnit) =====
         /// <summary>واحد مالک سند؛ پیش‌فرض: واحد اصلی کاربر ثبت‌کننده. دید سند از همین واحد می‌آید.</summary>
-        public int? OwnerOrgUnitId { get; set; }
+        public int OwnerOrgUnitId { get; set; }
 
-        public int? CreatedById { get; set; }
         public int? WorkflowInstanceId { get; set; }
         public virtual WorkflowInstanceEntity? WorkflowInstance { get; set; }
         public virtual OrganizationUnitEntity? OwnerOrgUnit { get; set; }

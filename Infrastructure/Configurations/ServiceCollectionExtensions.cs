@@ -1,18 +1,21 @@
-﻿using System.Data;
-using System.Reflection;
-using System.Security.Claims;
-using System.Text;
+﻿using Application.Interfaces.ActivityReport;
+using Application.Interfaces.Asset;
 using Application.Interfaces.Auth;
 using Application.Interfaces.Common;
 using Application.Interfaces.Maintenance;
-using Application.Interfaces.ActivityReport;
+using Application.Interfaces.System;
 using Application.Interfaces.WorkOrder;
 using Application.Services;
+using Application.Services.ActivityReport;
+using Application.Services.Asset;
+using Application.Services.Checklist;
 using Application.Services.Common;
 using Application.Services.Maintenance;
-using Application.Services.ActivityReport;
+using Application.Services.System;
 using Application.Services.WorkOrder;
+using AutoMapper;
 using Core.Entities;
+using Core.Enums;
 using Core.Interfaces;
 using Core.Specifications;
 using Infrastructure.Data;
@@ -26,20 +29,17 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Diagnostics.HealthChecks;   // برای AddDbContextCheck
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.IdentityModel.Tokens;
-using Application.Services.Checklist;
-//using HealthChecks.Uris;
+using System.Data;
+using System.Reflection;
+using System.Security.Claims;
+using System.Text;
 
 namespace Infrastructure.Configuration;
 
 public static class ServiceCollectionExtensions
 {
-
-
-    /// <summary>
-    /// Adds database context
-    /// </summary>
     public static IServiceCollection AddDatabase(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddDbContext<AppDbContext>(options =>
@@ -47,9 +47,6 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    /// <summary>
-    /// Adds CORS policies
-    /// </summary>
     public static IServiceCollection AddCustomCors(this IServiceCollection services, IConfiguration configuration)
     {
         var allowedOrigins = configuration.GetSection("AllowedOrigins").Get<string[]>()
@@ -68,9 +65,6 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    /// <summary>
-    /// Adds repositories (Infrastructure layer)
-    /// </summary>
     public static IServiceCollection AddRepositories(this IServiceCollection services)
     {
         services.AddScoped(typeof(IRepository<,>), typeof(BaseRepository<,>));
@@ -84,31 +78,66 @@ public static class ServiceCollectionExtensions
     }
 
     /// <summary>
-    /// Adds application services (use cases, DTO mapping) - only services that belong to Application layer
+    /// ثبت خودکار AutoMapper به همراه تزریق وابستگی درون Profileها
     /// </summary>
+    public static IServiceCollection AddCustomAutoMapper(this IServiceCollection services, Assembly assembly)
+    {
+        services.AddSingleton<IMapper>(sp =>
+        {
+            var config = new MapperConfiguration(cfg =>
+            {
+                // پیدا کردن تمام کلاس‌های Profile و ساخت آن‌ها با DI
+                var profiles = assembly.GetTypes()
+                    .Where(t => typeof(Profile).IsAssignableFrom(t) && !t.IsAbstract)
+                    .Select(t => (Profile)ActivatorUtilities.CreateInstance(sp, t))
+                    .ToList();
+
+                foreach (var profile in profiles)
+                {
+                    cfg.AddProfile(profile);
+                }
+            });
+
+            return config.CreateMapper();
+        });
+
+        return services;
+    }
+
     public static IServiceCollection AddApplicationServices(this IServiceCollection services)
     {
         // Generic services (CQRS pattern)
         services.AddScoped(typeof(IService<,,,>), typeof(BaseService<,,,>));
 
-        // Specific application services (these should not directly depend on DbContext)
+        // Specific application services
         services.AddScoped<IAttachmentService, AttachmentService>();
         services.AddScoped<IAttachmentInheritanceService, AttachmentInheritanceService>();
         services.AddScoped<ILdapAuthenticationService, LdapAuthenticationService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IOAuth2Service, OAuth2Service>();
-
-        // IPermissionService is implemented in Application, but uses repositories
         services.AddScoped<IPermissionService, PermissionService>();
 
         // Maintenance services
         services.AddScoped<IChecklistService, ChecklistService>();
         services.AddScoped<IMaintenanceActivityService, MaintenanceActivityService>();
         services.AddScoped<IMaintenanceActivitySyncService, MaintenanceActivitySyncService>();
-
-        // Maintenance result (polymorphic: Report / WorkOrder / DirectEntry)
-        // IMaintenanceActivityResultService → ثبت در Program.cs (گام ۱۹)
+        services.AddScoped<IMaintenanceActivityResultService, MaintenanceActivityResultService>();
         services.AddScoped<IWorkOrderService, WorkOrderService>();
+
+        // ActivityReport Services
+        services.AddScoped<IActivityReportAttributeService, ActivityReportAttributeService>();
+        services.AddScoped<IActivityReportTypeService, ActivityReportTypeService>();
+        services.AddScoped<IActivityReportAttributeCommandService, ActivityReportAttributeCommandService>();
+        services.AddScoped<IActivityReportAttributeQueryService, ActivityReportAttributeQueryService>();
+
+        // Asset Services
+        services.AddScoped<IAssetStatusService, AssetStatusService>();
+        services.AddScoped<IAssetCommandService, AssetCommandService>();
+        services.AddScoped<IAssetQueryService, AssetQueryService>();
+
+        // SystemEnum Services
+        services.AddScoped<ISystemEnumQueryService, SystemEnumQueryService>();
+        services.AddScoped<ISystemEnumCommandService, SystemEnumCommandService>();
 
         // Warehouse services (auto-register using reflection)
         RegisterWarehouseServices(services);
@@ -123,9 +152,6 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    /// <summary>
-    /// Registers all warehouse services using reflection (Open-Closed principle)
-    /// </summary>
     private static void RegisterWarehouseServices(IServiceCollection services)
     {
         var warehouseInterfaceNamespace = "Application.Interfaces.Warehouse";
@@ -141,26 +167,25 @@ public static class ServiceCollectionExtensions
 
         foreach (var interfaceType in interfaceTypes)
         {
-            var serviceType = serviceTypes.FirstOrDefault(s =>
-                interfaceType.Name.Substring(1) == s.Name);
+            var serviceType = serviceTypes.FirstOrDefault(s => interfaceType.Name.Substring(1) == s.Name);
             if (serviceType != null)
                 services.AddScoped(interfaceType, serviceType);
         }
     }
 
-    /// <summary>
-    /// Registers ActivityReport sub-services (Item, Visit, EquipmentStatus) using reflection
-    /// </summary>
     private static void RegisterActivityReportSubServices(IServiceCollection services)
     {
         var interfaceNamespace = "Application.Interfaces.ActivityReport";
         var serviceNamespace = "Application.Services.ActivityReport";
 
-        // Exclude CQRS interfaces (they are registered explicitly)
         var excludedInterfaces = new HashSet<string>
         {
             "IActivityReportQueryService",
-            "IActivityReportCommandService"
+            "IActivityReportCommandService",
+            "IActivityReportAttributeCommandService",
+            "IActivityReportAttributeQueryService",
+            "IActivityReportAttributeService",
+            "IActivityReportTypeService"
         };
 
         var interfaceTypes = Assembly.Load("Application").GetTypes()
@@ -174,43 +199,36 @@ public static class ServiceCollectionExtensions
 
         foreach (var interfaceType in interfaceTypes)
         {
-            var serviceType = serviceTypes.FirstOrDefault(s =>
-                interfaceType.Name.Substring(1) == s.Name);
+            var serviceType = serviceTypes.FirstOrDefault(s => interfaceType.Name.Substring(1) == s.Name);
             if (serviceType != null)
                 services.AddScoped(interfaceType, serviceType);
         }
     }
 
-    /// <summary>
-    /// Adds health checks (requires package Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore)
-    /// </summary>
     public static IServiceCollection AddCustomHealthChecks(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddHealthChecks()
             .AddDbContextCheck<AppDbContext>("Database");
-            //.AddUrlGroup(new Uri(configuration["JwtSettings:Issuer"] ?? "https://localhost"), "Identity Server");
 
         return services;
     }
 
-    /// <summary>
-    /// Adds infrastructure services (repositories, current user, cache, etc.)
-    /// </summary>
     public static IServiceCollection AddInfrastructureServices(this IServiceCollection services)
     {
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
         services.AddScoped<IPeopleRepository, PeopleRepository>();
-        services.AddScoped<IPermissionRepository, PermissionRepository>();   // فقط اینجا ثبت شود
+        services.AddScoped<IPermissionRepository, PermissionRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddMemoryCache();
         services.AddScoped<ICaptchaService, CaptchaService>();
+
+        // ⭐ انتقال IEnumLabelProvider به اینجا
+        services.AddSingleton<IEnumLabelProvider, EnumLabelProvider>();
+
         return services;
     }
 
-    /// <summary>
-    /// Configures file upload limits
-    /// </summary>
     public static IServiceCollection AddFileUploadLimits(this IServiceCollection services)
     {
         services.Configure<FormOptions>(options =>

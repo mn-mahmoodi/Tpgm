@@ -9,21 +9,16 @@ namespace Application.DTOs.ActivityReport
     public class ActivityReportDto : BaseDto
     {
         public int? ReportTypeId { get; set; }
-        public string? ReportTypeName { get; set; }
-        public int? DepartmentId { get; set; }
-        public string? DepartmentName { get; set; }
+        public string? ReportTypeTitle { get; set; }
+        public int OwnerOrgUnitId { get; set; }
+        public String OwnerOrgUnitName { get; set; }
 
-        // ⭐ enum جایگزین ShiftId و ShiftTypeId
-        public int ShiftId { get; set; }
-        public string? ShiftName { get; set; }
         public ShiftType? ShiftType { get; set; }
-        public string? ShiftTypeName { get; set; }
+        public string? ShiftTypeTitle { get; set; }
 
-        public int ShiftEngineerId { get; set; }
-        public string? ShiftEngineerName { get; set; }
         public DateTime ReportDate { get; set; }
         public string WorkReport { get; set; } = "";
-        public string? NextShiftRemarks { get; set; }
+        public string? NextReportRemarks { get; set; }
         public string? Summary { get; set; }
         public bool IsApproved { get; set; }
         public DateTime? ApprovedDate { get; set; }
@@ -38,10 +33,6 @@ namespace Application.DTOs.ActivityReport
 
     public class ActivityReportItemDto : BaseDto
     {
-        public int UnitNumber { get; set; }
-        public int? DepartmentId { get; set; }
-        public string? DepartmentName { get; set; }
-        public int? FloorNumber { get; set; }
         public string? GeneralNote { get; set; }
 
         public List<ActivityReportAttributeValueDto> AttributeValues { get; set; } = new();
@@ -51,23 +42,16 @@ namespace Application.DTOs.ActivityReport
 
     public class ActivityReportListDto : BaseDto<int>
     {
-        // ⭐ enum
-        public int ShiftId { get; set; }
+        public int OwnerOrgUnitId { get; set; }
+        public String OwnerOrgUnitName { get; set; }
         public ShiftType? ShiftType { get; set; }
-
-        public int ShiftEngineerId { get; set; }
+        public String? ShiftTypeTitle { get; set; }
         public DateTime ReportDate { get; set; }
         public string WorkReport { get; set; } = string.Empty;
-        public string NextShiftRemarks { get; set; } = string.Empty;
+        public string NextReportRemarks { get; set; } = string.Empty;
         public string? Summary { get; set; }
 
         // نام‌ها (از IEnumLabelProvider)
-        public string? ShiftTypeName { get; set; }
-        public string? ShiftName { get; set; }
-        public string? ShiftEngineerName { get; set; }
-        public string? ShiftTitle { get; set; }         // = ShiftName
-        public string? ShiftTypeTitle { get; set; }     // = ShiftTypeName
-        public string? ShiftFullTitle { get; set; }
 
         public bool IsApproved { get; set; }
         public DateTime? ApprovedDate { get; set; }
@@ -103,12 +87,12 @@ namespace Application.DTOs.ActivityReport
 
     public abstract class ActivityReportBaseDto
     {
-        public int ShiftId { get; set; }
+        public int OwnerOrgUnitId { get; set; }
         public ShiftType? ShiftType { get; set; }
         public int ShiftEngineerId { get; set; }
         public DateTime ReportDate { get; set; }
         public string WorkReport { get; set; } = string.Empty;
-        public string NextShiftRemarks { get; set; } = string.Empty;
+        public string NextReportRemarks { get; set; } = string.Empty;
         public string? Summary { get; set; }
         public int? MealCount { get; set; }
         public string? OutsideCalls { get; set; }
