@@ -25,12 +25,24 @@ namespace Infrastructure.Data.Configurations
         }
     }
 
+
     public class RoleConfiguration : IEntityTypeConfiguration<RoleEntity>
     {
         public void Configure(EntityTypeBuilder<RoleEntity> builder)
         {
             builder.ToTable("Roles");
             builder.Property(p => p.Name).IsRequired().HasMaxLength(50);
+
+            // ⭐ تنظیم روابط حسابرسی برای Role
+            builder.HasOne(e => e.CreatedBy)
+                .WithMany()
+                .HasForeignKey(e => e.CreatedById)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasOne(e => e.ModifiedBy)
+                .WithMany()
+                .HasForeignKey(e => e.ModifiedById)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 

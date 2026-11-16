@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Identity;
 using Core.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace Api.Controllers
+namespace Api.Controllers.Auth
 {
     [Route("api/users")]
     [Authorize]

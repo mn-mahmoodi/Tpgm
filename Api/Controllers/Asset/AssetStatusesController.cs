@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Application.DTOs.Asset;
 using Application.Services.Asset;
 
-namespace API.Controllers
+namespace Api.Controllers.Asset
 {
     [ApiController]
     [Route("api/asset-statuses")]

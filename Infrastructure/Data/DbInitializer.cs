@@ -3,6 +3,7 @@ using Core.Interfaces;
 using Infrastructure.Data.Seed;
 using Infrastructure.Scripts;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using System.Text;
@@ -13,6 +14,7 @@ public static class DbInitializer
 {
     /// <summary>
     /// راه‌اندازی جامع دیتابیس:
+    /// ۰. کاربر سیستم با ID=0 (برای ارضای کلیدهای خارجی CreatedById)
     /// ۱. SystemEnums (باید قبل از هر چیز دیگر باشد)
     /// ۲. داده‌های پایه (FiscalYear, OrgUnit, Warehouse, ...)
     /// ۳. نقش‌ها و کاربر ادمین
@@ -26,6 +28,9 @@ public static class DbInitializer
 
         try
         {
+            // ۰) ایجاد کاربر سیستم (System User) با Id = 0
+            await SeedSystemUserAsync(context, logger);
+
             // ۱) SystemEnums — پایهٔ همه‌چیز
             await SystemEnumDataSeeder.SeedAsync(context);
             logger.LogInformation("SystemEnums seed completed.");
@@ -47,6 +52,49 @@ public static class DbInitializer
         }
     }
 
+    // ==================== System User (Id = 0) ====================
+    private static async Task SeedSystemUserAsync(AppDbContext context, ILogger logger)
+    {
+        if (await context.Users.IgnoreQueryFilters().AnyAsync(u => u.Id == 0))
+            return;
+
+        await using var tx = await context.Database.BeginTransactionAsync();
+        try
+        {
+            // ۲. ایجاد User با Id = 0
+            await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT [Users] ON;");
+
+            var systemUser = new UserEntity
+            {
+                Id = 0,
+                UserName = "system",
+                NormalizedUserName = "SYSTEM",
+                Email = "system@tpgm.com",
+                NormalizedEmail = "SYSTEM@TPGM.COM",
+                EmailConfirmed = true,
+                IsActive = true,
+                SecurityStamp = Guid.NewGuid().ToString(),
+                CreatedById = 0
+            };
+            context.Users.Add(systemUser);
+
+            // ⭐ به EF Core می‌گوییم که این Id موقتی نیست و باید دقیقاً 0 ارسال شود
+            context.Entry(systemUser).Property(u => u.Id).IsTemporary = false;
+
+            await context.SaveChangesAsync();
+            await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT [Users] OFF;");
+
+            await tx.CommitAsync();
+            logger.LogInformation("System user with ID=0 created successfully.");
+        }
+        catch (Exception ex)
+        {
+            await tx.RollbackAsync();
+            logger.LogError(ex, "Error creating system user with ID=0.");
+            throw;
+        }
+    }
+
     // ==================== Admin / Roles ====================
     private static async Task SeedRolesAndAdminAsync(IServiceProvider sp, ILogger logger)
     {
@@ -55,9 +103,9 @@ public static class DbInitializer
         var context = sp.GetRequiredService<AppDbContext>();
 
         if (!await roleManager.RoleExistsAsync("Admin"))
-            await roleManager.CreateAsync(new RoleEntity { Name = "Admin", Description = "Administrator" });
+            await roleManager.CreateAsync(new RoleEntity { Name = "Admin", Description = "Administrator", CreatedById = 0 });
         if (!await roleManager.RoleExistsAsync("User"))
-            await roleManager.CreateAsync(new RoleEntity { Name = "User", Description = "Regular user" });
+            await roleManager.CreateAsync(new RoleEntity { Name = "User", Description = "Regular user",   CreatedById = 0 });
 
         if (await userManager.FindByNameAsync("admin") != null) return;
 

@@ -21,7 +21,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Application.Services
+namespace Application.Services.Auth
 {
     public class AuthService : IAuthService
     {
@@ -36,12 +36,16 @@ namespace Application.Services
         private readonly IMapper _mapper;
         private const string DEFAULT_CLIENT_ID = "internal";
         private readonly ILdapAuthenticationService _ldapAuthService;
+
+        public IRepository<UserOrganizationUnitEntity, int> _userOrgUnitRepository { get; }
+
         public AuthService(
             UserManager<UserEntity> userManager,
             SignInManager<UserEntity> signInManager,
             IPermissionService permissionService,
             IRefreshTokenRepository refreshTokenRepository,
             IPeopleRepository peopleRepository,
+            IRepository<UserOrganizationUnitEntity, int> userOrgUnitRepository,
             IOptions<JwtSettings> jwtSettings,
             IMapper mapper,
             ILdapAuthenticationService ldapAuthService,
@@ -53,6 +57,7 @@ namespace Application.Services
             _permissionService = permissionService;
             _refreshTokenRepository = refreshTokenRepository;
             _peopleRepository = peopleRepository;
+            _userOrgUnitRepository = userOrgUnitRepository;
             _jwtSettings = jwtSettings.Value;
             _mapper = mapper;
             _ldapAuthService = ldapAuthService;
@@ -375,6 +380,7 @@ namespace Application.Services
             return systemClaims.Select(c => c.Name).Distinct().OrderBy(p => p).ToList();
         }
 
+
         private async Task<string> GenerateJwtTokenAsync(UserEntity user)
         {
             var roles = await _userManager.GetRolesAsync(user);
@@ -382,14 +388,27 @@ namespace Application.Services
             var people = await _peopleRepository.GetPeopleByUserIdAsync(user.Id);
             var fullName = people != null ? $"{people.Name} {people.LastName}" : "";
 
+            // ⭐ دریافت واحد سازمانی اصلی کاربر
+            var primaryOrgUnitId = await _userOrgUnitRepository.Query()
+                .Where(u => u.UserId == user.Id && u.IsPrimary && !u.IsDeleted)
+                .Select(u => (int?)u.OrganizationUnitId)
+                .FirstOrDefaultAsync();
+
             var claims = new List<Claim>
+        {
+            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new Claim(ClaimTypes.Name, user.UserName ?? ""),
+            new Claim(ClaimTypes.Email, user.Email ?? ""),
+            new Claim("fullName", fullName),
+            new Claim("userId", user.Id.ToString())
+        };
+
+            // ⭐ افزودن Claim واحد سازمانی (در صورت وجود)
+            if (primaryOrgUnitId.HasValue)
             {
-                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new Claim(ClaimTypes.Name, user.UserName ?? ""),
-                new Claim(ClaimTypes.Email, user.Email ?? ""),
-                new Claim("fullName", fullName),
-                new Claim("userId", user.Id.ToString())
-            };
+                claims.Add(new Claim("PrimaryOrgUnitId", primaryOrgUnitId.Value.ToString()));
+            }
+
             foreach (var role in roles)
                 claims.Add(new Claim(ClaimTypes.Role, role));
             foreach (var claim in systemClaims)
@@ -403,6 +422,7 @@ namespace Application.Services
                 claims: claims,
                 expires: DateTime.UtcNow.AddMinutes(_jwtSettings.ExpirationMinutes),
                 signingCredentials: creds);
+
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
 

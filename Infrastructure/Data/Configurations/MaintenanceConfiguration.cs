@@ -71,26 +71,6 @@ namespace Infrastructure.Data.Configurations
         }
     }
 
-    public class MaintenancePermitRequirementConfiguration : IEntityTypeConfiguration<MaintenanceRequirementEntity>
-    {
-        public void Configure(EntityTypeBuilder<MaintenanceRequirementEntity> builder)
-        {
-            builder.HasKey(e => e.Id);
-
-            builder.Property(e => e.Condition).HasMaxLength(500);
-
-            builder.HasIndex(e => e.MaintenanceActivityId);
-            builder.HasIndex(e => e.PermitType);
-
-            builder.HasOne(e => e.Activity)
-                .WithMany(a => a.Requirements)
-                .HasForeignKey(e => e.MaintenanceActivityId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasQueryFilter(e => !e.IsDeleted);
-        }
-    }
-
     public class MaintenanceActivityResultConfiguration : IEntityTypeConfiguration<MaintenanceActivityResultEntity>
     {
         public void Configure(EntityTypeBuilder<MaintenanceActivityResultEntity> builder)
@@ -105,4 +85,36 @@ namespace Infrastructure.Data.Configurations
             builder.HasQueryFilter(e => !e.IsDeleted);
         }
     }
+
+    public class MaintenanceRequirementConfiguration : IEntityTypeConfiguration<MaintenanceRequirementEntity>
+    {
+        public void Configure(EntityTypeBuilder<MaintenanceRequirementEntity> builder)
+        {
+            // ⭐ تعیین نام جدول به صورت صریح
+            builder.ToTable("MaintenanceRequirements");
+
+            builder.HasKey(e => e.Id);
+
+            builder.Property(e => e.Condition).HasMaxLength(500);
+            builder.Property(e => e.Notes).HasMaxLength(1000);
+
+            builder.HasIndex(e => e.MaintenanceActivityId);
+            builder.HasIndex(e => e.PermitType);
+            builder.HasIndex(e => e.RequirementTypeId); // ⭐ ایندکس برای FK اضافه شد
+
+            builder.HasOne(e => e.Activity)
+                .WithMany(a => a.Requirements)
+                .HasForeignKey(e => e.MaintenanceActivityId)
+                .OnDelete(DeleteBehavior.Restrict); // یا Cascade بسته به نیاز شما
+
+            // ⭐ پیکربندی رابطه با SystemEnum (چون این فیلد هنوز به enum تبدیل نشده است)
+            builder.HasOne(e => e.RequirementType)
+                .WithMany()
+                .HasForeignKey(e => e.RequirementTypeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasQueryFilter(e => !e.IsDeleted);
+        }
+    }
+
 }

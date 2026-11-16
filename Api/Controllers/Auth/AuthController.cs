@@ -1,4 +1,3 @@
-using Api.Controllers;
 using Application.DTOs.Auth;
 using Application.Interfaces.Auth;
 using Application.Interfaces.Common;
@@ -9,7 +8,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
-namespace Api.Controllers
+namespace Api.Controllers.Auth
 {
     [ApiController]
     [Route("api/[controller]")]

@@ -55,7 +55,17 @@ namespace Infrastructure.Data.Configurations
 
             builder.HasMany(e => e.IssuedDocuments)
                 .WithMany()
-                .UsingEntity(j => j.ToTable("MaterialRequisitionStockDocuments"));
+                .UsingEntity<Dictionary<string, object>>(
+                    "MaterialRequisitionStockDocuments",
+                    j => j.HasOne<StockDocumentEntity>()
+                          .WithMany()
+                          .HasForeignKey("IssuedDocumentsId")
+                          .OnDelete(DeleteBehavior.Restrict),
+                    j => j.HasOne<MaterialRequisitionEntity>()
+                          .WithMany()
+                          .HasForeignKey("MaterialRequisitionEntityId")
+                          .OnDelete(DeleteBehavior.Restrict)
+                );
 
             builder.HasQueryFilter(e => !e.IsDeleted);
         }

@@ -65,12 +65,12 @@ namespace Infrastructure.Data.Configurations
             builder.HasOne(e => e.User)
                 .WithMany()                                 // UserEntity.UserOrganizationUnits اضافه نشده؛ اگر خواستید، WithMany(u => u.UserOrganizationUnits)
                 .HasForeignKey(e => e.UserId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(e => e.OrganizationUnit)
                 .WithMany(o => o.Members)
                 .HasForeignKey(e => e.OrganizationUnitId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Restrict);
 
             // ===== حذف نرم =====
             builder.HasQueryFilter(e => !e.IsDeleted);

@@ -12,22 +12,6 @@ namespace Infrastructure.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "Roles",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Description = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    Name = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    NormalizedName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
-                    ConcurrencyStamp = table.Column<string>(type: "nvarchar(max)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Roles", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "ActivityReportAttributeAssignments",
                 columns: table => new
                 {
@@ -1499,7 +1483,7 @@ namespace Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "MaintenanceRequirementEntity",
+                name: "MaintenanceRequirements",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -1529,9 +1513,9 @@ namespace Infrastructure.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_MaintenanceRequirementEntity", x => x.Id);
+                    table.PrimaryKey("PK_MaintenanceRequirements", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_MaintenanceRequirementEntity_MaintenanceActivities_MaintenanceActivityId",
+                        name: "FK_MaintenanceRequirements_MaintenanceActivities_MaintenanceActivityId",
                         column: x => x.MaintenanceActivityId,
                         principalTable: "MaintenanceActivities",
                         principalColumn: "Id",
@@ -1619,7 +1603,7 @@ namespace Infrastructure.Migrations
                         column: x => x.MaterialRequisitionEntityId,
                         principalTable: "MaterialRequisitions",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -1959,6 +1943,39 @@ namespace Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Roles",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Description = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    CreateDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedById = table.Column<int>(type: "int", nullable: false),
+                    ModifyDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ModifiedById = table.Column<int>(type: "int", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    NormalizedName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    ConcurrencyStamp = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Roles", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Roles_Users_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Roles_Users_ModifiedById",
+                        column: x => x.ModifiedById,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "SystemClaims",
                 columns: table => new
                 {
@@ -2064,7 +2081,7 @@ namespace Infrastructure.Migrations
                         column: x => x.OrganizationUnitId,
                         principalTable: "OrganizationUnits",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_UserOrganizationUnits_Users_CreatedById",
                         column: x => x.CreatedById,
@@ -2082,7 +2099,7 @@ namespace Infrastructure.Migrations
                         column: x => x.UserId,
                         principalTable: "Users",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -4529,28 +4546,28 @@ namespace Infrastructure.Migrations
                 column: "WorkOrderId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_MaintenanceRequirementEntity_CreatedById",
-                table: "MaintenanceRequirementEntity",
+                name: "IX_MaintenanceRequirements_CreatedById",
+                table: "MaintenanceRequirements",
                 column: "CreatedById");
 
             migrationBuilder.CreateIndex(
-                name: "IX_MaintenanceRequirementEntity_MaintenanceActivityId",
-                table: "MaintenanceRequirementEntity",
+                name: "IX_MaintenanceRequirements_MaintenanceActivityId",
+                table: "MaintenanceRequirements",
                 column: "MaintenanceActivityId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_MaintenanceRequirementEntity_ModifiedById",
-                table: "MaintenanceRequirementEntity",
+                name: "IX_MaintenanceRequirements_ModifiedById",
+                table: "MaintenanceRequirements",
                 column: "ModifiedById");
 
             migrationBuilder.CreateIndex(
-                name: "IX_MaintenanceRequirementEntity_PermitType",
-                table: "MaintenanceRequirementEntity",
+                name: "IX_MaintenanceRequirements_PermitType",
+                table: "MaintenanceRequirements",
                 column: "PermitType");
 
             migrationBuilder.CreateIndex(
-                name: "IX_MaintenanceRequirementEntity_RequirementTypeId",
-                table: "MaintenanceRequirementEntity",
+                name: "IX_MaintenanceRequirements_RequirementTypeId",
+                table: "MaintenanceRequirements",
                 column: "RequirementTypeId");
 
             migrationBuilder.CreateIndex(
@@ -4976,6 +4993,16 @@ namespace Infrastructure.Migrations
                 name: "IX_Reservations_Status",
                 table: "Reservations",
                 column: "Status");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Roles_CreatedById",
+                table: "Roles",
+                column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Roles_ModifiedById",
+                table: "Roles",
+                column: "ModifiedById");
 
             migrationBuilder.CreateIndex(
                 name: "RoleNameIndex",
@@ -6470,10 +6497,10 @@ namespace Infrastructure.Migrations
                 onDelete: ReferentialAction.Restrict);
 
             migrationBuilder.AddForeignKey(
-                name: "FK_HSEClearances_MaintenanceRequirementEntity_PermitRequirementId",
+                name: "FK_HSEClearances_MaintenanceRequirements_PermitRequirementId",
                 table: "HSEClearances",
                 column: "PermitRequirementId",
-                principalTable: "MaintenanceRequirementEntity",
+                principalTable: "MaintenanceRequirements",
                 principalColumn: "Id",
                 onDelete: ReferentialAction.Restrict);
 
@@ -6874,24 +6901,24 @@ namespace Infrastructure.Migrations
                 onDelete: ReferentialAction.Restrict);
 
             migrationBuilder.AddForeignKey(
-                name: "FK_MaintenanceRequirementEntity_SystemEnums_RequirementTypeId",
-                table: "MaintenanceRequirementEntity",
+                name: "FK_MaintenanceRequirements_SystemEnums_RequirementTypeId",
+                table: "MaintenanceRequirements",
                 column: "RequirementTypeId",
                 principalTable: "SystemEnums",
                 principalColumn: "Id",
-                onDelete: ReferentialAction.Cascade);
+                onDelete: ReferentialAction.Restrict);
 
             migrationBuilder.AddForeignKey(
-                name: "FK_MaintenanceRequirementEntity_Users_CreatedById",
-                table: "MaintenanceRequirementEntity",
+                name: "FK_MaintenanceRequirements_Users_CreatedById",
+                table: "MaintenanceRequirements",
                 column: "CreatedById",
                 principalTable: "Users",
                 principalColumn: "Id",
                 onDelete: ReferentialAction.Restrict);
 
             migrationBuilder.AddForeignKey(
-                name: "FK_MaintenanceRequirementEntity_Users_ModifiedById",
-                table: "MaintenanceRequirementEntity",
+                name: "FK_MaintenanceRequirements_Users_ModifiedById",
+                table: "MaintenanceRequirements",
                 column: "ModifiedById",
                 principalTable: "Users",
                 principalColumn: "Id",
@@ -6975,7 +7002,7 @@ namespace Infrastructure.Migrations
                 column: "IssuedDocumentsId",
                 principalTable: "StockDocuments",
                 principalColumn: "Id",
-                onDelete: ReferentialAction.Cascade);
+                onDelete: ReferentialAction.Restrict);
 
             migrationBuilder.AddForeignKey(
                 name: "FK_Members_People_PeopleId",
@@ -7441,7 +7468,7 @@ namespace Infrastructure.Migrations
                 name: "Attributes");
 
             migrationBuilder.DropTable(
-                name: "MaintenanceRequirementEntity");
+                name: "MaintenanceRequirements");
 
             migrationBuilder.DropTable(
                 name: "MaintenanceEventTypes");

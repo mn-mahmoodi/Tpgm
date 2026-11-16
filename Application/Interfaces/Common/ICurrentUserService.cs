@@ -4,6 +4,8 @@ namespace Application.Interfaces.Common
     {
         int UserId { get; }
         string? Username { get; }
+        int? PrimaryOrgUnitId { get; }
+        int? SelectedOrgUnitId { get; }
         bool IsAuthenticated { get; }
 
         /// <summary>

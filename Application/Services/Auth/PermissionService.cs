@@ -6,7 +6,7 @@ using Core.Entities;
 using Core.Interfaces;
 using Microsoft.Extensions.Logging;
 
-namespace Application.Services
+namespace Application.Services.Auth
 {
     public class PermissionService : IPermissionService
     {

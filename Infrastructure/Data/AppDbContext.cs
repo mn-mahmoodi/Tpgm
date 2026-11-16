@@ -50,14 +50,15 @@ namespace Infrastructure.Data
         public DbSet<HSEAssessmentEntity> HSEAssessments => Set<HSEAssessmentEntity>();
         public DbSet<HSERecordEntity> HSERecords => Set<HSERecordEntity>();
         public DbSet<HSEClearanceEntity> HSEClearances => Set<HSEClearanceEntity>();
+
         //Maintenance
         public DbSet<MaintenanceActivityEntity> MaintenanceActivities => Set<MaintenanceActivityEntity>();
         public DbSet<MaintenanceActivityAssignmentEntity> MaintenanceActivityAssignments => Set<MaintenanceActivityAssignmentEntity>();
         public DbSet<MaintenanceEventTypeEntity> MaintenanceEventTypes { get; set; }
+        public DbSet<MaintenanceRequirementEntity> MaintenanceRequirements { get; set; }
         public DbSet<MaintenanceChecklistAssignmentEntity> MaintenanceChecklistAssignments { get; set; }
         public DbSet<MaintenanceChecklistEntity> MaintenanceChecklists { get; set; }
         public DbSet<MaintenanceChecklistResultEntity> MaintenanceChecklistResults { get; set; }
-
         //ActivityReport
         public DbSet<ActivityReportAttributeEntity> ActivityReportAttributes => Set<ActivityReportAttributeEntity>();
         public DbSet<ActivityReportAttributeValueEntity> ActivityReportAttributeValues => Set<ActivityReportAttributeValueEntity>();
@@ -149,7 +150,7 @@ namespace Infrastructure.Data
             modelBuilder.ApplyConfiguration(new MaintenanceActivityConfiguration());
             modelBuilder.ApplyConfiguration(new MaintenanceActivityAssignmentConfiguration());
             modelBuilder.ApplyConfiguration(new MaintenanceActivityResultConfiguration());
-            modelBuilder.ApplyConfiguration(new MaintenancePermitRequirementConfiguration());
+            modelBuilder.ApplyConfiguration(new MaintenanceRequirementConfiguration());
             //ActivityReport
             modelBuilder.ApplyConfiguration(new ActivityReportConfiguration());
             modelBuilder.ApplyConfiguration(new ActivityReportItemConfiguration());
@@ -195,6 +196,7 @@ namespace Infrastructure.Data
             modelBuilder.ApplyConfiguration(new ReservationConfiguration());
             modelBuilder.ApplyConfiguration(new RenewalConfiguration());
             modelBuilder.ApplyConfiguration(new BorrowingPolicyConfiguration());
+
 
             // =====================================================================
             // ⭐ DynamicReport — RequirementType و FieldType حالا enum هستند
@@ -487,8 +489,8 @@ namespace Infrastructure.Data
             // ===== فیلتر نرم‌حذف برای همه موجودیت‌ها =====
             foreach (var entityType in modelBuilder.Model.GetEntityTypes())
             {
-                if (entityType.ClrType == typeof(UserEntity) ||
-                    entityType.ClrType == typeof(RoleEntity) ||
+                if (//entityType.ClrType == typeof(UserEntity) ||
+                    //entityType.ClrType == typeof(RoleEntity) ||
                     entityType.ClrType == typeof(IdentityUserRole<int>) ||
                     entityType.ClrType == typeof(IdentityUserLogin<int>) ||
                     entityType.ClrType == typeof(IdentityUserToken<int>))

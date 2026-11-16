@@ -8,6 +8,7 @@ using Application.Interfaces.WorkOrder;
 using Application.Services;
 using Application.Services.ActivityReport;
 using Application.Services.Asset;
+using Application.Services.Auth;
 using Application.Services.Checklist;
 using Application.Services.Common;
 using Application.Services.Maintenance;
@@ -148,6 +149,9 @@ public static class ServiceCollectionExtensions
         // ActivityReport CQRS services (Query + Command)
         services.AddScoped<IActivityReportQueryService, ActivityReportQueryService>();
         services.AddScoped<IActivityReportCommandService, ActivityReportCommandService>();
+        //OrganizationUnits
+        services.AddScoped<IOrganizationUnitService, OrganizationUnitService>();
+        services.AddScoped<IUserOrganizationUnitService, UserOrganizationUnitService>();
 
         return services;
     }

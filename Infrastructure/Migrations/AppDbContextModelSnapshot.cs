@@ -3508,7 +3508,7 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("RequirementTypeId");
 
-                    b.ToTable("MaintenanceRequirementEntity");
+                    b.ToTable("MaintenanceRequirements", (string)null);
                 });
 
             modelBuilder.Entity("Core.Entities.MaterialRequisitionEntity", b =>
@@ -4797,10 +4797,25 @@ namespace Infrastructure.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedById")
+                        .HasColumnType("int");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("ModifiedById")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifyDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -4812,6 +4827,10 @@ namespace Infrastructure.Migrations
                         .HasColumnType("nvarchar(256)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("ModifiedById");
 
                     b.HasIndex("NormalizedName")
                         .IsUnique()
@@ -6369,7 +6388,7 @@ namespace Infrastructure.Migrations
                     b.ToTable("WorkflowTransitions");
                 });
 
-            modelBuilder.Entity("MaterialRequisitionEntityStockDocumentEntity", b =>
+            modelBuilder.Entity("MaterialRequisitionStockDocuments", b =>
                 {
                     b.Property<int>("IssuedDocumentsId")
                         .HasColumnType("int");
@@ -6381,7 +6400,7 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("MaterialRequisitionEntityId");
 
-                    b.ToTable("MaterialRequisitionStockDocuments", (string)null);
+                    b.ToTable("MaterialRequisitionStockDocuments");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
@@ -7981,7 +8000,7 @@ namespace Infrastructure.Migrations
                     b.HasOne("Core.Entities.SystemEnumEntity", "RequirementType")
                         .WithMany()
                         .HasForeignKey("RequirementTypeId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Activity");
@@ -8520,6 +8539,24 @@ namespace Infrastructure.Migrations
                     b.Navigation("ModifiedBy");
                 });
 
+            modelBuilder.Entity("Core.Entities.RoleEntity", b =>
+                {
+                    b.HasOne("Core.Entities.UserEntity", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.UserEntity", "ModifiedBy")
+                        .WithMany()
+                        .HasForeignKey("ModifiedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("ModifiedBy");
+                });
+
             modelBuilder.Entity("Core.Entities.RoleSystemClaimEntity", b =>
                 {
                     b.HasOne("Core.Entities.UserEntity", "CreatedBy")
@@ -8847,13 +8884,13 @@ namespace Infrastructure.Migrations
                     b.HasOne("Core.Entities.OrganizationUnitEntity", "OrganizationUnit")
                         .WithMany("Members")
                         .HasForeignKey("OrganizationUnitId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Core.Entities.UserEntity", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("CreatedBy");
@@ -9242,18 +9279,18 @@ namespace Infrastructure.Migrations
                     b.Navigation("ToStep");
                 });
 
-            modelBuilder.Entity("MaterialRequisitionEntityStockDocumentEntity", b =>
+            modelBuilder.Entity("MaterialRequisitionStockDocuments", b =>
                 {
                     b.HasOne("Core.Entities.StockDocumentEntity", null)
                         .WithMany()
                         .HasForeignKey("IssuedDocumentsId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Core.Entities.MaterialRequisitionEntity", null)
                         .WithMany()
                         .HasForeignKey("MaterialRequisitionEntityId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 

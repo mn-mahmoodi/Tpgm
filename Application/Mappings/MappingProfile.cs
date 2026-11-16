@@ -1,4 +1,5 @@
 ﻿using Application.DTOs;
+using Application.DTOs.Auth;
 using Application.DTOs.Common;
 using AutoMapper;
 using Core.Entities;
@@ -78,6 +79,29 @@ namespace Application.Mappings
                 .ForMember(d => d.Parent, o => o.Ignore())
                 .ForMember(d => d.Children, o => o.Ignore())
                 .ForMember(d => d.Id, o => o.Ignore());
+
+            //OrganizationUnits
+            // در فایل Application/Mappings/MappingProfile.cs
+            CreateMap<OrganizationUnitEntity, OrganizationUnitDto>()
+                .ForMember(d => d.ParentName, o => o.MapFrom(s => s.Parent != null ? s.Parent.Name : null))
+                .ForMember(d => d.ManagerName, o => o.MapFrom(s => s.Manager != null && s.Manager.People != null ? s.Manager.People.Name + " " + s.Manager.People.LastName : null))
+                .ForMember(d => d.CostCenterName, o => o.MapFrom(s => s.CostCenter != null ? s.CostCenter.Name : null))
+                .ForMember(d => d.Children, o => o.Ignore()); // Children در سرویس مدیریت می‌شود
+
+            CreateMap<OrganizationUnitDto, OrganizationUnitEntity>()
+                .ForMember(d => d.Parent, o => o.Ignore())
+                .ForMember(d => d.Children, o => o.Ignore())
+                .ForMember(d => d.Manager, o => o.Ignore())
+                .ForMember(d => d.CostCenter, o => o.Ignore())
+                .ForMember(d => d.Members, o => o.Ignore());
+
+            CreateMap<UserOrganizationUnitEntity, UserOrganizationUnitDto>()
+                .ForMember(d => d.UserName, o => o.MapFrom(s => s.User != null && s.User.People != null ? s.User.People.Name + " " + s.User.People.LastName : s.User.UserName))
+                .ForMember(d => d.OrganizationUnitName, o => o.MapFrom(s => s.OrganizationUnit != null ? s.OrganizationUnit.Name : null));
+
+            CreateMap<UserOrganizationUnitDto, UserOrganizationUnitEntity>()
+                .ForMember(d => d.User, o => o.Ignore())
+                .ForMember(d => d.OrganizationUnit, o => o.Ignore());
 
         }
         private static int ParseCode(string? code)
