@@ -315,8 +315,8 @@ namespace Application.Services.ActivityReport
                 .AsNoTracking()
                 .Where(s => ids.Contains(s.AssetId) && !s.IsDeleted)
                 .GroupBy(s => s.AssetId)
-                .Select(g => new { AssetId = g.Key, LastChangedAt = g.Max(s => s.ChangedAt) })
-                .ToDictionaryAsync(x => x.AssetId, x => x.LastChangedAt);
+                .Select(g => new { AssetId = g.Key })
+                .ToDictionaryAsync(x => x.AssetId);
 
             var result = new Dictionary<int, AssetCurrentStatusDto>();
             foreach (var a in assets)
@@ -325,8 +325,7 @@ namespace Application.Services.ActivityReport
                 {
                     AssetId = a.Id,
                     Status = a.Status,
-                    StatusTitle = _enumLabelProvider.GetTitle(a.Status),
-                    LastChangedAt = lastChanged.TryGetValue(a.Id, out var changedAt) ? changedAt : (DateTime?)null
+                    StatusTitle = _enumLabelProvider.GetTitle(a.Status)
                 };
             }
 
@@ -472,11 +471,7 @@ namespace Application.Services.ActivityReport
             var rows = await _assetStatusRepository.Query()
                 .AsNoTracking()
                 .Where(s => ids.Contains(s.AssetId) && !s.IsDeleted)
-                // ❌ .Include(s => s.Status) --> حذف شد
-                // ❌ .Include(s => s.PreviousStatus) --> حذف شد
-                .Include(s => s.ChangedBy)
-                    .ThenInclude(u => u!.People)
-                .OrderByDescending(s => s.ChangedAt)
+                .OrderByDescending(s => s.FromDate)
                 .ToListAsync();
 
             // گروه‌بندی بر اساس AssetId و انتخاب اولین رکورد (آخرین ChangedAt)
@@ -496,13 +491,6 @@ namespace Application.Services.ActivityReport
                                 : null,
                             Status = s.Status,
                             StatusTitle = _enumLabelProvider.GetTitle(s.Status),
-                            ChangedAt = s.ChangedAt,
-                            ChangedById = s.ChangedById,
-                            ChangedByName = s.ChangedBy != null
-                                ? (s.ChangedBy.People != null
-                                    ? s.ChangedBy.People.Name + " " + s.ChangedBy.People.LastName
-                                    : s.ChangedBy.UserName)
-                                : null,
                             Remarks = s.Remarks
                         };
                     });
@@ -514,11 +502,7 @@ namespace Application.Services.ActivityReport
             var rows = await _assetStatusRepository.Query()
                 .AsNoTracking()
                 .Where(s => s.AssetId == assetId && !s.IsDeleted)
-                // ❌ .Include(s => s.Status) --> حذف شد
-                // ❌ .Include(s => s.PreviousStatus) --> حذف شد
-                .Include(s => s.ChangedBy)
-                    .ThenInclude(u => u!.People)
-                .OrderByDescending(s => s.ChangedAt)
+                .OrderByDescending(s => s.FromDate)
                 .Take(take)
                 .ToListAsync();
 
@@ -532,13 +516,6 @@ namespace Application.Services.ActivityReport
                         : null,
                     Status = s.Status,
                     StatusTitle = _enumLabelProvider.GetTitle(s.Status),
-                    ChangedAt = s.ChangedAt,
-                    ChangedById = s.ChangedById,
-                    ChangedByName = s.ChangedBy != null
-                        ? (s.ChangedBy.People != null
-                            ? s.ChangedBy.People.Name + " " + s.ChangedBy.People.LastName
-                            : s.ChangedBy.UserName)
-                        : null,
                     Remarks = s.Remarks
                 })
                 .ToList();

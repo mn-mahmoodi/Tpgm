@@ -7,6 +7,21 @@ using System;
 
 namespace Core.Enums
 {
+
+    /// <summary>نوع منبع نتیجه فعالیت. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «MaintenanceResultSourceType»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
+    [SystemEnumFamily("MaintenanceSourceType", Title = "نوع منبع نگهداری")]
+    public enum MaintenanceSourceType : short
+    {
+        [EnumMeta("گزارش فعالیت ها")]
+        ActivityReportAttributeValue = 1721,
+        [EnumMeta("دستورکار")]
+        WorkOrder = 1722,
+        [EnumMeta("امانت")]
+        Borrow = 1723,
+        [EnumMeta("ثبت دستی")]
+        ManualEntry = 1724,
+    }
+
     /// <summary>وضعیت دارایی. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «AssetStatus»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
     [SystemEnumFamily("AssetStatus", Title = "وضعیت دارایی", Description = "وضعیت جاری هر دارایی فیزیکی")]
     public enum AssetStatus : short

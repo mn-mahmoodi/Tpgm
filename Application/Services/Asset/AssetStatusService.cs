@@ -42,9 +42,8 @@ namespace Application.Services.Asset
                 .Include(s => s.Status)
                 .Include(s => s.PreviousStatus)
                 .Include(s => s.ChangeSourceType)
-                .Include(s => s.ChangedBy)
                 .Where(s => s.AssetId == assetId)
-                .OrderByDescending(s => s.ChangedAt)
+                .OrderByDescending(s => s.FromDate)
                 .ToListAsync();
             return _mapper.Map<List<AssetStatusDto>>(list);
         }
@@ -56,7 +55,6 @@ namespace Application.Services.Asset
                 .Include(s => s.Status)
                 .Include(s => s.PreviousStatus)
                 .Include(s => s.ChangeSourceType)
-                .Include(s => s.ChangedBy)
                 .FirstOrDefaultAsync(s => s.Id == id);
             return entity == null ? null : _mapper.Map<AssetStatusDto>(entity);
         }
@@ -70,8 +68,6 @@ namespace Application.Services.Asset
 
             var entity = _mapper.Map<AssetStatusHistoryEntity>(dto);
             entity.PreviousStatus = previousStatus;
-            entity.ChangedAt = DateTime.UtcNow;
-            entity.ChangedById = _currentUser.UserId;
 
             await _repo.AddAsync(entity);
 

@@ -13,7 +13,7 @@ namespace Core.Entities.ActivityReport
         /// <summary>
         /// نوع گزارش (FK به ActivityReportTypeEntity)
         /// </summary>
-        public int? ReportTypeId { get; set; }
+        public int ReportTypeId { get; set; }
 
         // ===== مالکیت (IOwnedByUnit) =====
         /// <summary>واحد مالک سند؛ پیش‌فرض: واحد اصلی کاربر ثبت‌کننده. دید سند از همین واحد می‌آید.</summary>

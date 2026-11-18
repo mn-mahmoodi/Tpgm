@@ -16,7 +16,7 @@ namespace Application.DTOs.Asset
         public AssetStatus? PreviousStatus { get; set; }
         public string? PreviousStatusName { get; set; }
 
-        public AssetStatusChangeSource ChangeSourceType { get; set; }
+        public MaintenanceSourceType ChangeSourceType { get; set; }
         public string? ChangeSourceTypeName { get; set; }
 
         public int? SourceId { get; set; }
@@ -33,11 +33,8 @@ namespace Application.DTOs.Asset
     {
         public int AssetId { get; set; }
         public AssetStatus Status { get; set; }              // ⭐ enum (was StatusId int)
-        public AssetStatusChangeSource ChangeSourceType { get; set; } = AssetStatusChangeSource.ManualEntry;
+        public MaintenanceSourceType ChangeSourceType { get; set; } = MaintenanceSourceType.ManualEntry;
         public int? SourceId { get; set; }
-        public int? ActivityReportId { get; set; }
-        public int? ActivityReportItemId { get; set; }
-        public int? AttributeId { get; set; }
         public string? Remarks { get; set; }
     }
 }

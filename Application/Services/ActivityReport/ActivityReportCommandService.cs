@@ -1,21 +1,22 @@
 ﻿using Application.DTOs;
+using Application.DTOs.ActivityReport;
 using Application.DTOs.Asset;
 using Application.DTOs.Maintenance;
-using Application.DTOs.ActivityReport;
-using Application.Interfaces.Common;
 using Application.Interfaces.ActivityReport;
+using Application.Interfaces.Common;
 using AutoMapper;
 using Core.Entities;
 using Core.Entities.ActivityReport;
+using Core.Entities.Asset;
+using Core.Enums;
 using Core.Exceptions;
 using Core.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Core.Entities.Asset;
 
 namespace Application.Services.ActivityReport
 {
-    public class ActivityReportCommandService : BaseWriteService<ActivityReportEntity, CreateActivityReportDto, UpdateActivityReportDto, ActivityReportDto, int>, IActivityReportCommandService
+    public class ActivityReportCommandService : BaseWriteService<ActivityReportEntity, ModifyActivityReportDto, ModifyActivityReportDto, ActivityReportDto, int>, IActivityReportCommandService
     {
         private readonly IRepository<ActivityReportItemEntity, int> _itemRepository;
         private readonly IRepository<ActivityReportAttributeValueEntity, int> _attributeValueRepository;
@@ -116,7 +117,7 @@ namespace Application.Services.ActivityReport
             await _repository.SaveChangesAsync();
         }
 
-        public async Task<ActivityReportDto> CreateWithItemsAsync(CreateActivityReportDto dto)
+        public async Task<ActivityReportDto> CreateWithItemsAsync(ModifyActivityReportDto dto)
         {
             var entity = _mapper.Map<ActivityReportEntity>(dto);
             await _repository.AddAsync(entity);
@@ -151,7 +152,7 @@ namespace Application.Services.ActivityReport
         private async Task SaveAttributeValuesAsync(
             int reportId,
             int? itemId,
-            List<CreateActivityReportAttributeValueDto> attributeValues,
+            List<ModifyActivityReportAttributeValueDto> attributeValues,
             ActivityReportEntity report,
             ActivityReportItemEntity? item)
         {
@@ -209,8 +210,8 @@ namespace Application.Services.ActivityReport
                         var checklistResult = new MaintenanceChecklistResultEntity
                         {
                             MaintenanceChecklistId = resultDto.MaintenanceChecklistId,
-                            ActivityReportAttributeValueId = av.Id, // اتصال به مقدار ثبت‌شده
-                            MaintenanceActivityResultId = activityResultId, // اگر فیلد از نوع فعالیت بوده
+                            ChangeSourceType = MaintenanceSourceType.ActivityReportAttributeValue,
+                            SourceId = av.Id,
                             BooleanValue = resultDto.BooleanValue,
                             NumericValue = resultDto.NumericValue,
                             TextValue = resultDto.TextValue,
@@ -263,14 +264,9 @@ namespace Application.Services.ActivityReport
                 Status = dto.NewAssetStatus.Value,
                 PreviousStatus = previousStatusId,
                 // 7318 = MaintenanceActivity (فرزند AssetStatusChangeSource)
-                ChangeSourceType = AssetStatusChangeSource.MaintenanceActivity,
+                ChangeSourceType = MaintenanceSourceType.ActivityReportAttributeValue,
                 SourceId = reportId,
-                ActivityReportId = reportId,
-                ActivityReportItemId = itemId,
-                AttributeId = attributeId,
-                SourceMaintenanceActivityResultId = result.Id,
-                Remarks = dto.AssetStatusRemarks,
-                ChangedById = _currentUser.UserId
+                Remarks = dto.AssetStatusRemarks
             };
             await _assetStatusRepository.AddAsync(assetStatus);
             await _assetStatusRepository.SaveChangesAsync();
@@ -329,14 +325,10 @@ namespace Application.Services.ActivityReport
                 PreviousStatus = previousStatus,
                 // Forced fix (اعلام‌شده): فرانت changeSourceTypeId نمی‌فرستد؛ صفر با FK SystemEnum (7301) تداخل دارد
                 // 7311 = ActivityReport (فرزند AssetStatusChangeSource)
-                ChangeSourceType = dto.ChangeSourceType != 0 ? dto.ChangeSourceType : AssetStatusChangeSource.ActivityReport,
+                ChangeSourceType = dto.ChangeSourceType != 0 ? dto.ChangeSourceType : MaintenanceSourceType.ActivityReportAttributeValue,
                 SourceId = dto.SourceId,
-                ActivityReportId = reportId,
-                ActivityReportItemId = itemId,
                 // گام ۵: ارجاع به Attribute تعریف‌شده در گزارش
-                AttributeId = attributeId,
-                Remarks = dto.Remarks,
-                ChangedById = _currentUser.UserId
+                Remarks = dto.Remarks
             };
 
             // به‌روزرسانی وضعیت جاری دارایی
@@ -349,7 +341,7 @@ namespace Application.Services.ActivityReport
             return assetStatus;
         }
 
-        public async Task<ActivityReportDto> UpdateWithItemsAsync(int id, UpdateActivityReportDto dto)
+        public async Task<ActivityReportDto> UpdateWithItemsAsync(int id, ModifyActivityReportDto dto)
         {
             var existing = await LoadFullReportAsync(id);
             if (existing == null)
@@ -419,8 +411,6 @@ namespace Application.Services.ActivityReport
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.PerformedBy)
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.PartUsages).ThenInclude(p => p.Catalog)
                 .Include(r => r.ActivityResults).ThenInclude(ar => ar.PersonnelUsages).ThenInclude(p => p.User)
-                // AssetStatuses سطح گزارش (فقط سطح گزارش — سطح آیتم از Include آیتم‌ها می‌آید)
-                .Include(r => r.AssetStatuses.Where(s => s.ActivityReportItemId == null)).ThenInclude(s => s.Asset)
                 // آیتم‌ها
                 .Include(r => r.ReportItems).ThenInclude(i => i.AttributeValues).ThenInclude(v => v.Attribute)
                     .ThenInclude(a => a.Assignments).ThenInclude(x => x.Scope)

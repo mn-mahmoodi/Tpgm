@@ -32,8 +32,9 @@ namespace Application.DTOs.ActivityReport
         public List<ChecklistResultDto> ChecklistResults { get; set; } = new();
     }
 
-    public class CreateActivityReportAttributeValueDto
+    public class ModifyActivityReportAttributeValueDto
     {
+        public int Id { get; set; }
         public int AttributeId { get; set; }
         public string? StringValue { get; set; }
         public decimal? NumericValue { get; set; }

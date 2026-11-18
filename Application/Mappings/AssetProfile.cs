@@ -31,8 +31,7 @@ namespace Application.Mappings
                 .ForMember(d => d.HolderName, o => o.MapFrom(s =>
                     s.Holder != null && s.Holder.People != null
                         ? s.Holder.People.Name + " " + s.Holder.People.LastName
-                        : null))
-                .ForMember(d => d.ChangedByName, o => o.MapFrom(s => s.ChangedBy != null ? s.ChangedBy.UserName : null));
+                        : null));
 
             // ===== Asset → AssetDto =====
             CreateMap<AssetEntity, AssetDto>()
@@ -122,19 +121,11 @@ namespace Application.Mappings
                 .ForMember(d => d.StatusName, o => o.MapFrom(s => labels.GetTitle(s.Status)))
                 .ForMember(d => d.PreviousStatusName, o => o.MapFrom(s =>
                     s.PreviousStatus.HasValue ? labels.GetTitle(s.PreviousStatus.Value) : null))
-                .ForMember(d => d.ChangeSourceTypeName, o => o.MapFrom(s => labels.GetTitle(s.ChangeSourceType)))
-                .ForMember(d => d.ChangedByName, o => o.MapFrom(s => s.ChangedBy != null ? s.ChangedBy.UserName : null));
+                .ForMember(d => d.ChangeSourceTypeName, o => o.MapFrom(s => labels.GetTitle(s.ChangeSourceType)));
 
             CreateMap<CreateAssetStatusDto, AssetStatusHistoryEntity>()
                 .ForMember(d => d.PreviousStatus, o => o.Ignore())
-                .ForMember(d => d.ChangedAt, o => o.Ignore())
-                .ForMember(d => d.ChangedBy, o => o.Ignore())
                 .ForMember(d => d.Asset, o => o.Ignore())
-                .ForMember(d => d.ActivityReport, o => o.Ignore())
-                .ForMember(d => d.ActivityReportItem, o => o.Ignore())
-                .ForMember(d => d.Attribute, o => o.Ignore())
-                .ForMember(d => d.SourceMaintenanceActivityResult, o => o.Ignore())
-                .ForMember(d => d.ChecklistResults, o => o.Ignore())
                 .ForMember(d => d.FromDate, o => o.Ignore())
                 .ForMember(d => d.ToDate, o => o.Ignore());
 

@@ -229,8 +229,7 @@ namespace Application.Services.Asset
                 Code = asset.LocationBasedCode,
                 HolderId = asset.CurrentHolderId,
                 FromDate = DateTime.UtcNow,
-                ToDate = null,
-                ChangedById = _currentUser.UserId
+                ToDate = null
             };
             await _historyRepo.AddAsync(history);
         }
@@ -256,8 +255,7 @@ namespace Application.Services.Asset
                 Code = asset.LocationBasedCode,
                 HolderId = asset.CurrentHolderId,
                 FromDate = now,
-                ToDate = null,
-                ChangedById = _currentUser.UserId
+                ToDate = null
             };
             await _historyRepo.AddAsync(newRecord);
         }

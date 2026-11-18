@@ -1,6 +1,7 @@
 using Application.DTOs.Maintenance;
 using AutoMapper;
 using Core.Entities;
+using Core.Enums;
 using Core.Exceptions;
 using Core.Interfaces;
 using Core.Specifications;
@@ -34,7 +35,7 @@ namespace Application.Services.Maintenance
     {
         public int? MaintenanceActivityId { get; set; }
         public int? AssetId { get; set; }
-        public MaintenanceResultSourceType? SourceType { get; set; }
+        public MaintenanceSourceType? SourceType { get; set; }
         public MaintenanceResultStatus? ResultStatus { get; set; }
         public DateTime? FromDate { get; set; }
         public DateTime? ToDate { get; set; }
@@ -252,7 +253,7 @@ namespace Application.Services.Maintenance
 
             // جلوگیری از ایجاد تکراری برای همان تسک
             var existing = await _repo.Query()
-                .FirstOrDefaultAsync(r => r.SourceType == MaintenanceResultSourceType.ReportInspection && r.SourceId == task.Id);
+                .FirstOrDefaultAsync(r => r.SourceType == MaintenanceSourceType.WorkOrder && r.SourceId == task.Id);
             if (existing != null)
                 return existing;
 
@@ -268,7 +269,7 @@ namespace Application.Services.Maintenance
             {
                 MaintenanceActivityId = maintenanceActivityId,
                 AssetId = task.WorkOrder?.AssetId ?? activity.Assignments.FirstOrDefault(x => x.AssetId != null)?.AssetId,
-                SourceType = MaintenanceResultSourceType.ReportInspection,
+                SourceType = MaintenanceSourceType.WorkOrder,
                 SourceId = task.Id,
                 StartTime = task.ActualStart,
                 EndTime = task.ActualEnd,

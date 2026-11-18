@@ -93,7 +93,7 @@ namespace Application.Mappings
                 .ForMember(d => d.ChecklistResults, o => o.MapFrom(s => s.ChecklistResults));
 
             // ===== Create =====
-            CreateMap<CreateActivityReportDto, ActivityReportEntity>()
+            CreateMap<ModifyActivityReportDto, ActivityReportEntity>()
                 .ForMember(d => d.ReportItems, o => o.Ignore())
                 .ForMember(d => d.AttributeValues, o => o.Ignore())
                 .ForMember(d => d.ActivityResults, o => o.Ignore())
@@ -103,21 +103,21 @@ namespace Application.Mappings
                 .ForMember(d => d.ApprovedBy, o => o.Ignore())
                 .ForMember(d => d.OwnerOrgUnit, o => o.Ignore());
 
-            CreateMap<CreateActivityReportItemDto, ActivityReportItemEntity>()
+            CreateMap<ModifyActivityReportItemDto, ActivityReportItemEntity>()
                 .ForMember(d => d.ActivityReport, o => o.Ignore())
                 .ForMember(d => d.AttributeValues, o => o.Ignore())
                 .ForMember(d => d.ActivityResults, o => o.Ignore())
                 .ForMember(d => d.AssetStatuses, o => o.Ignore())
                 .ForMember(d => d.Id, o => o.Ignore());
 
-            CreateMap<CreateActivityReportAttributeValueDto, ActivityReportAttributeValueEntity>()
+            CreateMap<ModifyActivityReportAttributeValueDto, ActivityReportAttributeValueEntity>()
                 .ForMember(d => d.ChecklistResults, o => o.Ignore())
                 .ForMember(d => d.ActivityReport, o => o.Ignore())
                 .ForMember(d => d.ActivityReportItem, o => o.Ignore())
                 .ForMember(d => d.Attribute, o => o.Ignore());
 
             // ===== Update =====
-            CreateMap<UpdateActivityReportDto, ActivityReportEntity>()
+            CreateMap<ModifyActivityReportDto, ActivityReportEntity>()
                 .ForMember(d => d.Id, o => o.Ignore())
                 .ForMember(d => d.CreateDate, o => o.Ignore())
                 .ForMember(d => d.CreatedBy, o => o.Ignore())
@@ -132,7 +132,7 @@ namespace Application.Mappings
                 .ForMember(d => d.ApprovedBy, o => o.Ignore())
                 .ForMember(d => d.OwnerOrgUnit, o => o.Ignore());
 
-            CreateMap<UpdateActivityReportItemDto, ActivityReportItemEntity>()
+            CreateMap<ModifyActivityReportItemDto, ActivityReportItemEntity>()
                 .ForMember(d => d.Id, o => o.Ignore())
                 .ForMember(d => d.ActivityReportId, o => o.Ignore())
                 .ForMember(d => d.AttributeValues, o => o.Ignore())

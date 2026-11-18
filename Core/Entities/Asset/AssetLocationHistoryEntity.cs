@@ -32,8 +32,6 @@ namespace Core.Entities
         [MaxLength(1000)]
         public string? Remarks { get; set; }
 
-        public int? ChangedById { get; set; }
-
         // ===== روابط =====
         [ForeignKey(nameof(AssetId))]
         public virtual AssetEntity Asset { get; set; } = null!;
@@ -43,8 +41,5 @@ namespace Core.Entities
 
         [ForeignKey(nameof(HolderId))]
         public virtual MemberEntity? Holder { get; set; }
-
-        [ForeignKey(nameof(ChangedById))]
-        public virtual UserEntity? ChangedBy { get; set; }
     }
 }

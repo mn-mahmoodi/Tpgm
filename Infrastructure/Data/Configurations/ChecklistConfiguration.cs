@@ -102,21 +102,6 @@ namespace Infrastructure.Data.Configurations
                 .HasForeignKey(e => e.MaintenanceChecklistId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne(e => e.MaintenanceActivityResult)
-                .WithMany(r => r.ChecklistResults)
-                .HasForeignKey(e => e.MaintenanceActivityResultId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.AssetStatusHistory)
-                .WithMany(s => s.ChecklistResults)
-                .HasForeignKey(e => e.AssetStatusHistoryId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.ActivityReportAttributeValue)
-                .WithMany(v => v.ChecklistResults)
-                .HasForeignKey(e => e.ActivityReportAttributeValueId)
-                .OnDelete(DeleteBehavior.Restrict);
-
             // Check Constraint: یک پاسخ باید حداقل به یکی از بسترها متصل باشد
 
             builder.ToTable(t => t.HasCheckConstraint(
@@ -126,9 +111,6 @@ namespace Infrastructure.Data.Configurations
                     " CASE WHEN ActivityReportAttributeValueId IS NULL THEN 0 ELSE 1 END) >= 1"));
 
             builder.HasIndex(e => e.MaintenanceChecklistId);
-            builder.HasIndex(e => e.MaintenanceActivityResultId);
-            builder.HasIndex(e => e.AssetStatusHistoryId);
-            builder.HasIndex(e => e.ActivityReportAttributeValueId);
 
             builder.HasQueryFilter(e => !e.IsDeleted);
         }

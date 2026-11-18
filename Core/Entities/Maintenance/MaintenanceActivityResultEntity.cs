@@ -27,7 +27,7 @@ namespace Core.Entities
         // ===== منبع ثبت نتیجه =====
         /// <summary>SystemEnumTypes.MaintenanceResultSource:
         /// 1=ReportActivity, 2=ReportInspection, 3=WorkOrderTask, 4=DirectEntry</summary>
-        public MaintenanceResultSourceType SourceType { get; set; } = MaintenanceResultSourceType.ReportActivity;   // ⭐ enum (MaintenanceResultSourceType) — smallint؛ جایگزین SourceTypeId + navigation
+        public MaintenanceSourceType SourceType { get; set; } = MaintenanceSourceType.ActivityReportAttributeValue;   // ⭐ enum (MaintenanceResultSourceType) — smallint؛ جایگزین SourceTypeId + navigation
 
         public int? SourceId { get; set; }
         public int? AttributeId { get; set; }
@@ -96,18 +96,6 @@ namespace Core.Entities
         Deferred = 1746,
     }
 
-    /// <summary>نوع منبع نتیجه فعالیت. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «MaintenanceResultSourceType»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
-    [SystemEnumFamily("MaintenanceResultSourceType", Title = "نوع منبع نتیجه فعالیت")]
-    public enum MaintenanceResultSourceType : short
-    {
-        [EnumMeta("از گزارش بهره‌برداری (فعالیت)")]
-        ReportActivity = 1731,
-        [EnumMeta("از گزارش بهره‌برداری (بازدید)")]
-        ReportInspection = 1732,
-        [EnumMeta("از تسک دستور کار")]
-        WorkOrderTask = 1733,
-        [EnumMeta("ثبت مستقیم")]
-        DirectEntry = 1734,
-    }
+
 
 }

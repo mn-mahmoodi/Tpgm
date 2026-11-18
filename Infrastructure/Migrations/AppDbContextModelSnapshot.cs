@@ -348,7 +348,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("ReportDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("ReportTypeId")
+                    b.Property<int>("ReportTypeId")
                         .HasColumnType("int");
 
                     b.Property<short?>("ShiftType")
@@ -425,6 +425,9 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime?>("ModifyDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("ScopeId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ActivityReportId");
@@ -432,6 +435,8 @@ namespace Infrastructure.Migrations
                     b.HasIndex("CreatedById");
 
                     b.HasIndex("ModifiedById");
+
+                    b.HasIndex("ScopeId");
 
                     b.ToTable("ActivityReportItems");
                 });
@@ -879,9 +884,6 @@ namespace Infrastructure.Migrations
                     b.Property<int>("AssetId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ChangedById")
-                        .HasColumnType("int");
-
                     b.Property<string>("Code")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
@@ -921,8 +923,6 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("AssetId");
 
-                    b.HasIndex("ChangedById");
-
                     b.HasIndex("CreatedById");
 
                     b.HasIndex("HolderId");
@@ -942,10 +942,13 @@ namespace Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int?>("ActivityReportId")
+                    b.Property<int?>("ActivityReportAttributeEntityId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ActivityReportItemId")
+                    b.Property<int?>("ActivityReportEntityId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ActivityReportItemEntityId")
                         .HasColumnType("int");
 
                     b.Property<int>("AssetId")
@@ -954,17 +957,8 @@ namespace Infrastructure.Migrations
                     b.Property<int?>("AssetTransactionEntityId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("AttributeId")
-                        .HasColumnType("int");
-
                     b.Property<short>("ChangeSourceType")
                         .HasColumnType("smallint");
-
-                    b.Property<DateTime>("ChangedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("ChangedById")
-                        .HasColumnType("int");
 
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
@@ -994,9 +988,6 @@ namespace Infrastructure.Migrations
                     b.Property<int?>("SourceId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("SourceMaintenanceActivityResultId")
-                        .HasColumnType("int");
-
                     b.Property<short>("Status")
                         .HasColumnType("smallint");
 
@@ -1005,27 +996,23 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ActivityReportId");
+                    b.HasIndex("ActivityReportAttributeEntityId");
 
-                    b.HasIndex("ActivityReportItemId");
+                    b.HasIndex("ActivityReportEntityId");
+
+                    b.HasIndex("ActivityReportItemEntityId");
 
                     b.HasIndex("AssetId");
 
                     b.HasIndex("AssetTransactionEntityId");
 
-                    b.HasIndex("AttributeId");
-
-                    b.HasIndex("ChangedById");
-
                     b.HasIndex("CreatedById");
 
                     b.HasIndex("ModifiedById");
 
-                    b.HasIndex("SourceMaintenanceActivityResultId");
-
                     b.HasIndex("ChangeSourceType", "SourceId");
 
-                    b.ToTable("AssetStatuses");
+                    b.ToTable("AssetStatusHistories");
                 });
 
             modelBuilder.Entity("Core.Entities.AssetTaggingEntity", b =>
@@ -3229,6 +3216,9 @@ namespace Infrastructure.Migrations
                     b.Property<bool?>("BooleanValue")
                         .HasColumnType("bit");
 
+                    b.Property<short>("ChangeSourceType")
+                        .HasColumnType("smallint");
+
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
@@ -3256,6 +3246,9 @@ namespace Infrastructure.Migrations
 
                     b.Property<decimal?>("NumericValue")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("SourceId")
+                        .HasColumnType("int");
 
                     b.Property<string>("TextValue")
                         .HasColumnType("nvarchar(max)");
@@ -6592,7 +6585,8 @@ namespace Infrastructure.Migrations
                     b.HasOne("Core.Entities.ActivityReport.ActivityReportTypeEntity", "ReportType")
                         .WithMany("Reports")
                         .HasForeignKey("ReportTypeId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .IsRequired();
 
                     b.HasOne("Core.Entities.UserEntity", "VisibilityChangedBy")
                         .WithMany()
@@ -6631,11 +6625,19 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("ModifiedById")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Core.Entities.SystemEnumEntity", "Scope")
+                        .WithMany()
+                        .HasForeignKey("ScopeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("ActivityReport");
 
                     b.Navigation("CreatedBy");
 
                     b.Navigation("ModifiedBy");
+
+                    b.Navigation("Scope");
                 });
 
             modelBuilder.Entity("Core.Entities.ActivityReport.ActivityReportTypeEntity", b =>
@@ -6822,11 +6824,6 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Core.Entities.UserEntity", "ChangedBy")
-                        .WithMany()
-                        .HasForeignKey("ChangedById")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.HasOne("Core.Entities.UserEntity", "CreatedBy")
                         .WithMany()
                         .HasForeignKey("CreatedById")
@@ -6850,8 +6847,6 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("Asset");
 
-                    b.Navigation("ChangedBy");
-
                     b.Navigation("CreatedBy");
 
                     b.Navigation("Holder");
@@ -6863,15 +6858,17 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Core.Entities.AssetStatusHistoryEntity", b =>
                 {
-                    b.HasOne("Core.Entities.ActivityReport.ActivityReportEntity", "ActivityReport")
+                    b.HasOne("Core.Entities.ActivityReport.ActivityReportAttributeEntity", null)
                         .WithMany("AssetStatuses")
-                        .HasForeignKey("ActivityReportId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .HasForeignKey("ActivityReportAttributeEntityId");
 
-                    b.HasOne("Core.Entities.ActivityReport.ActivityReportItemEntity", "ActivityReportItem")
+                    b.HasOne("Core.Entities.ActivityReport.ActivityReportEntity", null)
                         .WithMany("AssetStatuses")
-                        .HasForeignKey("ActivityReportItemId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .HasForeignKey("ActivityReportEntityId");
+
+                    b.HasOne("Core.Entities.ActivityReport.ActivityReportItemEntity", null)
+                        .WithMany("AssetStatuses")
+                        .HasForeignKey("ActivityReportItemEntityId");
 
                     b.HasOne("Core.Entities.AssetEntity", "Asset")
                         .WithMany("StatusHistory")
@@ -6882,16 +6879,6 @@ namespace Infrastructure.Migrations
                     b.HasOne("Core.Entities.AssetTransactionEntity", null)
                         .WithMany("StatusChanges")
                         .HasForeignKey("AssetTransactionEntityId");
-
-                    b.HasOne("Core.Entities.ActivityReport.ActivityReportAttributeEntity", "Attribute")
-                        .WithMany("AssetStatuses")
-                        .HasForeignKey("AttributeId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.HasOne("Core.Entities.UserEntity", "ChangedBy")
-                        .WithMany()
-                        .HasForeignKey("ChangedById")
-                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("Core.Entities.UserEntity", "CreatedBy")
                         .WithMany()
@@ -6904,26 +6891,11 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("ModifiedById")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("Core.Entities.MaintenanceActivityResultEntity", "SourceMaintenanceActivityResult")
-                        .WithMany()
-                        .HasForeignKey("SourceMaintenanceActivityResultId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.Navigation("ActivityReport");
-
-                    b.Navigation("ActivityReportItem");
-
                     b.Navigation("Asset");
-
-                    b.Navigation("Attribute");
-
-                    b.Navigation("ChangedBy");
 
                     b.Navigation("CreatedBy");
 
                     b.Navigation("ModifiedBy");
-
-                    b.Navigation("SourceMaintenanceActivityResult");
                 });
 
             modelBuilder.Entity("Core.Entities.AssetTaggingEntity", b =>
@@ -7847,7 +7819,7 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("ActivityReportAttributeValueId");
 
                     b.HasOne("Core.Entities.AssetStatusHistoryEntity", "AssetStatusHistory")
-                        .WithMany("ChecklistResults")
+                        .WithMany()
                         .HasForeignKey("AssetStatusHistoryId");
 
                     b.HasOne("Core.Entities.UserEntity", "CreatedBy")
@@ -9382,11 +9354,6 @@ namespace Infrastructure.Migrations
                     b.Navigation("Taggings");
 
                     b.Navigation("Transactions");
-                });
-
-            modelBuilder.Entity("Core.Entities.AssetStatusHistoryEntity", b =>
-                {
-                    b.Navigation("ChecklistResults");
                 });
 
             modelBuilder.Entity("Core.Entities.AssetTransactionEntity", b =>

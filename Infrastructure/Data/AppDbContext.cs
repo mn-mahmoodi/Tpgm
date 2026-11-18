@@ -29,7 +29,7 @@ namespace Infrastructure.Data
         public DbSet<AssetLocationHistoryEntity> AssetLocationHistories { get; set; }
         public DbSet<AssetAttributeEntity> AssetAttributes => Set<AssetAttributeEntity>();
         public DbSet<AssetTransactionEntity> AssetTransactions => Set<AssetTransactionEntity>();
-        public DbSet<AssetStatusHistoryEntity> AssetStatuses => Set<AssetStatusHistoryEntity>();
+        public DbSet<AssetStatusHistoryEntity> AssetStatusHistories => Set<AssetStatusHistoryEntity>();
         public DbSet<AssetTaggingEntity> AssetTags => Set<AssetTaggingEntity>();
         public DbSet<AssetComponentEntity> AssetComponents { get; set; }
         //Catalog
@@ -287,17 +287,6 @@ namespace Infrastructure.Data
                 //entity.HasOne(e => e.ChangeSourceType).WithMany()
                 //    .HasForeignKey(e => e.ChangeSourceTypeId).OnDelete(DeleteBehavior.Restrict);
 
-                entity.HasOne(e => e.ActivityReport).WithMany(r => r.AssetStatuses)
-                    .HasForeignKey(e => e.ActivityReportId).OnDelete(DeleteBehavior.Restrict);
-
-                entity.HasOne(e => e.ActivityReportItem).WithMany(i => i.AssetStatuses)
-                    .HasForeignKey(e => e.ActivityReportItemId).OnDelete(DeleteBehavior.Restrict);
-
-                entity.HasOne(e => e.Attribute).WithMany(a => a.AssetStatuses)
-                    .HasForeignKey(e => e.AttributeId).OnDelete(DeleteBehavior.SetNull);
-
-                entity.HasOne(e => e.ChangedBy).WithMany()
-                    .HasForeignKey(e => e.ChangedById).OnDelete(DeleteBehavior.SetNull);
             });
 
             // =====================================================================
@@ -445,10 +434,6 @@ namespace Infrastructure.Data
                       .HasForeignKey(e => e.HolderId)
                       .OnDelete(DeleteBehavior.Restrict);
 
-                entity.HasOne(e => e.ChangedBy)
-                      .WithMany()
-                      .HasForeignKey(e => e.ChangedById)
-                      .OnDelete(DeleteBehavior.Restrict);
             });
 
             // ===== Seed Data for Maintenance and HSE =====

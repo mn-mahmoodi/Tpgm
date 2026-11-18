@@ -21,7 +21,7 @@ namespace Application.DTOs.Maintenance
         public AssetStatus? NewStatusValue { get; set; }
         public string? NewStatusValueName { get; set; }
 
-        public MaintenanceResultSourceType SourceType { get; set; }
+        public MaintenanceSourceType SourceType { get; set; }
         public string? SourceTypeName { get; set; }
 
         public int? SourceId { get; set; }
@@ -81,7 +81,7 @@ namespace Application.DTOs.Maintenance
         public AssetStatus? NewAssetStatus { get; set; }
         public string? AssetStatusRemarks { get; set; }
 
-        public MaintenanceResultSourceType SourceType { get; set; } = MaintenanceResultSourceType.ReportActivity;
+        public MaintenanceSourceType SourceType { get; set; } = MaintenanceSourceType.ActivityReportAttributeValue;
         public int? SourceId { get; set; }
         public int? AttributeId { get; set; }
         public DateTime? StartTime { get; set; }

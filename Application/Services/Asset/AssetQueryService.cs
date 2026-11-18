@@ -111,7 +111,6 @@ namespace Application.Services.Asset
                 .AsNoTracking()
                 .Include(h => h.Location)
                 .Include(h => h.Holder).ThenInclude(m => m!.People)
-                .Include(h => h.ChangedBy)
                 .Where(h => h.AssetId == assetId)
                 .OrderByDescending(h => h.FromDate)
                 .ToListAsync();
@@ -133,9 +132,7 @@ namespace Application.Services.Asset
                         : null,
                     FromDate = rec.FromDate,
                     ToDate = rec.ToDate,
-                    Remarks = rec.Remarks,
-                    ChangedById = rec.ChangedById,
-                    ChangedByName = rec.ChangedBy?.UserName
+                    Remarks = rec.Remarks
                 };
 
                 // محاسبه FullPath با استفاده از ParentId

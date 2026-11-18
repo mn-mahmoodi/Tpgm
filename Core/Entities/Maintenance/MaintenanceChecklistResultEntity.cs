@@ -1,5 +1,6 @@
 ﻿using Core.Entities.ActivityReport;
 using Core.Entities.Asset;
+using Core.Enums;
 using System.ComponentModel.DataAnnotations;
 
 namespace Core.Entities
@@ -11,11 +12,10 @@ namespace Core.Entities
     public class MaintenanceChecklistResultEntity : BaseEntity
     {
         public int MaintenanceChecklistId { get; set; }
+        public MaintenanceSourceType ChangeSourceType { get; set; } = MaintenanceSourceType.ActivityReportAttributeValue;   // ⭐ enum (AssetStatusChangeSource) — smallint؛ جایگزین ChangeSourceTypeId + navigation
 
-        // ===== بستر (فقط یکی) =====
-        public int? MaintenanceActivityResultId { get; set; }
-        public int? AssetStatusHistoryId { get; set; }
-        public int? ActivityReportAttributeValueId { get; set; }
+        /// <summary>شناسه منبع (polymorphic).</summary>
+        public int? SourceId { get; set; }
 
         // ===== پاسخ‌ها =====
         public bool? BooleanValue { get; set; }

@@ -9,6 +9,7 @@ namespace Core.Entities.ActivityReport
     public class ActivityReportItemEntity : BaseEntity
     {
         public int ActivityReportId { get; set; }
+        public int ScopeId { get; set; }
 
         /// <summary>
         /// توضیحات کلی واحد
@@ -17,6 +18,8 @@ namespace Core.Entities.ActivityReport
 
         // ===== روابط =====
         public virtual ActivityReportEntity ActivityReport { get; set; } = null!;
+
+        public virtual SystemEnumEntity Scope { get; set; } = null!;
 
         /// <summary>
         /// مقادیر فیلدهای پویا این آیتم (سطح واحد)

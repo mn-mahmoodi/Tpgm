@@ -174,11 +174,6 @@ namespace Infrastructure.Data.Configurations
         {
             builder.HasKey(e => e.Id);
 
-            builder.HasOne(e => e.SourceMaintenanceActivityResult)
-                .WithMany()
-                .HasForeignKey(e => e.SourceMaintenanceActivityResultId)
-                .OnDelete(DeleteBehavior.SetNull);
-
             builder.HasQueryFilter(e => !e.IsDeleted);
         }
     }
