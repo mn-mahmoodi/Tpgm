@@ -30,7 +30,7 @@ namespace Application.Services.Maintenance
         private IQueryable<MaintenanceActivityEntity> BuildQuery()
         {
             return _activityRepository.Query()
-                .Include(a => a.ActivityType).Include(a => a.TaskType)
+                .Include(a => a.Type).Include(a => a.TaskType)
                 .Include(a => a.TriggerType).Include(a => a.Criticality)
                 //.Include(a => a.Assignments).ThenInclude(x => x.MaintenanceSchedule)
                 //.Include(a => a.Assignments).ThenInclude(x => x.CatalogCategory)

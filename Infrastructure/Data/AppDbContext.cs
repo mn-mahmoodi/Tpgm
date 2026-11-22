@@ -331,7 +331,6 @@ namespace Infrastructure.Data
                 entity.HasIndex(e => new { e.AssetId, e.StartTime });
                 entity.HasIndex(e => new { e.ResultStatus, e.StartTime });   // ⭐ از ResultStatusId
                 entity.HasIndex(e => new { e.SourceType, e.SourceId });      // ⭐ از SourceTypeId
-                entity.HasIndex(e => e.AttributeId);
 
                 entity.HasOne(e => e.MaintenanceActivity)
                     .WithMany(a => a.Results)
@@ -352,9 +351,6 @@ namespace Infrastructure.Data
 
                 entity.HasOne(e => e.VerifiedBy).WithMany()
                     .HasForeignKey(e => e.VerifiedById).OnDelete(DeleteBehavior.Restrict);
-
-                entity.HasOne(e => e.Attribute).WithMany(a => a.ActivityResults)
-                    .HasForeignKey(e => e.AttributeId).OnDelete(DeleteBehavior.SetNull);
 
                 entity.HasOne(e => e.AssetStatusHistory).WithMany()
                     .HasForeignKey(e => e.AssetStatusHistoryId).OnDelete(DeleteBehavior.SetNull);

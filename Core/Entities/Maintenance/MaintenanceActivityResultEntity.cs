@@ -30,7 +30,6 @@ namespace Core.Entities
         public MaintenanceSourceType SourceType { get; set; } = MaintenanceSourceType.ActivityReportAttributeValue;   // ⭐ enum (MaintenanceResultSourceType) — smallint؛ جایگزین SourceTypeId + navigation
 
         public int? SourceId { get; set; }
-        public int? AttributeId { get; set; }
 
         // ===== اطلاعات اجرا =====
         public DateTime? StartTime { get; set; }
@@ -64,7 +63,6 @@ namespace Core.Entities
         public virtual MaintenanceActivityEntity? MaintenanceActivity { get; set; }
         public virtual AssetEntity? Asset { get; set; }
         public virtual AssetStatusHistoryEntity? AssetStatusHistory { get; set; }
-        public virtual ActivityReportAttributeEntity? Attribute { get; set; }
         public virtual UserEntity? PerformedBy { get; set; }
         public virtual UserEntity? VerifiedBy { get; set; }
 

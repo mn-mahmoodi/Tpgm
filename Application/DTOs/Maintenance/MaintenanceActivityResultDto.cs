@@ -77,13 +77,9 @@ namespace Application.DTOs.Maintenance
         public int? MaintenanceActivityId { get; set; }
         public int? AssetId { get; set; }
 
-        // ⭐ enum (was NewAssetStatusId)
         public AssetStatus? NewAssetStatus { get; set; }
         public string? AssetStatusRemarks { get; set; }
 
-        public MaintenanceSourceType SourceType { get; set; } = MaintenanceSourceType.ActivityReportAttributeValue;
-        public int? SourceId { get; set; }
-        public int? AttributeId { get; set; }
         public DateTime? StartTime { get; set; }
         public DateTime? EndTime { get; set; }
         public int? DurationMinutes { get; set; }

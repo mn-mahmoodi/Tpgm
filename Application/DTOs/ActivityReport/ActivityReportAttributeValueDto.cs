@@ -46,7 +46,7 @@ namespace Application.DTOs.ActivityReport
 
         public CreateAssetStatusDto? AssetStatus { get; set; }
         public CreateMaintenanceActivityResultDto? ActivityResult { get; set; }
-        public List<CreateChecklistResultDto> ChecklistResults { get; set; } = new();
+        public List<CreateChecklistResultDto>? ChecklistResults { get; set; } = new();
     }
 
 }

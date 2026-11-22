@@ -343,15 +343,15 @@ namespace Application.Services.ActivityReport
             // گزارشِ نتیجه از FK سایه‌ای ActivityReportEntityId / ActivityReportItemEntityId خوانده می‌شود
             var rows = await _activityResultRepository.Query()
                 .AsNoTracking()
-                .Where(r => r.AttributeId != null
-                         && ids.Contains(r.AttributeId.Value)
+                .Where(r => r.SourceType == MaintenanceSourceType.ActivityReportAttributeValue
+                         && ids.Contains(r.SourceId.Value)
                          && r.PerformedById != null
                          && !r.IsDeleted)
                 .OrderByDescending(r => r.StartTime)
                 .ThenByDescending(r => r.Id)
                 .Select(r => new
                 {
-                    AttributeId = r.AttributeId!.Value,
+                    SourceId = r.SourceId!.Value,
                     r.StartTime,
                     r.DurationMinutes,
                     r.PerformedById,
@@ -372,7 +372,7 @@ namespace Application.Services.ActivityReport
                 return new Dictionary<int, LastActivityResultDto>();
 
             var lastByAttribute = rows
-                .GroupBy(r => r.AttributeId)
+                .GroupBy(r => r.SourceId)
                 .ToDictionary(g => g.Key, g => g.First());
 
             // ۲) گزارش مرتبط: FK مستقیم، یا از طریق آیتم گزارش
@@ -526,7 +526,7 @@ namespace Application.Services.ActivityReport
             // ۱) نتایج این Attribute (مرتب‌سازی: StartTime نزولی، در صورت Null بودن StartTime از CreateDate)
             var rows = await _activityResultRepository.Query()
                 .AsNoTracking()
-                .Where(r => r.AttributeId == attributeId && !r.IsDeleted)
+                .Where(r => r.SourceId == attributeId && !r.IsDeleted)
                 .OrderByDescending(r => r.StartTime != null ? r.StartTime : r.CreateDate)
                 .Take(take)
                 .Select(r => new

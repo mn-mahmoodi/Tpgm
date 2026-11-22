@@ -136,7 +136,7 @@ namespace Application.Services.Maintenance
             var query = _activityRepository.Query()
                 .Include(a => a.Assignments)
                 .Include(a => a.SourceActivity)
-                .Include(a => a.ActivityType)
+                .Include(a => a.Type)
                 .Include(a => a.TaskType)
                 .Include(a => a.Criticality)
                 .Include(a => a.TriggerType)

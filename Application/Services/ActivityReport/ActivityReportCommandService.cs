@@ -286,9 +286,6 @@ namespace Application.Services.ActivityReport
         {
             var result = _mapper.Map<MaintenanceActivityResultEntity>(dto);
 
-            // گام ۴: ارجاع به Attribute تعریف‌شده در گزارش
-            result.AttributeId = attributeId;
-
             if (result.PerformedById == null)
                 result.PerformedById = _currentUser.UserId;
 
@@ -323,10 +320,6 @@ namespace Application.Services.ActivityReport
                 AssetId = dto.AssetId,
                 Status = dto.Status,
                 PreviousStatus = previousStatus,
-                // Forced fix (اعلام‌شده): فرانت changeSourceTypeId نمی‌فرستد؛ صفر با FK SystemEnum (7301) تداخل دارد
-                // 7311 = ActivityReport (فرزند AssetStatusChangeSource)
-                ChangeSourceType = dto.ChangeSourceType != 0 ? dto.ChangeSourceType : MaintenanceSourceType.ActivityReportAttributeValue,
-                SourceId = dto.SourceId,
                 // گام ۵: ارجاع به Attribute تعریف‌شده در گزارش
                 Remarks = dto.Remarks
             };

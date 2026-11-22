@@ -14,7 +14,7 @@ namespace Application.Mappings
             // ===== MaintenanceActivity =====
             CreateMap<MaintenanceActivityEntity, MaintenanceActivityDto>()
                 .ForMember(d => d.ActivityTypeName, o => o.MapFrom(s =>
-                    s.ActivityType.HasValue ? labels.GetTitle(s.ActivityType.Value) : null))
+                    s.Type.HasValue ? labels.GetTitle(s.Type.Value) : null))
                 .ForMember(d => d.TaskTypeName, o => o.MapFrom(s =>
                     s.TaskType.HasValue ? labels.GetTitle(s.TaskType.Value) : null))
                 .ForMember(d => d.CriticalityName, o => o.MapFrom(s =>
@@ -91,7 +91,7 @@ namespace Application.Mappings
                 .ForMember(d => d.MaintenanceActivityName, o => o.MapFrom(s =>
                     s.MaintenanceActivity != null ? s.MaintenanceActivity.Name : null))
                 .ForMember(d => d.ActivityCode, o => o.MapFrom(s =>
-                    s.MaintenanceActivity != null ? s.MaintenanceActivity.ActivityCode : null))
+                    s.MaintenanceActivity != null ? s.MaintenanceActivity.Code : null))
                 .ForMember(d => d.AssetNumber, o => o.MapFrom(s => s.Asset != null ? s.Asset.AssetNumber : null))
                 .ForMember(d => d.AssetName, o => o.MapFrom(s => s.Asset != null ? s.Asset.Title : null))
                 .ForMember(d => d.SourceTypeName, o => o.MapFrom(s => labels.GetTitle(s.SourceType)))
@@ -109,7 +109,6 @@ namespace Application.Mappings
                 .ForMember(d => d.NewStatusValue, o => o.MapFrom(s => s.NewAssetStatus))
                 .ForMember(d => d.PartUsages, o => o.Ignore())
                 .ForMember(d => d.PersonnelUsages, o => o.Ignore())
-                .ForMember(d => d.Attribute, o => o.Ignore())
                 .ForMember(d => d.ChecklistResults, o => o.Ignore())
                 .ForMember(d => d.Asset, o => o.Ignore())
                 .ForMember(d => d.MaintenanceActivity, o => o.Ignore())

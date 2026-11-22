@@ -33,8 +33,6 @@ namespace Application.DTOs.Asset
     {
         public int AssetId { get; set; }
         public AssetStatus Status { get; set; }              // ⭐ enum (was StatusId int)
-        public MaintenanceSourceType ChangeSourceType { get; set; } = MaintenanceSourceType.ManualEntry;
-        public int? SourceId { get; set; }
         public string? Remarks { get; set; }
     }
 }

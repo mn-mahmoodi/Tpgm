@@ -15,8 +15,14 @@ namespace Core.Entities
         public string Name { get; set; } = string.Empty;
 
         [MaxLength(50)]
-        public string? ActivityCode { get; set; }
+        public string? Code { get; set; }
 
+        // ===== نوع و طبقه‌بندی =====
+        /// <summary>SystemEnumTypes.MaintenanceActivityType.</summary>
+        public MaintenanceActivityType? Type { get; set; }   // ⭐ enum (MaintenanceActivityType) — smallint؛ جایگزین ActivityTypeId + navigation
+
+        [Required, MaxLength(200)]
+        public string Title { get; set; } = string.Empty;
         public string? Description { get; set; }
 
         public int? EstimatedDurationMinutes { get; set; }
@@ -30,9 +36,6 @@ namespace Core.Entities
         public int? CrewSize { get; set; }
         public int SortOrder { get; set; }
 
-        // ===== نوع و طبقه‌بندی =====
-        /// <summary>SystemEnumTypes.MaintenanceActivityType.</summary>
-        public MaintenanceActivityType? ActivityType { get; set; }   // ⭐ enum (MaintenanceActivityType) — smallint؛ جایگزین ActivityTypeId + navigation
 
         /// <summary>SystemEnumTypes.MaintenanceTaskType.</summary>
         public MaintenanceTaskType? TaskType { get; set; }   // ⭐ enum (MaintenanceTaskType) — smallint؛ جایگزین TaskTypeId + navigation
@@ -176,17 +179,17 @@ namespace Core.Entities
     public enum MaintenanceActivityType : short
     {
         [EnumMeta("نگهداری پیشگیرانه")]
-        PM = 1,
+        PM = 1600,
         [EnumMeta("نگهداری مبتنی بر وضعیت")]
-        CBM = 2,
+        CBM = 1601,
         [EnumMeta("بازرسی")]
-        Inspection = 3,
+        Inspection = 1602,
         [EnumMeta("اورهال")]
-        Overhaul = 4,
+        Overhaul = 1603,
         [EnumMeta("کالیبراسیون")]
-        Calibration = 5,
+        Calibration = 1604,
         [EnumMeta("پیشگویانه")]
-        Predictive = 6,
+        Predictive = 1605
     }
 
 

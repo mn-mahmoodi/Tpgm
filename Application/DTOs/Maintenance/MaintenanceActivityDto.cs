@@ -5,17 +5,17 @@ namespace Application.DTOs.Maintenance
 {
     public class MaintenanceActivityDto : BaseDto<int>
     {
-        public List<MaintenanceActivityAssignmentDto> Assignments { get; set; } = new();
 
         public string Name { get; set; } = string.Empty;
-        public string? ActivityCode { get; set; }
+        public string? Code { get; set; }
+        public MaintenanceActivityType? Type { get; set; }
+        public string Title { get; set; }
         public string? Description { get; set; }
         public int? EstimatedDurationMinutes { get; set; }
 
         // ⭐ enum (XxxId حذف شد)
         public SkillLevel? RequiredSkillLevel { get; set; }
         public MaintenanceExecutionLevel? ExecutionLevel { get; set; }
-        public MaintenanceActivityType? ActivityType { get; set; }
         public MaintenanceTaskType? TaskType { get; set; }
         public MaintenanceCriticality? Criticality { get; set; }
         public MaintenanceTriggerType? TriggerType { get; set; }
@@ -91,5 +91,8 @@ namespace Application.DTOs.Maintenance
         public int? IntervalCycles { get; set; }
         public string? ConditionCriteria { get; set; }
         public int? EventTypeId { get; set; }
+
+        public List<MaintenanceActivityAssignmentDto> Assignments { get; set; } = new();
+
     }
 }

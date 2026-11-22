@@ -12,7 +12,7 @@ namespace Infrastructure.Data.Configurations
             builder.HasKey(e => e.Id);
 
             builder.Property(e => e.Name).IsRequired().HasMaxLength(200);
-            builder.Property(e => e.ActivityCode).HasMaxLength(50);
+            builder.Property(e => e.Code).HasMaxLength(50);
             builder.Property(e => e.ReferenceDocument).HasMaxLength(200);
 
             // Self-reference for SourceActivity
