@@ -1,6 +1,6 @@
 using Api.Controllers;
 using Application.DTOs.Asset;
-using Application.Interfaces.Warehouse;
+using Application.Interfaces.Asset;
 using Core.Entities;
 using Core.Enums;
 using Core.Specifications;

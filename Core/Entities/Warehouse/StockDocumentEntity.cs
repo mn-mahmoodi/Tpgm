@@ -8,16 +8,16 @@ namespace Core.Entities
     /// <summary>
     /// سند یکپارچه انبار (رسید، حواله، انتقال، تعدیل، رسید/حواله انبارک)
     /// </summary>
-    public class StockDocumentEntity : BaseEntity, IOwnedByUnit
+    public class StockDocumentEntity : BaseEntity
     {
-        public StockDocumentType DocumentType { get; set; } = StockDocumentType.Receipt;   // ⭐ enum (StockDocumentType) — smallint؛ جایگزین DocumentTypeId + navigation
-        public string DocumentNumber { get; set; } = string.Empty;
-        public DateTime DocumentDate { get; set; } = DateTime.UtcNow;
+        public StockDocumentType Type { get; set; } = StockDocumentType.Receipt; 
+        public int Code { get; set; } 
+        public DateTime Date { get; set; } = DateTime.UtcNow;
         public int WarehouseId { get; set; }
 
         // ارجاع به سند مبدأ
-        public string? ReferenceId { get; set; }
-        public string? ReferenceType { get; set; }
+        public int? ReferenceType { get; set; }
+        public int? ReferenceId { get; set; }
         public string? ReferenceNumber { get; set; }
 
         // طرفین
@@ -32,7 +32,7 @@ namespace Core.Entities
         public decimal TotalAmount { get; set; }
         public string CurrencyCode { get; set; } = "USD";
 
-        public DocumentStatus Status { get; set; } = DocumentStatus.Draft;   // ⭐ enum (DocumentStatus) — smallint؛ جایگزین StatusId + navigation
+        public DocumentStatus Status { get; set; } = DocumentStatus.Draft;   
         public DateTime? ApprovedDate { get; set; }
         public bool IsPosted { get; set; } = false;
         public DateTime? PostedDate { get; set; }
@@ -61,11 +61,7 @@ namespace Core.Entities
         public string? AttachmentIds { get; set; }
         public int? CostCenterId { get; set; }
 
-        // ===== مالکیت (IOwnedByUnit) =====
-        /// <summary>واحد مالک سند؛ پیش‌فرض: واحد اصلی کاربر ثبت‌کننده. دید سند از همین واحد می‌آید.</summary>
-        public int OwnerOrgUnitId { get; set; }
         public virtual CostCenterEntity? CostCenter { get; set; }
-        public virtual OrganizationUnitEntity? OwnerOrgUnit { get; set; }
         public virtual WarehouseEntity Warehouse { get; set; } = null!;
         public virtual FiscalYearEntity? FiscalYear { get; set; }
         public virtual WorkOrderEntity? WorkOrder { get; set; }
@@ -77,24 +73,26 @@ namespace Core.Entities
     [SystemEnumFamily("StockDocumentType", Title = "نوع سند انبار", Description = "رسید، حواله، انتقال، تعدیل و ...")]
     public enum StockDocumentType : short
     {
-        [EnumMeta("رسید", Description = "ورود کالا به انبار")]
-        Receipt = 240,
-        [EnumMeta("حواله", Description = "خروج کالا از انبار")]
-        Issue = 241,
-        [EnumMeta("انتقال", Description = "جابجایی بین انبارها")]
-        Transfer = 242,
-        [EnumMeta("تعدیل", Description = "اصلاح موجودی")]
-        Adjustment = 243,
         [EnumMeta("موجودی اولیه", Description = "ثبت موجودی آغازین")]
-        OpeningBalance = 244,
-        [EnumMeta("رسید انبارک", Description = "ورود کالا به انبارک")]
-        SubStoreReceipt = 245,
-        [EnumMeta("حواله انبارک", Description = "خروج کالا از انبارک")]
-        SubStoreIssue = 246,
-        [EnumMeta("رسید امانی", Description = "ورود به انبار امانی")]
-        ConsignmentReceipt = 247,
-        [EnumMeta("بازگشت امانی", Description = "خروج از انبار امانی")]
-        ConsignmentReturn = 248,
+        OpeningBalance = 1140,
+        [EnumMeta("رسید", Description = "ورود کالا به انبار")]
+        Receipt = 1141,
+        [EnumMeta("حواله", Description = "خروج کالا از انبار")]
+        Issue = 1142,
+        [EnumMeta("رسید انتقال", Description = "جابجایی بین انبارها")]
+        TransferReceipt = 1143,
+        [EnumMeta("حواله انتقال", Description = "جابجایی بین انبارها")]
+        TransferIssue = 1144,
+        [EnumMeta("برگشت از مصرف", Description = "برگشت از مصرف")]
+        ConsumeReturn = 1145,
+        [EnumMeta("برگشت از خرید", Description = "برگشت از خرید")]
+        PurchaseReturn = 1146,
+        [EnumMeta("رسید اضافات", Description = "اصلاح موجودی")]
+        AdditionReceipt = 1147,
+        [EnumMeta("حواله کسورات", Description = "اصلاح موجودی")]
+        ReductionIssue = 1148,
+        [EnumMeta("تعدیل", Description = "اصلاح موجودی")]
+        Adjustment = 1149,
     }
 
     /// <summary>وضعیت سند. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «DocumentStatus»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>

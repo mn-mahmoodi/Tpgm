@@ -1,6 +1,6 @@
 using Api.Controllers;
 using Application.DTOs.Common;
-using Application.Interfaces.Warehouse;
+using Application.Interfaces.Common;
 using Core.Entities;
 using Microsoft.AspNetCore.Mvc;
 

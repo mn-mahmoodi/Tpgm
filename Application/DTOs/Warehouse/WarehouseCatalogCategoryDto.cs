@@ -1,6 +1,6 @@
 namespace Application.DTOs.Warehouse
 {
-    public class WarehouseCatalogCategoryDto : BaseDto<int>
+    public class CatalogCategoryDto : BaseDto<int>
     {
         public int? ParentId { get; set; }
         public int Code { get; set; }
@@ -17,7 +17,7 @@ namespace Application.DTOs.Warehouse
         public string? LibraryOfCongressCode { get; set; }
 
         public string? ParentName { get; set; }
-        public List<WarehouseCatalogCategoryDto>? Children { get; set; }
+        public List<CatalogCategoryDto>? Children { get; set; }
     }
 
 }

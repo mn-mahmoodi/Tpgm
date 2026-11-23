@@ -1,18 +1,22 @@
 ﻿using Application.Interfaces.ActivityReport;
 using Application.Interfaces.Asset;
 using Application.Interfaces.Auth;
+using Application.Interfaces.Catalog;
 using Application.Interfaces.Common;
 using Application.Interfaces.Maintenance;
 using Application.Interfaces.System;
+using Application.Interfaces.Warehouse;
 using Application.Interfaces.WorkOrder;
 using Application.Services;
 using Application.Services.ActivityReport;
 using Application.Services.Asset;
 using Application.Services.Auth;
+using Application.Services.Catalog;
 using Application.Services.Checklist;
 using Application.Services.Common;
 using Application.Services.Maintenance;
 using Application.Services.System;
+using Application.Services.Warehouse;
 using Application.Services.WorkOrder;
 using AutoMapper;
 using Core.Entities;
@@ -136,6 +140,10 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAssetCommandService, AssetCommandService>();
         services.AddScoped<IAssetQueryService, AssetQueryService>();
 
+        // Catalog Services
+        services.AddScoped<ICatalogQueryService, CatalogQueryService>();
+        services.AddScoped<ICatalogCommandService, CatalogCommandService>();
+        services.AddScoped<ICatalogOrchestrator, CatalogOrchestrator>();
         // SystemEnum Services
         services.AddScoped<ISystemEnumQueryService, SystemEnumQueryService>();
         services.AddScoped<ISystemEnumCommandService, SystemEnumCommandService>();

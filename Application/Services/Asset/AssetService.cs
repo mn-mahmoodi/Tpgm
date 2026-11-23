@@ -1,5 +1,5 @@
 using Application.DTOs.Asset;
-using Application.Interfaces.Warehouse;
+using Application.Interfaces.Asset;
 using AutoMapper;
 using Core.Entities;
 using Core.Enums;
@@ -8,7 +8,7 @@ using Core.Specifications;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
-namespace Application.Services.Warehouse
+namespace Application.Services.Asset
 {
     public class AssetService : BaseService<AssetEntity, AssetDto, AssetListDto, int>, IAssetService
     {

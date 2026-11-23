@@ -22,7 +22,7 @@ namespace Application.Services.Warehouse
         {
         }
 
-        public async Task<StockDocumentDto?> GetByDocumentNumberAsync(string documentNumber)
+        public async Task<StockDocumentDto?> GetByDocumentNumberAsync(int documentNumber)
         {
             var document = await _repository.Query()
                 .Include(d => d.Warehouse)
@@ -32,7 +32,7 @@ namespace Application.Services.Warehouse
                     .ThenInclude(i => i.FromLocation)
                 .Include(d => d.Items)
                     .ThenInclude(i => i.ToLocation)
-                .FirstOrDefaultAsync(d => d.DocumentNumber == documentNumber);
+                .FirstOrDefaultAsync(d => d.Code == documentNumber);
             
             return document != null ? _mapper.Map<StockDocumentDto>(document) : null;
         }
@@ -40,9 +40,9 @@ namespace Application.Services.Warehouse
         public async Task<IEnumerable<StockDocumentDto>> GetByTypeAsync(StockDocumentType documentType)
         {
             var documents = await _repository.Query()
-                .Where(d => d.DocumentType == documentType)
+                .Where(d => d.Type == documentType)
                 .Include(d => d.Warehouse)
-                .OrderByDescending(d => d.DocumentDate)
+                .OrderByDescending(d => d.Date)
                 .ToListAsync();
             
             return _mapper.Map<IEnumerable<StockDocumentDto>>(documents);
@@ -53,7 +53,7 @@ namespace Application.Services.Warehouse
             var documents = await _repository.Query()
                 .Where(d => d.WarehouseId == warehouseId)
                 .Include(d => d.Warehouse)
-                .OrderByDescending(d => d.DocumentDate)
+                .OrderByDescending(d => d.Date)
                 .ToListAsync();
             
             return _mapper.Map<IEnumerable<StockDocumentDto>>(documents);
@@ -64,7 +64,7 @@ namespace Application.Services.Warehouse
             var documents = await _repository.Query()
                 .Where(d => d.Status == status)
                 .Include(d => d.Warehouse)
-                .OrderByDescending(d => d.DocumentDate)
+                .OrderByDescending(d => d.Date)
                 .ToListAsync();
             
             return _mapper.Map<IEnumerable<StockDocumentDto>>(documents);
@@ -75,19 +75,19 @@ namespace Application.Services.Warehouse
             var documents = await _repository.Query()
                 .Where(d => d.Status == DocumentStatus.Approved) //Submitted
                 .Include(d => d.Warehouse)
-                .OrderBy(d => d.DocumentDate)
+                .OrderBy(d => d.Date)
                 .ToListAsync();
             
             return _mapper.Map<IEnumerable<StockDocumentDto>>(documents);
         }
 
-        public async Task<string> GenerateDocumentNumberAsync(StockDocumentType documentType)
+        public async Task<int> GenerateDocumentNumberAsync(StockDocumentType documentType)
         {
             var prefix = documentType switch
             {
                 StockDocumentType.Receipt => "GRN",
                 StockDocumentType.Issue => "ISS",
-                StockDocumentType.Transfer => "TRF",
+                StockDocumentType.TransferReceipt => "TRF",
                 StockDocumentType.Adjustment => "ADJ",
                 StockDocumentType.OpeningBalance => "OPN",
                 _ => "DOC"
@@ -95,21 +95,11 @@ namespace Application.Services.Warehouse
 
             var year = DateTime.UtcNow.Year;
             var lastDocument = await _repository.Query()
-                .Where(d => d.DocumentType == documentType && d.DocumentNumber.StartsWith($"{prefix}-{year}"))
-                .OrderByDescending(d => d.DocumentNumber)
+                .Where(d => d.Type == documentType)
+                .OrderByDescending(d => d.Code)
                 .FirstOrDefaultAsync();
 
-            var sequence = 1;
-            if (lastDocument != null)
-            {
-                var parts = lastDocument.DocumentNumber.Split('-');
-                if (parts.Length == 3 && int.TryParse(parts[2], out var lastSeq))
-                {
-                    sequence = lastSeq + 1;
-                }
-            }
-
-            return $"{prefix}-{year}-{sequence:D5}";
+            return lastDocument.Code++;
         }
 
         public async Task<StockDocumentDto> SubmitAsync(int id)
@@ -209,7 +199,7 @@ namespace Application.Services.Warehouse
                 .SelectMany(d => d.Items)
                 .Where(i => i.CatalogId == catalogItemId && !i.IsDeleted)
                 .Include(i => i.StockDocument)
-                .OrderBy(i => i.StockDocument.DocumentDate)
+                .OrderBy(i => i.StockDocument.Date)
                 .ToListAsync();
 
             return _mapper.Map<IEnumerable<StockDocumentItemDto>>(items);
@@ -231,7 +221,7 @@ namespace Application.Services.Warehouse
             var documents = await _repository.Query()
                 .Include(d => d.Warehouse)
                 .Where(d => !d.IsDeleted)
-                .OrderByDescending(d => d.DocumentDate)
+                .OrderByDescending(d => d.Date)
                 .ToListAsync();
 
             return _mapper.Map<IEnumerable<StockDocumentDto>>(documents);
@@ -240,9 +230,9 @@ namespace Application.Services.Warehouse
         public async Task<PagedResult<StockDocumentDto>> GetByDateRangeAsync(DateTime startDate, DateTime endDate, int page = 1, int pageSize = 20)
         {
             var query = _repository.Query()
-                .Where(d => d.DocumentDate >= startDate && d.DocumentDate <= endDate)
+                .Where(d => d.Date >= startDate && d.Date <= endDate)
                 .Include(d => d.Warehouse)
-                .OrderByDescending(d => d.DocumentDate);
+                .OrderByDescending(d => d.Date);
 
             var totalCount = await query.CountAsync();
             var documents = await query

@@ -1,12 +1,12 @@
 using Application.DTOs.Common;
-using Application.Interfaces.Warehouse;
+using Application.Interfaces.Common;
 using AutoMapper;
 using Core.Entities;
 using Core.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
-namespace Application.Services.Warehouse
+namespace Application.Services.Common
 {
     public class AttributeService : BaseService<AttributeEntity, AttributeDto, AttributeDto, int>, IAttributeService
     {

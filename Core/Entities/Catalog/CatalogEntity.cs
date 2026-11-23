@@ -14,13 +14,26 @@ namespace Core.Entities
     {
         // کلیدهای خارجی به SystemEnum
         public CatalogType Type { get; set; } = CatalogType.Materials;
-        public CirculationMode CirculationMode { get; set; } = CirculationMode.Consumable;   // ⭐ enum (CirculationMode) — smallint؛ جایگزین CirculationModeId + navigation
+        public string Code { get; set; } = string.Empty;
+        public string Title { get; set; } = string.Empty;
+
+        // ===== مالکیت و دید (IShareable) =====
+        /// <summary>
+        /// واحد مالک/نگهدارنده. برای Visibility ≠ Organization الزامی است (CK_{Table}_Visibility).
+        /// برای سازمانی می‌تواند خالی (مرکزی) یا واحد مبدأ باشد.
+        /// </summary>
+        public int OwnerOrgUnitId { get; set; }
+
+        /// <summary>
+        /// سازمانی (Organization) / اختصاصی واحد (Unit) / محدود (Restricted).
+        /// تعریف یا تغییر به/از Organization فقط با claim «{Resource}.ManageShared».
+        /// </summary>
+        public VisibilityLevel Visibility { get; set; } = VisibilityLevel.Organization;
+
+        public CirculationMode CirculationMode { get; set; } = CirculationMode.Consumable;   
         public int CategoryId { get; set; }
         public int? SubCategoryId { get; set; }
 
-        // شناسه
-        public string Code { get; set; } = string.Empty;
-        public string Title { get; set; } = string.Empty;
         public string? Description { get; set; }
         public string? AlternateCodes { get; set; }
 
@@ -57,18 +70,6 @@ namespace Core.Entities
         [Column(TypeName = "nvarchar(max)")]
         public string? ExtendedMetadataJson { get; set; }
 
-        // ===== مالکیت و دید (IShareable) =====
-        /// <summary>
-        /// واحد مالک/نگهدارنده. برای Visibility ≠ Organization الزامی است (CK_{Table}_Visibility).
-        /// برای سازمانی می‌تواند خالی (مرکزی) یا واحد مبدأ باشد.
-        /// </summary>
-        public int OwnerOrgUnitId { get; set; }
-
-        /// <summary>
-        /// سازمانی (Organization) / اختصاصی واحد (Unit) / محدود (Restricted).
-        /// تعریف یا تغییر به/از Organization فقط با claim «{Resource}.ManageShared».
-        /// </summary>
-        public VisibilityLevel Visibility { get; set; } = VisibilityLevel.Organization;
 
         /// <summary>آخرین تغییر سطح دید (ارتقا/تنزل) — برای حسابرسی</summary>
         public DateTime? VisibilityChangedDate { get; set; }
@@ -95,11 +96,11 @@ namespace Core.Entities
     public enum CirculationMode : short
     {
         [EnumMeta("مصرفی", Description = "کالاهای مصرفی که پس از استفاده از بین می‌روند")]
-        Consumable = 110,
+        Consumable = 1010,
         [EnumMeta("برگشت‌پذیر", Description = "کالاهای قابل امانت و بازگشت")]
-        Returnable = 111,
+        Returnable = 1011,
         [EnumMeta("مرجع", Description = "فقط قابل مشاهده در محل")]
-        ReferenceOnly = 112,
+        ReferenceOnly = 1012,
     }
 
 

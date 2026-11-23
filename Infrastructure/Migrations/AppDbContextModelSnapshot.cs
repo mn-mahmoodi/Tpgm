@@ -4902,6 +4902,10 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<int>("Code")
+                        .HasMaxLength(50)
+                        .HasColumnType("int");
+
                     b.Property<int?>("CostCenterId")
                         .HasColumnType("int");
 
@@ -4916,20 +4920,12 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(3)
                         .HasColumnType("nvarchar(3)");
 
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("DeliveryNoteNumber")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
-
-                    b.Property<DateTime>("DocumentDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("DocumentNumber")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<short>("DocumentType")
-                        .HasColumnType("smallint");
 
                     b.Property<int?>("FiscalYearId")
                         .HasColumnType("int");
@@ -4962,9 +4958,6 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
-                    b.Property<int>("OwnerOrgUnitId")
-                        .HasColumnType("int");
-
                     b.Property<DateTime?>("PostedDate")
                         .HasColumnType("datetime2");
 
@@ -4975,17 +4968,17 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
-                    b.Property<string>("ReferenceId")
+                    b.Property<int?>("ReferenceId")
                         .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("int");
 
                     b.Property<string>("ReferenceNumber")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<string>("ReferenceType")
+                    b.Property<int?>("ReferenceType")
                         .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("int");
 
                     b.Property<string>("RejectionReason")
                         .HasMaxLength(500)
@@ -5025,6 +5018,9 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<short>("Type")
+                        .HasColumnType("smallint");
+
                     b.Property<int>("WarehouseId")
                         .HasColumnType("int");
 
@@ -5036,22 +5032,20 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Code")
+                        .IsUnique();
+
                     b.HasIndex("CostCenterId");
 
                     b.HasIndex("CreatedById");
-
-                    b.HasIndex("DocumentNumber")
-                        .IsUnique();
-
-                    b.HasIndex("DocumentType");
 
                     b.HasIndex("FiscalYearId");
 
                     b.HasIndex("ModifiedById");
 
-                    b.HasIndex("OwnerOrgUnitId");
-
                     b.HasIndex("Status");
+
+                    b.HasIndex("Type");
 
                     b.HasIndex("WarehouseId");
 
@@ -5665,9 +5659,6 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
-                    b.Property<string>("AssignedToEntity")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("City")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
@@ -5734,6 +5725,9 @@ namespace Infrastructure.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<short>("Type")
+                        .HasColumnType("smallint");
+
                     b.Property<decimal>("UsedCapacity")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
@@ -5746,9 +5740,6 @@ namespace Infrastructure.Migrations
 
                     b.Property<DateTime?>("VisibilityChangedDate")
                         .HasColumnType("datetime2");
-
-                    b.Property<short>("WarehouseType")
-                        .HasColumnType("smallint");
 
                     b.Property<string>("ZipCode")
                         .HasMaxLength(20)
@@ -8588,12 +8579,6 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("ModifiedById")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("Core.Entities.OrganizationUnitEntity", "OwnerOrgUnit")
-                        .WithMany()
-                        .HasForeignKey("OwnerOrgUnitId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.HasOne("Core.Entities.WarehouseEntity", "Warehouse")
                         .WithMany()
                         .HasForeignKey("WarehouseId")
@@ -8617,8 +8602,6 @@ namespace Infrastructure.Migrations
                     b.Navigation("FiscalYear");
 
                     b.Navigation("ModifiedBy");
-
-                    b.Navigation("OwnerOrgUnit");
 
                     b.Navigation("Warehouse");
 

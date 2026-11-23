@@ -2,7 +2,7 @@ using Application.DTOs.Common;
 using Core.Entities;
 using Core.Interfaces;
 
-namespace Application.Interfaces.Warehouse
+namespace Application.Interfaces.Common
 {
     public interface IAttributeService : IService<AttributeEntity, AttributeDto, AttributeDto, int>
     {

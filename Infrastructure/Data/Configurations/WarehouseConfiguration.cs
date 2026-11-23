@@ -215,7 +215,7 @@ namespace Infrastructure.Data.Configurations
         {
             builder.HasKey(e => e.Id);
 
-            builder.Property(e => e.DocumentNumber).IsRequired().HasMaxLength(50);
+            builder.Property(e => e.Code).IsRequired().HasMaxLength(50);
             builder.Property(e => e.CurrencyCode).IsRequired().HasMaxLength(3);
             builder.Property(e => e.ReferenceId).HasMaxLength(50);
             builder.Property(e => e.ReferenceType).HasMaxLength(50);
@@ -236,8 +236,8 @@ namespace Infrastructure.Data.Configurations
             builder.Property(e => e.RejectionReason).HasMaxLength(500);
             builder.Property(e => e.TotalAmount).HasPrecision(18, 2);
 
-            builder.HasIndex(e => e.DocumentNumber).IsUnique();
-            builder.HasIndex(e => e.DocumentType);
+            builder.HasIndex(e => e.Code).IsUnique();
+            builder.HasIndex(e => e.Type);
             builder.HasIndex(e => e.Status);
             builder.HasIndex(e => e.WarehouseId);
             builder.HasIndex(e => e.FiscalYearId);

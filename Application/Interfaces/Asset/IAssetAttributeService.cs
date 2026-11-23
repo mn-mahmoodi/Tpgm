@@ -2,7 +2,7 @@ using Application.DTOs.Asset;
 using Core.Entities;
 using Core.Interfaces;
 
-namespace Application.Interfaces.Warehouse
+namespace Application.Interfaces.Asset
 {
     public interface IAssetAttributeService : IService<AssetAttributeEntity, AssetAttributeDto, AssetAttributeDto, int>
     {

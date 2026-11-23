@@ -13,7 +13,7 @@ namespace Application.Mappings
             // ===== Warehouse =====
             CreateMap<WarehouseEntity, WarehouseDto>()
                 .ForMember(d => d.AvailableCapacity, o => o.MapFrom(s => s.TotalCapacity - s.UsedCapacity))
-                .ForMember(d => d.WarehouseTypeName, o => o.MapFrom(s => labels.GetTitle(s.WarehouseType)))
+                .ForMember(d => d.WarehouseTypeName, o => o.MapFrom(s => labels.GetTitle(s.Type)))
                 .ForMember(d => d.VisibilityName, o => o.MapFrom(s => labels.GetTitle(s.Visibility)));
 
             CreateMap<WarehouseDto, WarehouseEntity>()
@@ -66,7 +66,7 @@ namespace Application.Mappings
 
             // ===== StockDocument =====
             CreateMap<StockDocumentEntity, StockDocumentDto>()
-                .ForMember(d => d.DocumentTypeName, o => o.MapFrom(s => labels.GetTitle(s.DocumentType)))
+                .ForMember(d => d.DocumentTypeName, o => o.MapFrom(s => labels.GetTitle(s.Type)))
                 .ForMember(d => d.StatusName, o => o.MapFrom(s => labels.GetTitle(s.Status)))
                 .ForMember(d => d.WarehouseName, o => o.MapFrom(s => s.Warehouse != null ? s.Warehouse.Name : null))
                 .ForMember(d => d.FiscalYearName, o => o.MapFrom(s => s.FiscalYear != null ? s.FiscalYear.Year.ToString() : null))
@@ -80,7 +80,6 @@ namespace Application.Mappings
                 .ForMember(d => d.WorkOrder, o => o.Ignore())
                 .ForMember(d => d.WorkOrderTask, o => o.Ignore())
                 .ForMember(d => d.CostCenter, o => o.Ignore())
-                .ForMember(d => d.OwnerOrgUnit, o => o.Ignore())
                 .ForMember(d => d.Items, o => o.Ignore());
 
             // ===== StockDocumentItem =====

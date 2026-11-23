@@ -1,12 +1,12 @@
 using Application.DTOs.Asset;
-using Application.Interfaces.Warehouse;
+using Application.Interfaces.Asset;
 using AutoMapper;
 using Core.Entities;
 using Core.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
-namespace Application.Services.Warehouse
+namespace Application.Services.Asset
 {
     public class AssetAttributeService : BaseService<AssetAttributeEntity, AssetAttributeDto, AssetAttributeDto, int>, IAssetAttributeService
     {

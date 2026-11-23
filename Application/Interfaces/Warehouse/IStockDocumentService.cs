@@ -8,12 +8,12 @@ namespace Application.Interfaces.Warehouse
 {
     public interface IStockDocumentService : IService<StockDocumentEntity, StockDocumentDto, StockDocumentDto, int>
     {
-        Task<StockDocumentDto?> GetByDocumentNumberAsync(string documentNumber);
+        Task<StockDocumentDto?> GetByDocumentNumberAsync(int documentNumber);
         Task<IEnumerable<StockDocumentDto>> GetByTypeAsync(StockDocumentType documentType);
         Task<IEnumerable<StockDocumentDto>> GetByWarehouseAsync(int warehouseId);
         Task<IEnumerable<StockDocumentDto>> GetByStatusAsync(DocumentStatus status);
         Task<IEnumerable<StockDocumentDto>> GetPendingApprovalAsync();
-        Task<string> GenerateDocumentNumberAsync(StockDocumentType documentType);
+        Task<int> GenerateDocumentNumberAsync(StockDocumentType documentType);
         Task<StockDocumentDto> SubmitAsync(int id);
         Task<StockDocumentDto> ApproveAsync(int id, int approvedById);
         Task<StockDocumentDto> RejectAsync(int id, string reason);

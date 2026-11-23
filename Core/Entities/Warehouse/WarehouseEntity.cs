@@ -13,6 +13,22 @@ namespace Core.Entities
     {
         public string Code { get; set; } = string.Empty;
         public string Name { get; set; } = string.Empty;
+        public WarehouseType Type { get; set; } = WarehouseType.Main;  
+        public int? ParentWarehouseId { get; set; } // برای انبارک
+
+        // ===== مالکیت و دید (IShareable) =====
+        /// <summary>
+        /// واحد مالک/نگهدارنده. برای Visibility ≠ Organization الزامی است (CK_{Table}_Visibility).
+        /// برای سازمانی می‌تواند خالی (مرکزی) یا واحد مبدأ باشد.
+        /// </summary>
+        public int OwnerOrgUnitId { get; set; }
+
+        /// <summary>
+        /// سازمانی (Organization) / اختصاصی واحد (Unit) / محدود (Restricted).
+        /// تعریف یا تغییر به/از Organization فقط با claim «{Resource}.ManageShared».
+        /// </summary>
+        public VisibilityLevel Visibility { get; set; } = VisibilityLevel.Organization;
+
         public string? Description { get; set; }
         public string? Address { get; set; }
         public string? City { get; set; }
@@ -28,23 +44,6 @@ namespace Core.Entities
 
         public bool IsActive { get; set; } = true;
 
-        public WarehouseType WarehouseType { get; set; } = WarehouseType.Main;   // ⭐ enum (WarehouseType) — smallint؛ جایگزین WarehouseTypeId + navigation
-        public int? ParentWarehouseId { get; set; } // برای انبارک
-        /// <summary>⚠️ منسوخ‌شونده: رشتهٔ غیرقابل کوئری ("Project:123" / "Department:IT"). جایگزین: OwnerOrgUnitId</summary>
-        public string? AssignedToEntity { get; set; }
-
-        // ===== مالکیت و دید (IShareable) =====
-        /// <summary>
-        /// واحد مالک/نگهدارنده. برای Visibility ≠ Organization الزامی است (CK_{Table}_Visibility).
-        /// برای سازمانی می‌تواند خالی (مرکزی) یا واحد مبدأ باشد.
-        /// </summary>
-        public int OwnerOrgUnitId { get; set; }
-
-        /// <summary>
-        /// سازمانی (Organization) / اختصاصی واحد (Unit) / محدود (Restricted).
-        /// تعریف یا تغییر به/از Organization فقط با claim «{Resource}.ManageShared».
-        /// </summary>
-        public VisibilityLevel Visibility { get; set; } = VisibilityLevel.Organization;
 
         /// <summary>آخرین تغییر سطح دید (ارتقا/تنزل) — برای حسابرسی</summary>
         public DateTime? VisibilityChangedDate { get; set; }
@@ -65,11 +64,11 @@ namespace Core.Entities
     public enum WarehouseType : short
     {
         [EnumMeta("اصلی", Description = "انبار رسمی سازمان")]
-        Main = 250,
+        Main = 1150,
         [EnumMeta("امانی", Description = "انبار نگهداری موقت کالاهای نامشخص")]
-        Consignment = 251,
+        Consignment = 1151,
         [EnumMeta("انبارک", Description = "انبار محل مصرف (پروژه، دپارتمان)")]
-        SubStore = 252,
+        SubStore = 1152,
     }
 
 

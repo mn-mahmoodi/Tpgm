@@ -1,6 +1,6 @@
 using Application.DTOs.Catalog;
 using Application.DTOs.Warehouse;
-using Application.Interfaces.Warehouse;
+using Application.Interfaces.Catalog;
 using AutoMapper;
 using Core.Entities;
 using Core.Enums;
@@ -9,19 +9,19 @@ using Core.Specifications;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
-namespace Application.Services.Warehouse
+namespace Application.Services.Catalog
 {
-    public class CatalogItemService : BaseService<CatalogEntity, CatalogDto, CatalogDto, int>, ICatalogItemService
+    public class CatalogService : BaseService<CatalogEntity, CatalogDto, CatalogDto, int>, ICatalogItemService
     {
         private readonly IAttachmentRepository _attachmentRepository;
         private readonly IRepository<StockDocumentItemEntity, int> _stockDocumentItemRepository;
 
-        public CatalogItemService(
+        public CatalogService(
             IRepository<CatalogEntity, int> repository,
             IAttachmentRepository attachmentRepository,
             IRepository<StockDocumentItemEntity, int> stockDocumentItemRepository,
             IMapper mapper,
-            ILogger<CatalogItemService> logger)
+            ILogger<CatalogService> logger)
             : base(repository, mapper, logger)
         {
             _attachmentRepository = attachmentRepository;
@@ -57,13 +57,13 @@ namespace Application.Services.Warehouse
                 .AsNoTracking()
                 .Include(i => i.StockDocument)
                 .Where(i => i.CatalogId == id && 
-                           i.StockDocument.DocumentType == StockDocumentType.OpeningBalance)
+                           i.StockDocument.Type == StockDocumentType.OpeningBalance)
                 .FirstOrDefaultAsync();
 
             if (openingBalance != null)
             {
-                dto.InitialQuantity = openingBalance.Quantity;
-                dto.InitialUnitCost = openingBalance.UnitCost;
+                //dto.InitialQuantity = openingBalance.Quantity;
+                //dto.InitialUnitCost = openingBalance.UnitCost;
                 _logger.LogInformation($"Loaded initial inventory for item {id}: Qty={openingBalance.Quantity}, Cost={openingBalance.UnitCost}");
             }
             

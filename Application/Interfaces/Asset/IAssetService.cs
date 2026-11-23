@@ -4,7 +4,7 @@ using Core.Enums;
 using Core.Interfaces;
 using Core.Specifications;
 
-namespace Application.Interfaces.Warehouse
+namespace Application.Interfaces.Asset
 {
     public interface IAssetService : IService<AssetEntity, AssetDto, AssetListDto, int>
     {

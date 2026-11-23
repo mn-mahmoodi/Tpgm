@@ -85,7 +85,7 @@ namespace Infrastructure.Data.Seed
                 Code = "WH-MAIN",
                 Name = "انبار مرکزی",
                 Description = "انبار اصلی سازمان",
-                WarehouseType = WarehouseType.Main,
+                Type = WarehouseType.Main,
                 Visibility = VisibilityLevel.Organization,
                 IsActive = true,
                 TotalCapacity = 0,

@@ -4,7 +4,7 @@ using Core.Entities;
 using Core.Interfaces;
 using Core.Specifications;
 
-namespace Application.Interfaces.Warehouse
+namespace Application.Interfaces.Catalog
 {
     public interface ICatalogItemService : IService<CatalogEntity, CatalogDto, CatalogDto, int>
     {
