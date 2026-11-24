@@ -162,5 +162,20 @@ namespace Api.Controllers.Catalog
             await _commandService.ToggleActiveAsync(id, isActive);
             return NoContent();
         }
+
+        [HttpGet("lookup")]
+        public async Task<IActionResult> Lookup([FromQuery] CatalogLookupQuery query, CancellationToken ct)
+        {
+            var result = await _queryService.LookupAsync(query, ct);
+            return Ok(new ApiListResult<CatalogLookupDto>(
+                result.Items, result.Page, result.PageSize, result.TotalCount));
+        }
+
+        [HttpGet("lookup/{id:int}")]
+        public async Task<IActionResult> GetLookupById(int id, CancellationToken ct)
+        {
+            var result = await _queryService.GetLookupByIdAsync(id, ct);
+            return result == null ? NotFound() : Ok(result);
+        }
     }
 }

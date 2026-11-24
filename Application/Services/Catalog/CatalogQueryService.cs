@@ -256,5 +256,129 @@ namespace Application.Services.Catalog
                 if (map.TryGetValue(dto.Id, out var url))
                     dto.PrimaryImageUrl = url;
         }
+
+
+        public async Task<PagedResult<CatalogLookupDto>> LookupAsync(CatalogLookupQuery query, CancellationToken ct = default)
+        {
+            var page = query.Page < 1 ? 1 : query.Page;
+            var pageSize = query.PageSize is < 1 or > 100 ? 20 : query.PageSize;
+
+            // ⭐ projection مستقیم — SQL فقط ستون‌های لازم را SELECT می‌کند
+            IQueryable<CatalogEntity> q = _repository.Query().AsNoTracking();
+
+            if (query.OnlyActive == true)
+                q = q.Where(c => c.IsActive && !c.IsObsolete);
+
+            if (query.CategoryId.HasValue)
+                q = q.Where(c => c.CategoryId == query.CategoryId.Value);
+
+            if (query.SubCategoryId.HasValue)
+                q = q.Where(c => c.SubCategoryId == query.SubCategoryId.Value);
+
+            if (query.Type.HasValue && query.Type.Value != CatalogType.None)
+            {
+                var mask = query.Type.Value;
+                q = q.Where(c => (c.Type & mask) != 0);
+            }
+
+            if (!string.IsNullOrWhiteSpace(query.Term))
+            {
+                var t = query.Term.Trim();
+                q = q.Where(c => c.Code.Contains(t) || c.Title.Contains(t));
+            }
+
+            var total = await q.CountAsync(ct);
+
+            var items = await q
+                .OrderBy(c => c.Title)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .Select(c => new CatalogLookupDto
+                {
+                    Id = c.Id,
+                    Code = c.Code,
+                    Title = c.Title,
+                    Type = c.Type,
+                    CirculationMode = c.CirculationMode,
+                    CategoryId = c.CategoryId,
+                    CategoryName = c.Category != null ? c.Category.Name : null,
+                    IsActive = c.IsActive,
+                    // تصویر اصلی را جداگانه batch می‌گیریم (چون attachment جداست)
+                    PrimaryImageUrl = null,
+                })
+                .ToListAsync(ct);
+
+            // ⭐ تصویر اصلی را با یک کوئری batch پر می‌کنیم (بدون N+1)
+            if (items.Count > 0)
+            {
+                var ids = items.Select(x => x.Id).ToList();
+                var images = await _attachmentRepository.Query()
+                    .AsNoTracking()
+                    .Where(a => a.ReferenceType == ReferenceType.Catalogs
+                                && ids.Contains(a.ReferenceId)
+                                && a.AttachmentType == AttachmentType.Image
+                                && !a.IsDeleted)
+                    .Select(a => new { a.ReferenceId, a.FileUrl, a.IsPrimary, a.SortOrder })
+                    .ToListAsync(ct);
+
+                var imageMap = images
+                    .GroupBy(a => a.ReferenceId)
+                    .ToDictionary(
+                        g => g.Key,
+                        g => g.OrderByDescending(x => x.IsPrimary)
+                              .ThenBy(x => x.SortOrder)
+                              .First().FileUrl);
+
+                foreach (var item in items)
+                    if (imageMap.TryGetValue(item.Id, out var url))
+                        item.PrimaryImageUrl = url;
+            }
+
+            return new PagedResult<CatalogLookupDto>
+            {
+                Items = items,
+                Page = page,
+                PageSize = pageSize,
+                TotalCount = total
+            };
+        }
+
+        public async Task<CatalogLookupDto?> GetLookupByIdAsync(int id, CancellationToken ct = default)
+        {
+            var dto = await _repository.Query()
+                .AsNoTracking()
+                .Where(c => c.Id == id)
+                .Select(c => new CatalogLookupDto
+                {
+                    Id = c.Id,
+                    Code = c.Code,
+                    Title = c.Title,
+                    Type = c.Type,
+                    CirculationMode = c.CirculationMode,
+                    CategoryId = c.CategoryId,
+                    CategoryName = c.Category != null ? c.Category.Name : null,
+                    IsActive = c.IsActive,
+                    PrimaryImageUrl = null,
+                })
+                .FirstOrDefaultAsync(ct);
+
+            if (dto == null) return null;
+
+            // فقط برای یک آیتم، یک کوئری سبک
+            var img = await _attachmentRepository.Query()
+                .AsNoTracking()
+                .Where(a => a.ReferenceType == ReferenceType.Catalogs
+                            && a.ReferenceId == id
+                            && a.AttachmentType == AttachmentType.Image
+                            && !a.IsDeleted)
+                .OrderByDescending(a => a.IsPrimary)
+                .ThenBy(a => a.SortOrder)
+                .Select(a => a.FileUrl)
+                .FirstOrDefaultAsync(ct);
+
+            dto.PrimaryImageUrl = img;
+            return dto;
+        }
+
     }
 }

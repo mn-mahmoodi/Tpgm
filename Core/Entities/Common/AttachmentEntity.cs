@@ -46,13 +46,13 @@ namespace Core.Entities
     public enum AttachmentType : short
     {
         [EnumMeta("تصویر")]
-        Image = 1681,   // ⚠️ Code در SystemEnums تکراری بود (1) و به 2 تغییر یافت؛ مهاجرت بر اساس Name است
+        Image = 1681,
         [EnumMeta("ویدئو")]
-        Video = 1682,   // ⚠️ Code در SystemEnums تکراری بود (2) و به 3 تغییر یافت؛ مهاجرت بر اساس Name است
+        Video = 1682,
         [EnumMeta("صوت")]
-        Voice = 1683,   // ⚠️ Code در SystemEnums تکراری بود (3) و به 4 تغییر یافت؛ مهاجرت بر اساس Name است
+        Voice = 1683,
         [EnumMeta("امضاء")]
-        Signature = 1684,   // ⚠️ Code در SystemEnums تکراری بود (4) و به 5 تغییر یافت؛ مهاجرت بر اساس Name است
+        Signature = 1684,
         [EnumMeta("مستندات")]
         Document = 1685,
     }

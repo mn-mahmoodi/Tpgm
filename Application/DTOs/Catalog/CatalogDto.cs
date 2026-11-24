@@ -65,4 +65,5 @@ namespace Application.DTOs.Catalog
 
         public List<CatalogAttributeValueDto>? AttributeValues { get; set; }
     }
+
 }

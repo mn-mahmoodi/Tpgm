@@ -75,7 +75,7 @@ namespace Core.Enums
         [EnumMeta("جدول فعالیت های نگهداری")]
         MaintenanceActivities = 1674,
         [EnumMeta("HSE")]
-        HSE = 1675,   // ⚠️ Code در SystemEnums تکراری بود (1) و به 5 تغییر یافت؛ مهاجرت بر اساس Name است
+        HSE = 1675
     }
 
     /// <summary>نوع مجوز HSE. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «HSEClearanceType»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>

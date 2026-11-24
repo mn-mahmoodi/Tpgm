@@ -141,6 +141,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAssetQueryService, AssetQueryService>();
 
         // Catalog Services
+        services.AddScoped<ICategoryService, CategoryService>();
+        services.AddScoped<ICatalogItemService, CatalogService>();
         services.AddScoped<ICatalogQueryService, CatalogQueryService>();
         services.AddScoped<ICatalogCommandService, CatalogCommandService>();
         services.AddScoped<ICatalogOrchestrator, CatalogOrchestrator>();

@@ -18,5 +18,11 @@ namespace Application.Interfaces.Catalog
         Task<IEnumerable<CatalogListDto>> GetByEntryTypeAsync(CatalogType type);
         Task<IEnumerable<CatalogListDto>> GetActiveItemsAsync();
         Task<IEnumerable<CatalogListDto>> GetLowStockItemsAsync();
+
+        /// <summary>جستجوی سبک برای picker/autocomplete — بدون metadata.</summary>
+        Task<PagedResult<CatalogLookupDto>> LookupAsync(CatalogLookupQuery query, CancellationToken ct = default);
+
+        /// <summary>دریافت یک آیتم سبک با Id — برای نمایش انتخاب فعلی در picker.</summary>
+        Task<CatalogLookupDto?> GetLookupByIdAsync(int id, CancellationToken ct = default);
     }
 }
