@@ -58,6 +58,7 @@ namespace Application.Services.Warehouse
                 entity.VisibilityChangedById = _currentUser.UserId;
                 if (entity.OwnerOrgUnitId == 0)
                     entity.OwnerOrgUnitId = _currentUser.SelectedOrgUnitId.Value;
+
                 await _catalogRepo.AddAsync(entity);
                 await _unitOfWork.SaveChangesAsync(); // برای گرفتن Id
 

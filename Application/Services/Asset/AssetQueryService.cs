@@ -18,12 +18,14 @@ namespace Application.Services.Asset
         private readonly IRepository<AssetLocationHistoryEntity, int> _historyRepo;
         private readonly IRepository<LocationEntity, int> _locationRepo;
         private readonly IRepository<AttachmentEntity, int> _attachmentRepo;
+        private readonly IRepository<OrganizationUnitEntity, int> _orgUnitRepo;
 
         public AssetQueryService(
             IRepository<AssetEntity, int> repo,
             IRepository<AssetLocationHistoryEntity, int> historyRepo,
             IRepository<LocationEntity, int> locationRepo,
             IRepository<AttachmentEntity, int> attachmentRepo,
+            IRepository<OrganizationUnitEntity, int> orgUnitRepo,
             IMapper mapper,
             ILogger<AssetQueryService> logger)
             : base(repo, mapper, logger)
@@ -31,6 +33,7 @@ namespace Application.Services.Asset
             _historyRepo = historyRepo;
             _locationRepo = locationRepo;
             _attachmentRepo = attachmentRepo;
+            _orgUnitRepo = orgUnitRepo;
         }
 
         // ⭐ بازنویسی GetByIdAsync برای بارگذاری LocationBasedCode
@@ -40,8 +43,6 @@ namespace Application.Services.Asset
                 .AsNoTracking()
                 .Include(a => a.Catalog)
                 .Include(a => a.Location)
-                .Include(a => a.Status)
-                .Include(a => a.Condition)
                 .Include(a => a.CurrentHolder).ThenInclude(m => m!.People)
                 .Include(a => a.MaintenanceActivities)
                     .ThenInclude(ma => ma.MaintenanceActivity)
@@ -203,6 +204,9 @@ namespace Application.Services.Asset
                             query = query.Where(a => a.Status == status);
                             break;
                         }
+                    case "ownerorgunitid":
+                        query = query.Where(a => a.OwnerOrgUnitId == ParseInt(value, field));
+                        break;
 
                     // ⭐ enum: Condition? (nullable) — هم "condition" و هم "conditionid"
                     case "condition":
@@ -271,6 +275,7 @@ namespace Application.Services.Asset
             var assetIds = entities.Select(e => e.Id).ToList();
             var catalogIds = entities.Select(e => e.CatalogId).Distinct().ToList();
 
+            // === بخش تصاویر (بدون تغییر) ===
             var own = await _attachmentRepo.Query().AsNoTracking()
                 .Where(a => a.ReferenceType == Core.Enums.ReferenceType.Assets && assetIds.Contains(a.ReferenceId)
                          && a.IsPrimary && !a.IsDeleted)
@@ -287,12 +292,28 @@ namespace Application.Services.Asset
             var ownMap = own.GroupBy(x => x.ReferenceId).ToDictionary(g => g.Key, g => g.First().Url);
             var catMap = inherited.GroupBy(x => x.ReferenceId).ToDictionary(g => g.Key, g => g.First().Url);
 
+            // === ⭐ بخش جدید: دریافت نام واحدهای سازمانی ===
+            var orgUnitIds = entities.Select(e => e.OwnerOrgUnitId).Distinct().ToList();
+            var orgUnits = await _orgUnitRepo.Query().AsNoTracking()
+                .Where(o => orgUnitIds.Contains(o.Id))
+                .Select(o => new { o.Id, o.Name })
+                .ToListAsync();
+            var orgUnitMap = orgUnits.ToDictionary(o => o.Id, o => o.Name);
+
             for (int i = 0; i < items.Count; i++)
             {
                 var e = entities[i];
+
+                // تنظیم تصویر
                 if (ownMap.TryGetValue(e.Id, out var u)) { items[i].PrimaryImageUrl = u; items[i].ImageSource = "asset"; }
                 else if (catMap.TryGetValue(e.CatalogId, out var c)) { items[i].PrimaryImageUrl = c; items[i].ImageSource = "catalog"; }
                 else { items[i].ImageSource = "none"; }
+
+                // ⭐ تنظیم نام واحد سازمانی
+                if (orgUnitMap.TryGetValue(e.OwnerOrgUnitId, out var orgName))
+                {
+                    items[i].OwnerOrgUnitName = orgName;
+                }
             }
         }
 

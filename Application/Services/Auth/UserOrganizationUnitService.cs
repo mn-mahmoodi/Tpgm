@@ -12,12 +12,16 @@ namespace Application.Services.Auth
 {
     public class UserOrganizationUnitService : BaseService<UserOrganizationUnitEntity, UserOrganizationUnitDto, UserOrganizationUnitDto, int>, IUserOrganizationUnitService
     {
+        private readonly ICurrentUserService _currentUser;
+
         public UserOrganizationUnitService(
             IRepository<UserOrganizationUnitEntity, int> repository,
+            ICurrentUserService currentUser,
             IMapper mapper,
             ILogger<UserOrganizationUnitService> logger)
             : base(repository, mapper, logger)
         {
+            _currentUser = currentUser;
         }
 
         public async Task<List<UserOrganizationUnitDto>> GetByUserIdAsync(int userId)
@@ -26,6 +30,17 @@ namespace Application.Services.Auth
                 .Include(u => u.User).ThenInclude(u => u.People)
                 .Include(u => u.OrganizationUnit)
                 .Where(u => u.UserId == userId)
+                .ToListAsync();
+
+            return _mapper.Map<List<UserOrganizationUnitDto>>(units);
+        }
+
+        public async Task<List<UserOrganizationUnitDto>> GetByCurrentUserIdAsync()
+        {
+            var units = await _repository.Query()
+                .Include(u => u.User).ThenInclude(u => u.People)
+                .Include(u => u.OrganizationUnit)
+                .Where(u => u.UserId == _currentUser.UserId)
                 .ToListAsync();
 
             return _mapper.Map<List<UserOrganizationUnitDto>>(units);

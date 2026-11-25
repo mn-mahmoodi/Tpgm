@@ -55,14 +55,14 @@ namespace Api.Controllers.Asset
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody] AssetDto dto)
+        public async Task<IActionResult> Create([FromBody] AssetCreateDto dto)
         {
             var result = await _commandService.CreateAsync(dto);
             return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
         }
 
         [HttpPut("{id:int}")]
-        public async Task<IActionResult> Update(int id, [FromBody] AssetDto dto)
+        public async Task<IActionResult> Update(int id, [FromBody] AssetUpdateDto dto)
         {
             await _commandService.UpdateAsync(id, dto);
             return NoContent();

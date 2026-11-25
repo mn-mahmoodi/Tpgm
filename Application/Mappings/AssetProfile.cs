@@ -34,27 +34,21 @@ namespace Application.Mappings
                         : null));
 
             // ===== Asset → AssetDto =====
+            // Entity -> DTO
             CreateMap<AssetEntity, AssetDto>()
-                .ForMember(d => d.Components, o => o.MapFrom(s => s.Components))
-                .ForMember(d => d.CatalogItemCode, o => o.MapFrom(s => s.Catalog != null ? s.Catalog.Code : null))
-                .ForMember(d => d.CatalogTitle, o => o.MapFrom(s => s.Catalog != null ? s.Catalog.Title : string.Empty))
-                .ForMember(d => d.LocationName, o => o.MapFrom(s => s.Location != null ? s.Location.Name : null))
-                .ForMember(d => d.MaintenanceActivities, o => o.MapFrom(s => s.MaintenanceActivities))
-                .ForMember(d => d.CurrentHolderName, o => o.MapFrom(s =>
-                    s.CurrentHolder != null && s.CurrentHolder.People != null
-                        ? s.CurrentHolder.People.Name + " " + s.CurrentHolder.People.LastName
-                        : null));
+                .ForMember(d => d.CatalogItemCode, o => o.MapFrom(s => s.Catalog.Code))
+                .ForMember(d => d.CatalogTitle, o => o.MapFrom(s => s.Catalog.Title))
+                .ForMember(d => d.LocationName, o => o.MapFrom(s => s.Location.Name))
+                .ForMember(d => d.OwnerOrgUnitName, o => o.MapFrom(s => s.OwnerOrgUnit.Name))
+                .ForMember(d => d.CurrentHolderName, o => o.MapFrom(s => s.CurrentHolder.People.Name + " " + s.CurrentHolder.People.LastName));
+
 
             // ===== Asset → AssetListDto =====
             CreateMap<AssetEntity, AssetListDto>()
-                .ForMember(d => d.CatalogTitle, o => o.MapFrom(s => s.Catalog != null ? s.Catalog.Title : string.Empty))
-                .ForMember(d => d.CatalogItemCode, o => o.MapFrom(s => s.Catalog != null ? s.Catalog.Code : null))
-                .ForMember(d => d.LocationName, o => o.MapFrom(s => s.Location != null ? s.Location.Name : null))
-                .ForMember(d => d.StatusName, o => o.MapFrom(s => labels.GetTitle(s.Status)))
-                .ForMember(d => d.ConditionName, o => o.MapFrom(s =>
-                    s.Condition.HasValue ? labels.GetTitle(s.Condition.Value) : null))
-                .ForMember(d => d.PrimaryImageUrl, o => o.Ignore())
-                .ForMember(d => d.ImageSource, o => o.Ignore());
+                        .ForMember(d => d.CatalogItemCode, o => o.MapFrom(s => s.Catalog.Code))
+                        .ForMember(d => d.CatalogTitle, o => o.MapFrom(s => s.Catalog.Title))
+                        .ForMember(d => d.LocationName, o => o.MapFrom(s => s.Location.Name))
+                        .ForMember(d => d.OwnerOrgUnitName, o => o.MapFrom(s => s.OwnerOrgUnit.Name));
 
             // ===== AssetDto → AssetEntity =====
             CreateMap<AssetDto, AssetEntity>()
@@ -100,6 +94,30 @@ namespace Application.Mappings
                 .ForMember(d => d.IsUnderWarranty, o => o.Ignore())
                 .ForMember(d => d.AgeInDays, o => o.Ignore())
                 .ForMember(d => d.RowVersion, o => o.Ignore());
+
+            // Create DTO -> Entity
+            CreateMap<AssetCreateDto, AssetEntity>()
+                .ForMember(e => e.Id, o => o.Ignore())
+                .ForMember(e => e.CreateDate, o => o.Ignore())
+                .ForMember(e => e.CreatedById, o => o.Ignore())
+                // ... (سایر فیلدهای سیستمی و KPI را Ignore کن)
+                .ForMember(e => e.Catalog, o => o.Ignore())
+                .ForMember(e => e.Location, o => o.Ignore())
+                .ForMember(e => e.OwnerOrgUnit, o => o.Ignore())
+                .ForMember(e => e.MaintenanceActivities, o => o.Ignore())
+                .ForMember(e => e.Components, o => o.Ignore())
+                // ...
+                ;
+
+            // Update DTO -> Entity
+            CreateMap<AssetUpdateDto, AssetEntity>()
+                .ForMember(e => e.Id, o => o.Ignore())
+                .ForMember(e => e.CatalogId, o => o.Ignore()) // معمولاً در ویرایش تغییر نمی‌کند
+                .ForMember(e => e.CreateDate, o => o.Ignore())
+                .ForMember(e => e.CreatedById, o => o.Ignore())
+                // ... (سایر فیلدهای سیستمی و KPI)
+                .ForMember(e => e.MaintenanceActivities, o => o.Ignore())
+                .ForMember(e => e.Components, o => o.Ignore());
 
             // ===== AssetComponent =====
             CreateMap<AssetComponentEntity, AssetComponentDto>()

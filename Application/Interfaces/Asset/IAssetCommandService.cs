@@ -5,8 +5,9 @@ namespace Application.Interfaces.Asset
 {
     public interface IAssetCommandService
     {
-        Task<AssetDto> CreateAsync(AssetDto dto);
-        Task UpdateAsync(int id, AssetDto dto);
+        Task<AssetDto> CreateAsync(AssetCreateDto dto);
+        Task UpdateAsync(int id, AssetUpdateDto dto);
         Task DeleteAsync(int id);
+        Task SoftDeleteAsync(int id);
     }
 }

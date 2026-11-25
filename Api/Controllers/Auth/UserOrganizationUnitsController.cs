@@ -36,6 +36,16 @@ namespace Api.Controllers.Auth
         }
 
         /// <summary>
+        /// دریافت لیست واحدهای سازمانی  کاربر جاری
+        /// </summary>
+        [HttpGet("by-current-userId")]
+        public async Task<IActionResult> GetByCurrentUserId()
+        {
+            var result = await _userOrgUnitService.GetByCurrentUserIdAsync();
+            return Ok(new ApiListResult<UserOrganizationUnitDto>(result, 1, result.Count(), result.Count()));
+        }
+
+        /// <summary>
         /// دریافت لیست کاربران یک واحد سازمانی
         /// </summary>
         [HttpGet("by-unit/{unitId}")]

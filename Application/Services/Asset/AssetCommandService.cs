@@ -14,7 +14,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Application.Services.Asset
 {
-    public class AssetCommandService : BaseWriteService<AssetEntity, AssetDto, AssetDto, AssetDto, int>, IAssetCommandService
+    public class AssetCommandService : BaseWriteService<AssetEntity, AssetCreateDto, AssetUpdateDto, AssetDto, int>, IAssetCommandService
     {
         private readonly IRepository<MaintenanceActivityAssignmentEntity, int> _assignmentRepo;
         private readonly IRepository<AssetLocationHistoryEntity, int> _historyRepo;
@@ -23,15 +23,15 @@ namespace Application.Services.Asset
         private readonly IRepository<AssetComponentEntity, int> _componentRepo;
 
         public AssetCommandService(
-            IRepository<AssetEntity, int> repo,
-            IRepository<AssetLocationHistoryEntity, int> historyRepo,
-            IRepository<MaintenanceActivityAssignmentEntity, int> assignmentRepo,
-            IRepository<AssetComponentEntity, int> componentRepo,
-            ICurrentUserService currentUser,
-            IMapper mapper,
-            ILogger<AssetCommandService> logger,
-            IUnitOfWork unitOfWork)
-            : base(repo, mapper, logger)
+                    IRepository<AssetEntity, int> repo,
+                    IRepository<AssetLocationHistoryEntity, int> historyRepo,
+                    IRepository<MaintenanceActivityAssignmentEntity, int> assignmentRepo,
+                    IRepository<AssetComponentEntity, int> componentRepo,
+                    ICurrentUserService currentUser,
+                    IMapper mapper,
+                    ILogger<AssetCommandService> logger,
+                    IUnitOfWork unitOfWork)
+                    : base(repo, mapper, logger)
         {
             _assignmentRepo = assignmentRepo;
             _historyRepo = historyRepo;
@@ -40,25 +40,26 @@ namespace Application.Services.Asset
             _componentRepo = componentRepo;
         }
 
-        public override async Task<AssetDto> CreateAsync(AssetDto dto)
+        public override async Task<AssetDto> CreateAsync(AssetCreateDto dto)
         {
             await _unitOfWork.BeginTransactionAsync();
             try
             {
                 var entity = _mapper.Map<AssetEntity>(dto);
+                // فیلدهای سیستمی
+                entity.VisibilityChangedDate = DateTime.UtcNow;
+                entity.VisibilityChangedById = _currentUser.UserId;
+                if (entity.OwnerOrgUnitId == 0)
+                    entity.OwnerOrgUnitId = _currentUser.SelectedOrgUnitId.Value;
+
                 await _repository.AddAsync(entity);
-                await _unitOfWork.SaveChangesAsync(); // برای گرفتن Id
+                await _unitOfWork.SaveChangesAsync();
 
-                // ایجاد تاریخچه اولیه
                 await CreateInitialHistoryAsync(entity);
-
-                // ذخیره فعالیت‌های نگهداری
                 await AddMaintenanceActivitiesAsync(entity.Id, dto.MaintenanceActivities);
-                //قطعات
                 await AddComponentsAsync(entity.Id, dto.Components);
-                // ⭐ کامیت نهایی (همه تغییرات با هم)
-                await _unitOfWork.CommitTransactionAsync();
 
+                await _unitOfWork.CommitTransactionAsync();
                 return _mapper.Map<AssetDto>(entity);
             }
             catch (Exception ex)
@@ -69,7 +70,7 @@ namespace Application.Services.Asset
             }
         }
 
-        public override async Task UpdateAsync(int id, AssetDto dto)
+        public override async Task UpdateAsync(int id, AssetUpdateDto dto)
         {
             await _unitOfWork.BeginTransactionAsync();
             try
@@ -83,11 +84,9 @@ namespace Application.Services.Asset
 
                 _mapper.Map(dto, entity);
 
-                // ⭐ حذف و درج فعالیت‌ها (بدون SaveChanges میانی)
                 await UpdateMaintenanceActivitiesAsync(id, dto.MaintenanceActivities);
-                //قطعات
                 await UpdateComponentsAsync(id, dto.Components);
-                // ⭐ تاریخچه
+
                 if (oldLocationId != entity.LocationId ||
                     oldCode != entity.LocationBasedCode ||
                     oldHolderId != entity.CurrentHolderId)
@@ -95,7 +94,6 @@ namespace Application.Services.Asset
                     await RecordHistoryChangeAsync(entity);
                 }
 
-                // ⭐ کامیت نهایی
                 await _unitOfWork.CommitTransactionAsync();
             }
             catch (Exception ex)
@@ -105,6 +103,7 @@ namespace Application.Services.Asset
                 throw;
             }
         }
+
 
         public override async Task DeleteAsync(int id)
         {
