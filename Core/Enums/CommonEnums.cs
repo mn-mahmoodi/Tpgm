@@ -27,19 +27,19 @@ namespace Core.Enums
     public enum AssetStatus : short
     {
         [EnumMeta("در حال کار", Description = "قابل استفاده و در دسترس")]
-        Available = 120,
-        [EnumMeta("امانت", Description = "در اختیار عضو دیگر")]
-        CheckedOut = 121,
-        [EnumMeta("در دست تعمیر", Description = "در دست تعمیرات")]
-        UnderRepair = 122,
-        [EnumMeta("گم‌شده", Description = "گم‌شده یا مفقود")]
-        Lost = 123,
-        [EnumMeta("آسیب‌دیده", Description = "نیاز به تعمیر یا اسقاط")]
-        Damaged = 124,
+        Available = 1020,
         [EnumMeta("رزرو", Description = "رزرو برای استفاده")]
-        Reserved = 125,
+        Reserved = 1021,
+        [EnumMeta("در دست تعمیر", Description = "در دست تعمیرات")]
+        UnderRepair = 1022,
+        [EnumMeta("امانت", Description = "در اختیار عضو دیگر")]
+        CheckedOut = 1023,
+        [EnumMeta("گم‌شده", Description = "گم‌شده یا مفقود")]
+        Lost = 1024,
+        [EnumMeta("آسیب‌دیده", Description = "نیاز به تعمیر یا اسقاط")]
+        Damaged = 1025,
         [EnumMeta("منسوخ شده", Description = "بین دو مکان")]
-        InTransit = 126,
+        InTransit = 1026,
     }
 
     /// <summary>شرایط فیزیکی. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «Condition»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>

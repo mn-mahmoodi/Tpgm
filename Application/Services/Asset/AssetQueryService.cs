@@ -36,7 +36,6 @@ namespace Application.Services.Asset
             _orgUnitRepo = orgUnitRepo;
         }
 
-        // ⭐ بازنویسی GetByIdAsync برای بارگذاری LocationBasedCode
         public override async Task<AssetDto?> GetByIdAsync(int id)
         {
             var entity = await _repository.Query()
@@ -52,7 +51,43 @@ namespace Application.Services.Asset
 
             if (entity == null) return null;
 
-            return _mapper.Map<AssetDto>(entity);
+            var dto = _mapper.Map<AssetDto>(entity);
+
+            // ⭐ دریافت تصویر اصلی برای دارایی
+            var assetAttachment = await _attachmentRepo.Query()
+                .AsNoTracking()
+                .Where(a => a.ReferenceType == ReferenceType.Assets
+                         && a.ReferenceId == id
+                         && a.IsPrimary
+                         && !a.IsDeleted)
+                .Select(a => a.ThumbnailUrl ?? a.FileUrl)
+                .FirstOrDefaultAsync();
+
+            if (!string.IsNullOrEmpty(assetAttachment))
+            {
+                dto.PrimaryImageUrl = assetAttachment;
+            }
+            else
+            {
+                // ⭐ اگر تصویر اختصاصی ندارد، از تصویر کاتالوگ استفاده کن (همانند EnrichListAsync)
+                var catalogAttachment = await _attachmentRepo.Query()
+                    .AsNoTracking()
+                    .Where(a => a.ReferenceType == ReferenceType.Catalogs
+                             && a.ReferenceId == entity.CatalogId
+                             && a.AttachmentType == AttachmentType.Image
+                             && !a.IsDeleted)
+                    .OrderByDescending(a => a.IsPrimary)
+                    .ThenBy(a => a.Id)
+                    .Select(a => a.ThumbnailUrl ?? a.FileUrl)
+                    .FirstOrDefaultAsync();
+
+                if (!string.IsNullOrEmpty(catalogAttachment))
+                {
+                    dto.PrimaryImageUrl = catalogAttachment;
+                }
+            }
+
+            return dto;
         }
 
         public async Task<PagedResult<AssetListDto>> SearchAsync(string? term, int page, int pageSize, bool onlyActive = true)
@@ -90,9 +125,11 @@ namespace Application.Services.Asset
                     .Take(pageSize)
                     .ToListAsync();
 
+                var dtos = _mapper.Map<List<AssetListDto>>(entities);
+                await EnrichListAsync(dtos, entities);
                 return new PagedResult<AssetListDto>
                 {
-                    Items = _mapper.Map<List<AssetListDto>>(entities),
+                    Items = dtos,
                     Page = page,
                     PageSize = pageSize,
                     TotalCount = total

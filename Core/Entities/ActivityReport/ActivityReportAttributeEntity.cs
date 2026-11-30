@@ -57,6 +57,7 @@ namespace Core.Entities.ActivityReport
         public string? NumericFieldLabel { get; set; }
         public string? NumericFieldUnit { get; set; }
 
+        
 
         // ===== روابط =====
         public virtual SystemEnumEntity? StatusType { get; set; }
@@ -110,20 +111,20 @@ namespace Core.Entities.ActivityReport
     public enum ReportFieldType : short
     {
         [EnumMeta("عددی")]
-        Number = 1,
+        Number = 1701,
         [EnumMeta("متن کوتاه")]
-        Text = 2,
+        Text = 1702,
         [EnumMeta("متن بلند")]
-        TextArea = 3,
+        TextArea = 1703,
         [EnumMeta("بله/خیر")]
-        Boolean = 4,
+        Boolean = 1704,
         [EnumMeta("تاریخ")]
-        Date = 5,
+        Date = 1705,
         [EnumMeta("ساعت")]
-        Time = 6,
+        Time = 1706,
         [EnumMeta("انتخابی")]
-        Select = 7,
+        Select = 1707,
         [EnumMeta("چندانتخابی")]
-        MultiSelect = 8,
+        MultiSelect = 1708,
     }
 }

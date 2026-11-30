@@ -14,15 +14,17 @@ namespace Application.Services.ActivityReport
     public class ActivityReportAttributeCommandService : BaseWriteService<ActivityReportAttributeEntity, CreateActivityReportAttributeDto, CreateActivityReportAttributeDto, ActivityReportAttributeDto, int>, IActivityReportAttributeCommandService
     {
         private readonly IRepository<MaintenanceChecklistAssignmentEntity, int> _checklistAssignmentRepo;
-
+        private readonly IRepository<ActivityReportAttributeAssignmentEntity, int> _assignmentRepository;
         public ActivityReportAttributeCommandService(
             IRepository<ActivityReportAttributeEntity, int> repo,
             IRepository<MaintenanceChecklistAssignmentEntity, int> checklistAssignmentRepo,
+            IRepository<ActivityReportAttributeAssignmentEntity, int> assignmentRepository,
             IMapper mapper,
             ILogger<ActivityReportAttributeCommandService> logger)
             : base(repo, mapper, logger)
         {
             _checklistAssignmentRepo = checklistAssignmentRepo;
+            _assignmentRepository = assignmentRepository;
         }
 
         public override async Task<ActivityReportAttributeDto> CreateAsync(CreateActivityReportAttributeDto dto)
@@ -42,7 +44,50 @@ namespace Application.Services.ActivityReport
                 .FirstOrDefaultAsync(a => a.Id == entity.Id));
         }
 
+        // ⭐️ ۱. ابتدا ریپازیتوری فرزند را در سازنده کلاس تزریق کنید:
+        // private readonly IRepository<ActivityReportAttributeAssignmentEntity, int> _assignmentRepository;
+        // در سازنده: this._assignmentRepository = assignmentRepository;
+
         public override async Task UpdateAsync(int id, CreateActivityReportAttributeDto dto)
+        {
+            var entity = await _repository.Query()
+                .Include(a => a.Assignments)
+                .Include(a => a.ChecklistAssignments)
+                .FirstOrDefaultAsync(a => a.Id == id);
+
+            if (entity == null) throw new NotFoundException();
+
+            _mapper.Map(dto, entity);
+
+            // ⭐️ ۲. به جای Clear()، ابتدا انتساب‌های قبلی را از دیتابیس حذف می‌کنیم
+            if (entity.Assignments != null && entity.Assignments.Any())
+            {
+                var existingAssignments = entity.Assignments.ToList();
+
+                // علامت‌گذاری برای حذف از دیتابیس
+                _assignmentRepository.RemoveRange(existingAssignments);
+
+                // پاک کردن لیست در حافظه
+                entity.Assignments.Clear();
+            }
+
+            // ۳. درج انتساب‌های جدید
+            foreach (var assignment in BuildAssignments(dto.Assignments))
+            {
+                entity.Assignments.Add(assignment);
+            }
+
+            await UpdateChecklistAssignmentsAsync(entity.Id, dto.Checklists);
+
+            // ⭐️ ۳. اگر موجودیت از قبل Track شده است (چون از Query استفاده کردید)، 
+            // نیازی به _repository.Update(entity) نیست، اما اگر در BaseRepository 
+            // از AsNoTracking استفاده کرده‌اید، این خط را نگه دارید.
+            _repository.Update(entity);
+
+            await _repository.SaveChangesAsync();
+        }
+
+        public async Task UpdateAsync000(int id, CreateActivityReportAttributeDto dto)
         {
             var entity = await _repository.Query()
                 .Include(a => a.Assignments)

@@ -80,10 +80,10 @@ namespace Core.Entities.ActivityReport
     public enum ShiftType : short
     {
         [EnumMeta("روزکار")]
-        DayShift = 1,
+        DayShift = 1660,
         [EnumMeta("عصرکار")]
-        AfternoonShift = 2,
+        AfternoonShift = 1661,
         [EnumMeta("شب کار")]
-        NightShift = 3,
+        NightShift = 1662
     }
 }

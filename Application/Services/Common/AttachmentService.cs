@@ -29,7 +29,7 @@ namespace Application.Services.Common
 
         public async Task<List<AttachmentDto>> AddAttachmentsAsync(ReferenceType referenceType, int referenceId, List<AttachmentDto> attachmentDtos)
         {
-            var createdAttachments = new List<AttachmentDto>();
+            var attachmentEntities = new List<AttachmentEntity>();
 
             foreach (var attachmentDto in attachmentDtos)
             {
@@ -38,10 +38,14 @@ namespace Application.Services.Common
                 attachmentEntity.ReferenceId = referenceId;
 
                 await _attachmentRepository.AddAsync(attachmentEntity);
-                createdAttachments.Add(_mapper.Map<AttachmentDto>(attachmentEntity));
+                attachmentEntities.Add(attachmentEntity);
             }
 
+            // ⭐ ابتدا ذخیره می‌کنیم تا Idها در دیتابیس تولید شوند
             await _attachmentRepository.SaveChangesAsync();
+
+            // ⭐ حالا انتیتی‌هایی که Id گرفته‌اند را مپ می‌کنیم
+            var createdAttachments = _mapper.Map<List<AttachmentDto>>(attachmentEntities);
 
             return createdAttachments;
         }
