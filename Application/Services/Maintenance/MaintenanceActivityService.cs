@@ -182,6 +182,8 @@ namespace Application.Services.Maintenance
             {
                 int count = 0;
                 if (a.AssetId.HasValue) count++;
+                if (a.CatalogId.HasValue) count++;
+                if (a.CatalogCategoryId.HasValue) count++;
                 if (count != 1)
                     throw new BadRequestException(
                         "هر انتساب باید دقیقاً به یکی از موارد زیر متصل باشد: برنامه سرویس، کاتالوگ‌کاتگوری، کاتالوگ یا دارایی.");

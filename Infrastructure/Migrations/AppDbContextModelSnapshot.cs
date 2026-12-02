@@ -2783,8 +2783,8 @@ namespace Infrastructure.Migrations
                     b.Property<int>("SortOrder")
                         .HasColumnType("int");
 
-                    b.Property<int>("TriggerTypeId")
-                        .HasColumnType("int");
+                    b.Property<short>("TriggerType")
+                        .HasColumnType("smallint");
 
                     b.HasKey("Id");
 
@@ -2918,8 +2918,8 @@ namespace Infrastructure.Migrations
                     b.Property<string>("SpecialTools")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<short?>("TaskType")
-                        .HasColumnType("smallint");
+                    b.Property<int?>("TaskTypeId")
+                        .HasColumnType("int");
 
                     b.Property<string>("Title")
                         .IsRequired()

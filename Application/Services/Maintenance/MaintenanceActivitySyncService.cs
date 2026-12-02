@@ -137,7 +137,6 @@ namespace Application.Services.Maintenance
                 .Include(a => a.Assignments)
                 .Include(a => a.SourceActivity)
                 .Include(a => a.Type)
-                .Include(a => a.TaskType)
                 .Include(a => a.Criticality)
                 .Include(a => a.TriggerType)
                 .Where(a => a.IsActive && !a.IsDeleted)

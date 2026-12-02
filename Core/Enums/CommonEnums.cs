@@ -97,13 +97,13 @@ namespace Core.Enums
     public enum MaintenanceCriticality : short
     {
         [EnumMeta("بحرانی", Color = "#dc3545")]
-        Critical = 1,
+        Critical = 1620,
         [EnumMeta("مهم", Color = "#fd7e14")]
-        Important = 2,
+        Important = 1621,
         [EnumMeta("عادی", Color = "#28a745")]
-        Normal = 3,
+        Normal = 1622,
         [EnumMeta("کم", Color = "#6c757d")]
-        Low = 4,
+        Low = 1623,
     }
 
     /// <summary>نوع عضو. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «MemberType»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>

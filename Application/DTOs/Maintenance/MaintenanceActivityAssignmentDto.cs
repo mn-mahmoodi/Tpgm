@@ -1,3 +1,4 @@
+using Core.Entities;
 using Core.Entities.Maintenance;
 
 namespace Application.DTOs.Maintenance
@@ -8,9 +9,11 @@ namespace Application.DTOs.Maintenance
         public int MaintenanceActivityId { get; set; }
         public string? MaintenanceActivityName { get; set; }
         public int? AssetId { get; set; }
+        public int? CatalogId { get; set; }
+        public int? CatalogCategoryId { get; set; }
 
         // NOTE: در Entity هنوز int است (FK SystemEnum)
-        public int TriggerTypeId { get; set; }
+        public MaintenanceTriggerType TriggerType { get; set; }
         public int? IntervalValue { get; set; }
         public int? IntervalUnitId { get; set; }
         public decimal? IntervalOperatingHours { get; set; }

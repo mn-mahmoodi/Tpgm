@@ -21,7 +21,7 @@ namespace Core.Entities
         public bool IsOverridden { get; set; }
 
         /// <summary>SystemEnumTypes.MaintenanceTriggerType.</summary>
-        public int TriggerTypeId { get; set; }
+        public MaintenanceTriggerType TriggerType { get; set; }
 
         public int? IntervalValue { get; set; }
 

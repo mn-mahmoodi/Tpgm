@@ -12,11 +12,11 @@ namespace Application.DTOs.Maintenance
         public string Title { get; set; }
         public string? Description { get; set; }
         public int? EstimatedDurationMinutes { get; set; }
-
+         
         // ⭐ enum (XxxId حذف شد)
         public SkillLevel? RequiredSkillLevel { get; set; }
         public MaintenanceExecutionLevel? ExecutionLevel { get; set; }
-        public MaintenanceTaskType? TaskType { get; set; }
+        public int? TaskTypeId { get; set; }
         public MaintenanceCriticality? Criticality { get; set; }
         public MaintenanceTriggerType? TriggerType { get; set; }
 

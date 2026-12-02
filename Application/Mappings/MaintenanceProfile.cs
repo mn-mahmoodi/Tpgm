@@ -15,8 +15,6 @@ namespace Application.Mappings
             CreateMap<MaintenanceActivityEntity, MaintenanceActivityDto>()
                 .ForMember(d => d.ActivityTypeName, o => o.MapFrom(s =>
                     s.Type.HasValue ? labels.GetTitle(s.Type.Value) : null))
-                .ForMember(d => d.TaskTypeName, o => o.MapFrom(s =>
-                    s.TaskType.HasValue ? labels.GetTitle(s.TaskType.Value) : null))
                 .ForMember(d => d.CriticalityName, o => o.MapFrom(s =>
                     s.Criticality.HasValue ? labels.GetTitle(s.Criticality.Value) : null))
                 .ForMember(d => d.TriggerTypeName, o => o.MapFrom(s =>
@@ -35,8 +33,6 @@ namespace Application.Mappings
                     s.Assignments.Where(x => !x.IsDeleted).Select(x => x.AssetId).FirstOrDefault()))
                 .ForMember(d => d.CatalogId, o => o.MapFrom(s =>
                     s.Assignments.Where(x => !x.IsDeleted).Select(x => x.CatalogId).FirstOrDefault()))
-                .ForMember(d => d.TriggerTypeIdSnapshot, o => o.MapFrom(s =>
-                    s.Assignments.Where(x => !x.IsDeleted).Select(x => (int?)x.TriggerTypeId).FirstOrDefault()))
                 .ForMember(d => d.IntervalValue, o => o.MapFrom(s =>
                     s.Assignments.Where(x => !x.IsDeleted).Select(x => x.IntervalValue).FirstOrDefault()))
                 .ForMember(d => d.IntervalUnitId, o => o.MapFrom(s =>

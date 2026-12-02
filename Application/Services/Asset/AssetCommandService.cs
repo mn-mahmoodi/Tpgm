@@ -187,7 +187,7 @@ namespace Application.Services.Asset
                 {
                     AssetId = assetId,
                     MaintenanceActivityId = item.MaintenanceActivityId,
-                    TriggerTypeId = item.TriggerTypeId,
+                    TriggerType = item.TriggerType,
                     IntervalValue = item.IntervalValue,
                     IntervalUnitId = item.IntervalUnitId,
                     IntervalOperatingHours = item.IntervalOperatingHours,
