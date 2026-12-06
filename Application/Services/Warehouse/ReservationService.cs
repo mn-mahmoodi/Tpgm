@@ -127,7 +127,7 @@ namespace Application.Services.Warehouse
                 throw new BadRequestException("Only pending reservations can be fulfilled");
 
             reservation.Status = ReservationStatus.Fulfilled;
-            reservation.PhysicalAssetId = assetId;
+            reservation.AssetId = assetId;
             
             _repository.Update(reservation);
             await _repository.SaveChangesAsync();

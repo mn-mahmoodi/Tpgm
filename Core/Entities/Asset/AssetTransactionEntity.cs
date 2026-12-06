@@ -11,24 +11,24 @@ namespace Core.Entities
     /// </summary>
     public class AssetTransactionEntity : BaseEntity
     {
-        public int PhysicalAssetId { get; set; }
+        public int AssetId { get; set; }
         public int MemberId { get; set; }
         public int? IssuedById { get; set; }
         public int? ReceivedById { get; set; }
 
-        public TransactionType TransactionType { get; set; } = TransactionType.CheckOut;   // ⭐ enum (TransactionType) — smallint؛ جایگزین TransactionTypeId + navigation
+        public TransactionType TransactionType { get; set; } = TransactionType.CheckOut;  
         public DateTime TransactionDate { get; set; }
         public DateTime? DueDate { get; set; }
         public DateTime? ReturnDate { get; set; }
         public DateTime? ActualReturnDate { get; set; }
 
-        public TransactionStatus Status { get; set; } = TransactionStatus.Active;   // ⭐ enum (TransactionStatus) — smallint؛ جایگزین StatusId + navigation
+        public TransactionStatus Status { get; set; } = TransactionStatus.Active;  
         public int RenewalCount { get; set; }
-        public bool IsOverdue => DueDate.HasValue && DateTime.UtcNow > DueDate && Status == TransactionStatus.Active; // ⭐ قبلاً StatusId == 1 (همیشه false) و DateTime.Now بود
+        public bool IsOverdue => DueDate.HasValue && DateTime.UtcNow > DueDate && Status == TransactionStatus.Active; 
         public int? OverdueDays => IsOverdue ? (int)(DateTime.UtcNow - DueDate!.Value).TotalDays : null;
 
-        public Condition? CheckOutCondition { get; set; }   // ⭐ enum (Condition) — smallint؛ جایگزین CheckOutConditionId + navigation
-        public Condition? CheckInCondition { get; set; }   // ⭐ enum (Condition) — smallint؛ جایگزین CheckInConditionId + navigation
+        public Condition? CheckOutCondition { get; set; }  
+        public Condition? CheckInCondition { get; set; }   
         public string? CheckOutNotes { get; set; }
         public string? CheckInNotes { get; set; }
 

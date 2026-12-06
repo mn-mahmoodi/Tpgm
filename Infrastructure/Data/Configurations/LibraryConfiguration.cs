@@ -55,7 +55,7 @@ namespace Infrastructure.Data.Configurations
 
             builder.HasOne(e => e.Asset)
                 .WithMany(e => e.Reservations)
-                .HasForeignKey(e => e.PhysicalAssetId)
+                .HasForeignKey(e => e.AssetId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(e => e.Member)
@@ -117,7 +117,7 @@ namespace Infrastructure.Data.Configurations
 
             builder.HasOne(e => e.Asset)
                 .WithMany()
-                .HasForeignKey(e => e.PhysicalAssetId)
+                .HasForeignKey(e => e.AssetId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(e => e.WaivedBy)

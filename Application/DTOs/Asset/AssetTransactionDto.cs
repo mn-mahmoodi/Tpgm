@@ -5,7 +5,7 @@ namespace Application.DTOs.Asset
 {
     public class AssetTransactionDto : BaseDto<int>
     {
-        public int AssetId { get; set; }                     // Note: entity uses PhysicalAssetId — mapping explicit
+        public int AssetId { get; set; }                   
         public int MemberId { get; set; }
 
         // ⭐ enum (already was enum in old DTO)

@@ -78,13 +78,10 @@ namespace Application.Mappings
             // ===== ActivityReport → ActivityReportDto =====
             CreateMap<ActivityReportEntity, ActivityReportDto>()
                 .ForMember(d => d.ReportTypeTitle, o => o.MapFrom(s => s.ReportType != null ? s.ReportType.Title : null))
-                .ForMember(d => d.ShiftTypeTitle, o => o.MapFrom(s =>
-                    s.ShiftType.HasValue ? labels.GetTitle(s.ShiftType.Value) : null))
-                .ForMember(d => d.ApprovedByName, o => o.MapFrom(s =>
-                    s.ApprovedBy != null ? s.ApprovedBy.UserName : null));
+                .ForMember(d => d.ShiftTypeTitle, o => o.MapFrom(s => s.ShiftType.HasValue ? labels.GetTitle(s.ShiftType.Value) : null))
+                .ForMember(d => d.CreatedByName, o => o.MapFrom(s => s.CreatedBy != null ? s.CreatedBy.UserName : null))
+                .ForMember(d => d.ApprovedByName, o => o.MapFrom(s => s.ApprovedBy != null ? s.ApprovedBy.UserName : null));
 
-            // ===== ActivityReportItem =====
-            CreateMap<ActivityReportItemEntity, ActivityReportItemDto>();
 
             // ===== ActivityReportAttributeValue =====
             CreateMap<ActivityReportAttributeValueEntity, ActivityReportAttributeValueDto>()
@@ -94,26 +91,17 @@ namespace Application.Mappings
 
             // ===== Create =====
             CreateMap<ModifyActivityReportDto, ActivityReportEntity>()
-                .ForMember(d => d.ReportItems, o => o.Ignore())
                 .ForMember(d => d.AttributeValues, o => o.Ignore())
                 .ForMember(d => d.ActivityResults, o => o.Ignore())
-                .ForMember(d => d.AssetStatuses, o => o.Ignore())
+                .ForMember(d => d.AssetStatusHistories, o => o.Ignore())
                 .ForMember(d => d.Attachments, o => o.Ignore())
                 .ForMember(d => d.ReportType, o => o.Ignore())
                 .ForMember(d => d.ApprovedBy, o => o.Ignore())
                 .ForMember(d => d.OwnerOrgUnit, o => o.Ignore());
 
-            CreateMap<ModifyActivityReportItemDto, ActivityReportItemEntity>()
-                .ForMember(d => d.ActivityReport, o => o.Ignore())
-                .ForMember(d => d.AttributeValues, o => o.Ignore())
-                .ForMember(d => d.ActivityResults, o => o.Ignore())
-                .ForMember(d => d.AssetStatuses, o => o.Ignore())
-                .ForMember(d => d.Id, o => o.Ignore());
-
             CreateMap<ModifyActivityReportAttributeValueDto, ActivityReportAttributeValueEntity>()
                 .ForMember(d => d.ChecklistResults, o => o.Ignore())
                 .ForMember(d => d.ActivityReport, o => o.Ignore())
-                .ForMember(d => d.ActivityReportItem, o => o.Ignore())
                 .ForMember(d => d.Attribute, o => o.Ignore());
 
             // ===== Update =====
@@ -123,21 +111,13 @@ namespace Application.Mappings
                 .ForMember(d => d.CreatedBy, o => o.Ignore())
                 .ForMember(d => d.ModifyDate, o => o.Ignore())
                 .ForMember(d => d.ModifiedBy, o => o.Ignore())
-                .ForMember(d => d.ReportItems, o => o.Ignore())
                 .ForMember(d => d.AttributeValues, o => o.Ignore())
                 .ForMember(d => d.ActivityResults, o => o.Ignore())
-                .ForMember(d => d.AssetStatuses, o => o.Ignore())
+                .ForMember(d => d.AssetStatusHistories, o => o.Ignore())
                 .ForMember(d => d.Attachments, o => o.Ignore())
                 .ForMember(d => d.ReportType, o => o.Ignore())
                 .ForMember(d => d.ApprovedBy, o => o.Ignore())
                 .ForMember(d => d.OwnerOrgUnit, o => o.Ignore());
-
-            CreateMap<ModifyActivityReportItemDto, ActivityReportItemEntity>()
-                .ForMember(d => d.Id, o => o.Ignore())
-                .ForMember(d => d.ActivityReportId, o => o.Ignore())
-                .ForMember(d => d.AttributeValues, o => o.Ignore())
-                .ForMember(d => d.ActivityResults, o => o.Ignore())
-                .ForMember(d => d.AssetStatuses, o => o.Ignore());
 
             // ===== List =====
             CreateMap<ActivityReportEntity, ActivityReportListDto>()

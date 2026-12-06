@@ -7,9 +7,9 @@ namespace Core.Entities
     public class WorkflowDefinitionEntity : BaseEntity
     {
         public string Name { get; set; } = string.Empty;
-        public string Titke { get; set; } = string.Empty;
+        public string Title { get; set; } = string.Empty;
         public string? Description { get; set; }
-        public DocumentType DocumentType { get; set; } = DocumentType.Ticket;   // ⭐ enum (DocumentType) — smallint؛ جایگزین DocumentTypeId + navigation
+        public DocumentType DocumentType { get; set; } = DocumentType.Ticket; 
         public bool IsActive { get; set; } = true;
         public int? DefaultPriority { get; set; }
 

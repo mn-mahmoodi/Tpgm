@@ -13,7 +13,7 @@ namespace Core.Entities
     {
         public int MemberId { get; set; }
         public int? TransactionId { get; set; }
-        public int? PhysicalAssetId { get; set; }
+        public int? AssetId { get; set; }
 
         public FineType FineType { get; set; } = FineType.Overdue;   // ⭐ enum (FineType) — smallint؛ جایگزین FineTypeId + navigation
         public decimal Amount { get; set; }

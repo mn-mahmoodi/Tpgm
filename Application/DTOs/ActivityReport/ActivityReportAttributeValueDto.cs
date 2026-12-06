@@ -1,17 +1,31 @@
 ﻿using Application.DTOs.Asset;
 using Application.DTOs.Checklist;
 using Application.DTOs.Maintenance;
+using Core.Entities.ActivityReport;
 
 namespace Application.DTOs.ActivityReport
 {
     public class ActivityReportAttributeValueDto : BaseDto
     {
         public int ActivityReportId { get; set; }
-        public int? ActivityReportItemId { get; set; }
         public int AttributeId { get; set; }
         public string? AttributeKey { get; set; }
-        public string? Title { get; set; }
 
+        // ⭐ فیلدهای Snapshot (برای رندر در فرانت‌اند)
+        public int ScopeId { get; set; }
+        public int DisplayOrder { get; set; }
+        public int GridCols { get; set; }
+        public int GridRows { get; set; }
+        public bool GridBreakBefore { get; set; }
+        public bool GridMobileFullWidth { get; set; }
+        // ⭐ اطلاعات Attribute (برای رندر عنوان، نوع فیلد و ...)
+        public string? Title { get; set; }
+        public ActivityReportAttributeType Type { get; set; }
+        public ReportFieldType? FieldType { get; set; }
+        public bool RequiresNote { get; set; }
+        public bool RequiresPerformedFlag { get; set; }
+        public bool IsRequired { get; set; }
+        // مقادیر
         public string? StringValue { get; set; }
         public decimal? NumericValue { get; set; }
         public bool? BooleanValue { get; set; }

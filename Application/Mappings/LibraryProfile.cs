@@ -59,7 +59,7 @@ namespace Application.Mappings
             // ===== Reservation =====
             CreateMap<ReservationEntity, ReservationDto>()
                 .ForMember(d => d.CatalogItemId, o => o.MapFrom(s => s.CatalogId))
-                .ForMember(d => d.AssetId, o => o.MapFrom(s => s.PhysicalAssetId))
+                .ForMember(d => d.AssetId, o => o.MapFrom(s => s.AssetId))
                 .ForMember(d => d.MemberName, o => o.MapFrom(s =>
                     s.Member != null && s.Member.People != null
                         ? s.Member.People.Name + " " + s.Member.People.LastName
@@ -71,7 +71,7 @@ namespace Application.Mappings
 
             CreateMap<ReservationDto, ReservationEntity>()
                 .ForMember(d => d.CatalogId, o => o.MapFrom(s => s.CatalogItemId))
-                .ForMember(d => d.PhysicalAssetId, o => o.MapFrom(s => s.AssetId))
+                .ForMember(d => d.AssetId, o => o.MapFrom(s => s.AssetId))
                 .ForMember(d => d.Member, o => o.Ignore())
                 .ForMember(d => d.Catalog, o => o.Ignore())
                 .ForMember(d => d.Asset, o => o.Ignore());

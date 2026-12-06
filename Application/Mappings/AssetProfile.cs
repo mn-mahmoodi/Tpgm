@@ -149,7 +149,7 @@ namespace Application.Mappings
 
             // ===== AssetTransaction =====
             CreateMap<AssetTransactionEntity, AssetTransactionDto>()
-                .ForMember(d => d.AssetId, o => o.MapFrom(s => s.PhysicalAssetId))
+                .ForMember(d => d.AssetId, o => o.MapFrom(s => s.AssetId))
                 .ForMember(d => d.AssetNumber, o => o.MapFrom(s => s.Asset != null ? s.Asset.AssetNumber : null))
                 .ForMember(d => d.CatalogItemTitle, o => o.MapFrom(s =>
                     s.Asset != null && s.Asset.Catalog != null ? s.Asset.Catalog.Title : null))
@@ -165,7 +165,7 @@ namespace Application.Mappings
                 .ForMember(d => d.IsFineCleared, o => o.MapFrom(s => s.FeesPaid));
 
             CreateMap<AssetTransactionDto, AssetTransactionEntity>()
-                .ForMember(d => d.PhysicalAssetId, o => o.MapFrom(s => s.AssetId))
+                .ForMember(d => d.AssetId, o => o.MapFrom(s => s.AssetId))
                 .ForMember(d => d.Asset, o => o.Ignore())
                 .ForMember(d => d.Member, o => o.Ignore())
                 .ForMember(d => d.IssuedBy, o => o.Ignore())

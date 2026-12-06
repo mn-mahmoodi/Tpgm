@@ -1158,7 +1158,7 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime?>("ModifyDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("PhysicalAssetId")
+                    b.Property<int>("AssetId")
                         .HasColumnType("int");
 
                     b.Property<decimal?>("ProcessingFee")

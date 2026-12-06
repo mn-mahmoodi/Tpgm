@@ -4,32 +4,16 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Core.Entities.ActivityReport
 {
-    /// <summary>
-    /// گزارش عملیاتی روزانه
-    /// </summary>
     public class ActivityReportEntity : BaseEntity, IShareable
     {
-        // ===== نوع گزارش =====
-        /// <summary>
-        /// نوع گزارش (FK به ActivityReportTypeEntity)
-        /// </summary>
         public int ReportTypeId { get; set; }
-
-        // ===== مالکیت (IOwnedByUnit) =====
-        /// <summary>واحد مالک سند؛ پیش‌فرض: واحد اصلی کاربر ثبت‌کننده. دید سند از همین واحد می‌آید.</summary>
         public int OwnerOrgUnitId { get; set; }
         public VisibilityLevel Visibility { get; set; } = VisibilityLevel.Organization;
-
-        // ===== اطلاعات شیفت =====
-        public ShiftType? ShiftType { get; set; }   // ⭐ enum (ShiftType) — smallint؛ جایگزین ShiftTypeId + navigation
-
+        public ShiftType? ShiftType { get; set; }   
         public DateTime ReportDate { get; set; } = DateTime.UtcNow;
         public string WorkReport { get; set; } = string.Empty;
         public string NextReportRemarks { get; set; } = string.Empty;
         public string? Summary { get; set; }
-
-        // ⚠️ MealCount و OutsideCalls حذف شدند (به AttributeValue منتقل شدند)
-
         // ===== وضعیت تأیید =====
         public bool IsApproved { get; set; } = false;
         public DateTime? ApprovedDate { get; set; }
@@ -44,35 +28,10 @@ namespace Core.Entities.ActivityReport
         public virtual UserEntity? ApprovedBy { get; set; }
         public virtual UserEntity? VisibilityChangedBy { get; set; }
 
-        /// <summary>
-        /// آیتم‌های گزارش (یک رکورد برای هر واحد/بخش)
-        /// </summary>
-        public virtual ICollection<ActivityReportItemEntity> ReportItems { get; set; }
-            = new List<ActivityReportItemEntity>();
-
-        /// <summary>
-        /// مقادیر فیلدهای پویا (سطح گزارش)
-        /// </summary>
-        public virtual ICollection<ActivityReportAttributeValueEntity> AttributeValues { get; set; }
-            = new List<ActivityReportAttributeValueEntity>();
-
-        /// <summary>
-        /// نتایج فعالیت‌ها (سطح گزارش - شامل بازدیدها)
-        /// </summary>
-        public virtual ICollection<MaintenanceActivityResultEntity> ActivityResults { get; set; }
-            = new List<MaintenanceActivityResultEntity>();
-
-        /// <summary>
-        /// تغییرات وضعیت دارایی‌ها
-        /// </summary>
-        public virtual ICollection<AssetStatusHistoryEntity> AssetStatuses { get; set; }
-            = new List<AssetStatusHistoryEntity>();
-
-        /// <summary>
-        /// پیوست‌های گزارش
-        /// </summary>
-        public virtual ICollection<AttachmentEntity> Attachments { get; set; }
-            = new List<AttachmentEntity>();
+        public virtual ICollection<ActivityReportAttributeValueEntity> AttributeValues { get; set; } = new List<ActivityReportAttributeValueEntity>();
+        public virtual ICollection<MaintenanceActivityResultEntity> ActivityResults { get; set; } = new List<MaintenanceActivityResultEntity>();
+        public virtual ICollection<AssetStatusHistoryEntity> AssetStatusHistories { get; set; } = new List<AssetStatusHistoryEntity>();
+        public virtual ICollection<AttachmentEntity> Attachments { get; set; } = new List<AttachmentEntity>();
     }
 
     /// <summary>نوع شیفت. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «ShiftType»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>

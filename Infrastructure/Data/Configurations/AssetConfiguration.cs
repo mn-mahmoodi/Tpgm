@@ -100,7 +100,7 @@ namespace Infrastructure.Data.Configurations
     {
         public void Configure(EntityTypeBuilder<AssetTransactionEntity> builder)
         {
-            builder.HasIndex(e => e.PhysicalAssetId);
+            builder.HasIndex(e => e.AssetId);
             builder.HasIndex(e => e.MemberId);
 
             builder.Property(e => e.CheckOutNotes).HasMaxLength(1000);
@@ -127,7 +127,7 @@ namespace Infrastructure.Data.Configurations
 
             builder.HasOne(e => e.Asset)
                 .WithMany(e => e.Transactions)
-                .HasForeignKey(e => e.PhysicalAssetId)
+                .HasForeignKey(e => e.AssetId)
                 .OnDelete(DeleteBehavior.Restrict)
                 .IsRequired();
 

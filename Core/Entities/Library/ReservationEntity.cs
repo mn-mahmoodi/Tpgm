@@ -11,7 +11,7 @@ namespace Core.Entities
     public class ReservationEntity : BaseEntity
     {
         public int CatalogId { get; set; }
-        public int? PhysicalAssetId { get; set; }
+        public int? AssetId { get; set; }
         public int MemberId { get; set; }
 
         public DateTime ReservationDate { get; set; }

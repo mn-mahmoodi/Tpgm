@@ -64,7 +64,6 @@ namespace Infrastructure.Data
         public DbSet<ActivityReportAttributeValueEntity> ActivityReportAttributeValues => Set<ActivityReportAttributeValueEntity>();
         public DbSet<ActivityReportTypeEntity> ActivityReportTypes => Set<ActivityReportTypeEntity>();
         public DbSet<ActivityReportEntity> ActivityReports => Set<ActivityReportEntity>();
-        public DbSet<ActivityReportItemEntity> ActivityReportItems => Set<ActivityReportItemEntity>();
         //Requisition
         public DbSet<MaterialRequisitionEntity> MaterialRequisitions => Set<MaterialRequisitionEntity>();
         public DbSet<MaterialRequisitionItemEntity> MaterialRequisitionItems => Set<MaterialRequisitionItemEntity>();
@@ -153,7 +152,6 @@ namespace Infrastructure.Data
             modelBuilder.ApplyConfiguration(new MaintenanceRequirementConfiguration());
             //ActivityReport
             modelBuilder.ApplyConfiguration(new ActivityReportConfiguration());
-            modelBuilder.ApplyConfiguration(new ActivityReportItemConfiguration());
             modelBuilder.ApplyConfiguration(new ActivityReportAttributeConfiguration());
             //Requisition
             modelBuilder.ApplyConfiguration(new MaterialRequisitionConfiguration());
@@ -239,13 +237,9 @@ namespace Infrastructure.Data
             modelBuilder.Entity<ActivityReportAttributeValueEntity>(entity =>
             {
                 entity.HasIndex(e => new { e.ActivityReportId, e.AttributeId });
-                entity.HasIndex(e => new { e.ActivityReportItemId, e.AttributeId });
 
                 entity.HasOne(e => e.ActivityReport).WithMany(r => r.AttributeValues)
                     .HasForeignKey(e => e.ActivityReportId).OnDelete(DeleteBehavior.Restrict);
-
-                entity.HasOne(e => e.ActivityReportItem).WithMany(i => i.AttributeValues)
-                    .HasForeignKey(e => e.ActivityReportItemId).OnDelete(DeleteBehavior.Restrict);
 
                 entity.HasOne(e => e.Attribute).WithMany(a => a.Values)
                     .HasForeignKey(e => e.AttributeId).OnDelete(DeleteBehavior.Restrict);

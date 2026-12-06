@@ -27,31 +27,7 @@ namespace Infrastructure.Data.Configurations
                 .HasForeignKey(e => e.ApprovedById)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasMany(e => e.ReportItems)
-                .WithOne(i => i.ActivityReport)
-                .HasForeignKey(i => i.ActivityReportId)
-                .OnDelete(DeleteBehavior.Restrict);
-
             builder.ConfigureShareable();
-
-            builder.HasQueryFilter(e => !e.IsDeleted);
-        }
-    }
-
-    public class ActivityReportItemConfiguration : IEntityTypeConfiguration<ActivityReportItemEntity>
-    {
-        public void Configure(EntityTypeBuilder<ActivityReportItemEntity> builder)
-        {
-            builder.HasKey(e => e.Id);
-
-            builder.Property(e => e.GeneralNote).HasMaxLength(2000);
-
-            builder.HasIndex(e => e.ActivityReportId);
-
-            builder.HasOne(e => e.ActivityReport)
-                .WithMany(r => r.ReportItems)
-                .HasForeignKey(e => e.ActivityReportId)
-                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasQueryFilter(e => !e.IsDeleted);
         }

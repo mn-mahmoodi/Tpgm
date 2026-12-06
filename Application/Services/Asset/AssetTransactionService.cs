@@ -31,7 +31,7 @@ namespace Application.Services.Asset
         public async Task<IEnumerable<AssetTransactionDto>> GetByAssetAsync(int assetId)
         {
             var transactions = await _repository.Query()
-                .Where(t => t.PhysicalAssetId == assetId)
+                .Where(t => t.AssetId == assetId)
                 .Include(t => t.Asset).ThenInclude(a => a.Catalog)
                 .Include(t => t.Member).ThenInclude(m => m.People)
                 .OrderByDescending(t => t.TransactionDate)
@@ -93,7 +93,7 @@ namespace Application.Services.Asset
         public async Task<AssetTransactionDto?> GetActiveByAssetAsync(int assetId)
         {
             var transaction = await _repository.Query()
-                .Where(t => t.PhysicalAssetId == assetId && t.Status == TransactionStatus.Active)
+                .Where(t => t.AssetId == assetId && t.Status == TransactionStatus.Active)
                 .Include(t => t.Asset).ThenInclude(a => a.Catalog)
                 .Include(t => t.Member).ThenInclude(m => m.People)
                 .FirstOrDefaultAsync();
@@ -126,7 +126,7 @@ namespace Application.Services.Asset
 
             var transaction = new AssetTransactionEntity
             {
-                PhysicalAssetId = assetId,
+                AssetId = assetId,
                 MemberId = memberId,
                 TransactionType = TransactionType.CheckOut,
                 TransactionDate = DateTime.UtcNow,
@@ -222,7 +222,7 @@ namespace Application.Services.Asset
         public async Task<PagedResult<AssetTransactionDto>> GetHistoryAsync(int assetId, int page = 1, int pageSize = 20)
         {
             var query = _repository.Query()
-                .Where(t => t.PhysicalAssetId == assetId)
+                .Where(t => t.AssetId == assetId)
                 .Include(t => t.Asset).ThenInclude(a => a.Catalog)
                 .Include(t => t.Member).ThenInclude(m => m.People)
                 .OrderByDescending(t => t.TransactionDate);
