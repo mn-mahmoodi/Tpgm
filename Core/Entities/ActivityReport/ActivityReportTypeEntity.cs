@@ -2,20 +2,14 @@
 
 namespace Core.Entities.ActivityReport
 {
-    /// <summary>
-    /// نوع گزارش - برای تفکیک گزارش‌ها بین واحدهای مختلف سازمان
-    /// </summary>
     public class ActivityReportTypeEntity : BaseEntity
     {
         /// <summary>
-        /// کلید یکتا (مثلاً "OperationDaily", "HousekeepingDaily")
+        /// کلید یکتا (مثلاً OperationDaily, MaintenanceShift, HousekeepingDaily)
         /// </summary>
         [Required, MaxLength(100)]
         public string TypeKey { get; set; } = string.Empty;
 
-        /// <summary>
-        /// عنوان نمایشی
-        /// </summary>
         [Required, MaxLength(200)]
         public string Title { get; set; } = string.Empty;
 
@@ -25,39 +19,22 @@ namespace Core.Entities.ActivityReport
         [MaxLength(50)]
         public string? Icon { get; set; }
 
-        /// <summary>
-        /// بخش مرتبط (اختیاری) - SystemEnumTypes.HotelDepartment
-        /// </summary>
+        /// <summary>بخش مرتبط (اختیاری)</summary>
         public int? DepartmentId { get; set; }
 
-        /// <summary>
-        /// آیا این گزارش نیاز به تأیید دارد؟
-        /// </summary>
         public bool RequiresApproval { get; set; } = true;
 
-        /// <summary>
-        /// ارجاع به SystemClaimEntity برای کنترل دسترسی
-        /// کاربران فقط گزارش‌هایی را می‌بینند که مجوز آن را دارند
-        /// </summary>
+        /// <summary>مجوز دسترسی مورد نیاز</summary>
         public int? PermissionId { get; set; }
 
         public bool IsActive { get; set; } = true;
         public int DisplayOrder { get; set; }
 
-        // ===== روابط =====
+        // روابط
         public virtual SystemEnumEntity? Department { get; set; }
         public virtual SystemClaimEntity? Permission { get; set; }
 
-        /// <summary>
-        /// گزارش‌های این نوع
-        /// </summary>
-        public virtual ICollection<ActivityReportEntity> Reports { get; set; }
-            = new List<ActivityReportEntity>();
-
-        /// <summary>
-        /// انتساب‌های Attribute به این نوع گزارش (چند-به-چند از طریق ActivityReportAttributeAssignments)
-        /// </summary>
-        public virtual ICollection<ActivityReportAttributeAssignmentEntity> AttributeAssignments { get; set; }
-            = new List<ActivityReportAttributeAssignmentEntity>();
+        public virtual ICollection<ActivityReportEntity> Reports { get; set; } = new List<ActivityReportEntity>();
+        public virtual ICollection<ActivityReportAttributeAssignmentEntity> AttributeAssignments { get; set; } = new List<ActivityReportAttributeAssignmentEntity>();
     }
 }

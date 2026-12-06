@@ -4,66 +4,26 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Application.DTOs.ActivityReport
 {
-    // ============================================================
-    // ⭐ انتساب یک Attribute به یک ترکیب (ReportType, Scope)
-    // تنظیمات چیدمان و نمایش برای هر ترکیب مستقل است
-    // ============================================================
-    public class AttributeAssignmentDto
-    {
-        public int Id { get; set; }
-        public int ReportTypeId { get; set; }
-        public string? ReportTypeTitle { get; set; }
-        public int ScopeId { get; set; }                 // FK به SystemEnum — still int
-        public string? ScopeTitle { get; set; }
-        public string? DisplayGroup { get; set; }
-        public int DisplayOrder { get; set; }
-        public bool IsActive { get; set; }
-        public string? VisibilityConditionJson { get; set; }
-        public string? Remarks { get; set; }
-        public int GridCols { get; set; } = 6;
-        public int GridRows { get; set; } = 1;
-        public bool GridBreakBefore { get; set; } = false;
-        public bool GridMobileFullWidth { get; set; } = true;
-        public int GridOrder { get; set; } = 0;
-    }
-
-    public class CreateAttributeAssignmentDto
-    {
-        public int ReportTypeId { get; set; }
-        public int ScopeId { get; set; }
-        public string? DisplayGroup { get; set; }
-        public int DisplayOrder { get; set; }
-        public bool IsActive { get; set; } = true;
-        public string? VisibilityConditionJson { get; set; }
-        public string? Remarks { get; set; }
-
-        [Range(1, 12)] public int GridCols { get; set; } = 6;
-        [Range(1, 12)] public int GridRows { get; set; } = 1;
-        public bool GridBreakBefore { get; set; } = false;
-        public bool GridMobileFullWidth { get; set; } = true;
-        public int GridOrder { get; set; } = 0;
-    }
-
     public class ActivityReportAttributeDto : BaseDto
     {
         public ActivityReportAttributeType Type { get; set; }
         public string? TypeName { get; set; }
 
         public int? AssetId { get; set; }
-        public string? AssetName { get; set; }
-        // FK به SystemEnum (AllowedStatus) — still int
-        public int? StatusTypeId { get; set; }
-        public string? StatusTypeTitle { get; set; }
+        public string? AssetNumber { get; set; }
+        public string? AssetTitle { get; set; }
+
         public int? MaintenanceActivityId { get; set; }
-        public string? MaintenanceActivityName { get; set; }
+        public string? MaintenanceActivityTitle { get; set; }
 
+        public int? StatusTypeId { get; set; }
+        public string? StatusTypeName { get; set; }
 
-        public string AttributeKey { get; set; } = "";
-        public string Title { get; set; } = "";
+        public string AttributeKey { get; set; } = string.Empty;
+        public string Title { get; set; } = string.Empty;
         public string? Description { get; set; }
         public string? Icon { get; set; }
 
-        // ⭐ enum جایگزین FieldTypeId
         public ReportFieldType? FieldType { get; set; }
         public string? FieldTypeName { get; set; }
 
@@ -74,6 +34,7 @@ namespace Application.DTOs.ActivityReport
         public decimal? Step { get; set; }
         public int? MaxLength { get; set; }
         public string? EnumTypeName { get; set; }
+
         public bool AllowMultipleValues { get; set; }
         public bool IsRequired { get; set; }
         public bool IsReadOnly { get; set; }
@@ -86,26 +47,37 @@ namespace Application.DTOs.ActivityReport
         public bool RequiresNumericValue { get; set; }
         public bool RequiresTime { get; set; }
         public bool RequiresDoer { get; set; }
+
         public string? NumericFieldLabel { get; set; }
         public string? NumericFieldUnit { get; set; }
 
-
-        public List<AttributeAssignmentDto> Assignments { get; set; } = new();
-        public List<ChecklistDto> Checklists { get; set; } = new();
+        public List<ActivityReportAttributeAssignmentDto> Assignments { get; set; } = new();
     }
 
-    public class CreateActivityReportAttributeDto
+    public class ActivityReportAttributeListDto : BaseDto
+    {
+        public string AttributeKey { get; set; } = string.Empty;
+        public string Title { get; set; } = string.Empty;
+        public ActivityReportAttributeType Type { get; set; }
+        public string? TypeName { get; set; }
+        public ReportFieldType? FieldType { get; set; }
+        public string? FieldTypeName { get; set; }
+        public bool IsRequired { get; set; }
+    }
+
+    public class ActivityReportAttributeCreateDto
     {
         public ActivityReportAttributeType Type { get; set; } = ActivityReportAttributeType.Value;
+
         public int? AssetId { get; set; }
         public int? MaintenanceActivityId { get; set; }
-        public int? AllowedStatusId { get; set; }
+        public int? StatusTypeId { get; set; }
 
         [Required, MaxLength(100)]
-        public string AttributeKey { get; set; } = "";
+        public string AttributeKey { get; set; } = string.Empty;
 
         [Required, MaxLength(200)]
-        public string Title { get; set; } = "";
+        public string Title { get; set; } = string.Empty;
 
         [MaxLength(1000)]
         public string? Description { get; set; }
@@ -121,24 +93,23 @@ namespace Application.DTOs.ActivityReport
         public decimal? Step { get; set; }
         public int? MaxLength { get; set; }
         public string? EnumTypeName { get; set; }
+
         public bool AllowMultipleValues { get; set; }
         public bool IsRequired { get; set; }
         public bool IsReadOnly { get; set; }
         public string? Placeholder { get; set; }
         public string? HelpText { get; set; }
 
-        public bool RequiresPerformedFlag { get; set; }
-        public bool RequiresNote { get; set; }
+        public bool RequiresPerformedFlag { get; set; } = true;
+        public bool RequiresNote { get; set; } = true;
         public bool RequiresDuration { get; set; }
         public bool RequiresNumericValue { get; set; }
         public bool RequiresTime { get; set; }
         public bool RequiresDoer { get; set; }
+
         public string? NumericFieldLabel { get; set; }
         public string? NumericFieldUnit { get; set; }
 
-
-        public List<CreateAttributeAssignmentDto> Assignments { get; set; } = new();
-        public List<int> Checklists { get; set; } = new();
+        public List<ActivityReportAttributeAssignmentCreateDto> Assignments { get; set; } = new();
     }
-
 }

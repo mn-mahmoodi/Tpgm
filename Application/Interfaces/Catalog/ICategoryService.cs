@@ -1,4 +1,4 @@
-using Application.DTOs.Warehouse;
+using Application.DTOs.Catalog;
 using Core.Entities;
 using Core.Interfaces;
 

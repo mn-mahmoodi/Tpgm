@@ -1,9 +1,6 @@
 ﻿
 namespace Core.Entities
 {
-    /// <summary>
-    /// ثبت روزانه HSE
-    /// </summary>
     public class HSERecordEntity : BaseEntity
     {
         public int PeopleId { get; set; }
@@ -18,7 +15,7 @@ namespace Core.Entities
         public bool WorkClothesCompliant { get; set; }
 
         public string Comments { get; set; } = string.Empty;
-        public int StatusId { get; set; }            // SystemEnumTypes (Pending, Approved, Rejected, SentToFinance)
+        public int StatusId { get; set; }
 
         public int? ApprovedByManagerId { get; set; }
         public DateTime? ManagerApprovalDate { get; set; }

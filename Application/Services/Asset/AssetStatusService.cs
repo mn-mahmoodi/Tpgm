@@ -11,9 +11,9 @@ namespace Application.Services.Asset
 {
     public interface IAssetStatusService
     {
-        Task<List<AssetStatusDto>> GetHistoryAsync(int assetId);
-        Task<AssetStatusDto?> GetByIdAsync(int id);
-        Task<AssetStatusDto> CreateAsync(CreateAssetStatusDto dto);
+        Task<List<AssetStatusHistoryDto>> GetHistoryAsync(int assetId);
+        Task<AssetStatusHistoryDto?> GetByIdAsync(int id);
+        Task<AssetStatusHistoryDto> CreateAsync(CreateAssetStatusDto dto);
     }
 
     public class AssetStatusService : IAssetStatusService
@@ -35,7 +35,7 @@ namespace Application.Services.Asset
             _mapper = mapper;
         }
 
-        public async Task<List<AssetStatusDto>> GetHistoryAsync(int assetId)
+        public async Task<List<AssetStatusHistoryDto>> GetHistoryAsync(int assetId)
         {
             var list = await _repo.Query()
                 .Include(s => s.Asset)
@@ -45,10 +45,10 @@ namespace Application.Services.Asset
                 .Where(s => s.AssetId == assetId)
                 .OrderByDescending(s => s.FromDate)
                 .ToListAsync();
-            return _mapper.Map<List<AssetStatusDto>>(list);
+            return _mapper.Map<List<AssetStatusHistoryDto>>(list);
         }
 
-        public async Task<AssetStatusDto?> GetByIdAsync(int id)
+        public async Task<AssetStatusHistoryDto?> GetByIdAsync(int id)
         {
             var entity = await _repo.Query()
                 .Include(s => s.Asset)
@@ -56,10 +56,10 @@ namespace Application.Services.Asset
                 .Include(s => s.PreviousStatus)
                 .Include(s => s.ChangeSourceType)
                 .FirstOrDefaultAsync(s => s.Id == id);
-            return entity == null ? null : _mapper.Map<AssetStatusDto>(entity);
+            return entity == null ? null : _mapper.Map<AssetStatusHistoryDto>(entity);
         }
 
-        public async Task<AssetStatusDto> CreateAsync(CreateAssetStatusDto dto)
+        public async Task<AssetStatusHistoryDto> CreateAsync(CreateAssetStatusDto dto)
         {
             var asset = await _assetRepo.GetByIdAsync(dto.AssetId);
             if (asset == null) throw new NotFoundException("Asset not found");

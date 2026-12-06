@@ -4,9 +4,6 @@ using System.Text;
 
 namespace Core.Entities
 {
-    /// <summary>
-    /// ردیف درخواست خرید
-    /// </summary>
     public class PurchaseRequisitionItemEntity : BaseEntity
     {
         public int PurchaseRequisitionId { get; set; }

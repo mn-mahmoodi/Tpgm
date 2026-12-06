@@ -1,17 +1,15 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Core.Entities.ActivityReport;
+using Core.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace Core.Entities
 {
-    /// <summary>
-    /// یک آیتم (سوال) در چک‌لیست نگهداری.
-    /// </summary>
     public class MaintenanceChecklistEntity : BaseEntity
     {
         [Required, MaxLength(500)]
         public string Text { get; set; } = string.Empty;
 
-        /// <summary>SystemEnumTypes.ChecklistInputType: 1=Boolean, 2=Number, 3=Text.</summary>
-        public int InputTypeId { get; set; }
+        public int InputTypeId { get; set; }                  // Boolean / Number / Text
 
         [MaxLength(50)]
         public string? Unit { get; set; }
@@ -23,11 +21,11 @@ namespace Core.Entities
         public int SortOrder { get; set; }
         public bool IsActive { get; set; } = true;
 
-        // ===== روابط =====
-        public virtual ICollection<MaintenanceChecklistAssignmentEntity> Assignments { get; set; }
-            = new List<MaintenanceChecklistAssignmentEntity>();
-
-        public virtual ICollection<MaintenanceChecklistResultEntity> Results { get; set; }
-            = new List<MaintenanceChecklistResultEntity>();
+        public virtual ICollection<MaintenanceChecklistAssignmentEntity> Assignments { get; set; } = new List<MaintenanceChecklistAssignmentEntity>();
+        public virtual ICollection<MaintenanceChecklistResultEntity> Results { get; set; } = new List<MaintenanceChecklistResultEntity>();
     }
+
+
+
+
 }

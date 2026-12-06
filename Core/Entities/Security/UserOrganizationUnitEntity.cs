@@ -9,7 +9,6 @@ namespace Core.Entities
         public int UserId { get; set; }
         public int OrganizationUnitId { get; set; }
 
-        /// <summary>واحد اصلی کاربر</summary>
         public bool IsPrimary { get; set; }
 
         public DateTime? FromDate { get; set; }

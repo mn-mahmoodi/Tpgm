@@ -7,22 +7,24 @@ namespace Core.Entities.ActivityReport
     public class ActivityReportEntity : BaseEntity, IShareable
     {
         public int ReportTypeId { get; set; }
+
         public int OwnerOrgUnitId { get; set; }
         public VisibilityLevel Visibility { get; set; } = VisibilityLevel.Organization;
-        public ShiftType? ShiftType { get; set; }   
-        public DateTime ReportDate { get; set; } = DateTime.UtcNow;
-        public string WorkReport { get; set; } = string.Empty;
-        public string NextReportRemarks { get; set; } = string.Empty;
-        public string? Summary { get; set; }
-        // ===== وضعیت تأیید =====
-        public bool IsApproved { get; set; } = false;
-        public DateTime? ApprovedDate { get; set; }
-        public int? ApprovedById { get; set; }
         public DateTime? VisibilityChangedDate { get; set; }
         public int? VisibilityChangedById { get; set; }
 
+        public ShiftType? ShiftType { get; set; }
+        public DateTime ReportDate { get; set; } = DateTime.UtcNow;
 
-        // ===== روابط =====
+        public string WorkReport { get; set; } = string.Empty;          // گزارش کار انجام‌شده
+        public string NextReportRemarks { get; set; } = string.Empty;   // توضیحات برای شیفت بعد
+        public string? Summary { get; set; }
+
+        public bool IsApproved { get; set; } = false;
+        public DateTime? ApprovedDate { get; set; }
+        public int? ApprovedById { get; set; }
+
+        // روابط
         public virtual ActivityReportTypeEntity? ReportType { get; set; }
         public virtual OrganizationUnitEntity? OwnerOrgUnit { get; set; }
         public virtual UserEntity? ApprovedBy { get; set; }
@@ -34,15 +36,15 @@ namespace Core.Entities.ActivityReport
         public virtual ICollection<AttachmentEntity> Attachments { get; set; } = new List<AttachmentEntity>();
     }
 
-    /// <summary>نوع شیفت. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «ShiftType»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
-    [SystemEnumFamily("ShiftType", Title = "نوع شیفت", Description = "روزکار، عصرکار و شب کار")]
     public enum ShiftType : short
     {
         [EnumMeta("روزکار")]
         DayShift = 1660,
+
         [EnumMeta("عصرکار")]
         AfternoonShift = 1661,
-        [EnumMeta("شب کار")]
+
+        [EnumMeta("شب‌کار")]
         NightShift = 1662
     }
 }

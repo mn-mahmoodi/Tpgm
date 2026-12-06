@@ -1,6 +1,5 @@
 ﻿using Application.DTOs.Catalog;
 using Application.DTOs.Common;
-using Application.DTOs.Warehouse;
 using AutoMapper;
 using Core.Entities;
 

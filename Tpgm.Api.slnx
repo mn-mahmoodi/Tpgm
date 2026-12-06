@@ -3,5 +3,4 @@
   <Project Path="Application/Application.csproj" Id="a68249ff-7861-4ac2-8d24-dbedcb4da143" />
   <Project Path="Core/Core.csproj" Id="9ed163d5-09d4-4a4b-8386-cd72b519a397" />
   <Project Path="Infrastructure/Infrastructure.csproj" Id="53943fd7-ed75-4eaa-a25e-a47ab4eaaf37" />
-  <Project Path="Test/Test.csproj" Id="ba1b65b2-3849-4c41-b9a5-fc792ca81e93" />
 </Solution>

@@ -3,34 +3,52 @@ using Core.Entities.Maintenance;
 
 namespace Application.DTOs.Maintenance
 {
-    public class MaintenanceActivityAssignmentDto
+    public class MaintenanceActivityAssignmentDto : BaseDto
     {
-        public int Id { get; set; }
         public int MaintenanceActivityId { get; set; }
-        public string? MaintenanceActivityName { get; set; }
-        public int? AssetId { get; set; }
-        public int? CatalogId { get; set; }
-        public int? CatalogCategoryId { get; set; }
+        public string? MaintenanceActivityTitle { get; set; }
 
-        // NOTE: در Entity هنوز int است (FK SystemEnum)
+        public int? CatalogCategoryId { get; set; }
+        public string? CatalogCategoryName { get; set; }
+
+        public int? CatalogId { get; set; }
+        public string? CatalogTitle { get; set; }
+
+        public int? AssetId { get; set; }
+        public string? AssetNumber { get; set; }
+
+        public bool IsOverridden { get; set; }
+
         public MaintenanceTriggerType TriggerType { get; set; }
+        public string? TriggerTypeName { get; set; }
+
         public int? IntervalValue { get; set; }
-        public int? IntervalUnitId { get; set; }
         public decimal? IntervalOperatingHours { get; set; }
         public int? IntervalCycles { get; set; }
         public string? ConditionCriteria { get; set; }
-        public int? EventTypeId { get; set; }
-        public MaintenanceEventTypeDto? EventType { get; set; }
 
         public int SortOrder { get; set; }
         public bool IsActive { get; set; }
+        public string? Remarks { get; set; }
     }
 
-    public class MaintenanceEventTypeDto : BaseDto<int>
+    public class MaintenanceActivityAssignmentCreateDto
     {
-        public string Code { get; set; } = string.Empty;
-        public string Title { get; set; } = string.Empty;
-        public string? Description { get; set; }
-        public bool IsActive { get; set; }
+        public int MaintenanceActivityId { get; set; }
+
+        public int? CatalogCategoryId { get; set; }
+        public int? CatalogId { get; set; }
+        public int? AssetId { get; set; }
+
+        public MaintenanceTriggerType TriggerType { get; set; }
+        public int? IntervalValue { get; set; }
+        public decimal? IntervalOperatingHours { get; set; }
+        public int? IntervalCycles { get; set; }
+        public string? ConditionCriteria { get; set; }
+
+        public int SortOrder { get; set; } = 0;
+        public string? Remarks { get; set; }
     }
+
+
 }

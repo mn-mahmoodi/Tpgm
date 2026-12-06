@@ -2,7 +2,9 @@
 using Core.Entities;
 using Core.Entities.ActivityReport;
 using Core.Entities.Asset;
+using Core.Entities.Common;
 using Core.Entities.Maintenance;
+using Core.Entities.WorkOrder;
 using Core.Interfaces;
 using Infrastructure.Data.Configurations;
 using Infrastructure.Data.Seed;

@@ -5,15 +5,11 @@ using System.Text;
 
 namespace Core.Entities
 {
-    /// <summary>
-    /// ادعاهای سیستمی (دسترسی‌های سطح پایین)
-    /// </summary>
     public class SystemClaimEntity : BaseEntity
     {
         public int Code { get; set; }
 
-        [Required]
-        [MaxLength(50)]
+        [Required, MaxLength(50)]
         public string Name { get; set; } = string.Empty;
 
         [MaxLength(50)]

@@ -3,60 +3,121 @@ using Core.Enums;
 
 namespace Application.DTOs.Warehouse
 {
-    public class StockDocumentDto : BaseDto<int>
+    public class StockDocumentDto : BaseDto
     {
-        // ⭐ enum
-        public StockDocumentType DocumentType { get; set; }
-        public string? DocumentTypeName { get; set; }
+        public StockDocumentType Type { get; set; }
+        public string? TypeName { get; set; }
+
+        public int Code { get; set; }
+        public DateTime Date { get; set; }
+
+        public int WarehouseId { get; set; }
+        public string? WarehouseName { get; set; }
+
         public DocumentStatus Status { get; set; }
         public string? StatusName { get; set; }
 
-        public string DocumentNumber { get; set; } = string.Empty;
-        public DateTime DocumentDate { get; set; }
-        public int WarehouseId { get; set; }
+        public int? WorkOrderId { get; set; }
+        public string? WorkOrderNumber { get; set; }
 
-        public Guid? ReferenceId { get; set; }
-        public string? ReferenceType { get; set; }
-        public string? ReferenceNumber { get; set; }
-
-        public string? FromParty { get; set; }
-        public Guid? FromPartyId { get; set; }
-        public string? ToParty { get; set; }
-        public Guid? ToPartyId { get; set; }
-        public int ProcessedById { get; set; }
-        public int? ApprovedById { get; set; }
+        public int? CostCenterId { get; set; }
+        public string? CostCenterName { get; set; }
 
         public decimal TotalAmount { get; set; }
-        public string CurrencyCode { get; set; } = "USD";
+        public string CurrencyCode { get; set; } = "IRR";
 
-        public DateTime? ApprovedDate { get; set; }
         public bool IsPosted { get; set; }
         public DateTime? PostedDate { get; set; }
-        public int? FiscalYearId { get; set; }
-
-        public Guid? SupplierId { get; set; }
-        public string? SupplierName { get; set; }
-        public string? SupplierInvoiceNumber { get; set; }
-        public DateTime? SupplierInvoiceDate { get; set; }
-
-        public string? DeliveryNoteNumber { get; set; }
-        public string? Carrier { get; set; }
-        public string? TrackingNumber { get; set; }
-
-        public string? Purpose { get; set; }
-        public string? Department { get; set; }
-        public string? CostCenter { get; set; }
-        public string? GLAccountCode { get; set; }
 
         public string? Notes { get; set; }
         public string? RejectionReason { get; set; }
-        public string? AttachmentIds { get; set; }
 
-        public string? WarehouseName { get; set; }
-        public string? FiscalYearName { get; set; }
+        public int ProcessedById { get; set; }
         public string? ProcessedByName { get; set; }
+
+        public int? ApprovedById { get; set; }
         public string? ApprovedByName { get; set; }
-        public List<StockDocumentItemDto>? Items { get; set; }
+        public DateTime? ApprovedDate { get; set; }
+
+        public List<StockDocumentItemDto> Items { get; set; } = new();
+    }
+
+    public class StockDocumentListDto : BaseDto
+    {
+        public StockDocumentType Type { get; set; }
+        public string? TypeName { get; set; }
+        public int Code { get; set; }
+        public DateTime Date { get; set; }
+        public string? WarehouseName { get; set; }
+        public DocumentStatus Status { get; set; }
+        public string? StatusName { get; set; }
+        public decimal TotalAmount { get; set; }
+        public bool IsPosted { get; set; }
+        public string? WorkOrderNumber { get; set; }
+    }
+
+    public class StockDocumentCreateDto
+    {
+        public StockDocumentType Type { get; set; }
+        public DateTime Date { get; set; } = DateTime.UtcNow;
+        public int WarehouseId { get; set; }
+
+        public int? WorkOrderId { get; set; }
+        public int? WorkOrderTaskId { get; set; }
+        public int? CostCenterId { get; set; }
+
+        public string? Notes { get; set; }
+        public string? Purpose { get; set; }
+
+        public List<StockDocumentItemCreateDto> Items { get; set; } = new();
+    }
+
+    public class StockDocumentItemDto : BaseDto
+    {
+        public int StockDocumentId { get; set; }
+        public int LineNumber { get; set; }
+
+        public int CatalogId { get; set; }
+        public string? CatalogCode { get; set; }
+        public string? CatalogTitle { get; set; }
+
+        public decimal Quantity { get; set; }
+        public decimal UnitCost { get; set; }
+        public decimal LineTotal { get; set; }
+        public string? UnitOfMeasure { get; set; }
+
+        public int? FromLocationId { get; set; }
+        public string? FromLocationName { get; set; }
+        public int? ToLocationId { get; set; }
+        public string? ToLocationName { get; set; }
+
+        public string? BatchNumber { get; set; }
+        public string? LotNumber { get; set; }
+        public string? SerialNumbers { get; set; }
+        public DateTime? ExpiryDate { get; set; }
+
+        public decimal? OrderedQuantity { get; set; }
+        public decimal? AcceptedQuantity { get; set; }
+        public decimal? RejectedQuantity { get; set; }
+        public string? QualityRemarks { get; set; }
+        public string? Notes { get; set; }
+    }
+
+    public class StockDocumentItemCreateDto
+    {
+        public int CatalogId { get; set; }
+        public decimal Quantity { get; set; }
+        public decimal UnitCost { get; set; }
+        public string? UnitOfMeasure { get; set; }
+
+        public int? FromLocationId { get; set; }
+        public int? ToLocationId { get; set; }
+
+        public string? BatchNumber { get; set; }
+        public string? LotNumber { get; set; }
+        public string? SerialNumbers { get; set; }
+        public DateTime? ExpiryDate { get; set; }
+        public string? Notes { get; set; }
     }
 }
 

@@ -1,4 +1,4 @@
-using Application.DTOs.Warehouse;
+using Application.DTOs.Catalog;
 using Application.Interfaces.Catalog;
 using AutoMapper;
 using Core.Entities;

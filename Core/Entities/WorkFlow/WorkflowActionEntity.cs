@@ -7,11 +7,13 @@ namespace Core.Entities
     public class WorkflowActionEntity : BaseEntity
     {
         public int WorkflowTaskId { get; set; }
-        public WorkflowActionType ActionType { get; set; } = WorkflowActionType.Approved;   // ⭐ enum (WorkflowActionType) — smallint؛ جایگزین ActionTypeId + navigation
+
+        public WorkflowActionType ActionType { get; set; } = WorkflowActionType.Approved;
+
         public int? ActionById { get; set; }
         public string? Comment { get; set; }
         public DateTime ActionDate { get; set; } = DateTime.UtcNow;
-        public string? Metadata { get; set; }        // اطلاعات اضافی (JSON)
+        public string? Metadata { get; set; }                     // JSON
 
         public virtual WorkflowTaskEntity Task { get; set; } = null!;
         public virtual UserEntity? ActionBy { get; set; }

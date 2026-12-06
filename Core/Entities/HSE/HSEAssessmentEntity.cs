@@ -4,9 +4,6 @@ using System.Text;
 
 namespace Core.Entities
 {
-    /// <summary>
-    /// ارزیابی ماهانه HSE
-    /// </summary>
     public class HSEAssessmentEntity : BaseEntity
     {
         public int PeopleId { get; set; }
@@ -14,7 +11,7 @@ namespace Core.Entities
         public DateTime AssessmentMonth { get; set; }
 
         public decimal ComplianceRate { get; set; }
-        public int StatusId { get; set; }            // SystemEnumTypes
+        public int StatusId { get; set; }
 
         public int TotalRecords { get; set; }
         public int CompliantRecords { get; set; }

@@ -1,45 +1,34 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace Core.Entities.Asset
+namespace Core.Entities
 {
-    public class AssetComponentEntity : BaseEntity
-    {
-        /// <summary>کلید خارجی به دارایی اصلی</summary>
-        public int ParentAssetId { get; set; }
 
-        /// <summary>نوع قطعه (کاتالوگ یا زیردارایی)</summary>
-        public AssetComponentType ComponentType { get; set; }
+        public class AssetComponentEntity : BaseEntity
+        {
+            public int ParentAssetId { get; set; }
 
-        /// <summary>شناسه کاتالوگ (در صورت انتخاب از کاتالوگ)</summary>
-        public int? CatalogId { get; set; }
+            public AssetComponentType ComponentType { get; set; }
 
-        /// <summary>شناسه زیردارایی (در صورت انتخاب دارایی)</summary>
-        public int? ChildAssetId { get; set; }
+            public int? CatalogId { get; set; }                 // قطعه از کاتالوگ
+            public int? ChildAssetId { get; set; }              // زیردارایی
 
-        /// <summary>تعداد (فقط برای قطعات کاتالوگی معنا دارد)</summary>
-        public int Quantity { get; set; } = 1;
+            public int Quantity { get; set; } = 1;
+            public string? Notes { get; set; }
 
-        public string? Notes { get; set; }
+            public virtual AssetEntity ParentAsset { get; set; } = null!;
+            public virtual CatalogEntity? Catalog { get; set; }
+            public virtual AssetEntity? ChildAsset { get; set; }
+        }
 
-        // ===== روابط =====
-        [ForeignKey(nameof(ParentAssetId))]
-        public virtual AssetEntity ParentAsset { get; set; } = null!;
+        public enum AssetComponentType : short
+        {
+            [Display(Name = "کاتالوگ")]
+            CatalogItem = 1,
 
-        [ForeignKey(nameof(CatalogId))]
-        public virtual CatalogEntity? Catalog { get; set; }
-
-        [ForeignKey(nameof(ChildAssetId))]
-        public virtual AssetEntity? ChildAsset { get; set; }
-    }
-
-    public enum AssetComponentType : short
-    {
-        [Display(Name = "کاتالوگ")]
-        CatalogItem = 1,
-
-        [Display(Name = "دارایی")]
-        SubAsset = 2
-    }
+            [Display(Name = "دارایی")]
+            SubAsset = 2
+        }
+    
 
 }

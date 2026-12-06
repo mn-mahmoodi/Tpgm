@@ -4,9 +4,6 @@ using System.Text;
 
 namespace Core.Entities
 {
-    /// <summary>
-    /// جدول رابط چندبه‌چند بین درخواست کالا و درخواست خرید
-    /// </summary>
     public class PurchaseRequisitionMaterialRequisitionEntity : BaseEntity
     {
         public int PurchaseRequisitionId { get; set; }

@@ -1,4 +1,5 @@
-﻿using Core.Entities;
+﻿using Core.Entities.Common;
+using Core.Entities.WorkOrder;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

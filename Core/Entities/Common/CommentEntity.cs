@@ -1,7 +1,6 @@
-﻿
-using Core.Enums;
+﻿using Core.Enums;
 
-namespace Core.Entities
+namespace Core.Entities.Common
 {
     /// <summary>
     /// نظرات غیررسمی، اطلاعات تکمیلی و توضیحات برای موجودیت‌های مختلف

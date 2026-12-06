@@ -106,20 +106,6 @@ namespace Core.Enums
         Low = 1623,
     }
 
-    /// <summary>نوع عضو. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «MemberType»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
-    [SystemEnumFamily("MemberType", Title = "نوع عضو", Description = "دسته‌بندی اعضای کتابخانه/پرسنل")]
-    public enum MemberType : short
-    {
-        [EnumMeta("کارمند", Description = "کارمند سازمان")]
-        Employee = 140,
-        [EnumMeta("دانشجو", Description = "دانشجوی دانشگاه")]
-        Student = 141,
-        [EnumMeta("استاد", Description = "عضو هیئت علمی")]
-        Faculty = 142,
-        [EnumMeta("خارجی", Description = "کاربر خارج از سازمان")]
-        External = 143,
-    }
-
     /// <summary>روش اطلاع‌رسانی. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «NotificationMethod»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
     [SystemEnumFamily("NotificationMethod", Title = "روش اطلاع‌رسانی", Description = "ایمیل، پیامک، درون برنامه‌ای")]
     public enum NotificationMethod : short
