@@ -53,56 +53,6 @@ namespace Core.Entities
         public virtual ICollection<PhysicalInventoryItemEntity> Items { get; set; } = new List<PhysicalInventoryItemEntity>();
     }
 
-    public class PhysicalInventoryItemEntity : BaseEntity
-    {
-        public int PhysicalInventoryId { get; set; }
-        public int CatalogId { get; set; }
-        public int InventoryBalanceId { get; set; }
-        public int? StorageLocationId { get; set; }
-
-        public string? BatchNumber { get; set; }
-        public string? LotNumber { get; set; }
-        public string? SerialNumbers { get; set; }
-
-        public decimal SystemQuantity { get; set; }
-        public decimal PhysicalQuantity { get; set; }
-        public decimal UnitCost { get; set; }
-
-        public bool IsRecounted { get; set; } = false;
-        public int RecountNumber { get; set; } = 0;
-        public decimal? OriginalCountQuantity { get; set; }
-        public string? RecountReason { get; set; }
-
-        public VarianceResolution? VarianceResolution { get; set; }
-        public string? VarianceExplanation { get; set; }
-        public bool RequiresApproval { get; set; } = false;
-        public bool IsApproved { get; set; } = false;
-        public bool AdjustmentCreated { get; set; } = false;
-        public int? StockAdjustmentDocumentId { get; set; }
-
-        public DateTime? CountedDate { get; set; }
-        public string? CountedBy { get; set; }
-        public DateTime? VerifiedDate { get; set; }
-        public string? VerifiedBy { get; set; }
-
-        public Condition? ItemCondition { get; set; }
-        public DateTime? ExpiryDate { get; set; }
-        public string? Remarks { get; set; }
-
-        [NotMapped] public decimal Variance => PhysicalQuantity - SystemQuantity;
-        [NotMapped] public decimal VariancePercentage => SystemQuantity > 0 ? (Variance / SystemQuantity) * 100 : 0;
-        [NotMapped] public decimal AbsoluteVariance => Math.Abs(Variance);
-        [NotMapped] public decimal SystemValue => SystemQuantity * UnitCost;
-        [NotMapped] public decimal PhysicalValue => PhysicalQuantity * UnitCost;
-        [NotMapped] public decimal VarianceValue => Variance * UnitCost;
-
-        public virtual PhysicalInventoryEntity PhysicalInventory { get; set; } = null!;
-        public virtual CatalogEntity Catalog { get; set; } = null!;
-        public virtual InventoryBalanceEntity InventoryBalance { get; set; } = null!;
-        public virtual LocationEntity? StorageLocation { get; set; }
-        public virtual StockDocumentEntity? StockAdjustmentDocument { get; set; }
-    }
-
     public enum InventoryCountType : short
     {
         [EnumMeta("دوره‌ای")]

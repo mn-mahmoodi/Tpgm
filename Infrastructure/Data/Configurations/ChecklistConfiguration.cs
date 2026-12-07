@@ -39,12 +39,12 @@ namespace Infrastructure.Data.Configurations
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(e => e.CatalogCategory)
-                .WithMany(c => c.ChecklistAssignments)
+                .WithMany()
                 .HasForeignKey(e => e.CatalogCategoryId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(e => e.Catalog)
-                .WithMany(c => c.ChecklistAssignments)
+                .WithMany()
                 .HasForeignKey(e => e.CatalogId)
                 .OnDelete(DeleteBehavior.Restrict);
 

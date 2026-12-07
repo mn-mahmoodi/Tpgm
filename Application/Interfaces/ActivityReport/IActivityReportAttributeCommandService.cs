@@ -7,8 +7,8 @@ namespace Application.Interfaces.ActivityReport
     // ⭐ اینترفیس نوشتن (Create, Update, Delete)
     public interface IActivityReportAttributeCommandService
     {
-        Task<ActivityReportAttributeDto> CreateAsync(CreateActivityReportAttributeDto dto);
-        Task UpdateAsync(int id, CreateActivityReportAttributeDto dto);
+        Task<ActivityReportAttributeDto> CreateAsync(ActivityReportAttributeCreateDto dto);
+        Task UpdateAsync(int id, ActivityReportAttributeCreateDto dto);
         Task DeleteAsync(int id);
     }
 

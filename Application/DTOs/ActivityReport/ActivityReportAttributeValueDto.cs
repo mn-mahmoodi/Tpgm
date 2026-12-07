@@ -34,6 +34,7 @@ namespace Application.DTOs.ActivityReport
         public DateTime? DateValue { get; set; }
         public TimeSpan? TimeValue { get; set; }
         public string? JsonValue { get; set; }
+        public string? PreviousJsonValue { get; set; }
         public string? Note { get; set; }
 
         // مقادیر قبلی (برای مقایسه در UI)
@@ -57,6 +58,7 @@ namespace Application.DTOs.ActivityReport
         public DateTime? DateValue { get; set; }
         public TimeSpan? TimeValue { get; set; }
         public string? JsonValue { get; set; }
+        public string? PreviousJsonValue { get; set; }
         public string? Note { get; set; }
 
         // برای نوع Asset و Activity
@@ -77,6 +79,7 @@ namespace Application.DTOs.ActivityReport
         public DateTime? DateValue { get; set; }
         public TimeSpan? TimeValue { get; set; }
         public string? JsonValue { get; set; }
+        public string? PreviousJsonValue { get; set; }
         public string? Note { get; set; }
 
         public MaintenanceActivityResultCreateDto? ActivityResult { get; set; }

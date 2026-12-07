@@ -88,7 +88,6 @@ namespace Infrastructure.Data.Configurations
             builder.Property(e => e.ApprovedByName).HasMaxLength(200);
             builder.Property(e => e.Remarks).HasMaxLength(1000);
             builder.Property(e => e.Conclusion).HasMaxLength(2000);
-            builder.Property(e => e.AttachmentIds).HasMaxLength(500);
             builder.Property(e => e.TotalVarianceValue).HasPrecision(18, 2);
             builder.Property(e => e.VariancePercentage).HasPrecision(5, 2);
 

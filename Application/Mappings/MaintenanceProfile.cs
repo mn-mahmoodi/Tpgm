@@ -212,7 +212,7 @@ namespace Application.Mappings
                 .ForMember(d => d.CatalogCode, o => o.MapFrom(s => s.Catalog != null ? s.Catalog.Code : null))
                 .ForMember(d => d.CatalogTitle, o => o.MapFrom(s => s.Catalog != null ? s.Catalog.Title : null))
                 .ForMember(d => d.SerialNumber, o => o.MapFrom(s => s.SerialAsset != null ? s.SerialAsset.SerialNumber : null))
-                .ForMember(d => d.WarehouseName, o => o.MapFrom(s => s.WarehouseId.HasValue ? null : null)); // در صورت نیاز تکمیل شود
+                .ForMember(d => d.WarehouseName, o => o.MapFrom(s => s.Warehouse != null ? s.Warehouse.Name: null)); 
 
             CreateMap<MaintenancePartUsageCreateDto, MaintenancePartUsageEntity>()
                 .ForMember(d => d.Id, o => o.Ignore())

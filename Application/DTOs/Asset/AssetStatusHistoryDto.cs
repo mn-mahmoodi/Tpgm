@@ -31,3 +31,11 @@ namespace Application.DTOs.Asset
         public string? Remarks { get; set; }
     }
 }
+
+
+    public class AssetStatusHistoryCreateDto
+    {
+        public int AssetId { get; set; }
+        public AssetStatus Status { get; set; }
+        public string? Remarks { get; set; }
+    }

@@ -1,3 +1,4 @@
+using Application.DTOs;
 using System.ComponentModel.DataAnnotations;
 
 namespace Application.DTOs.Catalog

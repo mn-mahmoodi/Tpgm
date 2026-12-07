@@ -30,7 +30,7 @@ namespace Infrastructure.Data
         public DbSet<AssetEntity> Assets => Set<AssetEntity>();
         public DbSet<AssetLocationHistoryEntity> AssetLocationHistories { get; set; }
         public DbSet<AssetAttributeEntity> AssetAttributes => Set<AssetAttributeEntity>();
-        public DbSet<AssetTransactionEntity> AssetTransactions => Set<AssetTransactionEntity>();
+        public DbSet<LoanTransactionEntity> LoanTransactions => Set<LoanTransactionEntity>();
         public DbSet<AssetStatusHistoryEntity> AssetStatusHistories => Set<AssetStatusHistoryEntity>();
         public DbSet<AssetTaggingEntity> AssetTags => Set<AssetTaggingEntity>();
         public DbSet<AssetComponentEntity> AssetComponents { get; set; }
@@ -102,12 +102,7 @@ namespace Infrastructure.Data
         public DbSet<WorkOrderEntity> WorkOrders => Set<WorkOrderEntity>();
         public DbSet<WorkOrderTaskEntity> WorkOrderTasks => Set<WorkOrderTaskEntity>();
         //Library
-        public DbSet<FineEntity> Fines => Set<FineEntity>();
-        public DbSet<MemberEntity> Members => Set<MemberEntity>();
-        public DbSet<ReservationEntity> Reservations => Set<ReservationEntity>();
-        public DbSet<RenewalEntity> Renewals => Set<RenewalEntity>();
-        public DbSet<BorrowingPolicyEntity> BorrowingPolicies => Set<BorrowingPolicyEntity>();
-
+                                        
         //MaintenanceResult (Polymorphic)
         public DbSet<MaintenanceActivityResultEntity> MaintenanceActivityResults => Set<MaintenanceActivityResultEntity>();
         public DbSet<MaintenancePartUsageEntity> MaintenancePartUsages => Set<MaintenancePartUsageEntity>();
@@ -127,8 +122,8 @@ namespace Infrastructure.Data
             modelBuilder.ApplyConfiguration(new AssetConfiguration());
             modelBuilder.ApplyConfiguration(new AssetAttributeConfiguration());
             modelBuilder.ApplyConfiguration(new AssetStatusConfiguration());
-            modelBuilder.ApplyConfiguration(new AssetTransactionConfiguration());
-            modelBuilder.ApplyConfiguration(new AssetTaggingConfiguration());
+                        modelBuilder.ApplyConfiguration(new AssetTaggingConfiguration());
+            modelBuilder.ApplyConfiguration(new LoanTransactionConfiguration());
             //Catalog
             modelBuilder.ApplyConfiguration(new CatalogCategoryConfiguration());
             modelBuilder.ApplyConfiguration(new CatalogConfiguration());
@@ -191,12 +186,7 @@ namespace Infrastructure.Data
             modelBuilder.ApplyConfiguration(new WorkOrderConfiguration());
             modelBuilder.ApplyConfiguration(new WorkOrderTaskConfiguration());
             //Library
-            modelBuilder.ApplyConfiguration(new FineConfiguration());
-            modelBuilder.ApplyConfiguration(new MemberConfiguration());
-            modelBuilder.ApplyConfiguration(new ReservationConfiguration());
-            modelBuilder.ApplyConfiguration(new RenewalConfiguration());
-            modelBuilder.ApplyConfiguration(new BorrowingPolicyConfiguration());
-
+                                                            
 
             // =====================================================================
             // ⭐ DynamicReport — RequirementType و FieldType حالا enum هستند

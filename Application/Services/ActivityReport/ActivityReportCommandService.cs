@@ -16,7 +16,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Application.Services.ActivityReport
 {
-    public class ActivityReportCommandService : BaseWriteService<ActivityReportEntity, ModifyActivityReportDto, ModifyActivityReportDto, ActivityReportDto, int>, IActivityReportCommandService
+    public class ActivityReportCommandService : BaseWriteService<ActivityReportEntity, ActivityReportCreateDto, ActivityReportCreateDto, ActivityReportDto, int>, IActivityReportCommandService
     {
         private readonly IRepository<ActivityReportAttributeValueEntity, int> _attributeValueRepository;
         private readonly IRepository<ActivityReportAttributeEntity, int> _attributeRepository;
@@ -81,13 +81,13 @@ namespace Application.Services.ActivityReport
         // ==========================================
         // CREATE (ایجاد گزارش جدید + عکس‌برداری)
         // ==========================================
-        public async Task<ActivityReportDto> CreateWithItemsAsync(ModifyActivityReportDto dto)
+        public async Task<ActivityReportDto> CreateWithItemsAsync(ActivityReportCreateDto dto)
         {
             var entity = _mapper.Map<ActivityReportEntity>(dto);
             await _repository.AddAsync(entity);
             await _repository.SaveChangesAsync();
 
-            // 1. خواندن تمام فیلدهای فعال از Assignments برای این نوع گزارش
+            //1. خواندن تمام فیلدهای فعال از Assignments برای این نوع گزارش
             var assignments = await _assignmentRepository.Query()
                 .Where(a => a.ReportTypeId == dto.ReportTypeId && a.IsActive)
                 .ToListAsync();
@@ -138,7 +138,7 @@ namespace Application.Services.ActivityReport
         // ==========================================
         // UPDATE (ویرایش - بدون نیاز به Assignment)
         // ==========================================
-        public async Task<ActivityReportDto> UpdateWithItemsAsync(int id, ModifyActivityReportDto dto)
+        public async Task<ActivityReportDto> UpdateWithItemsAsync(int id, ActivityReportCreateDto dto)
         {
             var existing = await LoadFullReportAsync(id);
             if (existing == null) throw new NotFoundException($"ActivityReport with id {id} not found.");
@@ -190,7 +190,7 @@ namespace Application.Services.ActivityReport
         // ==========================================
         private async Task ProcessRelatedEntitiesAsync(
             ActivityReportAttributeValueEntity av,
-            ModifyActivityReportAttributeValueDto valDto,
+            ActivityReportAttributeValueCreateDto valDto,
             int reportId)
         {
             var attribute = await _attributeRepository.GetByIdAsync(av.AttributeId);
@@ -280,7 +280,7 @@ namespace Application.Services.ActivityReport
 
         private async Task ApplyAssetStatusChangeForResultAsync(
             MaintenanceActivityResultEntity result,
-            CreateMaintenanceActivityResultDto dto,
+            MaintenanceActivityResultCreateDto dto,
             int reportId, int attributeId)
         {
             var targetAssetId = dto.AssetId;
@@ -329,7 +329,7 @@ namespace Application.Services.ActivityReport
         }
 
         private async Task<MaintenanceActivityResultEntity> BuildActivityResultAsync(
-            CreateMaintenanceActivityResultDto dto, int reportId, int attributeId)
+            MaintenanceActivityResultCreateDto dto, int reportId, int attributeId)
         {
             var result = _mapper.Map<MaintenanceActivityResultEntity>(dto);
 
@@ -355,7 +355,7 @@ namespace Application.Services.ActivityReport
             return result;
         }
 
-        private async Task<AssetStatusHistoryEntity> BuildAssetStatusAsync(CreateAssetStatusDto dto, int reportId)
+        private async Task<AssetStatusHistoryEntity> BuildAssetStatusAsync(AssetStatusHistoryCreateDto dto, int reportId)
         {
             // خواندن وضعیت قبلی
             var asset = await _assetRepository.GetByIdAsync(dto.AssetId);

@@ -6,16 +6,13 @@ using System.Text;
 
 namespace Core.Entities
 {
-    /// <summary>
-    /// ردیف سند انبار
-    /// </summary>
     public class StockDocumentItemEntity : BaseEntity
     {
         public int StockDocumentId { get; set; }
         public int LineNumber { get; set; }
         public int CatalogId { get; set; }
 
-        public decimal Quantity { get; set; }          // مثبت = رسید، منفی = حواله
+        public decimal Quantity { get; set; }                     // مثبت = رسید، منفی = حواله
         public decimal UnitCost { get; set; }
         public string? UnitOfMeasure { get; set; }
 
@@ -30,9 +27,8 @@ namespace Core.Entities
         public DateTime? ExpiryDate { get; set; }
         public DateTime? ManufactureDate { get; set; }
 
-        public int? InventoryBalanceId { get; set; }   // موجودی قبل از تغییر
+        public int? InventoryBalanceId { get; set; }
 
-        // برای رسید
         public decimal? OrderedQuantity { get; set; }
         public decimal? AcceptedQuantity { get; set; }
         public decimal? RejectedQuantity { get; set; }

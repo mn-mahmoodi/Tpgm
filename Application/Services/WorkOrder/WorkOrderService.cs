@@ -75,7 +75,7 @@ namespace Application.Services.WorkOrder
             return items.Select(p => _mapper.Map<MaintenancePersonnelUsageDto>(p)).ToList();
         }
 
-        public async Task<MaintenancePartUsageDto> AddPartToWorkOrderAsync(int workOrderId, CreateMaintenancePartUsageDto dto)
+        public async Task<MaintenancePartUsageDto> AddPartToWorkOrderAsync(int workOrderId, MaintenancePartUsageCreateDto dto)
         {
             await EnsureWorkOrderExistsAsync(workOrderId);
 
@@ -99,7 +99,7 @@ namespace Application.Services.WorkOrder
             return _mapper.Map<MaintenancePartUsageDto>(created);
         }
 
-        public async Task<MaintenancePersonnelUsageDto> AddPersonnelToWorkOrderAsync(int workOrderId, CreateMaintenancePersonnelUsageDto dto)
+        public async Task<MaintenancePersonnelUsageDto> AddPersonnelToWorkOrderAsync(int workOrderId, MaintenancePersonnelUsageCreateDto dto)
         {
             await EnsureWorkOrderExistsAsync(workOrderId);
 

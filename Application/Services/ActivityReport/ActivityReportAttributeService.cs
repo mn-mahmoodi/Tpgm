@@ -89,18 +89,19 @@ namespace Application.Services.ActivityReport
             // Map from DTO
             var entity = _mapper.Map<ActivityReportAttributeEntity>(dto);
 
-            // ⭐ استفاده از متد درست (BuildAssignmentsFromDto)
+           // ⭐ استفاده از متد درست (BuildAssignmentsFromDto)
             entity.Assignments = BuildAssignmentsFromDto(dto.Assignments);
 
             await _repository.AddAsync(entity);
             await _repository.SaveChangesAsync();
 
             // ⭐ فراخوانی متد ذخیره چک‌لیست‌ها
+            //Checklists handled separately or via Assignments; removed direct Checklists property
             await SaveChecklistAssignmentsAsync(entity.Id, dto.Checklists?.Select(x => x.Id).ToList());
             return await GetByIdAsync(entity.Id) ?? throw new Exception("Failed to reload");
         }
 
-        // ⭐ اضافه کردن متد SaveChecklistAssignmentsAsync که حذف شده بود
+        //⭐ اضافه کردن متد SaveChecklistAssignmentsAsync که حذف شده بود
         private async Task SaveChecklistAssignmentsAsync(int attributeId, List<int>? checklistItemIds)
         {
             if (checklistItemIds == null || checklistItemIds.Count == 0) return;
@@ -129,7 +130,7 @@ namespace Application.Services.ActivityReport
 
         // ⭐ اصلاح شد: استفاده از متد به درستی در CreateAsync
         private static List<ActivityReportAttributeAssignmentEntity> BuildAssignmentsFromDto(
-            List<AttributeAssignmentDto>? assignments)
+            List<ActivityReportAttributeAssignmentDto>? assignments)
         {
             if (assignments == null || assignments.Count == 0)
                 return new List<ActivityReportAttributeAssignmentEntity>();

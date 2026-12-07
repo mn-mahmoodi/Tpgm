@@ -57,16 +57,6 @@ namespace Infrastructure.Data.Configurations
                 .HasForeignKey(e => e.ParentStepId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne(e => e.RequiredRole)
-                .WithMany()
-                .HasForeignKey(e => e.RequiredRoleId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.RequiredClaim)
-                .WithMany()
-                .HasForeignKey(e => e.RequiredClaimId)
-                .OnDelete(DeleteBehavior.Restrict);
-
             builder.HasMany(e => e.Transitions)
                 .WithOne(t => t.FromStep)
                 .HasForeignKey(t => t.FromStepId)
@@ -164,11 +154,6 @@ namespace Infrastructure.Data.Configurations
             builder.HasOne(e => e.AssignedTo)
                 .WithMany()
                 .HasForeignKey(e => e.AssignedToId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.RequiredRole)
-                .WithMany()
-                .HasForeignKey(e => e.RequiredRoleId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(e => e.ParentTask)

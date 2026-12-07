@@ -79,6 +79,7 @@ namespace Application.DTOs.Maintenance
         public string? Recommendations { get; set; }
         public string? Notes { get; set; }
 
+        public bool IsPerformed { get; set; }
         public int? PerformedById { get; set; }
         public int? VerifiedById { get; set; }
 

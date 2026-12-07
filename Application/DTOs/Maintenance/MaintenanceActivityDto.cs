@@ -10,6 +10,7 @@ namespace Application.DTOs.Maintenance
         public string? Code { get; set; }
         public string Title { get; set; } = string.Empty;
         public string? Description { get; set; }
+        public List<MaintenanceActivityAssignmentDto>? Assignments { get; set; }
 
         public MaintenanceActivityType? Type { get; set; }
         public string? TypeName { get; set; }
@@ -63,6 +64,7 @@ namespace Application.DTOs.Maintenance
         public string Title { get; set; } = string.Empty;
 
         public string? Description { get; set; }
+        public List<MaintenanceActivityAssignmentDto>? Assignments { get; set; }
         public MaintenanceActivityType? Type { get; set; }
         public int? EstimatedDurationMinutes { get; set; }
         public SkillLevel? RequiredSkillLevel { get; set; }
@@ -80,6 +82,7 @@ namespace Application.DTOs.Maintenance
         public string Code { get; set; } = string.Empty;
         public string Title { get; set; } = string.Empty;
         public string? Description { get; set; }
+        public List<MaintenanceActivityAssignmentDto>? Assignments { get; set; }
         public bool IsActive { get; set; }
     }
 }

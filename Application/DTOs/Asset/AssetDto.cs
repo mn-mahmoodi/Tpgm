@@ -6,8 +6,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Application.DTOs.Asset
 {
-    namespace Application.DTOs.Asset
-    {
         // ===================== Detail =====================
         public class AssetDto : BaseDto
         {
@@ -94,12 +92,16 @@ namespace Application.DTOs.Asset
             // لیست‌های مرتبط
             public List<AssetAttributeDto> Attributes { get; set; } = new();
             public List<AssetComponentDto> Components { get; set; } = new();
+            public string? PrimaryImageUrl { get; set; }
+            public string? ImageSource { get; set; }
             public List<AssetTaggingDto> Taggings { get; set; } = new();
         }
 
         // ===================== List =====================
         public class AssetListDto : BaseDto
         {
+            public string? PrimaryImageUrl { get; set; }
+            public string? ImageSource { get; set; }
             public string AssetNumber { get; set; } = string.Empty;
             public string? TagNumber { get; set; }
             public string Title { get; set; } = string.Empty;
@@ -195,5 +197,4 @@ namespace Application.DTOs.Asset
 
             public VisibilityLevel Visibility { get; set; }
         }
-    }
 }

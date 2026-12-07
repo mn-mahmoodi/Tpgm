@@ -7,7 +7,7 @@ using Core.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
-namespace Application.Services.Common
+namespace Application.Services.Warehouse
 {
     public class FiscalYearService : BaseService<FiscalYearEntity, FiscalYearDto, FiscalYearDto, int>, IFiscalYearService
     {

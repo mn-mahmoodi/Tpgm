@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Application.Services.ActivityReport
 {
-    public class ActivityReportAttributeCommandService : BaseWriteService<ActivityReportAttributeEntity, CreateActivityReportAttributeDto, CreateActivityReportAttributeDto, ActivityReportAttributeDto, int>, IActivityReportAttributeCommandService
+    public class ActivityReportAttributeCommandService : BaseWriteService<ActivityReportAttributeEntity, ActivityReportAttributeCreateDto, ActivityReportAttributeCreateDto, ActivityReportAttributeDto, int>, IActivityReportAttributeCommandService
     {
         private readonly IRepository<MaintenanceChecklistAssignmentEntity, int> _checklistAssignmentRepo;
         private readonly IRepository<ActivityReportAttributeAssignmentEntity, int> _assignmentRepository;
@@ -27,7 +27,7 @@ namespace Application.Services.ActivityReport
             _assignmentRepository = assignmentRepository;
         }
 
-        public override async Task<ActivityReportAttributeDto> CreateAsync(CreateActivityReportAttributeDto dto)
+        public override async Task<ActivityReportAttributeDto> CreateAsync(ActivityReportAttributeCreateDto dto)
         {
             var entity = _mapper.Map<ActivityReportAttributeEntity>(dto);
             entity.Assignments = BuildAssignments(dto.Assignments);
@@ -35,7 +35,7 @@ namespace Application.Services.ActivityReport
             await _repository.AddAsync(entity);
             await _repository.SaveChangesAsync();
 
-            await SaveChecklistAssignmentsAsync(entity.Id, dto.Checklists);
+            await SaveChecklistAssignmentsAsync(entity.Id, dto.Checklists);  //Checklists property removed from DTO
 
             // خواندن مجدد از دیتابیس برای برگرداندن DTO کامل
             return _mapper.Map<ActivityReportAttributeDto>(await _repository.Query()
@@ -48,7 +48,7 @@ namespace Application.Services.ActivityReport
         // private readonly IRepository<ActivityReportAttributeAssignmentEntity, int> _assignmentRepository;
         // در سازنده: this._assignmentRepository = assignmentRepository;
 
-        public override async Task UpdateAsync(int id, CreateActivityReportAttributeDto dto)
+        public override async Task UpdateAsync(int id, ActivityReportAttributeCreateDto dto)
         {
             var entity = await _repository.Query()
                 .Include(a => a.Assignments)
@@ -77,35 +77,13 @@ namespace Application.Services.ActivityReport
                 entity.Assignments.Add(assignment);
             }
 
-            await UpdateChecklistAssignmentsAsync(entity.Id, dto.Checklists);
+            await UpdateChecklistAssignmentsAsync(entity.Id, dto.Checklists);  //Checklists property removed from DTO
 
             // ⭐️ ۳. اگر موجودیت از قبل Track شده است (چون از Query استفاده کردید)، 
             // نیازی به _repository.Update(entity) نیست، اما اگر در BaseRepository 
             // از AsNoTracking استفاده کرده‌اید، این خط را نگه دارید.
             _repository.Update(entity);
 
-            await _repository.SaveChangesAsync();
-        }
-
-        public async Task UpdateAsync000(int id, CreateActivityReportAttributeDto dto)
-        {
-            var entity = await _repository.Query()
-                .Include(a => a.Assignments)
-                .Include(a => a.ChecklistAssignments)
-                .FirstOrDefaultAsync(a => a.Id == id);
-
-            if (entity == null) throw new NotFoundException();
-
-            _mapper.Map(dto, entity);
-
-            // پاک کردن و درج مجدد Assignments
-            entity.Assignments.Clear();
-            foreach (var assignment in BuildAssignments(dto.Assignments))
-                entity.Assignments.Add(assignment);
-
-            await UpdateChecklistAssignmentsAsync(entity.Id, dto.Checklists);
-
-            _repository.Update(entity);
             await _repository.SaveChangesAsync();
         }
 
@@ -154,7 +132,7 @@ namespace Application.Services.ActivityReport
             await _checklistAssignmentRepo.SaveChangesAsync();
         }
 
-        private static List<ActivityReportAttributeAssignmentEntity> BuildAssignments(List<CreateAttributeAssignmentDto>? assignments)
+        private static List<ActivityReportAttributeAssignmentEntity> BuildAssignments(List<ActivityReportAttributeAssignmentCreateDto>? assignments)
         {
             if (assignments == null || assignments.Count == 0) return new List<ActivityReportAttributeAssignmentEntity>();
 

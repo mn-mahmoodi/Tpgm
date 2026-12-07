@@ -15,8 +15,8 @@ namespace Application.Services.Maintenance
     {
         Task<MaintenanceActivityResultDto?> GetByIdAsync(int id);
         Task<PagedResult<MaintenanceActivityResultDto>> QueryAsync(MaintenanceActivityResultQueryParams parameters);
-        Task<MaintenanceActivityResultDto> CreateAsync(CreateMaintenanceActivityResultDto dto);
-        Task<MaintenanceActivityResultDto> UpdateAsync(int id, CreateMaintenanceActivityResultDto dto);
+        Task<MaintenanceActivityResultDto> CreateAsync(MaintenanceActivityResultCreateDto dto);
+        Task<MaintenanceActivityResultDto> UpdateAsync(int id, MaintenanceActivityResultCreateDto dto);
         Task DeleteAsync(int id);
         Task<List<MaintenanceActivityResultDto>> GetHistoryByActivityAsync(int maintenanceActivityId);
         Task<List<MaintenanceActivityResultDto>> GetHistoryByAssetAsync(int assetId);
@@ -25,9 +25,9 @@ namespace Application.Services.Maintenance
         Task<MaintenanceActivityResultEntity> CreateFromWorkOrderTaskAsync(int workOrderTaskId);
 
         // ===== مصرف قطعات و نیروی انسانی (توسط فرانت‌اند فراخوانی می‌شود) =====
-        Task<MaintenancePartUsageDto> AddPartToResultAsync(int resultId, CreateMaintenancePartUsageDto dto);
+        Task<MaintenancePartUsageDto> AddPartToResultAsync(int resultId, MaintenancePartUsageCreateDto dto);
         Task DeletePartFromResultAsync(int resultId, int partUsageId);
-        Task<MaintenancePersonnelUsageDto> AddPersonnelToResultAsync(int resultId, CreateMaintenancePersonnelUsageDto dto);
+        Task<MaintenancePersonnelUsageDto> AddPersonnelToResultAsync(int resultId, MaintenancePersonnelUsageCreateDto dto);
         Task DeletePersonnelFromResultAsync(int resultId, int personnelUsageId);
     }
 
@@ -131,7 +131,7 @@ namespace Application.Services.Maintenance
             };
         }
 
-        public async Task<MaintenanceActivityResultDto> CreateAsync(CreateMaintenanceActivityResultDto dto)
+        public async Task<MaintenanceActivityResultDto> CreateAsync(MaintenanceActivityResultCreateDto dto)
         {
             var entity = _mapper.Map<MaintenanceActivityResultEntity>(dto);
 
@@ -156,7 +156,7 @@ namespace Application.Services.Maintenance
             return await GetByIdAsync(entity.Id) ?? throw new Exception("Failed to reload");
         }
 
-        public async Task<MaintenanceActivityResultDto> UpdateAsync(int id, CreateMaintenanceActivityResultDto dto)
+        public async Task<MaintenanceActivityResultDto> UpdateAsync(int id, MaintenanceActivityResultCreateDto dto)
         {
             var entity = await _repo.GetByIdAsync(id);
             if (entity == null) throw new NotFoundException();
@@ -287,7 +287,7 @@ namespace Application.Services.Maintenance
 
         // ===== مصرف قطعات و نیروی انسانی نتیجه =====
 
-        public async Task<MaintenancePartUsageDto> AddPartToResultAsync(int resultId, CreateMaintenancePartUsageDto dto)
+        public async Task<MaintenancePartUsageDto> AddPartToResultAsync(int resultId, MaintenancePartUsageCreateDto dto)
         {
             var resultExists = await _repo.AnyAsync(r => r.Id == resultId);
             if (!resultExists)
@@ -323,7 +323,7 @@ namespace Application.Services.Maintenance
             await _partRepo.SaveChangesAsync();
         }
 
-        public async Task<MaintenancePersonnelUsageDto> AddPersonnelToResultAsync(int resultId, CreateMaintenancePersonnelUsageDto dto)
+        public async Task<MaintenancePersonnelUsageDto> AddPersonnelToResultAsync(int resultId, MaintenancePersonnelUsageCreateDto dto)
         {
             var resultExists = await _repo.AnyAsync(r => r.Id == resultId);
             if (!resultExists)

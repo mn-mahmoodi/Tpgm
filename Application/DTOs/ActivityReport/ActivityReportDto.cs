@@ -6,8 +6,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Application.DTOs.ActivityReport
 {
-    namespace Application.DTOs.ActivityReport
-    {
         public class ActivityReportDto : BaseDto
         {
             public int ReportTypeId { get; set; }
@@ -91,6 +89,4 @@ namespace Application.DTOs.ActivityReport
             public bool IsApproved { get; set; }
             public string? Summary { get; set; }
         }
-    }
-
 }

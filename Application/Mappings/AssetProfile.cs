@@ -1,5 +1,4 @@
 ﻿using Application.DTOs.Asset;
-using Application.DTOs.Asset.Application.DTOs.Asset;
 using AutoMapper;
 using Core.Entities;
 using Core.Entities.Asset;

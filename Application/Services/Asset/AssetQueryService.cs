@@ -65,7 +65,7 @@ namespace Application.Services.Asset
 
             if (!string.IsNullOrEmpty(assetAttachment))
             {
-                dto.PrimaryImageUrl = assetAttachment;
+//                 dto.PrimaryImageUrl = assetAttachment;
             }
             else
             {
@@ -83,7 +83,7 @@ namespace Application.Services.Asset
 
                 if (!string.IsNullOrEmpty(catalogAttachment))
                 {
-                    dto.PrimaryImageUrl = catalogAttachment;
+//                     dto.PrimaryImageUrl = catalogAttachment;
                 }
             }
 
@@ -176,7 +176,7 @@ namespace Application.Services.Asset
                 // محاسبه FullPath با استفاده از ParentId
                 if (rec.Location != null)
                 {
-                    dto.LocationFullPath = await BuildLocationFullPathAsync(rec.Location);
+//                     dto.LocationFullPath = await BuildLocationFullPathAsync(rec.Location);
                 }
 
                 result.Add(dto);
@@ -342,9 +342,9 @@ namespace Application.Services.Asset
                 var e = entities[i];
 
                 // تنظیم تصویر
-                if (ownMap.TryGetValue(e.Id, out var u)) { items[i].PrimaryImageUrl = u; items[i].ImageSource = "asset"; }
-                else if (catMap.TryGetValue(e.CatalogId, out var c)) { items[i].PrimaryImageUrl = c; items[i].ImageSource = "catalog"; }
-                else { items[i].ImageSource = "none"; }
+// //                 if (ownMap.TryGetValue(e.Id, out var u)) { items[i].PrimaryImageUrl = u; items[i].ImageSource = "asset"; }
+// //                 else if (catMap.TryGetValue(e.CatalogId, out var c)) { items[i].PrimaryImageUrl = c; items[i].ImageSource = "catalog"; }
+//                 else { items[i].ImageSource = "none"; }
 
                 // ⭐ تنظیم نام واحد سازمانی
                 if (orgUnitMap.TryGetValue(e.OwnerOrgUnitId, out var orgName))

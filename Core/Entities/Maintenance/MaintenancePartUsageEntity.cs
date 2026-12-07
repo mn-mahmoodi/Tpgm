@@ -24,6 +24,7 @@ namespace Core.Entities
         public virtual MaintenanceActivityResultEntity? MaintenanceActivityResult { get; set; }
         public virtual CatalogEntity Catalog { get; set; } = null!;
         public virtual AssetEntity? SerialAsset { get; set; }
+        public virtual WarehouseEntity? Warehouse { get; set; }
     }
 
 

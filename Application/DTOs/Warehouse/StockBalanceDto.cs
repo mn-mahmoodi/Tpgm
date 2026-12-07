@@ -2,7 +2,7 @@ namespace Application.DTOs.Warehouse
 {
     public class StockBalanceDto : BaseDto<int>
     {
-        public int CatalogItemId { get; set; }
+        public int CatalogId { get; set; }
         public int WarehouseId { get; set; }
         public int? StorageLocationId { get; set; }
         public string? BatchNumber { get; set; }

@@ -4,8 +4,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Application.DTOs.Warehouse
 {
-    namespace Application.DTOs.Warehouse
-    {
         public class WarehouseDto : BaseDto
         {
             public string Code { get; set; } = string.Empty;
@@ -91,6 +89,4 @@ namespace Application.DTOs.Warehouse
             public decimal TotalCapacity { get; set; }
             public bool IsActive { get; set; }
         }
-    }
-
 }

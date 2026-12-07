@@ -57,7 +57,7 @@ namespace Application.Services.Catalog
 
             if (openingBalance != null)
             {
-                // در CatalogDto فیلد InitialQuantity/InitialUnitCost نگه داشته نشد؛
+                //در CatalogDto فیلد InitialQuantity/InitialUnitCost نگه داشته نشد؛
                 // اگر نیاز UI باقی است، این دو فیلد را به CatalogDto اضافه کنید.
                 _logger.LogInformation(
                     "Opening balance for catalog {Id}: Qty={Qty}, Cost={Cost}",

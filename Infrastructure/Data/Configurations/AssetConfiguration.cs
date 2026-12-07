@@ -96,44 +96,7 @@ namespace Infrastructure.Data.Configurations
         }
     }
 
-    public class AssetTransactionConfiguration : IEntityTypeConfiguration<AssetTransactionEntity>
-    {
-        public void Configure(EntityTypeBuilder<AssetTransactionEntity> builder)
-        {
-            builder.HasIndex(e => e.AssetId);
-            builder.HasIndex(e => e.MemberId);
-
-            builder.Property(e => e.CheckOutNotes).HasMaxLength(1000);
-            builder.Property(e => e.CheckInNotes).HasMaxLength(1000);
-            builder.Property(e => e.LateFee).HasPrecision(18, 2);
-            builder.Property(e => e.DamageFee).HasPrecision(18, 2);
-            builder.Property(e => e.ProcessingFee).HasPrecision(18, 2);
-
-            builder.HasOne(e => e.Member)
-                .WithMany(e => e.Transactions)
-                .HasForeignKey(e => e.MemberId)
-                .OnDelete(DeleteBehavior.Restrict)
-                .IsRequired();
-
-            builder.HasOne(e => e.IssuedBy)
-                .WithMany()
-                .HasForeignKey(e => e.IssuedById)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.ReceivedBy)
-                .WithMany()
-                .HasForeignKey(e => e.ReceivedById)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.Asset)
-                .WithMany(e => e.Transactions)
-                .HasForeignKey(e => e.AssetId)
-                .OnDelete(DeleteBehavior.Restrict)
-                .IsRequired();
-
-            builder.HasQueryFilter(e => !e.IsDeleted);
-        }
-    }
+    
 
     public class AssetAttributeConfiguration : IEntityTypeConfiguration<AssetAttributeEntity>
     {
@@ -195,3 +158,41 @@ namespace Infrastructure.Data.Configurations
 
 
 }
+
+    public class LoanTransactionConfiguration : IEntityTypeConfiguration<LoanTransactionEntity>
+    {
+        public void Configure(EntityTypeBuilder<LoanTransactionEntity> builder)
+        {
+            builder.HasIndex(e => e.AssetId);
+            builder.HasIndex(e => e.CatalogId);
+            builder.HasIndex(e => e.PeopleId);
+            builder.HasIndex(e => e.Status);
+
+            builder.Property(e => e.Quantity).HasPrecision(18, 2);
+            builder.Property(e => e.LateFee).HasPrecision(18, 2);
+            builder.Property(e => e.DamageFee).HasPrecision(18, 2);
+            builder.Property(e => e.OtherFee).HasPrecision(18, 2);
+
+            builder.HasOne(e => e.Asset)
+                .WithMany()
+                .HasForeignKey(e => e.AssetId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasOne(e => e.Catalog)
+                .WithMany()
+                .HasForeignKey(e => e.CatalogId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasOne(e => e.People)
+                .WithMany()
+                .HasForeignKey(e => e.PeopleId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasOne(e => e.WorkOrder)
+                .WithMany()
+                .HasForeignKey(e => e.WorkOrderId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasQueryFilter(e => !e.IsDeleted);
+        }
+    }

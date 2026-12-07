@@ -16,7 +16,7 @@ namespace Application.DTOs.Asset
         public int DisplayOrder { get; set; }
     }
 
-    public class CreateAssetAttributeDto
+    public class AssetAttributeCreateDto
     {
         public int AssetId { get; set; }
         public int AttributeTypeId { get; set; }

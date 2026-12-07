@@ -57,16 +57,4 @@ namespace Core.Entities
         public virtual StockDocumentEntity? StockAdjustmentDocument { get; set; }
     }
 
-    /// <summary>روش برخورد با اختلاف. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «VarianceResolution»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
-    [SystemEnumFamily("VarianceResolution", Title = "روش برخورد با اختلاف", Description = "تعدیل، بررسی، پذیرش")]
-    public enum VarianceResolution : short
-    {
-        [EnumMeta("تعدیل", Description = "اصلاح موجودی بر اساس شمارش")]
-        Adjust = 290,
-        [EnumMeta("بررسی", Description = "نیاز به بررسی بیشتر")]
-        Investigate = 291,
-        [EnumMeta("پذیرش", Description = "پذیرش اختلاف بدون تغییر")]
-        Accept = 292,
-    }
-
 }

@@ -62,8 +62,8 @@ namespace Application.Services.Catalog
 
             if (openingBalance != null)
             {
-                //dto.InitialQuantity = openingBalance.Quantity;
-                //dto.InitialUnitCost = openingBalance.UnitCost;
+                dto.InitialQuantity = openingBalance.Quantity;
+                dto.InitialUnitCost = openingBalance.UnitCost;
                 _logger.LogInformation($"Loaded initial inventory for item {id}: Qty={openingBalance.Quantity}, Cost={openingBalance.UnitCost}");
             }
             
@@ -115,7 +115,6 @@ namespace Application.Services.Catalog
             updatedEntity.Attachments = null!;
             updatedEntity.Assets = null!;
             updatedEntity.InventoryBalances = null!;
-            updatedEntity.BorrowingPolicies = null!;
             
             _repository.Update(updatedEntity);
             await _repository.SaveChangesAsync();

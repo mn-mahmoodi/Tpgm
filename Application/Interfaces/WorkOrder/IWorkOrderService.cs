@@ -8,8 +8,8 @@ namespace Application.Interfaces.WorkOrder
         Task<WorkOrderDto?> GetByIdAsync(int id);
         Task<List<MaintenancePartUsageDto>> GetPartUsagesAsync(int workOrderId);
         Task<List<MaintenancePersonnelUsageDto>> GetPersonnelUsagesAsync(int workOrderId);
-        Task<MaintenancePartUsageDto> AddPartToWorkOrderAsync(int workOrderId, CreateMaintenancePartUsageDto dto);
-        Task<MaintenancePersonnelUsageDto> AddPersonnelToWorkOrderAsync(int workOrderId, CreateMaintenancePersonnelUsageDto dto);
+        Task<MaintenancePartUsageDto> AddPartToWorkOrderAsync(int workOrderId, MaintenancePartUsageCreateDto dto);
+        Task<MaintenancePersonnelUsageDto> AddPersonnelToWorkOrderAsync(int workOrderId, MaintenancePersonnelUsageCreateDto dto);
         Task<WorkOrderDto> CompleteWorkOrderAsync(int workOrderId);
     }
 }

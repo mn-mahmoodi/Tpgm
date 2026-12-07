@@ -15,9 +15,6 @@ namespace Infrastructure.Data.Configurations
             builder.Property(e => e.Description).HasMaxLength(1000);
             builder.Property(e => e.Icon).HasMaxLength(100);
             builder.Property(e => e.Color).HasMaxLength(20);
-            builder.Property(e => e.DeweyRangeStart).HasMaxLength(20);
-            builder.Property(e => e.DeweyRangeEnd).HasMaxLength(20);
-            builder.Property(e => e.LibraryOfCongressCode).HasMaxLength(50);
 
             builder.HasOne(e => e.Parent)
                 .WithMany(e => e.Children)

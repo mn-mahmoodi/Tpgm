@@ -36,7 +36,9 @@ namespace Application.DTOs.WorkOrder
         public DateTime? ActualEnd { get; set; }
 
         public Condition? ConditionBefore { get; set; }
+        public string? ConditionBeforeName { get; set; }
         public Condition? ConditionAfter { get; set; }
+        public string? ConditionAfterName { get; set; }
 
         public string? IssuesFound { get; set; }
         public string? WorkPerformed { get; set; }
@@ -112,7 +114,9 @@ namespace Application.DTOs.WorkOrder
         public DateTime? ActualEnd { get; set; }
 
         public Condition? ConditionBefore { get; set; }
+        public string? ConditionBeforeName { get; set; }
         public Condition? ConditionAfter { get; set; }
+        public string? ConditionAfterName { get; set; }
 
         public string? IssuesFound { get; set; }
         public string? WorkPerformed { get; set; }

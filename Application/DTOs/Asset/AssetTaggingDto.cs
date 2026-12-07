@@ -33,7 +33,7 @@ namespace Application.DTOs.Asset
         public string? Notes { get; set; }
     }
 
-    public class CreateAssetTaggingDto
+    public class AssetTaggingCreateDto
     {
         public int AssetId { get; set; }
         public TagType TagType { get; set; }

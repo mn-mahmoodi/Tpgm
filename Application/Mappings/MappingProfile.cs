@@ -57,7 +57,7 @@ namespace Application.Mappings
                 .ForMember(d => d.ChildLocations, o => o.Ignore())
                 .ForMember(d => d.Assets, o => o.Ignore())
                 .ForMember(d => d.InventoryBalances, o => o.Ignore())
-                .ForMember(d => d.CostCenters, o => o.Ignore());
+                ;
 
             // SystemEnum
             CreateMap<SystemEnumEntity, SystemEnumDto>();

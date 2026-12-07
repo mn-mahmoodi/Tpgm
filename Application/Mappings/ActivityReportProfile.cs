@@ -1,5 +1,4 @@
 ﻿using Application.DTOs.ActivityReport;
-using Application.DTOs.ActivityReport.Application.DTOs.ActivityReport;
 using Application.DTOs.Maintenance;
 using AutoMapper;
 using Core.Entities.ActivityReport;

@@ -58,10 +58,13 @@ namespace Application.DTOs.Catalog
             public string? ReplacementCode { get; set; }
 
             public List<CatalogAttributeValueDto>? AttributeValues { get; set; }
+            public string? PrimaryImageUrl { get; set; }
         }
 
         public class CatalogListDto : BaseDto
         {
+            public string? OwnerOrgUnitName { get; set; }
+            public string? PrimaryWarehouseName { get; set; }
             public string Code { get; set; } = string.Empty;
             public string Title { get; set; } = string.Empty;
             public CatalogType Type { get; set; }
@@ -71,6 +74,7 @@ namespace Application.DTOs.Catalog
             public string? CirculationModeName { get; set; }
             public bool IsActive { get; set; }
             public decimal? UnitCost { get; set; }
+            public string? PrimaryImageUrl { get; set; }
         }
 
         public class CatalogCreateDto
@@ -92,6 +96,8 @@ namespace Application.DTOs.Catalog
 
             public int OwnerOrgUnitId { get; set; }
             public VisibilityLevel Visibility { get; set; } = VisibilityLevel.Organization;
+            public decimal? InitialQuantity { get; set; }
+            public decimal? InitialUnitCost { get; set; }
 
             public decimal? Weight { get; set; }
             public decimal? Volume { get; set; }

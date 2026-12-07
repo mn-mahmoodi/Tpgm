@@ -32,10 +32,9 @@ namespace Application.Services.Maintenance
             return _activityRepository.Query()
                 //.Include(a => a.Type).Include(a => a.TaskType)
                 //.Include(a => a.TriggerType).Include(a => a.Criticality)
-                //.Include(a => a.Assignments).ThenInclude(x => x.MaintenanceSchedule)
-                //.Include(a => a.Assignments).ThenInclude(x => x.CatalogCategory)
-                //.Include(a => a.Assignments).ThenInclude(x => x.Catalog)
-                //.Include(a => a.Assignments).ThenInclude(x => x.Asset)
+                .Include(a => a.Assignments).ThenInclude(x => x.CatalogCategory)
+                .Include(a => a.Assignments).ThenInclude(x => x.Catalog)
+                .Include(a => a.Assignments).ThenInclude(x => x.Asset)
                 .Include(a => a.Assignments)
                 .Where(a => !a.IsDeleted);
         }

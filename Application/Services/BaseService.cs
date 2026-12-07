@@ -1,3 +1,4 @@
+using Application.Interfaces.Common;
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using Core.Attributes;
@@ -21,15 +22,18 @@ namespace Application.Services
         protected readonly IRepository<TEntity, TKey> _repository;
         protected readonly IMapper _mapper;
         protected readonly ILogger<BaseService<TEntity, TDto, ListDto, TKey>> _logger;
+        protected readonly ICurrentUserService? _currentUser;
 
         public BaseService(
             IRepository<TEntity, TKey> repository,
             IMapper mapper,
-            ILogger<BaseService<TEntity, TDto, ListDto, TKey>> logger)
+            ILogger<BaseService<TEntity, TDto, ListDto, TKey>> logger,
+            ICurrentUserService? currentUser = null)
         {
             _repository = repository;
             _mapper = mapper;
             _logger = logger;
+            _currentUser = currentUser;
         }
 
         // ================================
@@ -267,6 +271,7 @@ namespace Application.Services
         public virtual async Task<TDto> CreateAsync(TDto dto)
         {
             var entity = _mapper.Map<TEntity>(dto);
+            ApplyShareableDefaults(entity, isCreate: true);
             await _repository.AddAsync(entity);
             await _repository.SaveChangesAsync();
             return _mapper.Map<TDto>(entity);
@@ -277,7 +282,9 @@ namespace Application.Services
             var existingEntity = await _repository.GetByIdAsync(id);
             if (existingEntity == null)
                 throw new NotFoundException($"Entity '{typeof(TEntity)}' with key '{id}' was not found.");
+            var oldVisibility = (existingEntity as IShareable)?.Visibility;
             _mapper.Map(dto, existingEntity);
+            ApplyShareableDefaults(existingEntity, isCreate: false, oldVisibility);
 
             //// جلوگیری از تغییر Id
             //var idProperty = typeof(TEntity).GetProperty("Id");
@@ -539,6 +546,29 @@ namespace Application.Services
             }
             return query;
         }
-    }
+    
 
+
+        /// <summary>
+        /// تنظیم خودکار فیلدهای IShareable / IOwnedByUnit در صورت وجود کاربر جاری.
+        /// </summary>
+        protected virtual void ApplyShareableDefaults(TEntity entity, bool isCreate, VisibilityLevel? oldVisibility = null)
+        {
+            if (_currentUser == null || (!typeof(IShareable).IsAssignableFrom(typeof(TEntity)) && !typeof(IOwnedByUnit).IsAssignableFrom(typeof(TEntity))))
+                return;
+
+            if (entity is IOwnedByUnit owned && owned.OwnerOrgUnitId == 0 && _currentUser.SelectedOrgUnitId.HasValue)
+                owned.OwnerOrgUnitId = _currentUser.SelectedOrgUnitId.Value;
+
+            if (entity is IShareable shareable)
+            {
+                if (isCreate || (oldVisibility.HasValue && oldVisibility.Value != shareable.Visibility))
+                {
+                    shareable.VisibilityChangedDate = DateTime.UtcNow;
+                    shareable.VisibilityChangedById = _currentUser.UserId;
+                }
+            }
+        }
+
+    }
 }

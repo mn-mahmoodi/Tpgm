@@ -22,7 +22,7 @@ namespace Application.DTOs.Asset
         public string? Notes { get; set; }
     }
 
-    public class CreateAssetComponentDto
+    public class AssetComponentCreateDto
     {
         public int ParentAssetId { get; set; }
         public AssetComponentType ComponentType { get; set; }

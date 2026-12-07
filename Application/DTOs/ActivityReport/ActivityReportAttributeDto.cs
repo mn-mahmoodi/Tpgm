@@ -111,5 +111,6 @@ namespace Application.DTOs.ActivityReport
         public string? NumericFieldUnit { get; set; }
 
         public List<ActivityReportAttributeAssignmentCreateDto> Assignments { get; set; } = new();
+        public List<ChecklistDto> Checklists { get; set; } = new();
     }
 }

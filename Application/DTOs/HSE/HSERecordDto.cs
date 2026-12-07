@@ -8,8 +8,6 @@ using System.Threading.Tasks;
 
 namespace Application.DTOs.HSE
 {
-    namespace Application.DTOs.HSE
-    {
         public class HSEClearanceDto : BaseDto
         {
             public int WorkOrderId { get; set; }
@@ -96,6 +94,4 @@ namespace Application.DTOs.HSE
             public int StatusId { get; set; }
             public string? StatusName { get; set; }
         }
-    }
-
 }

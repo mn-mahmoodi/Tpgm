@@ -56,8 +56,6 @@ namespace Application.Services.Asset
                 await _unitOfWork.SaveChangesAsync();
 
                 await CreateInitialHistoryAsync(entity);
-                await AddMaintenanceActivitiesAsync(entity.Id, dto.MaintenanceActivities);
-                await AddComponentsAsync(entity.Id, dto.Components);
 
                 await _unitOfWork.CommitTransactionAsync();
                 return _mapper.Map<AssetDto>(entity);
@@ -83,9 +81,6 @@ namespace Application.Services.Asset
                 var oldHolderId = entity.CurrentHolderId;
 
                 _mapper.Map(dto, entity);
-
-                await UpdateMaintenanceActivitiesAsync(id, dto.MaintenanceActivities);
-                await UpdateComponentsAsync(id, dto.Components);
 
                 if (oldLocationId != entity.LocationId ||
                     oldCode != entity.LocationBasedCode ||
@@ -141,82 +136,6 @@ namespace Application.Services.Asset
                 _logger.LogError(ex, "Error deleting asset");
                 throw;
             }
-        }
-
-        private async Task AddComponentsAsync(int assetId, List<AssetComponentDto>? components)
-        {
-            if (components == null || !components.Any()) return;
-
-            foreach (var item in components)
-            {
-                var newComponent = new AssetComponentEntity
-                {
-                    ParentAssetId = assetId,
-                    ComponentType = (AssetComponentType)item.ComponentType,
-                    CatalogId = item.CatalogId,
-                    ChildAssetId = item.ChildAssetId,
-                    Quantity = item.Quantity,
-                    Notes = item.Notes
-                };
-                await _componentRepo.AddAsync(newComponent);
-            }
-        }
-
-        private async Task UpdateComponentsAsync(int assetId, List<AssetComponentDto>? components)
-        {
-            if (components == null) return;
-
-            // ۱. حذف قبلی‌ها
-            var existing = await _componentRepo.Query()
-                .Where(x => x.ParentAssetId == assetId)
-                .ToListAsync();
-            _componentRepo.RemoveRange(existing);
-
-            // ۲. درج جدیدها
-            await AddComponentsAsync(assetId, components);
-        }
-
-        // ⭐ متد کمکی: افزودن فعالیت‌ها (بدون SaveChanges)
-        private async Task AddMaintenanceActivitiesAsync(int assetId, List<MaintenanceActivityAssignmentDto>? assignments)
-        {
-            if (assignments == null || !assignments.Any()) return;
-
-            foreach (var item in assignments)
-            {
-                var newAssignment = new MaintenanceActivityAssignmentEntity
-                {
-                    AssetId = assetId,
-                    MaintenanceActivityId = item.MaintenanceActivityId,
-                    TriggerType = item.TriggerType,
-                    IntervalValue = item.IntervalValue,
-                    IntervalUnitId = item.IntervalUnitId,
-                    IntervalOperatingHours = item.IntervalOperatingHours,
-                    IntervalCycles = item.IntervalCycles,
-                    ConditionCriteria = item.ConditionCriteria,
-                    EventTypeId = item.EventTypeId,
-                    SortOrder = item.SortOrder,
-                    IsActive = item.IsActive,
-                    IsDeleted = false,
-                    CreateDate = DateTime.UtcNow,
-                    CreatedById = _currentUser.UserId
-                };
-                await _assignmentRepo.AddAsync(newAssignment);
-            }
-        }
-
-        // ⭐ متد کمکی: به‌روزرسانی (حذف + درج)
-        private async Task UpdateMaintenanceActivitiesAsync(int assetId, List<MaintenanceActivityAssignmentDto>? assignments)
-        {
-            if (assignments == null) return;
-
-            // ۱. حذف قبلی‌ها
-            var existing = await _assignmentRepo.Query()
-                .Where(x => x.AssetId == assetId)
-                .ToListAsync();
-            _assignmentRepo.RemoveRange(existing);
-
-            // ۲. درج جدیدها
-            await AddMaintenanceActivitiesAsync(assetId, assignments);
         }
 
         private async Task CreateInitialHistoryAsync(AssetEntity asset)

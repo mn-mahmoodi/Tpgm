@@ -15,6 +15,7 @@
         public DateTime FromDate { get; set; }
         public DateTime? ToDate { get; set; }
         public string? Remarks { get; set; }
+        public string? LocationFullPath { get; set; }
     }
 
 }

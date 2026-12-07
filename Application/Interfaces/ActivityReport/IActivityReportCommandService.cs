@@ -7,10 +7,10 @@ using Core.Interfaces;
 
 namespace Application.Interfaces.ActivityReport
 {
-    public interface IActivityReportCommandService : IWriteService<ActivityReportEntity, ModifyActivityReportDto, ModifyActivityReportDto, ActivityReportDto, int>
+    public interface IActivityReportCommandService : IWriteService<ActivityReportEntity, ActivityReportCreateDto, ActivityReportCreateDto, ActivityReportDto, int>
     {
         Task<ActivityReportDto> ApproveAsync(int id, int approvedById, ActivityReportApproveDto approveDto);
-        Task<ActivityReportDto> CreateWithItemsAsync(ModifyActivityReportDto dto);
-        Task<ActivityReportDto> UpdateWithItemsAsync(int id, ModifyActivityReportDto dto);
+        Task<ActivityReportDto> CreateWithItemsAsync(ActivityReportCreateDto dto);
+        Task<ActivityReportDto> UpdateWithItemsAsync(int id, ActivityReportCreateDto dto);
     }
 }
