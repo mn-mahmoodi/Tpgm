@@ -66,7 +66,7 @@ public class ExceptionHandlingMiddleware
         catch (AppException exception)
         {
             _logger.LogError(exception, exception.Message);
-            httpStatusCode = exception.HttpStatusCode;
+            httpStatusCode = exception.HttpStatus;
             apiStatusCode = exception.ApiStatusCode;
 
             message = _env.IsDevelopment()

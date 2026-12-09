@@ -148,7 +148,7 @@ namespace Application.Services.Asset
             var records = await _historyRepo.Query()
                 .AsNoTracking()
                 .Include(h => h.Location)
-                .Include(h => h.Holder).ThenInclude(m => m!.People)
+                .Include(h => h.Holder)
                 .Where(h => h.AssetId == assetId)
                 .OrderByDescending(h => h.FromDate)
                 .ToListAsync();

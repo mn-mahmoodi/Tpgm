@@ -6,7 +6,7 @@ namespace Core.Exceptions
 {
     public class AppException : Exception
     {
-        public HttpStatusCode HttpStatusCode { get; set; }
+        public HttpStatusCode HttpStatus { get; set; }
         public ApiResultStatusCode ApiStatusCode { get; set; }
         public object AdditionalData { get; set; }
 
@@ -84,7 +84,7 @@ namespace Core.Exceptions
             : base(message, exception)
         {
             ApiStatusCode = statusCode;
-            HttpStatusCode = httpStatusCode;
+            HttpStatus = httpStatusCode;
             AdditionalData = additionalData;
         }
 

@@ -77,7 +77,7 @@ namespace Application.Services.ActivityReport
                 entity.Assignments.Add(assignment);
             }
 
-            await UpdateChecklistAssignmentsAsync(entity.Id, dto.Checklists);  //Checklists property removed from DTO
+            await SaveChecklistAssignmentsAsync(entity.Id, dto.Checklists?.Where(c => c.Id > 0).Select(c => c.Id).ToList());
 
             // ⭐️ ۳. اگر موجودیت از قبل Track شده است (چون از Query استفاده کردید)، 
             // نیازی به _repository.Update(entity) نیست، اما اگر در BaseRepository 
