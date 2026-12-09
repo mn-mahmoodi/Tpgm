@@ -64,10 +64,8 @@ namespace Infrastructure.Data.Configurations
                 .OnDelete(DeleteBehavior.Restrict);
 
             // Self-reference for Inheritance
-            builder.HasOne<MaintenanceChecklistAssignmentEntity>()
-                .WithMany()
-                .HasForeignKey(e => e.InheritedFromAssignmentId)
-                .OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne(e => e.InheritedFromAssignment).WithMany()
+                .HasForeignKey(e => e.InheritedFromAssignmentId).OnDelete(DeleteBehavior.Restrict);
 
 
             // ایندکس‌ها برای جستجوی سریع

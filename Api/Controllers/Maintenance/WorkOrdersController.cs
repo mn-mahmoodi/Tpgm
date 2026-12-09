@@ -34,7 +34,7 @@ namespace Api.Controllers.Maintenance
         }
 
         [HttpPost("{id:int}/parts")]
-        public async Task<ActionResult> AddPart(int id, [FromBody] CreateMaintenancePartUsageDto dto)
+        public async Task<ActionResult> AddPart(int id, [FromBody] MaintenancePartUsageCreateDto dto)
         {
             var created = await _service.AddPartToWorkOrderAsync(id, dto);
             return Ok(created);
@@ -48,7 +48,7 @@ namespace Api.Controllers.Maintenance
         }
 
         [HttpPost("{id:int}/personnel")]
-        public async Task<ActionResult> AddPersonnel(int id, [FromBody] CreateMaintenancePersonnelUsageDto dto)
+        public async Task<ActionResult> AddPersonnel(int id, [FromBody] MaintenancePersonnelUsageCreateDto dto)
         {
             var created = await _service.AddPersonnelToWorkOrderAsync(id, dto);
             return Ok(created);

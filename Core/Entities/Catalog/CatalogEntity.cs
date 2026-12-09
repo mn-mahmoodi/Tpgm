@@ -66,7 +66,6 @@ namespace Core.Entities
         public virtual UserEntity? VisibilityChangedBy { get; set; }
 
         public virtual ICollection<CatalogAttributeValueEntity> AttributeValues { get; set; } = new List<CatalogAttributeValueEntity>();
-        public virtual ICollection<AttachmentEntity> Attachments { get; set; } = new List<AttachmentEntity>();
         public virtual ICollection<AssetEntity> Assets { get; set; } = new List<AssetEntity>();
         public virtual ICollection<InventoryBalanceEntity> InventoryBalances { get; set; } = new List<InventoryBalanceEntity>();
         public virtual ICollection<LoanTransactionEntity> Loans { get; set; } = new List<LoanTransactionEntity>();

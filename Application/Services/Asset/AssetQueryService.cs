@@ -42,7 +42,7 @@ namespace Application.Services.Asset
                 .AsNoTracking()
                 .Include(a => a.Catalog)
                 .Include(a => a.Location)
-                .Include(a => a.CurrentHolder).ThenInclude(m => m!.People)
+                .Include(a => a.CurrentHolder)
                 .Include(a => a.MaintenanceActivities)
                     .ThenInclude(ma => ma.MaintenanceActivity)
                 .Include(a => a.Components).ThenInclude(c => c.Catalog)
@@ -288,21 +288,13 @@ namespace Application.Services.Asset
         /// </summary>
         private static TEnum ParseEnum<TEnum>(string value, string field) where TEnum : struct, Enum
         {
-            // 1) عدد → اعتبارسنجی و cast
-            if (int.TryParse(value, out var n))
+            if (long.TryParse(value, out var n))
             {
-                if (!Enum.IsDefined(typeof(TEnum), n))
-                    throw new BadRequestException($"Invalid value '{value}' for '{field}'");
-                return (TEnum)Enum.ToObject(typeof(TEnum), n);
+                var candidate = (TEnum)Enum.ToObject(typeof(TEnum), n);
+                if (Enum.IsDefined(candidate)) return candidate;
             }
-
-            // 2) نام عضو (case-insensitive)
-            if (Enum.TryParse<TEnum>(value, ignoreCase: true, out var parsed)
-                && Enum.IsDefined(typeof(TEnum), parsed))
-            {
+            else if (Enum.TryParse<TEnum>(value, true, out var parsed) && Enum.IsDefined(parsed))
                 return parsed;
-            }
-
             throw new BadRequestException($"Invalid value '{value}' for '{field}'");
         }
 

@@ -185,14 +185,14 @@ namespace Api.Controllers.ActivityReport
         // ===== Write =====
 
         [HttpPost("with-items")]
-        public async Task<ActionResult<ActivityReportDto>> CreateWithItems([FromBody] ModifyActivityReportDto dto)
+        public async Task<ActionResult<ActivityReportDto>> CreateWithItems([FromBody] ActivityReportCreateDto dto)
         {
             var result = await _commandService.CreateWithItemsAsync(dto);
             return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
         }
 
         [HttpPut("{id}/with-items")]
-        public async Task<ActionResult<ActivityReportDto>> UpdateWithItems(int id, [FromBody] ModifyActivityReportDto dto)
+        public async Task<ActionResult<ActivityReportDto>> UpdateWithItems(int id, [FromBody] ActivityReportCreateDto dto)
         {
             var result = await _commandService.UpdateWithItemsAsync(id, dto);
             return Ok(result);

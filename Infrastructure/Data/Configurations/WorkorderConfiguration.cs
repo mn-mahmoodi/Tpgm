@@ -20,7 +20,6 @@ namespace Infrastructure.Data.Configurations
             builder.HasIndex(e => e.WorkOrderNumber).IsUnique();
             builder.HasIndex(e => e.WorkOrderReason);
             builder.HasIndex(e => e.MaintenanceType);
-            builder.HasIndex(e => e.TicketId);
             builder.HasIndex(e => e.AssetId);
             builder.HasIndex(e => e.CatalogId);
             builder.HasIndex(e => e.Priority);
@@ -30,13 +29,8 @@ namespace Infrastructure.Data.Configurations
             builder.HasIndex(e => e.ConditionAfter);
 
             // سایر روابط
-            builder.HasOne(e => e.Ticket)
-                .WithOne(t => t.WorkOrder)
-                .HasForeignKey<WorkOrderEntity>(e => e.TicketId)
-                .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne(e => e.Asset)
-                .WithMany()
+            builder.HasOne(e => e.Asset).WithMany(a => a.WorkOrders)
                 .HasForeignKey(e => e.AssetId)
                 .OnDelete(DeleteBehavior.Restrict);
 

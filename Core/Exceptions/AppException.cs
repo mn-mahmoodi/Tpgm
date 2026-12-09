@@ -87,5 +87,13 @@ namespace Core.Exceptions
             HttpStatusCode = httpStatusCode;
             AdditionalData = additionalData;
         }
+
+
+        public AppException(ApiResultStatusCode statusCode, HttpStatusCode httpStatusCode)
+            : this(statusCode, (string?)null, httpStatusCode) { }
+
+        public AppException(ApiResultStatusCode statusCode, string? message, Exception exception, HttpStatusCode httpStatusCode)
+            : this(statusCode, message, httpStatusCode, exception, null) { }
+
     }
 }

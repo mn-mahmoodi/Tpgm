@@ -242,7 +242,6 @@ namespace Application.Services.ActivityReport
                 .Include(r => r.AttributeValues).ThenInclude(v => v.ChecklistResults)
                 .Include(r => r.ActivityResults)
                 .Include(r => r.AssetStatusHistories)
-                .Include(r => r.Attachments)
                 .FirstOrDefaultAsync(r => r.Id == id);
 
             if (entity == null) throw new NotFoundException($"ActivityReport with id {id} not found");

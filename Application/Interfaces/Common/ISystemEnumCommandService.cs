@@ -1,6 +1,6 @@
 using Application.DTOs.Common;
 
-namespace Application.Interfaces.System
+namespace Application.Interfaces.Common
 {
     /// <summary>
     /// سرویس نوشتن SystemEnum (ایجاد با شناسه دستی، ویرایش، حذف)

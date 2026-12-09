@@ -26,7 +26,6 @@ namespace Application.Services.Asset
                 .Include(a => a.Catalog)
                 .Include(a => a.Location)
                 .Include(a => a.CurrentHolder)
-                    .ThenInclude(m => m!.People)
                 .FirstOrDefaultAsync(a => a.AssetNumber == assetNumber);
             
             return asset != null ? _mapper.Map<AssetDto>(asset) : null;

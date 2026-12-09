@@ -42,8 +42,6 @@ namespace Core.Entities.Common
         /// </summary>
         public string? MetadataJson { get; set; }
 
-        // روابط
-        public virtual ICollection<AttachmentEntity> Attachments { get; set; } = new List<AttachmentEntity>();
     }
 
 }

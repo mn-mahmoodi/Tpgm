@@ -163,6 +163,7 @@ namespace Infrastructure.Data.Configurations
     {
         public void Configure(EntityTypeBuilder<LoanTransactionEntity> builder)
         {
+
             builder.HasIndex(e => e.AssetId);
             builder.HasIndex(e => e.CatalogId);
             builder.HasIndex(e => e.PeopleId);
@@ -174,12 +175,12 @@ namespace Infrastructure.Data.Configurations
             builder.Property(e => e.OtherFee).HasPrecision(18, 2);
 
             builder.HasOne(e => e.Asset)
-                .WithMany()
+                .WithMany(a => a.Loans)
                 .HasForeignKey(e => e.AssetId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(e => e.Catalog)
-                .WithMany()
+                .WithMany(c => c.Loans)
                 .HasForeignKey(e => e.CatalogId)
                 .OnDelete(DeleteBehavior.Restrict);
 
@@ -189,7 +190,7 @@ namespace Infrastructure.Data.Configurations
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(e => e.WorkOrder)
-                .WithMany()
+                .WithMany(w => w.Loans)
                 .HasForeignKey(e => e.WorkOrderId)
                 .OnDelete(DeleteBehavior.Restrict);
 

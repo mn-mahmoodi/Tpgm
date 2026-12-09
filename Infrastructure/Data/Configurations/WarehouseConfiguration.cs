@@ -63,7 +63,7 @@ namespace Infrastructure.Data.Configurations
             builder.Property(e => e.Capacity).HasPrecision(18, 2);
 
             builder.HasOne(e => e.Warehouse)
-                .WithMany()
+                .WithMany(w => w.Locations)
                 .HasForeignKey(e => e.WarehouseId)
                 .OnDelete(DeleteBehavior.Restrict);
 

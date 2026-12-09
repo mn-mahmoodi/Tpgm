@@ -75,13 +75,13 @@ namespace Api.Controllers.ActivityReport
 
         // متدهای نوشتن (Create, Update, Delete)
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody] CreateActivityReportAttributeDto dto)
+        public async Task<IActionResult> Create([FromBody] ActivityReportAttributeCreateDto dto)
         {
             return Ok(await _commandService.CreateAsync(dto));
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, [FromBody] CreateActivityReportAttributeDto dto)
+        public async Task<IActionResult> Update(int id, [FromBody] ActivityReportAttributeCreateDto dto)
         {
             await _commandService.UpdateAsync(id, dto);
             return NoContent();

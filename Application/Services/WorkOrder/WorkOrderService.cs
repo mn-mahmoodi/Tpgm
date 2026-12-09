@@ -163,13 +163,12 @@ namespace Application.Services.WorkOrder
         // ===== متدهای کمکی =====
 
         private IQueryable<WorkOrderEntity> QueryWithIncludes() =>
-            _workOrderRepository.Query()
-                .Include(w => w.Status)
-                .Include(w => w.Priority)
-                .Include(w => w.Asset)
-                .Include(w => w.Tasks)
+            _workOrderRepository.Query().AsSplitQuery()
+                .Include(w => w.Asset).Include(w => w.Catalog).Include(w => w.Supervisor)
+                .Include(w => w.OwnerOrgUnit).Include(w => w.SourceTickets).Include(w => w.Tasks)
                 .Include(w => w.PartUsages).ThenInclude(p => p.Catalog)
-                .Include(w => w.PersonnelUsages).ThenInclude(p => p.User);
+                .Include(w => w.PersonnelUsages).ThenInclude(p => p.User).ThenInclude(u => u.People)
+                .Include(w => w.CreatedBy);
 
         private async Task EnsureWorkOrderExistsAsync(int workOrderId)
         {

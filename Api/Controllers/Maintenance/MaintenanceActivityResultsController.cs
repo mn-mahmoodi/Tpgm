@@ -34,13 +34,13 @@ namespace API.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody] CreateMaintenanceActivityResultDto dto)
+        public async Task<IActionResult> Create([FromBody] MaintenanceActivityResultCreateDto  dto)
         {
             return Ok(await _service.CreateAsync(dto));
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, [FromBody] CreateMaintenanceActivityResultDto dto)
+        public async Task<IActionResult> Update(int id, [FromBody] MaintenanceActivityResultCreateDto  dto)
         {
             return Ok(await _service.UpdateAsync(id, dto));
         }
@@ -75,7 +75,7 @@ namespace API.Controllers
         }
 
         [HttpPost("{id:int}/parts")]
-        public async Task<IActionResult> AddPart(int id, [FromBody] CreateMaintenancePartUsageDto dto)
+        public async Task<IActionResult> AddPart(int id, [FromBody] MaintenancePartUsageCreateDto dto)
         {
             var created = await _service.AddPartToResultAsync(id, dto);
             return Ok(created);
@@ -89,7 +89,7 @@ namespace API.Controllers
         }
 
         [HttpPost("{id:int}/personnel")]
-        public async Task<IActionResult> AddPersonnel(int id, [FromBody] CreateMaintenancePersonnelUsageDto dto)
+        public async Task<IActionResult> AddPersonnel(int id, [FromBody] MaintenancePersonnelUsageCreateDto dto)
         {
             var created = await _service.AddPersonnelToResultAsync(id, dto);
             return Ok(created);

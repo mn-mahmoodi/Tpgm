@@ -1,6 +1,6 @@
 using Api.Configurations;
 using Application.DTOs.Common;
-using Application.Interfaces.System;
+using Application.Interfaces.Common;
 using AutoMapper;
 using Core.Entities;
 using Core.Interfaces;

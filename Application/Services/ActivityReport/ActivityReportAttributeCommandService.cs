@@ -35,7 +35,7 @@ namespace Application.Services.ActivityReport
             await _repository.AddAsync(entity);
             await _repository.SaveChangesAsync();
 
-            await SaveChecklistAssignmentsAsync(entity.Id, dto.Checklists);  //Checklists property removed from DTO
+            await SaveChecklistAssignmentsAsync(entity.Id, dto.Checklists?.Where(c => c.Id > 0).Select(c => c.Id).ToList());  
 
             // خواندن مجدد از دیتابیس برای برگرداندن DTO کامل
             return _mapper.Map<ActivityReportAttributeDto>(await _repository.Query()

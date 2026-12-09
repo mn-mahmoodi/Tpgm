@@ -63,7 +63,7 @@ namespace Infrastructure.Data.Configurations
 
             // ===== روابط =====
             builder.HasOne(e => e.User)
-                .WithMany()                                 // UserEntity.UserOrganizationUnits اضافه نشده؛ اگر خواستید، WithMany(u => u.UserOrganizationUnits)
+                .WithMany(u => u.OrganizationUnits)                                 // UserEntity.UserOrganizationUnits اضافه نشده؛ اگر خواستید، WithMany(u => u.UserOrganizationUnits)
                 .HasForeignKey(e => e.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
 

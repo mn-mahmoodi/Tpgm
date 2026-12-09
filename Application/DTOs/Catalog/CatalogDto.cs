@@ -145,6 +145,8 @@ namespace Application.DTOs.Catalog
             public bool TrackExpiryDates { get; set; }
 
             public int? PrimaryWarehouseId { get; set; }
+            public decimal? InitialQuantity { get; set; }
+            public decimal? InitialUnitCost { get; set; }
             public int? MinStockLevel { get; set; }
             public int? MaxStockLevel { get; set; }
             public int? ReorderPoint { get; set; }

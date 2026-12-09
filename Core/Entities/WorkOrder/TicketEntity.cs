@@ -40,8 +40,6 @@ namespace Core.Entities.WorkOrder
         public virtual CatalogEntity? Catalog { get; set; }
         public virtual WorkOrderEntity? WorkOrder { get; set; }
 
-        public virtual ICollection<CommentEntity> Comments { get; set; } = new List<CommentEntity>();
-        public virtual ICollection<AttachmentEntity> Attachments { get; set; } = new List<AttachmentEntity>();
     }
 
     public enum TicketStatus : short

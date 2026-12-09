@@ -41,13 +41,13 @@ namespace Api.Controllers.ActivityReport
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody] CreateActivityReportTypeDto dto)
+        public async Task<IActionResult> Create([FromBody] ActivityReportTypeUpdateDto dto)
         {
             return Ok(await _service.CreateAsync(dto));
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, [FromBody] CreateActivityReportTypeDto dto)
+        public async Task<IActionResult> Update(int id, [FromBody] ActivityReportTypeUpdateDto dto)
         {
             return Ok(await _service.UpdateAsync(id, dto));
         }

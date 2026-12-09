@@ -39,10 +39,8 @@ namespace Infrastructure.Data.Configurations
                 .HasForeignKey(e => e.CatalogId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne(e => e.WorkOrder)
-                .WithOne(wo => wo.Ticket)
-                .HasForeignKey<TicketEntity>(e => e.WorkOrderId)
-                .OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne(t => t.WorkOrder).WithMany(w => w.SourceTickets)
+                   .HasForeignKey(t => t.WorkOrderId).OnDelete(DeleteBehavior.Restrict);
 
 
             builder.HasQueryFilter(e => !e.IsDeleted);

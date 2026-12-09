@@ -33,7 +33,6 @@ namespace Core.Entities.ActivityReport
         public virtual ICollection<ActivityReportAttributeValueEntity> AttributeValues { get; set; } = new List<ActivityReportAttributeValueEntity>();
         public virtual ICollection<MaintenanceActivityResultEntity> ActivityResults { get; set; } = new List<MaintenanceActivityResultEntity>();
         public virtual ICollection<AssetStatusHistoryEntity> AssetStatusHistories { get; set; } = new List<AssetStatusHistoryEntity>();
-        public virtual ICollection<AttachmentEntity> Attachments { get; set; } = new List<AttachmentEntity>();
     }
 
     public enum ShiftType : short

@@ -1,11 +1,12 @@
-using AutoMapper;
 using Application.DTOs.Asset;
 using Application.Interfaces.Common;
+using AutoMapper;
 using Core.Entities;
+using Core.Entities.Asset;
+using Core.Enums;
 using Core.Exceptions;
 using Core.Interfaces;
 using Microsoft.EntityFrameworkCore;
-using Core.Entities.Asset;
 
 namespace Application.Services.Asset
 {
@@ -39,9 +40,6 @@ namespace Application.Services.Asset
         {
             var list = await _repo.Query()
                 .Include(s => s.Asset)
-                .Include(s => s.Status)
-                .Include(s => s.PreviousStatus)
-                .Include(s => s.ChangeSourceType)
                 .Where(s => s.AssetId == assetId)
                 .OrderByDescending(s => s.FromDate)
                 .ToListAsync();
@@ -52,29 +50,28 @@ namespace Application.Services.Asset
         {
             var entity = await _repo.Query()
                 .Include(s => s.Asset)
-                .Include(s => s.Status)
-                .Include(s => s.PreviousStatus)
-                .Include(s => s.ChangeSourceType)
                 .FirstOrDefaultAsync(s => s.Id == id);
             return entity == null ? null : _mapper.Map<AssetStatusHistoryDto>(entity);
         }
 
         public async Task<AssetStatusHistoryDto> CreateAsync(CreateAssetStatusDto dto)
         {
-            var asset = await _assetRepo.GetByIdAsync(dto.AssetId);
-            if (asset == null) throw new NotFoundException("Asset not found");
+            var asset = await _assetRepo.GetByIdAsync(dto.AssetId)
+                ?? throw new NotFoundException("Asset not found");
+            if (asset.Status == dto.Status)
+                throw new BadRequestException("Asset already has this status");
 
-            var previousStatus = asset.Status;
+            var now = DateTime.UtcNow;
+            foreach (var open in await _repo.Query()
+                .Where(s => s.AssetId == asset.Id && s.ToDate == null).ToListAsync())
+                open.ToDate = now;
 
             var entity = _mapper.Map<AssetStatusHistoryEntity>(dto);
-            entity.PreviousStatus = previousStatus;
-
+            entity.PreviousStatus = asset.Status;
+            entity.FromDate = now;
+            entity.ChangeSourceType = MaintenanceSourceType.ManualEntry;
             await _repo.AddAsync(entity);
-
-            // به‌روزرسانی وضعیت جاری دارایی
             asset.Status = dto.Status;
-            _assetRepo.Update(asset);
-
             await _repo.SaveChangesAsync();
             return await GetByIdAsync(entity.Id) ?? throw new Exception("Failed to reload");
         }

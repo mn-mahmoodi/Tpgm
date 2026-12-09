@@ -15,7 +15,6 @@ namespace Core.Entities
         public WorkOrderReason WorkOrderReason { get; set; } = WorkOrderReason.Failure;
         public MaintenanceType? MaintenanceType { get; set; }
 
-        public int? TicketId { get; set; }                    // برای سازگاری (اختیاری)
         public int? AssetId { get; set; }
         public int? CatalogId { get; set; }
 
@@ -43,7 +42,6 @@ namespace Core.Entities
         // روابط
         public virtual WorkflowInstanceEntity? WorkflowInstance { get; set; }
         public virtual OrganizationUnitEntity? OwnerOrgUnit { get; set; }
-        public virtual TicketEntity? Ticket { get; set; }
         public virtual AssetEntity? Asset { get; set; }
         public virtual CatalogEntity? Catalog { get; set; }
         public virtual UserEntity? Supervisor { get; set; }
@@ -54,7 +52,6 @@ namespace Core.Entities
         public virtual ICollection<WorkOrderTaskEntity> Tasks { get; set; } = new List<WorkOrderTaskEntity>();
         public virtual ICollection<MaintenancePartUsageEntity> PartUsages { get; set; } = new List<MaintenancePartUsageEntity>();
         public virtual ICollection<MaintenancePersonnelUsageEntity> PersonnelUsages { get; set; } = new List<MaintenancePersonnelUsageEntity>();
-        public virtual ICollection<AttachmentEntity> Attachments { get; set; } = new List<AttachmentEntity>();
         public virtual ICollection<StockDocumentEntity> StockDocuments { get; set; } = new List<StockDocumentEntity>();
         public virtual ICollection<HSEClearanceEntity> HSEClearances { get; set; } = new List<HSEClearanceEntity>();
         public virtual ICollection<LoanTransactionEntity> Loans { get; set; } = new List<LoanTransactionEntity>();

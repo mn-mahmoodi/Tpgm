@@ -71,7 +71,7 @@ namespace Infrastructure.Data.Configurations
             builder.HasKey(e => e.Id);
 
             builder.HasOne(e => e.Role)
-                .WithMany()
+                .WithMany(r => r.RoleSystemClaims)
                 .HasForeignKey(e => e.RoleId)
                 .OnDelete(DeleteBehavior.Restrict);
 

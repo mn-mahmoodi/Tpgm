@@ -1,6 +1,6 @@
 using Application.DTOs.Common;
 
-namespace Application.Interfaces.System
+namespace Application.Interfaces.Common
 {
     /// <summary>
     /// سرویس خواندن SystemEnum (درخت، تک‌رکورد، لیست تخت)

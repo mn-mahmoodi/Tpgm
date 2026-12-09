@@ -6,8 +6,6 @@ using System.Text;
 
 namespace Application.DTOs.Asset
 {
-    namespace Application.DTOs.Loan
-    {
         public class LoanTransactionDto : BaseDto
         {
             public int? AssetId { get; set; }
@@ -85,5 +83,4 @@ namespace Application.DTOs.Asset
             public bool FeesPaid { get; set; }
             public string? Notes { get; set; }
         }
-    }
 }

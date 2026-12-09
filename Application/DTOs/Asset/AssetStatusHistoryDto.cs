@@ -27,11 +27,9 @@ namespace Application.DTOs.Asset
     public class CreateAssetStatusDto
     {
         public int AssetId { get; set; }
-        public AssetStatus Status { get; set; }              // ⭐ enum (was StatusId int)
+        public AssetStatus Status { get; set; }            
         public string? Remarks { get; set; }
     }
-}
-
 
     public class AssetStatusHistoryCreateDto
     {
@@ -39,3 +37,7 @@ namespace Application.DTOs.Asset
         public AssetStatus Status { get; set; }
         public string? Remarks { get; set; }
     }
+
+}
+
+
