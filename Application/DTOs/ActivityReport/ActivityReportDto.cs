@@ -36,7 +36,7 @@ namespace Application.DTOs.ActivityReport
 
             // نتایج جانبی (برای نمایش یکپارچه)
             public List<MaintenanceActivityResultDto> ActivityResults { get; set; } = new();
-            public List<AssetStatusHistoryDto> AssetStatuses { get; set; } = new();
+            public List<AssetStatusHistoryDto> AssetStatusHistories { get; set; } = new();
         }
 
         public class ActivityReportListDto : BaseDto

@@ -1,7 +1,7 @@
 ﻿using Core.Entities;
 using Core.Interfaces;
 using Infrastructure.Data.Seed;
-using Infrastructure.Scripts;
+using Infrastructure.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -24,7 +24,8 @@ public static class DbInitializer
     {
         using var scope = services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+        var loggerFactory = services.GetRequiredService<ILoggerFactory>();
+        var logger = loggerFactory.CreateLogger("DbInitializer"); 
 
         try
         {
@@ -32,7 +33,8 @@ public static class DbInitializer
             await SeedSystemUserAsync(context, logger);
 
             // ۱) SystemEnums — پایهٔ همه‌چیز
-            await SystemEnumDataSeeder.SeedAsync(context);
+            await SystemEnumSynchronizer.SyncAsync(context);
+            await EnumConsistencyChecker.CheckAsync(context, logger);
             logger.LogInformation("SystemEnums seed completed.");
 
             // ۲) داده‌های پایه غیر-enum

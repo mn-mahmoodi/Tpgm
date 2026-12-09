@@ -2,6 +2,7 @@
 using Application.Interfaces.Common;
 using AutoMapper;
 using Core.Entities;
+using Core.Exceptions;
 using Core.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -30,11 +31,8 @@ namespace Application.Services.Common
             var lookup = dtos.ToLookup(d => d.ParentId);
 
             foreach (var dto in dtos)
-            {
                 dto.Children = lookup[dto.Id].OrderBy(c => c.Code).ToList();
-            }
 
-            // فقط ریشه‌ها را برمی‌گردانیم چون فرزندان به صورت تودرتو در آن‌ها قرار دارند
             return dtos.Where(d => d.ParentId == null).OrderBy(d => d.Code).ToList();
         }
 
@@ -50,7 +48,6 @@ namespace Application.Services.Common
 
         public override async Task<OrganizationUnitDto> CreateAsync(OrganizationUnitDto dto)
         {
-            // منطق محاسبه Path و Depth
             if (dto.ParentId.HasValue)
             {
                 var parent = await _repository.GetByIdAsync(dto.ParentId.Value);
@@ -68,26 +65,73 @@ namespace Application.Services.Common
 
             var created = await base.CreateAsync(dto);
 
-            // به‌روزرسانی مسیر پس از دریافت ID
             var entity = await _repository.GetByIdAsync(created.Id);
-            if (entity != null && entity.ParentId != null)
+            if (entity != null)
             {
-                var parent = await _repository.GetByIdAsync(entity.ParentId.Value);
-                if (parent != null)
-                {
-                    entity.Path = $"{parent.Path.TrimEnd('/')}/{entity.Id}/";
-                    _repository.Update(entity);
-                    await _repository.SaveChangesAsync();
-                }
-            }
-            else if (entity != null && entity.ParentId == null)
-            {
-                entity.Path = $"/{entity.Id}/";
+                entity.Path = entity.ParentId == null
+                    ? $"/{entity.Id}/"
+                    : $"{entity.Path.TrimEnd('/')}/{entity.Id}/";
                 _repository.Update(entity);
                 await _repository.SaveChangesAsync();
             }
 
             return _mapper.Map<OrganizationUnitDto>(await _repository.GetByIdAsync(created.Id));
+        }
+
+        // ⭐ اضافه‌شده: بازمحاسبه Path/Depth زیردرخت هنگام جابه‌جایی
+        public override async Task UpdateAsync(int id, OrganizationUnitDto dto)
+        {
+            var entity = await _repository.GetByIdAsync(id)
+                ?? throw new NotFoundException($"OrganizationUnit {id} not found");
+
+            var oldParentId = entity.ParentId;
+            var oldPath = entity.Path;
+
+            _mapper.Map(dto, entity);
+
+            // اگر ParentId تغییر کرد، Path/Depth را بازمحاسبه کن
+            if (oldParentId != entity.ParentId)
+            {
+                if (entity.ParentId.HasValue)
+                {
+                    var parent = await _repository.GetByIdAsync(entity.ParentId.Value)
+                        ?? throw new BadRequestException("Parent OrganizationUnit not found");
+                    entity.Depth = parent.Depth + 1;
+                    entity.Path = $"{parent.Path.TrimEnd('/')}/{entity.Id}/";
+                }
+                else
+                {
+                    entity.Depth = 0;
+                    entity.Path = $"/{entity.Id}/";
+                }
+
+                _repository.Update(entity);
+                await _repository.SaveChangesAsync();
+
+                // به‌روزرسانی زیردرخت
+                await RecomputeSubtreeAsync(id, oldPath, entity.Path);
+            }
+            else
+            {
+                _repository.Update(entity);
+                await _repository.SaveChangesAsync();
+            }
+        }
+
+        private async Task RecomputeSubtreeAsync(int rootId, string oldPath, string newPath)
+        {
+            // همه‌ی فرزندان قدیمی (با پیشوند oldPath)
+            var descendants = await _repository.Query()
+                .Where(u => u.Path.StartsWith(oldPath) && u.Id != rootId)
+                .ToListAsync();
+
+            foreach (var d in descendants)
+            {
+                d.Path = d.Path.Replace(oldPath, newPath);
+                _repository.Update(d);
+            }
+
+            await _repository.SaveChangesAsync();
         }
     }
 }

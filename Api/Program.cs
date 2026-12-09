@@ -71,13 +71,13 @@ try
         app.UseSwaggerUI();
     }
 
+
     var storageSettings = app.Configuration.GetSection("FileStorageSettings").Get<FileStorageSettings>()
                           ?? new FileStorageSettings();
     var uploadsPath = Path.Combine(app.Environment.ContentRootPath, storageSettings.BaseUploadPath);
     EnsureUploadDirectoriesExist(uploadsPath, storageSettings, logger);
 
-    var labelProvider = app.Services.GetRequiredService<IEnumLabelProvider>();
-    await labelProvider.ReloadAsync();
+    await app.Services.GetRequiredService<IEnumLabelProvider>().ReloadAsync();
 
     app.UseStaticFiles();
     app.UseStaticFiles(new StaticFileOptions
@@ -114,10 +114,9 @@ try
     app.MapControllers();
     app.MapFallbackToFile("index.html");
 
-    if (app.Environment.IsDevelopment())
-    {
+    if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Database:InitializeOnStartup"))
         await DbInitializer.InitializeAsync(app.Services);
-    }
+
 
     logger.Info("Application started successfully");
     app.Run();

@@ -12,16 +12,13 @@ namespace Application.Services.Auth
 {
     public class UserOrganizationUnitService : BaseService<UserOrganizationUnitEntity, UserOrganizationUnitDto, UserOrganizationUnitDto, int>, IUserOrganizationUnitService
     {
-        private readonly ICurrentUserService _currentUser;
 
         public UserOrganizationUnitService(
             IRepository<UserOrganizationUnitEntity, int> repository,
-            ICurrentUserService currentUser,
             IMapper mapper,
             ILogger<UserOrganizationUnitService> logger)
             : base(repository, mapper, logger)
         {
-            _currentUser = currentUser;
         }
 
         public async Task<List<UserOrganizationUnitDto>> GetByUserIdAsync(int userId)

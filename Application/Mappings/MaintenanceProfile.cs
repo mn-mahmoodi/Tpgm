@@ -43,9 +43,7 @@ namespace Application.Mappings
                 .ForMember(d => d.Catalog, o => o.Ignore())
                 .ForMember(d => d.WorkOrder, o => o.Ignore())
                 .ForMember(d => d.OwnerOrgUnit, o => o.Ignore())
-                .ForMember(d => d.WorkflowInstance, o => o.Ignore())
-                .ForMember(d => d.Comments, o => o.Ignore())
-                .ForMember(d => d.Attachments, o => o.Ignore());
+                .ForMember(d => d.WorkflowInstance, o => o.Ignore());
 
             CreateMap<TicketUpdateDto, TicketEntity>()
                 .ForMember(d => d.Id, o => o.Ignore())
@@ -55,9 +53,7 @@ namespace Application.Mappings
                 .ForMember(d => d.Catalog, o => o.Ignore())
                 .ForMember(d => d.WorkOrder, o => o.Ignore())
                 .ForMember(d => d.OwnerOrgUnit, o => o.Ignore())
-                .ForMember(d => d.WorkflowInstance, o => o.Ignore())
-                .ForMember(d => d.Comments, o => o.Ignore())
-                .ForMember(d => d.Attachments, o => o.Ignore());
+                .ForMember(d => d.WorkflowInstance, o => o.Ignore());
 
             // =========================================================
             //  WorkOrder
@@ -101,7 +97,6 @@ namespace Application.Mappings
                 .ForMember(d => d.Tasks, o => o.Ignore())
                 .ForMember(d => d.PartUsages, o => o.Ignore())
                 .ForMember(d => d.PersonnelUsages, o => o.Ignore())
-                .ForMember(d => d.Attachments, o => o.Ignore())
                 .ForMember(d => d.StockDocuments, o => o.Ignore())
                 .ForMember(d => d.HSEClearances, o => o.Ignore())
                 .ForMember(d => d.Loans, o => o.Ignore());
@@ -119,7 +114,6 @@ namespace Application.Mappings
                 .ForMember(d => d.Tasks, o => o.Ignore())
                 .ForMember(d => d.PartUsages, o => o.Ignore())
                 .ForMember(d => d.PersonnelUsages, o => o.Ignore())
-                .ForMember(d => d.Attachments, o => o.Ignore())
                 .ForMember(d => d.StockDocuments, o => o.Ignore())
                 .ForMember(d => d.HSEClearances, o => o.Ignore())
                 .ForMember(d => d.Loans, o => o.Ignore());
@@ -231,6 +225,38 @@ namespace Application.Mappings
                 .ForMember(d => d.MaintenanceActivityResult, o => o.Ignore())
                 .ForMember(d => d.User, o => o.Ignore())
                 .ForMember(d => d.Role, o => o.Ignore());
+
+
+
+
+            CreateMap<MaintenanceChecklistResultEntity, MaintenanceChecklistResultDto>()
+                .ForMember(d => d.ChecklistText, o => o.MapFrom(s => s.MaintenanceChecklist != null ? s.MaintenanceChecklist.Text : null));
+
+            CreateMap<MaintenanceActivityAssignmentEntity, MaintenanceActivityAssignmentDto>()
+                .ForMember(d => d.MaintenanceActivityTitle, o => o.MapFrom(s => s.MaintenanceActivity.Title))
+                .ForMember(d => d.CatalogCategoryName, o => o.MapFrom(s => s.CatalogCategory != null ? s.CatalogCategory.Name : null))
+                .ForMember(d => d.CatalogTitle, o => o.MapFrom(s => s.Catalog != null ? s.Catalog.Title : null))
+                .ForMember(d => d.AssetNumber, o => o.MapFrom(s => s.Asset != null ? s.Asset.AssetNumber : null));
+
+            CreateMap<MaintenanceActivityAssignmentDto, MaintenanceActivityAssignmentEntity>()
+                .ForMember(d => d.MaintenanceActivityId, o => o.Ignore())
+                .ForMember(d => d.MaintenanceActivity, o => o.Ignore())
+                .ForMember(d => d.CatalogCategory, o => o.Ignore())
+                .ForMember(d => d.Catalog, o => o.Ignore())
+                .ForMember(d => d.Asset, o => o.Ignore())
+                .ForMember(d => d.EventType, o => o.Ignore());
+
+            CreateMap<MaintenanceActivityDto, MaintenanceActivityEntity>()
+                .ForMember(d => d.Assignments, o => o.Ignore())
+                .ForMember(d => d.SourceActivity, o => o.Ignore())
+                .ForMember(d => d.InheritedActivities, o => o.Ignore())
+                .ForMember(d => d.Requirements, o => o.Ignore())
+                .ForMember(d => d.Results, o => o.Ignore())
+                .ForMember(d => d.ChecklistAssignments, o => o.Ignore());
+
+            CreateMap<MaintenanceEventTypeEntity, MaintenanceEventTypeDto>().ReverseMap();
+            // پراپرتی زائد Assignments را از MaintenanceEventTypeDto حذف کن
+
         }
     }
 }

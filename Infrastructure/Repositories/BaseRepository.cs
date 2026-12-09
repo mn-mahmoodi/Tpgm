@@ -21,7 +21,11 @@ namespace Infrastructure.Repositories
         public virtual IQueryable<TEntity> Query() => _dbSet;
         public virtual IQueryable<TEntity> QueryWithDeleted() => _dbSet.IgnoreQueryFilters();
 
-        public virtual async Task<TEntity?> GetByIdAsync(TKey id) => await _dbSet.FindAsync(id);
+        public virtual async Task<TEntity?> GetByIdAsync(TKey id)
+        { 
+            var e = await _dbSet.FindAsync(id); 
+            return e is { IsDeleted: true } ? null : e; 
+        }
 
         public virtual async Task<IEnumerable<TEntity>> GetAllAsync() => await _dbSet.ToListAsync();
 

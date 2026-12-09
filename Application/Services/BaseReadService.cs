@@ -1,10 +1,12 @@
-using System.Reflection;
 using AutoMapper;
 using Core.Entities;
+using Core.Exceptions;
 using Core.Interfaces;
 using Core.Specifications;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using System.Linq.Expressions;
+using System.Reflection;
 
 namespace Application.Services
 {
@@ -29,22 +31,11 @@ namespace Application.Services
 
         public virtual async Task<TDetailDto?> GetByIdAsync(TKey id)
         {
-            try
-            {
-                var query = _repository.Query();
-                query = ApplyIncludesFromDto(query, typeof(TDetailDto));
-                var entity = await query.FirstOrDefaultAsync(e => e.Id.Equals(id));
-
-                if (entity == null)
-                    return null;
-
-                return _mapper.Map<TDetailDto>(entity);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, $"Error getting entity '{typeof(TEntity)}' with key '{id}'.");
-                throw;
-            }
+            var entity = await ApplyIncludesFromDto(_repository.Query(), typeof(TDetailDto))
+                .FirstOrDefaultAsync(e => e.Id!.Equals(id));
+            if (entity == null)
+                throw new NotFoundException($"'{typeof(TEntity).Name}' با شناسه {id} یافت نشد.");
+            return _mapper.Map<TDetailDto>(entity);
         }
 
         public virtual async Task<IEnumerable<TListDto>> GetAllAsync()
@@ -68,49 +59,25 @@ namespace Application.Services
 
         public virtual async Task<PagedResult<TListDto>> QueryAsync(QueryParameters parameters)
         {
-            try
+            var page = Math.Max(1, parameters.Page);
+            var size = Math.Clamp(parameters.PageSize, 1, 100);
+
+            var query = _repository.Query().AsNoTracking();
+            if (!string.IsNullOrEmpty(parameters.Filter)) query = ApplyFilter(query, parameters.Filter);
+            query = !string.IsNullOrEmpty(parameters.Sort)
+                ? ApplySorting(query, parameters.Sort)
+                : query.OrderBy(e => e.Id);
+            query = ApplyIncludesFromDto(query, typeof(TListDto));
+
+            var total = await query.CountAsync();
+            var entities = await query.Skip((page - 1) * size).Take(size).ToListAsync();
+            return new PagedResult<TListDto>
             {
-                var page = parameters.Page < 1 ? 1 : parameters.Page;
-                var pageSize = parameters.PageSize is < 1 or > 200 ? 20 : parameters.PageSize;
-
-                var query = _repository.Query().AsNoTracking();
-
-                if (!string.IsNullOrEmpty(parameters.Filter))
-                    query = ApplyFilter(query, parameters.Filter);
-                if (!string.IsNullOrWhiteSpace(parameters.Search))
-                    query = ApplySearch(query, parameters.Search.Trim());
-
-                query = !string.IsNullOrEmpty(parameters.Sort)
-                    ? ApplySorting(query, parameters.Sort)
-                    : ApplyDefaultOrdering(query);
-
-                query = ApplyIncludesFromDto(query, typeof(TListDto));
-
-                var totalCount = await query.CountAsync();
-                var entities = await query
-                    .Skip((page - 1) * pageSize)
-                    .Take(pageSize)
-                    .ToListAsync();
-
-
-                var dtos = _mapper.Map<List<TListDto>>(entities);
-
-                await EnrichListAsync(dtos, entities);
-
-                return new PagedResult<TListDto>
-                {
-                    Items = dtos,
-                    Page = page,
-                    PageSize = pageSize,
-                    TotalCount = totalCount
-                };
-
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, $"Error querying entities '{typeof(TEntity)}'.");
-                throw;
-            }
+                Items = _mapper.Map<List<TListDto>>(entities),
+                Page = page,
+                PageSize = size,
+                TotalCount = total
+            };
         }
 
         // hookهای قابل override
@@ -129,100 +96,10 @@ namespace Application.Services
         //  Include helpers (reused from BaseService)
         // ================================
 
-        protected virtual IQueryable<TEntity> ApplyIncludesFromDto(IQueryable<TEntity> query, Type dtoType)
-        {
-            var includePaths = new List<string>();
-            includePaths.AddRange(GetCollectionIncludePaths(dtoType));
-            includePaths.AddRange(GetSingleNavigationPaths(dtoType));
+        protected virtual IQueryable<TEntity> ApplyIncludesFromDto(IQueryable<TEntity> query, Type dtoType) => query.IncludeFromDto(dtoType);
 
-            foreach (var path in includePaths.Distinct())
-            {
-                if (IsValidIncludePath(path))
-                    query = query.Include(path);
-                else
-                    _logger.LogWarning($"Invalid include path '{path}' for entity {typeof(TEntity).Name}. Skipped.");
-            }
 
-            return query;
-        }
 
-        private List<string> GetCollectionIncludePaths(Type dtoType, string currentPath = "", HashSet<Type>? visitedTypes = null)
-        {
-            if (visitedTypes == null)
-                visitedTypes = new HashSet<Type>();
-            if (!visitedTypes.Add(dtoType))
-                return new List<string>();
-
-            var paths = new List<string>();
-            var collectionProps = dtoType.GetProperties()
-                .Where(p => p.PropertyType.IsGenericType &&
-                            (p.PropertyType.GetGenericTypeDefinition() == typeof(IEnumerable<>) ||
-                             p.PropertyType.GetGenericTypeDefinition() == typeof(ICollection<>) ||
-                             p.PropertyType.GetGenericTypeDefinition() == typeof(List<>)) &&
-                            p.PropertyType != typeof(string))
-                .ToList();
-
-            foreach (var prop in collectionProps)
-            {
-                var path = string.IsNullOrEmpty(currentPath) ? prop.Name : $"{currentPath}.{prop.Name}";
-                paths.Add(path);
-                var elementType = prop.PropertyType.GetGenericArguments().FirstOrDefault();
-                if (elementType != null)
-                    paths.AddRange(GetCollectionIncludePaths(elementType, path, visitedTypes));
-            }
-
-            return paths;
-        }
-
-        private List<string> GetSingleNavigationPaths(Type dtoType)
-        {
-            var paths = new List<string>();
-            var entityType = typeof(TEntity);
-            var idProperties = dtoType.GetProperties()
-                .Where(p => (p.PropertyType == typeof(int) || p.PropertyType == typeof(int?)) &&
-                            p.Name.EndsWith("Id") && p.Name != "Id")
-                .ToList();
-
-            foreach (var idProp in idProperties)
-            {
-                var navName = idProp.Name.Substring(0, idProp.Name.Length - 2);
-                var navProperty = entityType.GetProperty(navName);
-                if (navProperty != null &&
-                    navProperty.PropertyType.IsClass &&
-                    navProperty.PropertyType != typeof(string) &&
-                    !typeof(IEnumerable<>).IsAssignableFrom(navProperty.PropertyType) &&
-                    !navProperty.PropertyType.IsGenericType)
-                {
-                    paths.Add(navName);
-                }
-            }
-
-            return paths;
-        }
-
-        private bool IsValidIncludePath(string path)
-        {
-            var parts = path.Split('.');
-            var currentType = typeof(TEntity);
-
-            foreach (var part in parts)
-            {
-                var prop = currentType.GetProperty(part);
-                if (prop == null) return false;
-
-                var propType = prop.PropertyType;
-                if (propType.IsGenericType && propType.GetGenericTypeDefinition() == typeof(ICollection<>))
-                    currentType = propType.GetGenericArguments().First();
-                else if (propType.IsGenericType && propType.GetGenericTypeDefinition() == typeof(IEnumerable<>))
-                    currentType = propType.GetGenericArguments().First();
-                else if (propType.IsClass && propType != typeof(string))
-                    currentType = propType;
-                else
-                    return false;
-            }
-
-            return true;
-        }
 
         // ================================
         //  Filter and Sort helpers
@@ -262,42 +139,31 @@ namespace Application.Services
 
         protected virtual IQueryable<TEntity> ApplySorting(IQueryable<TEntity> query, string sort)
         {
-            var sortFields = sort.Split(',');
-            IOrderedQueryable<TEntity>? orderedQuery = null;
-
-            for (int i = 0; i < sortFields.Length; i++)
+            IOrderedQueryable<TEntity>? ordered = null;
+            var fields = sort.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            for (var i = 0; i < fields.Length; i++)
             {
-                var field = sortFields[i].Trim();
-                var isDescending = field.StartsWith("-");
-                var fieldName = isDescending ? field.Substring(1) : field;
+                var desc = fields[i].StartsWith('-');
+                var name = desc ? fields[i][1..] : fields[i];
+                var prop = typeof(TEntity).GetProperty(name,
+                    BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
+                var t = prop == null ? null : Nullable.GetUnderlyingType(prop.PropertyType) ?? prop.PropertyType;
+                if (prop == null || !(t!.IsPrimitive || t.IsEnum || t == typeof(string)
+                                      || t == typeof(decimal) || t == typeof(DateTime)))
+                    throw new BadRequestException($"Sorting by '{name}' is not allowed");
 
-                var property = typeof(TEntity).GetProperty(fieldName, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
-                //if (property?.GetCustomAttribute<Core.Attributes.AllowSortAttribute>() == null)
-                //    throw new Core.Exceptions.BadRequestException($"Sorting by '{fieldName}' is not allowed");
-
-                var parameter = global::System.Linq.Expressions.Expression.Parameter(typeof(TEntity), "x");
-                var propertyAccess = global::System.Linq.Expressions.Expression.Property(parameter, property);
-                var lambda = global::System.Linq.Expressions.Expression.Lambda(propertyAccess, parameter);
-
-                if (i == 0)
-                {
-                    var methodName = isDescending ? "OrderByDescending" : "OrderBy";
-                    var resultExpression = global::System.Linq.Expressions.Expression.Call(typeof(Queryable), methodName,
-                        new[] { typeof(TEntity), property.PropertyType },
-                        query.Expression, global::System.Linq.Expressions.Expression.Quote(lambda));
-                    orderedQuery = (IOrderedQueryable<TEntity>)query.Provider.CreateQuery<TEntity>(resultExpression);
-                }
-                else
-                {
-                    var methodName = isDescending ? "ThenByDescending" : "ThenBy";
-                    var resultExpression = global::System.Linq.Expressions.Expression.Call(typeof(Queryable), methodName,
-                        new[] { typeof(TEntity), property.PropertyType },
-                        orderedQuery!.Expression, global::System.Linq.Expressions.Expression.Quote(lambda));
-                    orderedQuery = (IOrderedQueryable<TEntity>)orderedQuery.Provider.CreateQuery<TEntity>(resultExpression);
-                }
+                var p = Expression.Parameter(typeof(TEntity), "x");
+                var lambda = Expression.Lambda(Expression.Property(p, prop), p);
+                var method = (i == 0
+                    ? (desc ? "OrderByDescending" : "OrderBy")
+                    : (desc ? "ThenByDescending" : "ThenBy"));
+                var source = i == 0 ? query.Expression : ordered!.Expression;
+                var call = Expression.Call(typeof(Queryable), method,
+                    new[] { typeof(TEntity), prop.PropertyType }, source, Expression.Quote(lambda));
+                ordered = (IOrderedQueryable<TEntity>)query.Provider.CreateQuery<TEntity>(call);
             }
-
-            return orderedQuery ?? query;
+            return ordered ?? query;
         }
+
     }
 }

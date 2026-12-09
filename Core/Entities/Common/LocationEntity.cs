@@ -31,22 +31,22 @@ namespace Core.Entities
     public enum LocationType : short
     {
         [EnumMeta("منطقه")]
-        Zone = 260,
+        Zone = 1160,
 
         [EnumMeta("راهرو")]
-        Aisle = 261,
+        Aisle = 1161,
 
         [EnumMeta("قفسه")]
-        Rack = 262,
+        Rack = 1162,
 
         [EnumMeta("شلف")]
-        Shelf = 263,
+        Shelf = 1163,
 
         [EnumMeta("جایگاه")]
-        Bin = 264,
+        Bin = 1164,
 
         [EnumMeta("کف")]
-        Floor = 265
+        Floor = 1165
     }
 
 }

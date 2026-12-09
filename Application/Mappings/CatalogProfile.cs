@@ -76,7 +76,6 @@ namespace Application.Mappings
                 .ForMember(e => e.OwnerOrgUnit, o => o.Ignore())
                 .ForMember(e => e.VisibilityChangedBy, o => o.Ignore())
                 .ForMember(e => e.AttributeValues, o => o.Ignore())
-                .ForMember(e => e.Attachments, o => o.Ignore())
                 .ForMember(e => e.Assets, o => o.Ignore())
                 .ForMember(e => e.InventoryBalances, o => o.Ignore());
 
@@ -98,7 +97,6 @@ namespace Application.Mappings
                 .ForMember(e => e.OwnerOrgUnit, o => o.Ignore())
                 .ForMember(e => e.VisibilityChangedBy, o => o.Ignore())
                 .ForMember(e => e.AttributeValues, o => o.Ignore())
-                .ForMember(e => e.Attachments, o => o.Ignore())
                 .ForMember(e => e.Assets, o => o.Ignore())
                 .ForMember(e => e.InventoryBalances, o => o.Ignore());
                 

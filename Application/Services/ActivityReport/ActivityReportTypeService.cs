@@ -12,7 +12,7 @@ namespace Application.Services.ActivityReport
         Task<List<ActivityReportTypeDto>> GetAllAsync(bool onlyActive, List<string> userPermissions, bool isAdmin = false);
         Task<ActivityReportTypeDto?> GetByIdAsync(int id);
         Task<ActivityReportTypeDto> CreateAsync(ActivityReportTypeCreateDto dto);
-        Task<ActivityReportTypeDto> UpdateAsync(int id, ActivityReportTypeCreateDto dto);
+        Task<ActivityReportTypeDto> UpdateAsync(int id, ActivityReportTypeUpdateDto dto);
         Task DeleteAsync(int id);
     }
 
@@ -81,7 +81,7 @@ namespace Application.Services.ActivityReport
             return await GetByIdAsync(entity.Id) ?? throw new Exception("Failed to reload");
         }
 
-        public async Task<ActivityReportTypeDto> UpdateAsync(int id, ActivityReportTypeCreateDto dto)
+        public async Task<ActivityReportTypeDto> UpdateAsync(int id, ActivityReportTypeUpdateDto dto)
         {
             var entity = await _repo.GetByIdAsync(id);
             if (entity == null) throw new NotFoundException();

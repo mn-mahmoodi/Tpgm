@@ -31,6 +31,9 @@ namespace Application.DTOs.Catalog
             public VisibilityLevel Visibility { get; set; }
             public string? VisibilityName { get; set; }
 
+            public decimal? InitialQuantity { get; set; }
+            public decimal? InitialUnitCost { get; set; }
+
             public decimal? Weight { get; set; }
             public decimal? Volume { get; set; }
             public string? Dimensions { get; set; }

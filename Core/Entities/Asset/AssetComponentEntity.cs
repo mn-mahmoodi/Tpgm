@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Core.Enums;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Core.Entities
@@ -23,10 +24,10 @@ namespace Core.Entities
 
         public enum AssetComponentType : short
         {
-            [Display(Name = "کاتالوگ")]
+            [EnumMeta("کاتالوگ")]
             CatalogItem = 1,
 
-            [Display(Name = "دارایی")]
+            [EnumMeta("دارایی")]
             SubAsset = 2
         }
     

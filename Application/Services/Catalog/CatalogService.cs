@@ -112,7 +112,6 @@ namespace Application.Services.Catalog
             updatedEntity.Category = null!;
             updatedEntity.SubCategory = null;
             updatedEntity.AttributeValues = null!;
-            updatedEntity.Attachments = null!;
             updatedEntity.Assets = null!;
             updatedEntity.InventoryBalances = null!;
             
@@ -172,7 +171,6 @@ namespace Application.Services.Catalog
                 .Include(i => i.SubCategory)
                 .Include(i => i.AttributeValues)
                     .ThenInclude(av => av.Attribute)
-                .Include(i => i.Attachments)
                 .FirstOrDefaultAsync(i => i.Code == code);
             
             if (item == null)
@@ -181,6 +179,7 @@ namespace Application.Services.Catalog
             var dto = _mapper.Map<CatalogDto>(item);
             
             // Set primary image URL from attachments (AttachmentType.Image = 0)
+            /*
             dto.PrimaryImageUrl = item.Attachments?
                 .Where(a => a.AttachmentType == AttachmentType.Image)
                 .FirstOrDefault(img => img.IsPrimary)?.FileUrl
@@ -188,7 +187,7 @@ namespace Application.Services.Catalog
                     .Where(a => a.AttachmentType == AttachmentType.Image)
                     .OrderBy(img => img.SortOrder)
                     .FirstOrDefault()?.FileUrl;
-            
+            */
             return dto;
         }
 
@@ -247,13 +246,13 @@ namespace Application.Services.Catalog
                 .AsNoTracking()  // ✅ Don't track entities for read-only operations
                 .Where(i => i.IsActive && !i.IsObsolete)
                 .Include(i => i.Category)
-                .Include(i => i.Attachments)
                 .OrderBy(i => i.Title)
                 .ToListAsync();
             
             var dtos = _mapper.Map<List<CatalogDto>>(items);
             
             // Set primary image URL for each item from attachments (AttachmentType.Image = 0)
+            /*
             foreach (var dto in dtos)
             {
                 var item = items.FirstOrDefault(i => i.Id == dto.Id);
@@ -265,7 +264,7 @@ namespace Application.Services.Catalog
                         .OrderBy(img => img.SortOrder)
                         .FirstOrDefault()?.FileUrl;
             }
-            
+            */
             return dtos;
         }
 

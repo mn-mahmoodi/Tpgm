@@ -1,4 +1,5 @@
-﻿using Application.Interfaces.ActivityReport;
+﻿using Application.Helpers;
+using Application.Interfaces.ActivityReport;
 using Application.Interfaces.Asset;
 using Application.Interfaces.Auth;
 using Application.Interfaces.Catalog;
@@ -17,6 +18,7 @@ using Application.Services.Maintenance;
 using Application.Services.Warehouse;
 using Application.Services.WorkOrder;
 using AutoMapper;
+using AutoMapper.Internal;
 using Core.Entities;
 using Core.Enums;
 using Core.Interfaces;
@@ -28,11 +30,12 @@ using Infrastructure.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using System.Data;
 using System.Reflection;
@@ -45,8 +48,20 @@ public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddDatabase(this IServiceCollection services, IConfiguration configuration)
     {
+        //services.AddDbContext<AppDbContext>(options => options.UseSqlServer(configuration.GetConnectionString("AssetsDatabase")));
+
+
+        var cs = configuration.GetConnectionString("AssetsDatabase")
+             ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+
         services.AddDbContext<AppDbContext>(options =>
-            options.UseSqlServer(configuration.GetConnectionString("AssetsDatabase")));
+            options.UseSqlServer(cs, sql =>
+            {
+                sql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery);
+                // اختیاری ولی مفید:
+                sql.EnableRetryOnFailure(maxRetryCount: 3, maxRetryDelay: TimeSpan.FromSeconds(5), errorNumbersToAdd: null);
+                sql.CommandTimeout(60);
+            }));
         return services;
     }
 
@@ -87,19 +102,23 @@ public static class ServiceCollectionExtensions
     {
         services.AddSingleton<IMapper>(sp =>
         {
+            var labels = sp.GetRequiredService<IEnumLabelProvider>();
+            var loggerFactory = sp.GetRequiredService<ILoggerFactory>();
             var config = new MapperConfiguration(cfg =>
             {
-                // پیدا کردن تمام کلاس‌های Profile و ساخت آن‌ها با DI
+                // ۱. ساخت همه‌ی Profileها با DI (همان منطق قبلی)
                 var profiles = assembly.GetTypes()
                     .Where(t => typeof(Profile).IsAssignableFrom(t) && !t.IsAbstract)
                     .Select(t => (Profile)ActivatorUtilities.CreateInstance(sp, t))
                     .ToList();
 
                 foreach (var profile in profiles)
-                {
                     cfg.AddProfile(profile);
-                }
-            });
+
+                // ۲. بعد از هر map، XxxNameهایی که null هستند را پر کن
+                cfg.Internal().ForAllMaps((_, map) =>
+                    map.AfterMap((_, dest) => EnumNameFiller.Fill(dest, labels)));
+            }, loggerFactory);
 
             return config.CreateMapper();
         });
@@ -107,8 +126,86 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
+    public static IServiceCollection AddApplicationServices111111(this IServiceCollection services)
+    {
+        // ─── ۱. ثبت پایه‌های open-generic ────────────────────────────────
+        // این‌ها را EF/DI نمی‌تواند خودکار resolve کند چون generic definition هستند.
+        services.TryAddScoped(typeof(IService<,,,>), typeof(BaseService<,,,>));
+        services.TryAddScoped(typeof(IReadService<,,,>), typeof(BaseReadService<,,,>));
+        services.TryAddScoped(typeof(IWriteService<,,,,>), typeof(BaseWriteService<,,,,>));
+
+        // ─── ۲. اسکن اسمبلی‌های Application (و اختیاری: Core) ────────────
+        var assemblies = new[]
+        {
+            typeof(BaseService<,,,>).Assembly,                 // Application
+            typeof(BaseReadService<,,,>).Assembly,             // Application (همان)
+            typeof(IReadService<,,,>).Assembly,                // Application/Interfaces
+                    }.Distinct().ToArray();
+
+        foreach (var asm in assemblies)
+            RegisterConventionalServices(services, asm);
+
+        services.AddScoped<ILdapAuthenticationService, LdapAuthenticationService>();
+
+        return services;
+    }
+
+    private static void RegisterConventionalServices(IServiceCollection services, Assembly asm)
+    {
+        foreach (var impl in asm.GetTypes()
+            .Where(t => t is { IsClass: true, IsAbstract: false, IsGenericTypeDefinition: false })
+            .Where(IsServiceLike))
+        {
+            var interfaces = impl.GetInterfaces();
+
+            // interface با نام دقیق I + className
+            var conventional = interfaces.FirstOrDefault(i =>
+                !i.IsGenericType && i.Name == "I" + impl.Name);
+
+            if (conventional != null)
+            {
+                services.TryAddScoped(conventional, impl);
+                continue;   // یکی کافی است
+            }
+
+            // fallback: اگر فقط یک interface غیرخالی و غیر Base دارد، همان را بگیر
+            var domainInterfaces = interfaces
+                .Where(i => !i.IsGenericType)
+                .Where(i => !IsBaseMarker(i))    // IReadService, IWriteService, IService را نادیده بگیر
+                .ToArray();
+
+            if (domainInterfaces.Length == 1)
+                services.TryAddScoped(domainInterfaces[0], impl);
+
+        }
+    }
+
+    private static bool IsServiceLike(Type t) =>
+        t.Name.EndsWith("Service", StringComparison.Ordinal)
+        || t.Name.EndsWith("Orchestrator", StringComparison.Ordinal)
+        || t.Name.EndsWith("Handler", StringComparison.Ordinal);
+
+    private static bool IsBaseMarker(Type i)
+    {
+        var n = i.Name;
+        return n == "IService" || n.StartsWith("IReadService") || n.StartsWith("IWriteService");
+    }
+
     public static IServiceCollection AddApplicationServices(this IServiceCollection services)
     {
+        services.AddScoped(typeof(IService<,,,>), typeof(BaseService<,,,>));
+        var asm = typeof(BaseService<,,,>).Assembly;
+        foreach (var impl in asm.GetTypes()
+            .Where(t => t is { IsClass: true, IsAbstract: false, IsGenericTypeDefinition: false }
+                        && t.Name.EndsWith("Service")))
+        {
+            var itf = impl.GetInterfaces().FirstOrDefault(i => i.Name == "I" + impl.Name);
+            if (itf != null) services.TryAddScoped(itf, impl);
+        }
+        services.AddScoped<ICatalogOrchestratorService, CatalogOrchestratorService>();
+        services.AddScoped<ILdapAuthenticationService, LdapAuthenticationService>();
+
+
         // Generic services (CQRS pattern)
         services.AddScoped(typeof(IService<,,,>), typeof(BaseService<,,,>));
 
@@ -128,7 +225,6 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IWorkOrderService, WorkOrderService>();
 
         // ActivityReport Services
-        services.AddScoped<IActivityReportAttributeService, ActivityReportAttributeService>();
         services.AddScoped<IActivityReportTypeService, ActivityReportTypeService>();
         services.AddScoped<IActivityReportAttributeCommandService, ActivityReportAttributeCommandService>();
         services.AddScoped<IActivityReportAttributeQueryService, ActivityReportAttributeQueryService>();
@@ -143,7 +239,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ICatalogItemService, CatalogService>();
         services.AddScoped<ICatalogQueryService, CatalogQueryService>();
         services.AddScoped<ICatalogCommandService, CatalogCommandService>();
-        services.AddScoped<ICatalogOrchestrator, CatalogOrchestrator>();
+        services.AddScoped<ICatalogOrchestratorService, CatalogOrchestratorService>();
         // SystemEnum Services
         services.AddScoped<ISystemEnumQueryService, SystemEnumQueryService>();
         services.AddScoped<ISystemEnumCommandService, SystemEnumCommandService>();

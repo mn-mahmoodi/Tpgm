@@ -48,7 +48,8 @@ namespace Application.Mappings
                 .ForMember(d => d.ShiftTypeName, o => o.MapFrom(s =>
                     s.ShiftType.HasValue ? labels.GetTitle(s.ShiftType.Value) : null))
                 .ForMember(d => d.CreatedByName, o => o.MapFrom(s => s.CreatedBy != null ? s.CreatedBy.UserName : null))
-                .ForMember(d => d.ApprovedByName, o => o.MapFrom(s => s.ApprovedBy != null ? s.ApprovedBy.UserName : null));
+                .ForMember(d => d.ApprovedByName, o => o.MapFrom(s => s.ApprovedBy != null ? s.ApprovedBy.UserName : null))
+                .ForMember(d => d.AssetStatusHistories, o => o.MapFrom(s => s.AssetStatusHistories));
 
             CreateMap<ActivityReportEntity, ActivityReportListDto>()
                 .ForMember(d => d.ReportTypeTitle, o => o.MapFrom(s => s.ReportType != null ? s.ReportType.Title : null))
@@ -69,8 +70,7 @@ namespace Application.Mappings
                 .ForMember(d => d.VisibilityChangedBy, o => o.Ignore())
                 .ForMember(d => d.AttributeValues, o => o.Ignore())
                 .ForMember(d => d.ActivityResults, o => o.Ignore())
-                .ForMember(d => d.AssetStatusHistories, o => o.Ignore())
-                .ForMember(d => d.Attachments, o => o.Ignore());
+                .ForMember(d => d.AssetStatusHistories, o => o.Ignore());
 
             CreateMap<ActivityReportUpdateDto, ActivityReportEntity>()
                 .ForMember(d => d.Id, o => o.Ignore())
@@ -85,8 +85,7 @@ namespace Application.Mappings
                 .ForMember(d => d.VisibilityChangedBy, o => o.Ignore())
                 .ForMember(d => d.AttributeValues, o => o.Ignore())
                 .ForMember(d => d.ActivityResults, o => o.Ignore())
-                .ForMember(d => d.AssetStatusHistories, o => o.Ignore())
-                .ForMember(d => d.Attachments, o => o.Ignore());
+                .ForMember(d => d.AssetStatusHistories, o => o.Ignore());
 
             // =========================================================
             //  ActivityReportAttribute

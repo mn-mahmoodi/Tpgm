@@ -18,13 +18,13 @@ namespace Api.Controllers.Catalog
     {
         private readonly ICatalogQueryService _queryService;
         private readonly ICatalogCommandService _commandService;
-        private readonly ICatalogOrchestrator _orchestrator;
+        private readonly ICatalogOrchestratorService _orchestrator;
         private readonly ILogger<CatalogController> _logger;
 
         public CatalogController(
             ICatalogQueryService queryService,
             ICatalogCommandService commandService,
-            ICatalogOrchestrator orchestrator,
+            ICatalogOrchestratorService orchestrator,
             ILogger<CatalogController> logger)
         {
             _queryService = queryService;

@@ -74,11 +74,17 @@ namespace Core.Entities
     [Flags]
     public enum CatalogType : short
     {
+        [EnumMeta("")]
         None = 0,
+        [EnumMeta("مواد")]
         Materials = 1,
+        [EnumMeta("تجهیزات تولید")]
         GenerationAssets = 2,
+        [EnumMeta("اموال")]
         OrganizationAssets = 4,
+        [EnumMeta("ابزار")]
         Tools = 8,
+        [EnumMeta("اسناد")]
         Documents = 16
     }
 

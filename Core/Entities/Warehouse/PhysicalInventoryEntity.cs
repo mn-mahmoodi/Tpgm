@@ -80,7 +80,9 @@ namespace Core.Entities
         Verified = 283,
 
         [EnumMeta("لغو")]
-        Cancelled = 284
+        Cancelled = 284,
+        [EnumMeta("تأییدشده")] Approved = 285,
+        [EnumMeta("ثبت‌شده")] Posted = 286
     }
 
     public enum VarianceResolution : short

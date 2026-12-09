@@ -21,18 +21,15 @@ namespace Application.Services.Asset
     {
         private readonly IRepository<AssetStatusHistoryEntity, int> _repo;
         private readonly IRepository<AssetEntity, int> _assetRepo;
-        private readonly ICurrentUserService _currentUser;
         private readonly IMapper _mapper;
 
         public AssetStatusService(
             IRepository<AssetStatusHistoryEntity, int> repo,
             IRepository<AssetEntity, int> assetRepo,
-            ICurrentUserService currentUser,
             IMapper mapper)
         {
             _repo = repo;
             _assetRepo = assetRepo;
-            _currentUser = currentUser;
             _mapper = mapper;
         }
 

@@ -103,15 +103,19 @@ namespace Core.Entities
     public enum DocumentStatus : short
     {
         [EnumMeta("پیش‌نویس")]
-        Draft = 230,
+        Draft = 1130,
 
         [EnumMeta("تأییدشده")]
-        Approved = 231,
+        Approved = 1131,
 
         [EnumMeta("ردشده")]
-        Rejected = 232,
+        Rejected = 1132,
 
         [EnumMeta("بسته‌شده")]
-        Closed = 233
+        Closed = 1133,
+        [EnumMeta("ارسال‌شده")] Submitted = 1134,
+        [EnumMeta("ثبت‌شده")] Posted = 1135,
+        [EnumMeta("لغوشده")] Cancelled = 1136
+
     }
 }

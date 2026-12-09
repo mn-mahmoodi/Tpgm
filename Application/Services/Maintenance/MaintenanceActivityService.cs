@@ -30,12 +30,9 @@ namespace Application.Services.Maintenance
         private IQueryable<MaintenanceActivityEntity> BuildQuery()
         {
             return _activityRepository.Query()
-                //.Include(a => a.Type).Include(a => a.TaskType)
-                //.Include(a => a.TriggerType).Include(a => a.Criticality)
                 .Include(a => a.Assignments).ThenInclude(x => x.CatalogCategory)
                 .Include(a => a.Assignments).ThenInclude(x => x.Catalog)
                 .Include(a => a.Assignments).ThenInclude(x => x.Asset)
-                .Include(a => a.Assignments)
                 .Where(a => !a.IsDeleted);
         }
 
@@ -104,18 +101,14 @@ namespace Application.Services.Maintenance
 
         public async Task BulkDeleteByCatalogAsync(int catalogId, List<int> keepIds)
         {
-            // حذف انتساب‌های این کاتالوگ برای فعالیت‌هایی که در keepIds نیستند
             var assignmentsToRemove = await _assignmentRepository.Query()
                 .Where(a => a.CatalogId == catalogId && !a.IsDeleted && !keepIds.Contains(a.MaintenanceActivityId))
                 .ToListAsync();
 
             foreach (var assignment in assignmentsToRemove)
-            {
                 _assignmentRepository.Remove(assignment);
-            }
             await _assignmentRepository.SaveChangesAsync();
 
-            // حذف فعالیت‌هایی که دیگر هیچ انتساب فعالی ندارند
             var affectedActivityIds = assignmentsToRemove.Select(a => a.MaintenanceActivityId).Distinct().ToList();
             foreach (var activityId in affectedActivityIds)
             {
@@ -124,10 +117,7 @@ namespace Application.Services.Maintenance
                 if (!hasOtherAssignments)
                 {
                     var activity = await _activityRepository.GetByIdAsync(activityId);
-                    if (activity != null)
-                    {
-                        _activityRepository.Remove(activity);
-                    }
+                    if (activity != null) _activityRepository.Remove(activity);
                 }
             }
             await _activityRepository.SaveChangesAsync();
@@ -135,11 +125,12 @@ namespace Application.Services.Maintenance
 
         public override async Task<MaintenanceActivityDto> CreateAsync(MaintenanceActivityDto dto)
         {
-            ValidateAssignments(dto.Assignments);
+            var incoming = dto.Assignments ?? new List<MaintenanceActivityAssignmentDto>();
+            ValidateAssignments(incoming);
 
             var entity = _mapper.Map<MaintenanceActivityEntity>(dto);
 
-            foreach (var a in dto.Assignments)
+            foreach (var a in incoming)
             {
                 var assignment = _mapper.Map<MaintenanceActivityAssignmentEntity>(a);
                 entity.Assignments.Add(assignment);
@@ -153,7 +144,8 @@ namespace Application.Services.Maintenance
 
         public override async Task UpdateAsync(int id, MaintenanceActivityDto dto)
         {
-            ValidateAssignments(dto.Assignments);
+            var incoming = dto.Assignments ?? new List<MaintenanceActivityAssignmentDto>();
+            ValidateAssignments(incoming);
 
             var entity = await _activityRepository.Query()
                 .Include(a => a.Assignments)
@@ -162,12 +154,29 @@ namespace Application.Services.Maintenance
 
             _mapper.Map(dto, entity);
 
-            // Replace all assignments
-            entity.Assignments.Clear();
-            foreach (var a in dto.Assignments)
+            // ─── Upsert به‌جای Clear (FKهای Restrict را نمی‌شکند) ───
+            var incomingIds = incoming.Where(a => a.Id > 0).Select(a => a.Id).ToHashSet();
+
+            // soft-delete برای حذف‌شده‌ها
+            foreach (var old in entity.Assignments.Where(a => !a.IsDeleted && !incomingIds.Contains(a.Id)).ToList())
+                old.IsDeleted = true;
+
+            // add/update
+            foreach (var inDto in incoming)
             {
-                var assignment = _mapper.Map<MaintenanceActivityAssignmentEntity>(a);
-                entity.Assignments.Add(assignment);
+                var target = inDto.Id == 0
+                    ? null
+                    : entity.Assignments.FirstOrDefault(a => a.Id == inDto.Id && !a.IsDeleted);
+
+                if (target == null)
+                {
+                    var newAssignment = _mapper.Map<MaintenanceActivityAssignmentEntity>(inDto);
+                    entity.Assignments.Add(newAssignment);
+                }
+                else
+                {
+                    _mapper.Map(inDto, target);
+                }
             }
 
             _activityRepository.Update(entity);

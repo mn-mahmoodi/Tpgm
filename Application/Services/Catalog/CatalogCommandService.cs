@@ -17,7 +17,6 @@ namespace Application.Services.Warehouse
         : BaseWriteService<CatalogEntity, CatalogCreateDto, CatalogUpdateDto, CatalogDto, int>,
           ICatalogCommandService
     {
-        private readonly ICurrentUserService _currentUser;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IRepository<CatalogEntity, int> _catalogRepo;
         private readonly IRepository<AssetEntity, int> _assetRepo;
@@ -27,7 +26,6 @@ namespace Application.Services.Warehouse
             IRepository<CatalogEntity, int> repo,
             IRepository<AssetEntity, int> assetRepo,
             IRepository<StockDocumentItemEntity, int> stockItemRepo,
-            ICurrentUserService currentUser,
             IUnitOfWork unitOfWork,
             IMapper mapper,
             ILogger<CatalogCommandService> logger)
@@ -36,7 +34,6 @@ namespace Application.Services.Warehouse
             _catalogRepo = repo;
             _assetRepo = assetRepo;
             _stockItemRepo = stockItemRepo;
-            _currentUser = currentUser;
             _unitOfWork = unitOfWork;
         }
 

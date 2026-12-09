@@ -41,7 +41,7 @@ namespace Api.Controllers.ActivityReport
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody] ActivityReportTypeUpdateDto dto)
+        public async Task<IActionResult> Create([FromBody] ActivityReportTypeCreateDto dto)
         {
             return Ok(await _service.CreateAsync(dto));
         }

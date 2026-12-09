@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Core.Enums;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Text;
@@ -31,13 +32,21 @@ namespace Core.Entities
 
     public enum AccessScopeType : short
     {
+        [EnumMeta("عمومی")]
         Global = 0,
+        [EnumMeta("واحد سازمانی")]
         OrgUnit = 1,
+        [EnumMeta("نوع کاتالوگ")]
         EntryType = 2,
+        [EnumMeta("گروه دارایی")]
         AssetCategory = 3,
+        [EnumMeta("دارایی")]
         Asset = 4,
+        [EnumMeta("انبار")]
         Warehouse = 5,
+        [EnumMeta("انواع گزارش")]
         ReportType = 6,
+        [EnumMeta("کاتالوگ")]
         Catalog = 7
     }
 

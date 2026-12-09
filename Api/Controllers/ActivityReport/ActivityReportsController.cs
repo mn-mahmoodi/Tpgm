@@ -131,9 +131,9 @@ namespace Api.Controllers.ActivityReport
         }
 
         [HttpGet("exists")]
-        public async Task<IActionResult> Exists([FromQuery] int shiftTypeId, [FromQuery] DateTime reportDate)
+        public async Task<IActionResult> Exists([FromQuery] int orgUnitId, [FromQuery] DateTime reportDate)
         {
-            var exists = await _queryService.ExistsAsync(shiftTypeId, reportDate);
+            var exists = await _queryService.ExistsAsync(orgUnitId, reportDate);
             return Ok(new { isSuccess = true, data = exists });
         }
 

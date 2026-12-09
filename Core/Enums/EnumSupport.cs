@@ -61,7 +61,7 @@ namespace Core.Enums
         private static readonly ConcurrentDictionary<Type, EnumDescriptor> Cache = new();
         private static readonly Lazy<IReadOnlyList<Type>> FamilyTypes = new(() =>
             typeof(SystemEnumFamilyAttribute).Assembly.GetTypes()
-                .Where(t => t.IsEnum && t.GetCustomAttribute<SystemEnumFamilyAttribute>() != null)
+                .Where(t => t.IsEnum && (t.GetCustomAttribute<SystemEnumFamilyAttribute>() != null || t.GetFields().Any(f => f.GetCustomAttribute<EnumMetaAttribute>() != null)))
                 .OrderBy(t => t.Name).ToList());
 
         public static EnumDescriptor Get(Type enumType)

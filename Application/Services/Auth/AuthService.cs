@@ -26,7 +26,6 @@ namespace Application.Services.Auth
     public class AuthService : IAuthService
     {
         private readonly UserManager<UserEntity> _userManager;
-        private readonly SignInManager<UserEntity> _signInManager;
         private readonly IPermissionService _permissionService;
         private readonly IRefreshTokenRepository _refreshTokenRepository;
         private readonly IPeopleRepository _peopleRepository;
@@ -41,7 +40,6 @@ namespace Application.Services.Auth
 
         public AuthService(
             UserManager<UserEntity> userManager,
-            SignInManager<UserEntity> signInManager,
             IPermissionService permissionService,
             IRefreshTokenRepository refreshTokenRepository,
             IPeopleRepository peopleRepository,
@@ -53,7 +51,6 @@ namespace Application.Services.Auth
             IHttpContextAccessor httpContextAccessor)
         {
             _userManager = userManager;
-            _signInManager = signInManager;
             _permissionService = permissionService;
             _refreshTokenRepository = refreshTokenRepository;
             _peopleRepository = peopleRepository;

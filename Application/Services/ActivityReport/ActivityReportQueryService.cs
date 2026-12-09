@@ -44,8 +44,7 @@ namespace Application.Services.ActivityReport
         {
             var query = _repository.Query()
                 .AsNoTracking()
-                .Include(r => r.CreatedBy)
-                    .ThenInclude(se => se.People)
+                .Include(r => r.CreatedBy).ThenInclude(se => se.People)
                 .Include(r => r.ApprovedBy)
                 .OrderByDescending(r => r.ReportDate);
 
@@ -58,13 +57,11 @@ namespace Application.Services.ActivityReport
             IQueryable<ActivityReportEntity> query = _repository.Query()
                 .AsNoTracking()
                 .Include(r => r.ReportType)
-                .Include(r => r.CreatedBy)
-                    .ThenInclude(se => se.People)
+                .Include(r => r.CreatedBy).ThenInclude(se => se.People)
                 .Include(r => r.ApprovedBy);
 
             if (!string.IsNullOrEmpty(parameters.Filter))
             {
-                // استخراج و اعمال فیلتر ReportTypeId
                 var reportTypeMatch = global::System.Text.RegularExpressions.Regex.Match(
                     parameters.Filter, @"ReportTypeId\s+eq\s+(\d+)");
                 if (reportTypeMatch.Success &&
@@ -118,10 +115,7 @@ namespace Application.Services.ActivityReport
                 return null;
 
             var dto = _mapper.Map<ActivityReportDto>(report);
-
-            // غنی‌سازی مقادیر فیلدهای پویا با «مقدار قبلی»
             await EnrichPreviousValuesAsync(dto, report);
-
             return dto;
         }
 
@@ -135,15 +129,18 @@ namespace Application.Services.ActivityReport
             if (attributeIds.Count == 0)
                 return;
 
-            var rows = await _attributeValueRepository.Query()
+            // آخرین ردیف هر attribute (محدود به قبل از تاریخ گزارش جاری)
+            var latestPerAttr = await _attributeValueRepository.Query()
                 .AsNoTracking()
                 .Where(v => attributeIds.Contains(v.AttributeId)
                          && v.ActivityReportId != report.Id
                          && !v.IsDeleted
                          && !v.ActivityReport.IsDeleted
                          && v.ActivityReport.ReportDate < report.ReportDate)
-                .OrderByDescending(v => v.ActivityReport.ReportDate)
-                .ThenByDescending(v => v.CreateDate)
+                .GroupBy(v => v.AttributeId)
+                .Select(g => g.OrderByDescending(v => v.ActivityReport.ReportDate)
+                              .ThenByDescending(v => v.CreateDate)
+                              .First())
                 .Select(v => new
                 {
                     v.AttributeId,
@@ -157,12 +154,10 @@ namespace Application.Services.ActivityReport
                 })
                 .ToListAsync();
 
-            if (rows.Count == 0)
+            if (latestPerAttr.Count == 0)
                 return;
 
-            var previousByAttribute = rows
-                .GroupBy(v => v.AttributeId)
-                .ToDictionary(g => g.Key, g => g.First());
+            var previousByAttribute = latestPerAttr.ToDictionary(v => v.AttributeId);
 
             foreach (var value in allValues)
             {
@@ -218,12 +213,24 @@ namespace Application.Services.ActivityReport
 
         public async Task<string?> GetPreviousNextReportRemarksAsync(int currentId)
         {
+            // فیلتر بر اساس واحد سازمانی + نوع گزارشِ گزارش جاری
+            var current = await _repository.Query()
+                .AsNoTracking()
+                .Where(r => r.Id == currentId)
+                .Select(r => new { r.OwnerOrgUnitId, r.ReportTypeId })
+                .FirstOrDefaultAsync();
+
+            if (current == null)
+                return null;
+
             ActivityReportEntity? previous;
 
             if (currentId == 0)
             {
                 previous = await _repository.Query()
                     .AsNoTracking()
+                    .Where(r => r.OwnerOrgUnitId == current.OwnerOrgUnitId
+                                && r.ReportTypeId == current.ReportTypeId)
                     .OrderByDescending(r => r.Id)
                     .FirstOrDefaultAsync();
             }
@@ -231,7 +238,9 @@ namespace Application.Services.ActivityReport
             {
                 previous = await _repository.Query()
                     .AsNoTracking()
-                    .Where(r => r.Id < currentId)
+                    .Where(r => r.Id < currentId
+                                && r.OwnerOrgUnitId == current.OwnerOrgUnitId
+                                && r.ReportTypeId == current.ReportTypeId)
                     .OrderByDescending(r => r.Id)
                     .FirstOrDefaultAsync();
             }
@@ -256,11 +265,7 @@ namespace Application.Services.ActivityReport
             var assets = await _assetRepository.Query()
                 .AsNoTracking()
                 .Where(a => ids.Contains(a.Id))
-                .Select(a => new
-                {
-                    a.Id,
-                    a.Status
-                })
+                .Select(a => new { a.Id, a.Status })
                 .ToListAsync();
 
             if (assets.Count == 0)
@@ -280,7 +285,7 @@ namespace Application.Services.ActivityReport
             return result;
         }
 
-        // ⭐ اصلاح شده: حذف EF.Property و تغییر روش یافتن ReportId
+        // ⭐ بازنویسی‌شده: join روی ActivityReportAttributeValue
         public async Task<Dictionary<int, LastActivityResultDto>> GetLastActivityResultsAsync(List<int> attributeIds)
         {
             if (attributeIds == null || attributeIds.Count == 0)
@@ -288,88 +293,54 @@ namespace Application.Services.ActivityReport
 
             var ids = attributeIds.Distinct().ToList();
 
-            // ۱) آخرین نتیجه انجام‌شده هر Attribute
-            var rows = await _activityResultRepository.Query()
-                .AsNoTracking()
-                .Where(r => r.SourceType == MaintenanceSourceType.ActivityReportAttributeValue
-                         && ids.Contains(r.SourceId.Value)
-                         && r.PerformedById != null
-                         && !r.IsDeleted)
-                .OrderByDescending(r => r.StartTime)
-                .ThenByDescending(r => r.Id)
-                .Select(r => new
-                {
-                    SourceId = r.SourceId!.Value,
-                    r.StartTime,
-                    r.DurationMinutes,
-                    r.PerformedById,
-                    PerformedByName = r.PerformedBy != null
-                        ? (r.PerformedBy.People != null
-                            ? r.PerformedBy.People.Name + " " + r.PerformedBy.People.LastName
-                            : r.PerformedBy.UserName)
-                        : null,
-                    r.TotalCost,
-                    r.Notes,
-                    r.Findings
-                })
-                .ToListAsync();
+            var rows = await (from r in _activityResultRepository.Query().AsNoTracking()
+                              join av in _attributeValueRepository.Query().AsNoTracking()
+                                  on r.SourceId equals (int?)av.Id
+                              where r.SourceType == MaintenanceSourceType.ActivityReportAttributeValue
+                                    && ids.Contains(av.AttributeId)
+                                    && r.PerformedById != null
+                                    && !r.IsDeleted
+                              orderby r.StartTime descending, r.Id descending
+                              select new
+                              {
+                                  av.AttributeId,
+                                  r.StartTime,
+                                  r.DurationMinutes,
+                                  r.PerformedById,
+                                  PerformedByName = r.PerformedBy != null
+                                      ? (r.PerformedBy.People != null
+                                          ? r.PerformedBy.People.Name + " " + r.PerformedBy.People.LastName
+                                          : r.PerformedBy.UserName)
+                                      : null,
+                                  r.TotalCost,
+                                  r.Notes,
+                                  r.Findings
+                                  //r.ActivityReportId,
+                                  //ReportDate = (DateTime?)r.ActivityReport!.ReportDate
+                              }).ToListAsync();
 
             if (rows.Count == 0)
                 return new Dictionary<int, LastActivityResultDto>();
 
-            var lastByAttribute = rows
-                .GroupBy(r => r.SourceId)
-                .ToDictionary(g => g.Key, g => g.First());
-
-            // ۲) یافتن گزارش مرتبط:
-            // چون MaintenanceActivityResultEntity دیگر به Item متصل نیست، از روی AttributeValue آخرین گزارش را پیدا می‌کنیم.
-            var unresolvedAttrs = lastByAttribute.Keys.ToList();
-            var avPairs = await _attributeValueRepository.Query()
-                .AsNoTracking()
-                .Where(v => unresolvedAttrs.Contains(v.AttributeId) && !v.IsDeleted)
-                .Select(v => new { v.AttributeId, v.ActivityReportId })
-                .ToListAsync();
-
-            var latestAvReport = avPairs
-                .GroupBy(v => v.AttributeId)
-                .ToDictionary(g => g.Key, g => g.Max(v => v.ActivityReportId));
-
-            // ۳) تاریخ گزارش‌ها
-            var reportIds = latestAvReport.Values.Distinct().ToList();
-            var reportDates = reportIds.Count > 0
-                ? await _repository.Query()
-                    .AsNoTracking()
-                    .Where(rp => reportIds.Contains(rp.Id))
-                    .ToDictionaryAsync(rp => rp.Id, rp => rp.ReportDate)
-                : new Dictionary<int, DateTime>();
-
-            // ۴) ساخت خروجی
-            var lastResults = new Dictionary<int, LastActivityResultDto>();
-            foreach (var pair in lastByAttribute)
-            {
-                var r = pair.Value;
-                latestAvReport.TryGetValue(pair.Key, out var reportId);
-
-                DateTime? rDate = null;
-                if (reportId > 0 && reportDates.TryGetValue(reportId, out var d))
-                    rDate = d;
-
-                lastResults[pair.Key] = new LastActivityResultDto
+            return rows
+                .GroupBy(r => r.AttributeId)
+                .ToDictionary(g => g.Key, g =>
                 {
-                    AttributeId = pair.Key,
-                    StartTime = r.StartTime,
-                    DurationMinutes = r.DurationMinutes,
-                    PerformedById = r.PerformedById,
-                    PerformedByName = r.PerformedByName,
-                    TotalCost = r.TotalCost,
-                    Notes = r.Notes,
-                    Findings = r.Findings,
-                    ActivityReportId = reportId > 0 ? reportId : null,
-                    ReportDate = rDate
-                };
-            }
-
-            return lastResults;
+                    var r = g.First();
+                    return new LastActivityResultDto
+                    {
+                        AttributeId = g.Key,
+                        StartTime = r.StartTime,
+                        DurationMinutes = r.DurationMinutes,
+                        PerformedById = r.PerformedById,
+                        PerformedByName = r.PerformedByName,
+                        TotalCost = r.TotalCost,
+                        Notes = r.Notes,
+                        Findings = r.Findings
+                        //ActivityReportId = r.ActivityReportId,
+                        //ReportDate = r.ReportDate
+                    };
+                });
         }
 
         public async Task<Dictionary<int, AssetLastStatusChangeDto>> GetAssetLastStatusChangesAsync(List<int> assetIds)
@@ -430,78 +401,56 @@ namespace Application.Services.ActivityReport
                 .ToList();
         }
 
-        // ⭐ اصلاح شده: حذف EF.Property
+        // ⭐ بازنویسی‌شده: history از طریق join + Take
         public async Task<List<ActivityHistoryDto>> GetActivityHistoryAsync(int attributeId, int take)
         {
-            // ۱) نتایج این Attribute
-            var rows = await _activityResultRepository.Query()
-                .AsNoTracking()
-                .Where(r => r.SourceId == attributeId && !r.IsDeleted)
-                .OrderByDescending(r => r.StartTime != null ? r.StartTime : r.CreateDate)
-                .Take(take)
-                .Select(r => new
-                {
-                    r.Id,
-                    r.StartTime,
-                    r.DurationMinutes,
-                    r.PerformedById,
-                    PerformedByName = r.PerformedBy != null
-                        ? (r.PerformedBy.People != null
-                            ? r.PerformedBy.People.Name + " " + r.PerformedBy.People.LastName
-                            : r.PerformedBy.UserName)
-                        : null,
-                    r.TotalCost,
-                    r.Notes,
-                    r.Findings,
-                    r.Actions,
-                    r.Recommendations,
-                    r.ResultStatus
-                })
-                .ToListAsync();
+            var rows = await (from r in _activityResultRepository.Query().AsNoTracking()
+                              join av in _attributeValueRepository.Query().AsNoTracking()
+                                  on r.SourceId equals (int?)av.Id
+                              where av.AttributeId == attributeId
+                                    && r.SourceType == MaintenanceSourceType.ActivityReportAttributeValue
+                                    && !r.IsDeleted
+                              orderby r.StartTime descending, r.Id descending
+                              select new
+                              {
+                                  r.Id,
+                                  r.StartTime,
+                                  r.DurationMinutes,
+                                  r.PerformedById,
+                                  PerformedByName = r.PerformedBy != null
+                                      ? (r.PerformedBy.People != null
+                                          ? r.PerformedBy.People.Name + " " + r.PerformedBy.People.LastName
+                                          : r.PerformedBy.UserName)
+                                      : null,
+                                  r.TotalCost,
+                                  r.Notes,
+                                  r.Findings,
+                                  r.Actions,
+                                  r.Recommendations,
+                                  r.ResultStatus
+                                  //r.ActivityReportId,
+                                  //ReportDate = (DateTime?)r.ActivityReport!.ReportDate
+                              })
+                              .Take(take)
+                              .ToListAsync();
 
-            if (rows.Count == 0)
-                return new List<ActivityHistoryDto>();
-
-            // ۲) یافتن گزارش مرتبط
-            var avPairs = await _attributeValueRepository.Query()
-                .AsNoTracking()
-                .Where(v => v.AttributeId == attributeId && !v.IsDeleted)
-                .Select(v => new { v.ActivityReportId })
-                .ToListAsync();
-
-            int? latestAvReportId = avPairs.Count > 0 ? avPairs.Max(v => v.ActivityReportId) : null;
-
-            // ۳) تاریخ گزارش
-            DateTime? reportDate = null;
-            if (latestAvReportId.HasValue)
+            return rows.Select(r => new ActivityHistoryDto
             {
-                reportDate = await _repository.Query()
-                    .AsNoTracking()
-                    .Where(rp => rp.Id == latestAvReportId.Value)
-                    .Select(rp => rp.ReportDate)
-                    .FirstOrDefaultAsync();
-            }
-
-            // ۴) ساخت خروجی
-            return rows
-                .Select(r => new ActivityHistoryDto
-                {
-                    AttributeId = attributeId,
-                    ActivityReportId = latestAvReportId,
-                    ReportDate = reportDate,
-                    StartTime = r.StartTime,
-                    DurationMinutes = r.DurationMinutes,
-                    PerformedById = r.PerformedById,
-                    PerformedByName = r.PerformedByName,
-                    TotalCost = r.TotalCost,
-                    Notes = r.Notes,
-                    Findings = r.Findings,
-                    Actions = r.Actions,
-                    Recommendations = r.Recommendations,
-                    ResultStatus = r.ResultStatus,
-                    ResultStatusTitle = _enumLabelProvider.GetTitle(r.ResultStatus)
-                })
-                .ToList();
+                AttributeId = attributeId,
+                //ActivityReportId = r.ActivityReportId,
+                //ReportDate = r.ReportDate,
+                StartTime = r.StartTime,
+                DurationMinutes = r.DurationMinutes,
+                PerformedById = r.PerformedById,
+                PerformedByName = r.PerformedByName,
+                TotalCost = r.TotalCost,
+                Notes = r.Notes,
+                Findings = r.Findings,
+                Actions = r.Actions,
+                Recommendations = r.Recommendations,
+                ResultStatus = r.ResultStatus,
+                ResultStatusTitle = _enumLabelProvider.GetTitle(r.ResultStatus)
+            }).ToList();
         }
     }
 }

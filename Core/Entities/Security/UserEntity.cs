@@ -31,7 +31,9 @@ namespace Core.Entities
 
     public enum AuthenticationType
     {
+        [EnumMeta("دیتابیس")]
         Database = 1500,
+        [EnumMeta("اکتیودایرکتوری")]
         LDAP = 1501
     }
 

@@ -14,6 +14,8 @@ namespace Application.Interfaces.Warehouse
         Task<IEnumerable<StockDocumentDto>> GetByStatusAsync(DocumentStatus status);
         Task<IEnumerable<StockDocumentDto>> GetPendingApprovalAsync();
         Task<int> GenerateDocumentNumberAsync(StockDocumentType documentType);
+        Task<StockDocumentDto> CreateFromAsync(StockDocumentCreateDto dto, int processedById);
+
         Task<StockDocumentDto> SubmitAsync(int id);
         Task<StockDocumentDto> ApproveAsync(int id, int approvedById);
         Task<StockDocumentDto> RejectAsync(int id, string reason);

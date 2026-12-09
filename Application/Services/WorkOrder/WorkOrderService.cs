@@ -22,6 +22,7 @@ namespace Application.Services.WorkOrder
         private readonly UserManager<UserEntity> _userManager;
         private readonly IRepository<SystemEnumEntity, int> _systemEnumRepository;
         private readonly IMaintenanceActivityResultService _maintenanceResultService;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
         private readonly ILogger<WorkOrderService> _logger;
 
@@ -33,6 +34,7 @@ namespace Application.Services.WorkOrder
             UserManager<UserEntity> userManager,
             IRepository<SystemEnumEntity, int> systemEnumRepository,
             IMaintenanceActivityResultService maintenanceResultService,
+            IUnitOfWork unitOfWork,
             IMapper mapper,
             ILogger<WorkOrderService> logger)
         {
@@ -43,6 +45,7 @@ namespace Application.Services.WorkOrder
             _userManager = userManager;
             _systemEnumRepository = systemEnumRepository;
             _maintenanceResultService = maintenanceResultService;
+            _unitOfWork = unitOfWork;
             _mapper = mapper;
             _logger = logger;
         }
@@ -80,8 +83,7 @@ namespace Application.Services.WorkOrder
             await EnsureWorkOrderExistsAsync(workOrderId);
 
             var catalogExists = await _catalogRepository.AnyAsync(c => c.Id == dto.CatalogId);
-            if (!catalogExists)
-                throw new NotFoundException($"Catalog with id {dto.CatalogId} not found");
+            if (!catalogExists) throw new NotFoundException($"Catalog with id {dto.CatalogId} not found");
 
             var entity = _mapper.Map<MaintenancePartUsageEntity>(dto);
             entity.WorkOrderId = workOrderId;
@@ -104,8 +106,7 @@ namespace Application.Services.WorkOrder
             await EnsureWorkOrderExistsAsync(workOrderId);
 
             var userExists = await _userManager.Users.AnyAsync(u => u.Id == dto.UserId);
-            if (!userExists)
-                throw new NotFoundException($"User with id {dto.UserId} not found");
+            if (!userExists) throw new NotFoundException($"User with id {dto.UserId} not found");
 
             var entity = _mapper.Map<MaintenancePersonnelUsageEntity>(dto);
             entity.WorkOrderId = workOrderId;
@@ -125,42 +126,61 @@ namespace Application.Services.WorkOrder
 
         public async Task<WorkOrderDto> CompleteWorkOrderAsync(int workOrderId)
         {
-            var entity = await _workOrderRepository.Query()
-                .Include(w => w.Tasks)
-                .FirstOrDefaultAsync(w => w.Id == workOrderId)
-                ?? throw new NotFoundException($"WorkOrder with id {workOrderId} not found");
-
-            entity.Status = WorkOrderStatus.Completed;
-            entity.ActualEnd ??= DateTime.UtcNow;
-
-            foreach (var task in entity.Tasks.Where(t => !t.ActualEnd.HasValue))
-                task.ActualEnd = DateTime.UtcNow;
-
-            _workOrderRepository.Update(entity);
-            await _workOrderRepository.SaveChangesAsync();
-
-            _logger.LogInformation("WorkOrder {Id} completed", workOrderId);
-
-            // ایجاد خودکار نتایج نگهداری برای تسک‌های پیونددار
-            foreach (var task in entity.Tasks.Where(t => t.MaintenanceActivityId != null))
+            await _unitOfWork.BeginTransactionAsync();
+            try
             {
-                try
+                var entity = await _workOrderRepository.Query()
+                    .Include(w => w.Tasks)
+                    .FirstOrDefaultAsync(w => w.Id == workOrderId)
+                    ?? throw new NotFoundException($"WorkOrder with id {workOrderId} not found");
+
+                var now = DateTime.UtcNow;
+                entity.Status = WorkOrderStatus.Completed;
+                entity.ActualEnd ??= now;
+
+                // تکمیل تسک‌ها
+                foreach (var task in entity.Tasks.Where(t =>
+                    t.Status != WorkOrderTaskStatus.Completed && t.Status != WorkOrderTaskStatus.Cancelled))
                 {
-                    await _maintenanceResultService.CreateFromWorkOrderTaskAsync(task.Id);
+                    task.Status = WorkOrderTaskStatus.Completed;
+                    task.ActualEnd ??= now;
                 }
-                catch (Exception ex)
+
+                _workOrderRepository.Update(entity);
+                await _unitOfWork.SaveChangesAsync();
+
+                _logger.LogInformation("WorkOrder {Id} completed", workOrderId);
+
+                // ایجاد نتایج نگهداری برای تسک‌های پیونددار (تک‌تک)
+                foreach (var task in entity.Tasks.Where(t =>
+                    t.MaintenanceActivityId != null && t.MaintenanceActivityResultId == null))
                 {
-                    _logger.LogError(ex,
-                        "Failed to auto-create MaintenanceActivityResult from WorkOrderTask {Id}", task.Id);
+                    try
+                    {
+                        var result = await _maintenanceResultService.CreateFromWorkOrderTaskAsync(task.Id);
+                        task.MaintenanceActivityResultId = result.Id;
+                        _logger.LogInformation("MaintenanceActivityResult {ResultId} linked to task {TaskId}",
+                            result.Id, task.Id);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "Failed to auto-create MaintenanceActivityResult from WorkOrderTask {Id}", task.Id);
+                    }
                 }
+
+                await _unitOfWork.SaveChangesAsync();
+                await _unitOfWork.CommitTransactionAsync();
+
+                var dto = await GetByIdAsync(workOrderId)
+                    ?? throw new NotFoundException($"WorkOrder {workOrderId} not found after complete");
+                return dto;
             }
-
-            var dto = await GetByIdAsync(workOrderId)
-                ?? throw new NotFoundException($"WorkOrder {workOrderId} not found after complete");
-            return dto;
+            catch
+            {
+                await _unitOfWork.RollbackTransactionAsync();
+                throw;
+            }
         }
-
-        // ===== متدهای کمکی =====
 
         private IQueryable<WorkOrderEntity> QueryWithIncludes() =>
             _workOrderRepository.Query().AsSplitQuery()
@@ -173,9 +193,7 @@ namespace Application.Services.WorkOrder
         private async Task EnsureWorkOrderExistsAsync(int workOrderId)
         {
             var exists = await _workOrderRepository.AnyAsync(w => w.Id == workOrderId);
-            if (!exists)
-                throw new NotFoundException($"WorkOrder with id {workOrderId} not found");
+            if (!exists) throw new NotFoundException($"WorkOrder with id {workOrderId} not found");
         }
-
     }
 }

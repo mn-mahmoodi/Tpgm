@@ -5,6 +5,7 @@ using Core.Entities.Asset;
 using Core.Entities.Common;
 using Core.Entities.Maintenance;
 using Core.Entities.WorkOrder;
+using Core.Exceptions;
 using Core.Interfaces;
 using Infrastructure.Data.Configurations;
 using Infrastructure.Data.Seed;
@@ -426,7 +427,7 @@ namespace Infrastructure.Data
             //    برای همه enumها. اگر فعال کنید، در migration بعدی این ستون‌ها اضافه می‌شوند.
             //    (فایل EnumModelBuilderExtensions.cs باید در پروژه باشد)
             // =====================================================================
-            // modelBuilder.ApplyEnumConventions(addNameColumns: true);
+             modelBuilder.ApplyEnumConventions(addNameColumns: true);
 
             // =====================================================================
             // ⭐ پیکربندی خودکار کلیدهای خارجی CreatedBy و ModifiedBy برای همه انتیتی‌ها
@@ -481,35 +482,70 @@ namespace Infrastructure.Data
             }
         }
 
-        public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+        public override int SaveChanges(bool acceptAllChangesOnSuccess)
         {
-            UpdateAuditFields();
-            return await base.SaveChangesAsync(cancellationToken);
+            ApplyAuditAndOwnership();
+            return base.SaveChanges(acceptAllChangesOnSuccess);
         }
 
-        private void UpdateAuditFields()
+        public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
-            var entries = ChangeTracker.Entries()
-                .Where(e => e.Entity is IAuditable &&
-                           (e.State == EntityState.Added || e.State == EntityState.Modified));
+            return SaveChangesAsync(true, cancellationToken);
+        }
 
-            var currentTime = DateTime.UtcNow;
+        public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken ct = default)
+        {
+            ApplyAuditAndOwnership();
+            return base.SaveChangesAsync(acceptAllChangesOnSuccess, ct);
+        }
 
-            foreach (var entry in entries)
+        // ─── منطق مشترک ──────────────────────────────────────────────────
+        private void ApplyAuditAndOwnership()
+        {
+            var now = DateTime.UtcNow;
+            var uid = _currentUserService.UserId;
+            var org = _currentUserService.SelectedOrgUnitId;
+
+            foreach (var e in ChangeTracker.Entries()
+                .Where(x => x.State is EntityState.Added or EntityState.Modified).ToList())
             {
-                var entity = (IAuditable)entry.Entity;
-
-                if (entry.State == EntityState.Added)
+                // ۱. audit
+                if (e.Entity is IAuditable a)
                 {
-                    entity.CreateDate = currentTime;
-                    entity.CreatedById = _currentUserService.UserId;
+                    if (e.State == EntityState.Added)
+                    {
+                        a.CreateDate = now;
+                        a.CreatedById = uid;
+                    }
+                    else
+                    {
+                        a.ModifyDate = now;
+                        a.ModifiedById = uid;
+                        e.Property(nameof(IAuditable.CreateDate)).IsModified = false;
+                        e.Property(nameof(IAuditable.CreatedById)).IsModified = false;
+                    }
                 }
-                else
+
+                // ۲. ownership
+                if (e.State == EntityState.Added && e.Entity is IOwnedByUnit o && o.OwnerOrgUnitId == 0)
                 {
-                    entity.ModifyDate = currentTime;
-                    entity.ModifiedById = _currentUserService.UserId;
+                    o.OwnerOrgUnitId = org
+                        ?? throw new BadRequestException("واحد سازمانی انتخاب نشده است.");
+                }
+
+                // ۳. visibility
+                if (e.Entity is IShareable s)
+                {
+                    var vis = e.Property(nameof(IShareable.Visibility));
+                    if (e.State == EntityState.Added || !Equals(vis.OriginalValue, vis.CurrentValue))
+                    {
+                        s.VisibilityChangedDate = now;
+                        s.VisibilityChangedById = uid;
+                    }
                 }
             }
         }
+
+
     }
 }

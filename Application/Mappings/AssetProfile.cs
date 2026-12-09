@@ -210,6 +210,17 @@ namespace Application.Mappings
                 .ForMember(d => d.PreviousStatusName, o => o.MapFrom(s =>
                     s.PreviousStatus.HasValue ? labels.GetTitle(s.PreviousStatus.Value) : null))
                 .ForMember(d => d.ChangeSourceTypeName, o => o.MapFrom(s => labels.GetTitle(s.ChangeSourceType)));
+
+
+            CreateMap<CreateAssetStatusDto, AssetStatusHistoryEntity>()
+                .ForMember(d => d.Asset, o => o.Ignore())
+                .ForMember(d => d.FromDate, o => o.MapFrom(_ => DateTime.UtcNow));
+
+            CreateMap<AssetAttributeDto, AssetAttributeEntity>()
+                .ForMember(d => d.Asset, o => o.Ignore())
+                .ForMember(d => d.AttributeType, o => o.Ignore())
+                .ForMember(d => d.AttributeValue, o => o.Ignore());
+
         }
     }
 }

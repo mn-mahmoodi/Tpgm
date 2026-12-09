@@ -7,7 +7,6 @@ using Core.Interfaces;
 using Core.Specifications;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using System.Security.AccessControl;
 
 namespace Application.Services.Maintenance
 {
@@ -20,11 +19,7 @@ namespace Application.Services.Maintenance
         Task DeleteAsync(int id);
         Task<List<MaintenanceActivityResultDto>> GetHistoryByActivityAsync(int maintenanceActivityId);
         Task<List<MaintenanceActivityResultDto>> GetHistoryByAssetAsync(int assetId);
-
-        // ===== پشتیبانی از WorkOrder (توسط WorkOrderService و فرانت‌اند فراخوانی می‌شود) =====
         Task<MaintenanceActivityResultEntity> CreateFromWorkOrderTaskAsync(int workOrderTaskId);
-
-        // ===== مصرف قطعات و نیروی انسانی (توسط فرانت‌اند فراخوانی می‌شود) =====
         Task<MaintenancePartUsageDto> AddPartToResultAsync(int resultId, MaintenancePartUsageCreateDto dto);
         Task DeletePartFromResultAsync(int resultId, int partUsageId);
         Task<MaintenancePersonnelUsageDto> AddPersonnelToResultAsync(int resultId, MaintenancePersonnelUsageCreateDto dto);
@@ -80,13 +75,17 @@ namespace Application.Services.Maintenance
             var entity = await _repo.Query()
                 .Include(r => r.MaintenanceActivity)
                 .Include(r => r.Asset)
-                .Include(r => r.PerformedBy)
-                .Include(r => r.VerifiedBy)
+                .Include(r => r.PerformedBy).ThenInclude(u => u.People)
+                .Include(r => r.VerifiedBy).ThenInclude(u => u.People)
                 .Include(r => r.PartUsages).ThenInclude(p => p.Catalog)
-                .Include(r => r.PersonnelUsages).ThenInclude(p => p.User)
+                .Include(r => r.PersonnelUsages).ThenInclude(p => p.User).ThenInclude(u => u.People)
                 .FirstOrDefaultAsync(r => r.Id == id);
 
-            return entity == null ? null : _mapper.Map<MaintenanceActivityResultDto>(entity);
+            if (entity == null) return null;
+
+            var dto = _mapper.Map<MaintenanceActivityResultDto>(entity);
+            FillPerformedByName(dto, entity);
+            return dto;
         }
 
         public async Task<PagedResult<MaintenanceActivityResultDto>> QueryAsync(MaintenanceActivityResultQueryParams p)
@@ -94,8 +93,8 @@ namespace Application.Services.Maintenance
             var query = _repo.Query()
                 .Include(r => r.MaintenanceActivity)
                 .Include(r => r.Asset)
-                .Include(r => r.PerformedBy)
-                .Include(r => r.VerifiedBy)
+                .Include(r => r.PerformedBy).ThenInclude(u => u.People)
+                .Include(r => r.VerifiedBy).ThenInclude(u => u.People)
                 .AsNoTracking();
 
             if (p.MaintenanceActivityId.HasValue)
@@ -118,9 +117,13 @@ namespace Application.Services.Maintenance
                 .Take(p.PageSize)
                 .ToListAsync();
 
+            var dtos = _mapper.Map<List<MaintenanceActivityResultDto>>(items);
+            for (int i = 0; i < items.Count; i++)
+                FillPerformedByName(dtos[i], items[i]);
+
             return new PagedResult<MaintenanceActivityResultDto>
             {
-                Items = _mapper.Map<List<MaintenanceActivityResultDto>>(items),
+                Items = dtos,
                 Page = p.Page,
                 PageSize = p.PageSize,
                 TotalCount = totalCount
@@ -131,7 +134,7 @@ namespace Application.Services.Maintenance
         {
             var entity = _mapper.Map<MaintenanceActivityResultEntity>(dto);
 
-            foreach (var partDto in dto.PartUsages)
+            foreach (var partDto in dto.PartUsages ?? new())
             {
                 var part = _mapper.Map<MaintenancePartUsageEntity>(partDto);
                 part.MaintenanceActivityResultId = entity.Id;
@@ -139,7 +142,7 @@ namespace Application.Services.Maintenance
                 entity.PartUsages.Add(part);
             }
 
-            foreach (var pDto in dto.PersonnelUsages)
+            foreach (var pDto in dto.PersonnelUsages ?? new())
             {
                 var personnel = _mapper.Map<MaintenancePersonnelUsageEntity>(pDto);
                 personnel.MaintenanceActivityResultId = entity.Id;
@@ -166,7 +169,7 @@ namespace Application.Services.Maintenance
             var oldPersonnel = await _personnelRepo.Query().Where(p => p.MaintenanceActivityResultId == id).ToListAsync();
             foreach (var p in oldPersonnel) _personnelRepo.Remove(p);
 
-            foreach (var partDto in dto.PartUsages)
+            foreach (var partDto in dto.PartUsages ?? new())
             {
                 var part = _mapper.Map<MaintenancePartUsageEntity>(partDto);
                 part.MaintenanceActivityResultId = id;
@@ -174,7 +177,7 @@ namespace Application.Services.Maintenance
                 await _partRepo.AddAsync(part);
             }
 
-            foreach (var pDto in dto.PersonnelUsages)
+            foreach (var pDto in dto.PersonnelUsages ?? new())
             {
                 var personnel = _mapper.Map<MaintenancePersonnelUsageEntity>(pDto);
                 personnel.MaintenanceActivityResultId = id;
@@ -191,7 +194,6 @@ namespace Application.Services.Maintenance
             var entity = await _repo.GetByIdAsync(id);
             if (entity == null) throw new NotFoundException();
             _repo.Remove(entity);
-
             await _repo.SaveChangesAsync();
         }
 
@@ -200,14 +202,17 @@ namespace Application.Services.Maintenance
             var list = await _repo.Query()
                 .Include(r => r.MaintenanceActivity)
                 .Include(r => r.Asset)
-                .Include(r => r.PerformedBy)
-                .Include(r => r.VerifiedBy)
+                .Include(r => r.PerformedBy).ThenInclude(u => u.People)
+                .Include(r => r.VerifiedBy).ThenInclude(u => u.People)
                 .Include(r => r.PartUsages).ThenInclude(p => p.Catalog)
-                .Include(r => r.PersonnelUsages).ThenInclude(p => p.User)
+                .Include(r => r.PersonnelUsages).ThenInclude(p => p.User).ThenInclude(u => u.People)
                 .Where(r => r.MaintenanceActivityId == maintenanceActivityId)
                 .OrderByDescending(r => r.StartTime)
                 .ToListAsync();
-            return _mapper.Map<List<MaintenanceActivityResultDto>>(list);
+
+            var dtos = _mapper.Map<List<MaintenanceActivityResultDto>>(list);
+            for (int i = 0; i < list.Count; i++) FillPerformedByName(dtos[i], list[i]);
+            return dtos;
         }
 
         public async Task<List<MaintenanceActivityResultDto>> GetHistoryByAssetAsync(int assetId)
@@ -215,18 +220,20 @@ namespace Application.Services.Maintenance
             var list = await _repo.Query()
                 .Include(r => r.MaintenanceActivity)
                 .Include(r => r.Asset)
-                .Include(r => r.PerformedBy)
-                .Include(r => r.VerifiedBy)
+                .Include(r => r.PerformedBy).ThenInclude(u => u.People)
+                .Include(r => r.VerifiedBy).ThenInclude(u => u.People)
                 .Include(r => r.PartUsages).ThenInclude(p => p.Catalog)
-                .Include(r => r.PersonnelUsages).ThenInclude(p => p.User)
+                .Include(r => r.PersonnelUsages).ThenInclude(p => p.User).ThenInclude(u => u.People)
                 .Where(r => r.AssetId == assetId)
                 .OrderByDescending(r => r.StartTime)
                 .ToListAsync();
-            return _mapper.Map<List<MaintenanceActivityResultDto>>(list);
+
+            var dtos = _mapper.Map<List<MaintenanceActivityResultDto>>(list);
+            for (int i = 0; i < list.Count; i++) FillPerformedByName(dtos[i], list[i]);
+            return dtos;
         }
 
         // ===== ایجاد خودکار از تسک دستور کار =====
-
         public async Task<MaintenanceActivityResultEntity> CreateFromWorkOrderTaskAsync(int workOrderTaskId)
         {
             var task = await _workOrderTaskRepository.Query()
@@ -246,8 +253,7 @@ namespace Application.Services.Maintenance
             // جلوگیری از ایجاد تکراری برای همان تسک
             var existing = await _repo.Query()
                 .FirstOrDefaultAsync(r => r.SourceType == MaintenanceSourceType.WorkOrder && r.SourceId == task.Id);
-            if (existing != null)
-                return existing;
+            if (existing != null) return existing;
 
             var resultStatus = task.ActualEnd.HasValue
                 ? MaintenanceResultStatus.Success
@@ -274,20 +280,23 @@ namespace Application.Services.Maintenance
             await _repo.AddAsync(entity);
             await _repo.SaveChangesAsync();
 
+            // ⭐ برگشت‌نویسی شناسه روی تسک (طبق 6.7)
+            task.MaintenanceActivityResultId = entity.Id;
+            _workOrderTaskRepository.Update(task);
+            await _workOrderTaskRepository.SaveChangesAsync();
+
             return entity;
         }
 
-        // ===== مصرف قطعات و نیروی انسانی نتیجه =====
+        // ===== مصرف قطعات و نیروی انسانی =====
 
         public async Task<MaintenancePartUsageDto> AddPartToResultAsync(int resultId, MaintenancePartUsageCreateDto dto)
         {
             var resultExists = await _repo.AnyAsync(r => r.Id == resultId);
-            if (!resultExists)
-                throw new NotFoundException($"MaintenanceActivityResult with id {resultId} not found");
+            if (!resultExists) throw new NotFoundException($"MaintenanceActivityResult with id {resultId} not found");
 
             var catalogExists = await _catalogRepository.AnyAsync(c => c.Id == dto.CatalogId);
-            if (!catalogExists)
-                throw new NotFoundException($"Catalog with id {dto.CatalogId} not found");
+            if (!catalogExists) throw new NotFoundException($"Catalog with id {dto.CatalogId} not found");
 
             var entity = _mapper.Map<MaintenancePartUsageEntity>(dto);
             entity.MaintenanceActivityResultId = resultId;
@@ -296,16 +305,13 @@ namespace Application.Services.Maintenance
             await _partRepo.AddAsync(entity);
             await _partRepo.SaveChangesAsync();
 
-            var created = await _partRepo.Query()
-                .Include(p => p.Catalog)
-                .FirstAsync(p => p.Id == entity.Id);
+            var created = await _partRepo.Query().Include(p => p.Catalog).FirstAsync(p => p.Id == entity.Id);
             return _mapper.Map<MaintenancePartUsageDto>(created);
         }
 
         public async Task DeletePartFromResultAsync(int resultId, int partUsageId)
         {
-            var entity = await _partRepo.Query()
-                .FirstOrDefaultAsync(p => p.Id == partUsageId)
+            var entity = await _partRepo.Query().FirstOrDefaultAsync(p => p.Id == partUsageId)
                 ?? throw new NotFoundException($"PartUsage with id {partUsageId} not found");
 
             if (entity.MaintenanceActivityResultId != resultId)
@@ -318,12 +324,10 @@ namespace Application.Services.Maintenance
         public async Task<MaintenancePersonnelUsageDto> AddPersonnelToResultAsync(int resultId, MaintenancePersonnelUsageCreateDto dto)
         {
             var resultExists = await _repo.AnyAsync(r => r.Id == resultId);
-            if (!resultExists)
-                throw new NotFoundException($"MaintenanceActivityResult with id {resultId} not found");
+            if (!resultExists) throw new NotFoundException($"MaintenanceActivityResult with id {resultId} not found");
 
             var userExists = await _userManager.Users.AnyAsync(u => u.Id == dto.UserId);
-            if (!userExists)
-                throw new NotFoundException($"User with id {dto.UserId} not found");
+            if (!userExists) throw new NotFoundException($"User with id {dto.UserId} not found");
 
             var entity = _mapper.Map<MaintenancePersonnelUsageEntity>(dto);
             entity.MaintenanceActivityResultId = resultId;
@@ -332,16 +336,13 @@ namespace Application.Services.Maintenance
             await _personnelRepo.AddAsync(entity);
             await _personnelRepo.SaveChangesAsync();
 
-            var created = await _personnelRepo.Query()
-                .Include(p => p.User)
-                .FirstAsync(p => p.Id == entity.Id);
+            var created = await _personnelRepo.Query().Include(p => p.User).FirstAsync(p => p.Id == entity.Id);
             return _mapper.Map<MaintenancePersonnelUsageDto>(created);
         }
 
         public async Task DeletePersonnelFromResultAsync(int resultId, int personnelUsageId)
         {
-            var entity = await _personnelRepo.Query()
-                .FirstOrDefaultAsync(p => p.Id == personnelUsageId)
+            var entity = await _personnelRepo.Query().FirstOrDefaultAsync(p => p.Id == personnelUsageId)
                 ?? throw new NotFoundException($"PersonnelUsage with id {personnelUsageId} not found");
 
             if (entity.MaintenanceActivityResultId != resultId)
@@ -351,7 +352,14 @@ namespace Application.Services.Maintenance
             await _personnelRepo.SaveChangesAsync();
         }
 
-        // ===== متدهای کمکی =====
-
+        // ─── Helper ─────────────────────────────────────────────────
+        private static void FillPerformedByName(MaintenanceActivityResultDto dto, MaintenanceActivityResultEntity entity)
+        {
+            if (dto == null) return;
+            if (entity.PerformedBy == null) return;
+            dto.PerformedByName = entity.PerformedBy.People != null
+                ? $"{entity.PerformedBy.People.Name} {entity.PerformedBy.People.LastName}".Trim()
+                : entity.PerformedBy.UserName;
+        }
     }
 }

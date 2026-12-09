@@ -165,8 +165,8 @@ namespace Application.Services.Asset
                     LocationName = rec.Location?.Name,
                     Code = rec.Code,
                     HolderId = rec.HolderId,
-                    HolderName = rec.Holder?.People != null
-                        ? $"{rec.Holder.People.Name} {rec.Holder.People.LastName}".Trim()
+                    HolderName = rec.Holder != null
+                        ? $"{rec.Holder.Name} {rec.Holder.LastName}".Trim()
                         : null,
                     FromDate = rec.FromDate,
                     ToDate = rec.ToDate,

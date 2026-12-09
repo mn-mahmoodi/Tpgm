@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Core.Enums;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Core.Entities
@@ -53,8 +54,11 @@ namespace Core.Entities
 
     public enum VisibilityLevel : short
     {
-        Organization = 1821,   // سازمانی
-        Unit = 1822,           // اختصاصی واحد
-        Restricted = 1823      // محدود
+        [EnumMeta("سازمانی")]
+        Organization = 1821,   
+        [EnumMeta("اختصاصی واحد")]
+        Unit = 1822,           
+        [EnumMeta("محدود")]
+        Restricted = 1823      
     }
 }

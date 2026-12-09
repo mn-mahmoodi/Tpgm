@@ -96,18 +96,18 @@ namespace Core.Entities
     public enum MaintenanceType : short
     {
         [EnumMeta("پیشگیرانه")]
-        Preventive = 200,
+        Preventive = 1100,
 
         [EnumMeta("اصلاحی")]
-        Corrective = 201,
+        Corrective = 1101,
 
         [EnumMeta("سرویس")]
-        Service = 202,
+        Service = 1102,
 
         [EnumMeta("کالیبراسیون")]
-        Calibration = 203,
+        Calibration = 1103,
 
         [EnumMeta("نظافت")]
-        Cleaning = 204
+        Cleaning = 1104
     }
 }

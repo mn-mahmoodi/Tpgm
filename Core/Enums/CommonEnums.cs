@@ -47,19 +47,19 @@ namespace Core.Enums
     public enum Condition : short
     {
         [EnumMeta("نو", Description = "کاملاً نو و استفاده نشده")]
-        New = 130,
+        New = 1030,
         [EnumMeta("عالی", Description = "در شرایط عالی با حداقل استفاده")]
-        Excellent = 131,
+        Excellent = 1031,
         [EnumMeta("خوب", Description = "در شرایط خوب با استفاده معمولی")]
-        Good = 132,
+        Good = 1032,
         [EnumMeta("متوسط", Description = "با نشانه‌هایی از فرسودگی")]
-        Fair = 133,
+        Fair = 1033,
         [EnumMeta("ضعیف", Description = "فرسوده و نیاز به تعمیر")]
-        Poor = 134,
+        Poor = 1034,
         [EnumMeta("آسیب‌دیده", Description = "آسیب فیزیکی جدی")]
-        Damaged = 135,
+        Damaged = 1035,
         [EnumMeta("منسوخ", Description = "دیگر قابل استفاده نیست")]
-        Obsolete = 136,
+        Obsolete = 1036,
     }
 
     /// <summary>نوع ارجاع به جدول ها. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «FK_RefrenceType»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
@@ -111,11 +111,11 @@ namespace Core.Enums
     public enum NotificationMethod : short
     {
         [EnumMeta("ایمیل", Description = "ارسال از طریق ایمیل")]
-        Email = 220,
+        Email = 1120,
         [EnumMeta("پیامک", Description = "ارسال پیام کوتاه")]
-        SMS = 221,
+        SMS = 1121,
         [EnumMeta("درون برنامه‌ای", Description = "اعلان درون برنامه")]
-        InApp = 222,
+        InApp = 1122,
     }
 
     /// <summary>اولویت درخواست. مقدارها = Code رکوردهای SystemEnums (ریشهٔ «RequisitionPriority»)؛ در دیتابیس به‌صورت smallint ذخیره می‌شود.</summary>
