@@ -1,4 +1,4 @@
-﻿using Core.Entities;
+using Core.Entities;
 using Core.Enums;
 
 namespace Application.DTOs.Asset
@@ -38,6 +38,9 @@ namespace Application.DTOs.Asset
         public string? Remarks { get; set; }
     }
 
+    public class AssetStatusHistoryUpdateDto
+    {
+        public DateTime? ToDate { get; set; }
+        public string? Remarks { get; set; }
+    }
 }
-
-

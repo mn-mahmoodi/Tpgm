@@ -3,7 +3,6 @@ using Application.Interfaces.Asset;
 using Application.Services;
 using AutoMapper;
 using Core.Entities;
-using Core.Entities.Asset;
 using Core.Enums;
 using Core.Exceptions;
 using Core.Interfaces;

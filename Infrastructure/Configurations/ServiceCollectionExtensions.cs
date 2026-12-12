@@ -1,22 +1,9 @@
-﻿using Application.Helpers;
-using Application.Interfaces.ActivityReport;
-using Application.Interfaces.Asset;
+using Application.Helpers;
 using Application.Interfaces.Auth;
-using Application.Interfaces.Catalog;
 using Application.Interfaces.Common;
-using Application.Interfaces.Maintenance;
-using Application.Interfaces.Warehouse;
-using Application.Interfaces.WorkOrder;
+using Application.Mappings;
 using Application.Services;
-using Application.Services.ActivityReport;
-using Application.Services.Asset;
 using Application.Services.Auth;
-using Application.Services.Catalog;
-using Application.Services.Checklist;
-using Application.Services.Common;
-using Application.Services.Maintenance;
-using Application.Services.Warehouse;
-using Application.Services.WorkOrder;
 using AutoMapper;
 using AutoMapper.Internal;
 using Core.Entities;
@@ -34,10 +21,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
-using System.Data;
 using System.Reflection;
 using System.Security.Claims;
 using System.Text;
@@ -48,17 +33,13 @@ public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddDatabase(this IServiceCollection services, IConfiguration configuration)
     {
-        //services.AddDbContext<AppDbContext>(options => options.UseSqlServer(configuration.GetConnectionString("AssetsDatabase")));
-
-
         var cs = configuration.GetConnectionString("AssetsDatabase")
-             ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+             ?? throw new InvalidOperationException("Connection string 'AssetsDatabase' not found.");
 
         services.AddDbContext<AppDbContext>(options =>
             options.UseSqlServer(cs, sql =>
             {
                 sql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery);
-                // اختیاری ولی مفید:
                 sql.EnableRetryOnFailure(maxRetryCount: 3, maxRetryDelay: TimeSpan.FromSeconds(5), errorNumbersToAdd: null);
                 sql.CommandTimeout(60);
             }));
@@ -89,7 +70,6 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAttachmentRepository, AttachmentRepository>();
         services.AddScoped<IOAuth2ClientRepository, OAuth2ClientRepository>();
         services.AddScoped<ISystemEnumRepository, SystemEnumRepository>();
-
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         return services;
@@ -106,7 +86,7 @@ public static class ServiceCollectionExtensions
             var loggerFactory = sp.GetRequiredService<ILoggerFactory>();
             var config = new MapperConfiguration(cfg =>
             {
-                // ۱. ساخت همه‌ی Profileها با DI (همان منطق قبلی)
+                // ساخت همه‌ی Profileها با DI
                 var profiles = assembly.GetTypes()
                     .Where(t => typeof(Profile).IsAssignableFrom(t) && !t.IsAbstract)
                     .Select(t => (Profile)ActivatorUtilities.CreateInstance(sp, t))
@@ -115,7 +95,7 @@ public static class ServiceCollectionExtensions
                 foreach (var profile in profiles)
                     cfg.AddProfile(profile);
 
-                // ۲. بعد از هر map، XxxNameهایی که null هستند را پر کن
+                // پر کردن XxxName بعد از هر map
                 cfg.Internal().ForAllMaps((_, map) =>
                     map.AfterMap((_, dest) => EnumNameFiller.Fill(dest, labels)));
             }, loggerFactory);
@@ -126,191 +106,39 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    public static IServiceCollection AddApplicationServices111111(this IServiceCollection services)
+    public static IServiceCollection AddApplicationServices(this IServiceCollection services)
     {
-        // ─── ۱. ثبت پایه‌های open-generic ────────────────────────────────
-        // این‌ها را EF/DI نمی‌تواند خودکار resolve کند چون generic definition هستند.
+        // ثبت پایه‌های open-generic
         services.TryAddScoped(typeof(IService<,,,>), typeof(BaseService<,,,>));
         services.TryAddScoped(typeof(IReadService<,,,>), typeof(BaseReadService<,,,>));
         services.TryAddScoped(typeof(IWriteService<,,,,>), typeof(BaseWriteService<,,,,>));
 
-        // ─── ۲. اسکن اسمبلی‌های Application (و اختیاری: Core) ────────────
-        var assemblies = new[]
+        // اسکن خودکار سرویس‌ها از Application assembly
+        var applicationAssembly = typeof(BaseService<,,,>).Assembly;
+        
+        foreach (var implementationType in applicationAssembly.GetTypes()
+            .Where(t => t.IsClass && !t.IsAbstract && !t.IsGenericTypeDefinition)
+            .Where(t => t.Name.EndsWith("Service", StringComparison.Ordinal)))
         {
-            typeof(BaseService<,,,>).Assembly,                 // Application
-            typeof(BaseReadService<,,,>).Assembly,             // Application (همان)
-            typeof(IReadService<,,,>).Assembly,                // Application/Interfaces
-                    }.Distinct().ToArray();
-
-        foreach (var asm in assemblies)
-            RegisterConventionalServices(services, asm);
-
-        services.AddScoped<ILdapAuthenticationService, LdapAuthenticationService>();
-
-        return services;
-    }
-
-    private static void RegisterConventionalServices(IServiceCollection services, Assembly asm)
-    {
-        foreach (var impl in asm.GetTypes()
-            .Where(t => t is { IsClass: true, IsAbstract: false, IsGenericTypeDefinition: false })
-            .Where(IsServiceLike))
-        {
-            var interfaces = impl.GetInterfaces();
-
-            // interface با نام دقیق I + className
-            var conventional = interfaces.FirstOrDefault(i =>
-                !i.IsGenericType && i.Name == "I" + impl.Name);
-
-            if (conventional != null)
-            {
-                services.TryAddScoped(conventional, impl);
-                continue;   // یکی کافی است
-            }
-
-            // fallback: اگر فقط یک interface غیرخالی و غیر Base دارد، همان را بگیر
-            var domainInterfaces = interfaces
-                .Where(i => !i.IsGenericType)
-                .Where(i => !IsBaseMarker(i))    // IReadService, IWriteService, IService را نادیده بگیر
+            var interfaces = implementationType.GetInterfaces()
+                .Where(i => !i.IsGenericType || !i.GetGenericTypeDefinition().Name.StartsWith("IService") 
+                         && !i.GetGenericTypeDefinition().Name.StartsWith("IReadService") 
+                         && !i.GetGenericTypeDefinition().Name.StartsWith("IWriteService"))
                 .ToArray();
 
-            if (domainInterfaces.Length == 1)
-                services.TryAddScoped(domainInterfaces[0], impl);
+            // پیدا کردن interface با نام I + ClassName
+            var conventionalInterface = interfaces.FirstOrDefault(i => i.Name == "I" + implementationType.Name);
 
+            if (conventionalInterface != null)
+            {
+                services.TryAddScoped(conventionalInterface, implementationType);
+            }
         }
-    }
 
-    private static bool IsServiceLike(Type t) =>
-        t.Name.EndsWith("Service", StringComparison.Ordinal)
-        || t.Name.EndsWith("Orchestrator", StringComparison.Ordinal)
-        || t.Name.EndsWith("Handler", StringComparison.Ordinal);
-
-    private static bool IsBaseMarker(Type i)
-    {
-        var n = i.Name;
-        return n == "IService" || n.StartsWith("IReadService") || n.StartsWith("IWriteService");
-    }
-
-    public static IServiceCollection AddApplicationServices(this IServiceCollection services)
-    {
-        services.AddScoped(typeof(IService<,,,>), typeof(BaseService<,,,>));
-        var asm = typeof(BaseService<,,,>).Assembly;
-        foreach (var impl in asm.GetTypes()
-            .Where(t => t is { IsClass: true, IsAbstract: false, IsGenericTypeDefinition: false }
-                        && t.Name.EndsWith("Service")))
-        {
-            var itf = impl.GetInterfaces().FirstOrDefault(i => i.Name == "I" + impl.Name);
-            if (itf != null) services.TryAddScoped(itf, impl);
-        }
-        services.AddScoped<ICatalogOrchestratorService, CatalogOrchestratorService>();
-        services.AddScoped<ILdapAuthenticationService, LdapAuthenticationService>();
-
-
-        // Generic services (CQRS pattern)
-        services.AddScoped(typeof(IService<,,,>), typeof(BaseService<,,,>));
-
-        // Specific application services
-        services.AddScoped<IAttachmentService, AttachmentService>();
-        services.AddScoped<IAttachmentInheritanceService, AttachmentInheritanceService>();
-        services.AddScoped<ILdapAuthenticationService, LdapAuthenticationService>();
-        services.AddScoped<IAuthService, AuthService>();
-        services.AddScoped<IOAuth2Service, OAuth2Service>();
-        services.AddScoped<IPermissionService, PermissionService>();
-
-        // Maintenance services
-        services.AddScoped<IChecklistService, ChecklistService>();
-        services.AddScoped<IMaintenanceActivityService, MaintenanceActivityService>();
-        services.AddScoped<IMaintenanceActivitySyncService, MaintenanceActivitySyncService>();
-        services.AddScoped<IMaintenanceActivityResultService, MaintenanceActivityResultService>();
-        services.AddScoped<IWorkOrderService, WorkOrderService>();
-
-        // ActivityReport Services
-        services.AddScoped<IActivityReportTypeService, ActivityReportTypeService>();
-        services.AddScoped<IActivityReportAttributeCommandService, ActivityReportAttributeCommandService>();
-        services.AddScoped<IActivityReportAttributeQueryService, ActivityReportAttributeQueryService>();
-
-        // Asset Services
-        services.AddScoped<IAssetStatusService, AssetStatusService>();
-        services.AddScoped<IAssetCommandService, AssetCommandService>();
-        services.AddScoped<IAssetQueryService, AssetQueryService>();
-
-        // Catalog Services
-        services.AddScoped<ICategoryService, CategoryService>();
-        services.AddScoped<ICatalogItemService, CatalogService>();
-        services.AddScoped<ICatalogQueryService, CatalogQueryService>();
-        services.AddScoped<ICatalogCommandService, CatalogCommandService>();
-        services.AddScoped<ICatalogOrchestratorService, CatalogOrchestratorService>();
-        // SystemEnum Services
-        services.AddScoped<ISystemEnumQueryService, SystemEnumQueryService>();
-        services.AddScoped<ISystemEnumCommandService, SystemEnumCommandService>();
-
-        // Warehouse services (auto-register using reflection)
-        RegisterWarehouseServices(services);
-
-        // ActivityReport sub-services (Item, Visit, EquipmentStatus)
-        RegisterActivityReportSubServices(services);
-
-        // ActivityReport CQRS services (Query + Command)
-        services.AddScoped<IActivityReportQueryService, ActivityReportQueryService>();
-        services.AddScoped<IActivityReportCommandService, ActivityReportCommandService>();
-        //OrganizationUnits
-        services.AddScoped<IOrganizationUnitService, OrganizationUnitService>();
-        services.AddScoped<IUserOrganizationUnitService, UserOrganizationUnitService>();
+        // ثبت سرویس‌های خاص
+        services.TryAddScoped<ILdapAuthenticationService, LdapAuthenticationService>();
 
         return services;
-    }
-
-    private static void RegisterWarehouseServices(IServiceCollection services)
-    {
-        var warehouseInterfaceNamespace = "Application.Interfaces.Warehouse";
-        var warehouseServiceNamespace = "Application.Services.Warehouse";
-
-        var interfaceTypes = Assembly.Load("Application").GetTypes()
-            .Where(t => t.IsInterface && t.Namespace == warehouseInterfaceNamespace && t.Name.StartsWith("I"))
-            .ToList();
-
-        var serviceTypes = Assembly.Load("Application").GetTypes()
-            .Where(t => t.IsClass && !t.IsAbstract && t.Namespace == warehouseServiceNamespace)
-            .ToList();
-
-        foreach (var interfaceType in interfaceTypes)
-        {
-            var serviceType = serviceTypes.FirstOrDefault(s => interfaceType.Name.Substring(1) == s.Name);
-            if (serviceType != null)
-                services.AddScoped(interfaceType, serviceType);
-        }
-    }
-
-    private static void RegisterActivityReportSubServices(IServiceCollection services)
-    {
-        var interfaceNamespace = "Application.Interfaces.ActivityReport";
-        var serviceNamespace = "Application.Services.ActivityReport";
-
-        var excludedInterfaces = new HashSet<string>
-        {
-            "IActivityReportQueryService",
-            "IActivityReportCommandService",
-            "IActivityReportAttributeCommandService",
-            "IActivityReportAttributeQueryService",
-            "IActivityReportAttributeService",
-            "IActivityReportTypeService"
-        };
-
-        var interfaceTypes = Assembly.Load("Application").GetTypes()
-            .Where(t => t.IsInterface && t.Namespace == interfaceNamespace && t.Name.StartsWith("I")
-                        && !excludedInterfaces.Contains(t.Name))
-            .ToList();
-
-        var serviceTypes = Assembly.Load("Application").GetTypes()
-            .Where(t => t.IsClass && !t.IsAbstract && t.Namespace == serviceNamespace)
-            .ToList();
-
-        foreach (var interfaceType in interfaceTypes)
-        {
-            var serviceType = serviceTypes.FirstOrDefault(s => interfaceType.Name.Substring(1) == s.Name);
-            if (serviceType != null)
-                services.AddScoped(interfaceType, serviceType);
-        }
     }
 
     public static IServiceCollection AddCustomHealthChecks(this IServiceCollection services, IConfiguration configuration)
@@ -325,15 +153,99 @@ public static class ServiceCollectionExtensions
     {
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
-        services.AddScoped<IPeopleRepository, PeopleRepository>();
-        services.AddScoped<IPermissionRepository, PermissionRepository>();
-        services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
-        services.AddMemoryCache();
-        services.AddScoped<ICaptchaService, CaptchaService>();
-
-        // ⭐ انتقال IEnumLabelProvider به اینجا
+        services.AddScoped<IDataScope, DataScope>();
         services.AddSingleton<IEnumLabelProvider, EnumLabelProvider>();
+        //services.AddScoped<IFileStorageService, FileStorageService>();
+        //services.AddScoped<IEmailService, EmailService>();
+        //services.AddScoped<ISmsService, SmsService>();
+        //services.AddScoped<IImageProcessingService, ImageProcessingService>();
 
+        return services;
+    }
+
+    public static IServiceCollection AddCustomIdentity(this IServiceCollection services, IConfiguration configuration)
+    {
+        var identitySettings = configuration.GetSection("IdentitySettings");
+
+        services.AddIdentityCore<UserEntity>(options =>
+        {
+            options.Password.RequireDigit = identitySettings.GetValue<bool>("PasswordRequireDigit");
+            options.Password.RequiredLength = identitySettings.GetValue<int>("PasswordRequiredLength");
+            options.Password.RequireNonAlphanumeric = identitySettings.GetValue<bool>("PasswordRequireNonAlphanumeric");
+            options.Password.RequireUppercase = identitySettings.GetValue<bool>("PasswordRequireUppercase");
+            options.Password.RequireLowercase = identitySettings.GetValue<bool>("PasswordRequireLowercase");
+            options.User.RequireUniqueEmail = identitySettings.GetValue<bool>("RequireUniqueEmail");
+            options.SignIn.RequireConfirmedEmail = identitySettings.GetValue<bool>("RequireConfirmedEmail");
+            options.SignIn.RequireConfirmedPhoneNumber = identitySettings.GetValue<bool>("RequireConfirmedPhoneNumber");
+            options.Lockout.MaxFailedAccessAttempts = identitySettings.GetValue<int>("MaxFailedAccessAttempts");
+            options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(identitySettings.GetValue<int>("DefaultLockoutTimeSpanMinutes"));
+        })
+        .AddRoles<RoleEntity>()
+        .AddEntityFrameworkStores<AppDbContext>()
+        .AddDefaultTokenProviders();
+
+        return services;
+    }
+
+    public static IServiceCollection AddJwtAuthentication(this IServiceCollection services, IConfiguration configuration)
+    {
+        var jwtSettings = configuration.GetSection("JwtSettings");
+        var secret = jwtSettings["Secret"] ?? throw new InvalidOperationException("JWT Secret not configured");
+        var key = Encoding.UTF8.GetBytes(secret);
+
+        services.AddAuthentication(options =>
+        {
+            options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+            options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+        })
+        .AddJwtBearer(options =>
+        {
+            options.RequireHttpsMetadata = false;
+            options.SaveToken = true;
+            options.TokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = new SymmetricSecurityKey(key),
+                ValidateIssuer = true,
+                ValidIssuer = jwtSettings["Issuer"],
+                ValidateAudience = true,
+                ValidAudience = jwtSettings["Audience"],
+                ValidateLifetime = true,
+                ClockSkew = TimeSpan.Zero
+            };
+
+            options.Events = new JwtBearerEvents
+            {
+                OnTokenValidated = context =>
+                {
+                    // برای client credentials بدون بررسی بیشتر بازگشت
+                    var grantType = context.Principal?.FindFirst("grant_type")?.Value;
+                    if (grantType == "client_credentials")
+                    {
+                        return Task.CompletedTask;
+                    }
+
+                    var userService = context.HttpContext.RequestServices.GetRequiredService<ICurrentUserService>();
+                    var userId = context.Principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+                    if (string.IsNullOrEmpty(userId))
+                    {
+                        context.Fail("Invalid token: User ID not found");
+                        return Task.CompletedTask;
+                    }
+
+                    return Task.CompletedTask;
+                }
+            };
+        });
+
+        return services;
+    }
+
+    public static IServiceCollection AddOAuth2Configuration(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.Configure<OAuth2Settings>(configuration.GetSection("OAuth2Settings"));
+        services.AddScoped<IOAuth2Service, OAuth2Service>();
         return services;
     }
 
@@ -341,8 +253,9 @@ public static class ServiceCollectionExtensions
     {
         services.Configure<FormOptions>(options =>
         {
-            options.MultipartBodyLengthLimit = 10 * 1024 * 1024; // 10MB
+            options.MultipartBodyLengthLimit = 100 * 1024 * 1024; // 100 MB
         });
+
         return services;
     }
 }

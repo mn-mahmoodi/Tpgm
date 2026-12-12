@@ -1,9 +1,9 @@
 ﻿using AutoMapper;
 using Application.DTOs.ActivityReport;
-using Core.Entities.ActivityReport;
 using Core.Exceptions;
 using Core.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using Core.Entities;
 
 namespace Application.Services.ActivityReport
 {

@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Core.Entities.Maintenance
+namespace Core.Entities
 {
     /// <summary>
     /// نوع رویداد/خرابی (Failure Mode) بر اساس ISO 14224.

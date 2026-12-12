@@ -1,95 +1,159 @@
-    using Api.Configurations;
-using Application.DTOs.Maintenance;
+using Api.Configurations;
 using Application.DTOs.WorkOrder;
-using Application.Interfaces.WorkOrder;
+using Application.Interfaces.Maintenance;
 using Core.Specifications;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
-namespace Api.Controllers.Maintenance
+namespace Api.Controllers.Maintenance;
+
+[ApiController]
+[Route("api/work-orders")]
+[Authorize]
+[ApiResultFilter]
+public class WorkOrdersController : ControllerBase
 {
-    [Route("api/work-orders")]
-    [Authorize]
-    [ApiResultFilter]
-    public class WorkOrdersController : ControllerBase
+    private readonly IWorkOrderQueryService _queryService;
+    private readonly IWorkOrderCommandService _commandService;
+    private readonly IWorkOrderService _workOrderService;
+    private readonly ILogger<WorkOrdersController> _logger;
+
+    public WorkOrdersController(
+        IWorkOrderQueryService queryService,
+        IWorkOrderCommandService commandService,
+        IWorkOrderService workOrderService,
+        ILogger<WorkOrdersController> logger)
     {
-        private readonly IWorkOrderService _service;
-        private readonly IWorkOrderQueryService _query;
-        private readonly IWorkOrderCommandService _command;
+        _queryService = queryService;
+        _commandService = commandService;
+        _workOrderService = workOrderService;
+        _logger = logger;
+    }
 
-        public WorkOrdersController(
-              IWorkOrderService service,
-              IWorkOrderQueryService query,
-              IWorkOrderCommandService command
-            )
-        {
-            _service = service;
-            _query = query;
-            _command = command;
-        }
+    /// <summary>
+    /// دریافت لیست دستورات کار
+    /// </summary>
+    [HttpGet]
+    public async Task<ActionResult<ApiListResult<WorkOrderListDto>>> GetAll(
+        [FromQuery] QueryParameters? parameters = null)
+    {
+        parameters ??= new QueryParameters { Page = 1, PageSize = 50 };
+        var result = await _queryService.QueryAsync(parameters);
+        
+        return Ok(new ApiListResult<WorkOrderListDto>(
+            result.Items,
+            result.Page,
+            result.PageSize,
+            result.TotalCount));
+    }
 
+    /// <summary>
+    /// دریافت جزئیات یک دستور کار
+    /// </summary>
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<WorkOrderDto>> GetById(int id)
+    {
+        var result = await _queryService.GetByIdAsync(id);
+        if (result == null)
+            return NotFound();
+        return Ok(result);
+    }
 
-        [HttpGet]
-        public async Task<IActionResult> GetAll([FromQuery] QueryParameters? p = null)
-        {
-            var r = await _query.QueryAsync(p ?? new QueryParameters());
-            return Ok(new ApiListResult<WorkOrderListDto>(r.Items, r.Page, r.PageSize, r.TotalCount));
-        }
-        [HttpPost]
-        public async Task<IActionResult> Create([FromBody] WorkOrderCreateDto dto)
-        { var r = await _command.CreateAsync(dto); return CreatedAtAction(nameof(GetById), new { id = r.Id }, r); }
-        [HttpPut("{id:int}")]
-        public async Task<IActionResult> Update(int id, [FromBody] WorkOrderUpdateDto dto)
-        { await _command.UpdateAsync(id, dto); return NoContent(); }
-        [HttpPost("{id:int}/tasks")]
-        public async Task<IActionResult> AddTask(int id, [FromBody] WorkOrderTaskCreateDto dto)
-            => Ok(await _command.AddTaskAsync(id, dto));
-        [HttpDelete("{id:int}")]
-        public async Task<IActionResult> Delete(int id) { await _command.SoftDeleteAsync(id); return NoContent(); }
+    /// <summary>
+    /// ایجاد دستور کار جدید
+    /// </summary>
+    [HttpPost]
+    public async Task<ActionResult<WorkOrderDto>> Create([FromBody] WorkOrderCreateDto dto)
+    {
+        var result = await _commandService.CreateAsync(dto);
+        return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
+    }
 
+    /// <summary>
+    /// بروزرسانی دستور کار
+    /// </summary>
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Update(int id, [FromBody] WorkOrderUpdateDto dto)
+    {
+        await _commandService.UpdateAsync(id, dto);
+        return NoContent();
+    }
 
-        [HttpGet("{id:int}")]
-        public async Task<ActionResult> GetById(int id)
-        {
-            var dto = await _service.GetByIdAsync(id);
-            if (dto == null) return NotFound($"WorkOrder {id} not found");
-            return Ok(dto);
-        }
+    /// <summary>
+    /// حذف نرم دستور کار
+    /// </summary>
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        await _commandService.SoftDeleteAsync(id);
+        return NoContent();
+    }
 
-        [HttpGet("{id:int}/parts")]
-        public async Task<ActionResult> GetParts(int id)
-        {
-            var list = await _service.GetPartUsagesAsync(id);
-            return Ok(list);
-        }
+    /// <summary>
+    /// افزودن تسک به دستور کار
+    /// </summary>
+    [HttpPost("{workOrderId:int}/tasks")]
+    public async Task<ActionResult<WorkOrderTaskDto>> AddTask(
+        int workOrderId,
+        [FromBody] WorkOrderTaskCreateDto dto)
+    {
+        var result = await _commandService.AddTaskAsync(workOrderId, dto);
+        return Ok(result);
+    }
 
-        [HttpPost("{id:int}/parts")]
-        public async Task<ActionResult> AddPart(int id, [FromBody] MaintenancePartUsageCreateDto dto)
-        {
-            var created = await _service.AddPartToWorkOrderAsync(id, dto);
-            return Ok(created);
-        }
+    /// <summary>
+    /// تکمیل دستور کار
+    /// </summary>
+    [HttpPost("{id:int}/complete")]
+    public async Task<ActionResult<WorkOrderDto>> Complete(int id)
+    {
+        var result = await _workOrderService.CompleteWorkOrderAsync(id);
+        return Ok(result);
+    }
 
-        [HttpGet("{id:int}/personnel")]
-        public async Task<ActionResult> GetPersonnel(int id)
-        {
-            var list = await _service.GetPersonnelUsagesAsync(id);
-            return Ok(list);
-        }
+    /// <summary>
+    /// دریافت قطعات مصرفی یک دستور کار
+    /// </summary>
+    [HttpGet("{workOrderId:int}/parts")]
+    public async Task<ActionResult<List<Application.DTOs.Maintenance.MaintenancePartUsageDto>>> GetPartUsages(
+        int workOrderId)
+    {
+        var result = await _workOrderService.GetPartUsagesAsync(workOrderId);
+        return Ok(result);
+    }
 
-        [HttpPost("{id:int}/personnel")]
-        public async Task<ActionResult> AddPersonnel(int id, [FromBody] MaintenancePersonnelUsageCreateDto dto)
-        {
-            var created = await _service.AddPersonnelToWorkOrderAsync(id, dto);
-            return Ok(created);
-        }
+    /// <summary>
+    /// دریافت پرسنل یک دستور کار
+    /// </summary>
+    [HttpGet("{workOrderId:int}/personnel")]
+    public async Task<ActionResult<List<Application.DTOs.Maintenance.MaintenancePersonnelUsageDto>>> GetPersonnelUsages(
+        int workOrderId)
+    {
+        var result = await _workOrderService.GetPersonnelUsagesAsync(workOrderId);
+        return Ok(result);
+    }
 
-        [HttpPost("{id:int}/complete")]
-        public async Task<ActionResult> Complete(int id)
-        {
-            var dto = await _service.CompleteWorkOrderAsync(id);
-            return Ok(dto);
-        }
+    /// <summary>
+    /// افزودن قطعه به دستور کار
+    /// </summary>
+    [HttpPost("{workOrderId:int}/parts")]
+    public async Task<ActionResult<Application.DTOs.Maintenance.MaintenancePartUsageDto>> AddPart(
+        int workOrderId,
+        [FromBody] Application.DTOs.Maintenance.MaintenancePartUsageCreateDto dto)
+    {
+        var result = await _workOrderService.AddPartToWorkOrderAsync(workOrderId, dto);
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// افزودن پرسنل به دستور کار
+    /// </summary>
+    [HttpPost("{workOrderId:int}/personnel")]
+    public async Task<ActionResult<Application.DTOs.Maintenance.MaintenancePersonnelUsageDto>> AddPersonnel(
+        int workOrderId,
+        [FromBody] Application.DTOs.Maintenance.MaintenancePersonnelUsageCreateDto dto)
+    {
+        var result = await _workOrderService.AddPersonnelToWorkOrderAsync(workOrderId, dto);
+        return Ok(result);
     }
 }

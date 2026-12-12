@@ -1,51 +1,68 @@
-using Api.Controllers;
+using Api.Configurations;
 using Application.DTOs.Common;
 using Application.Interfaces.Common;
 using Core.Entities;
+using Core.Specifications;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Api.Controllers.Common
+namespace Api.Controllers.Common;
+
+[ApiController]
+[Route("api/attributes")]
+[Authorize]
+[ApiResultFilter]
+public class AttributesController : BaseController<AttributeEntity, AttributeDto, AttributeDto, int>
 {
-    [Route("api/attributes")]
-    public class AttributesController : BaseController<AttributeEntity, AttributeDto, AttributeDto, int>
+    private readonly IAttributeService _attributeService;
+
+    public AttributesController(
+        IAttributeService attributeService,
+        ILogger<AttributesController> logger)
+        : base(attributeService, logger)
     {
-        private readonly IAttributeService _attributeService;
+        _attributeService = attributeService;
+    }
 
-        public AttributesController(
-            IAttributeService service,
-            ILogger<AttributesController> logger)
-            : base(service, logger)
-        {
-            _attributeService = service;
-        }
+    /// <summary>
+    /// دریافت Attributes بر اساس نوع موجودیت
+    /// </summary>
+    [HttpGet("by-entity-type/{entityType}")]
+    public async Task<ActionResult<IEnumerable<AttributeDto>>> GetByEntityType(string entityType)
+    {
+        var result = await _attributeService.GetByEntityTypeAsync(entityType);
+        return Ok(result);
+    }
 
-        [HttpGet("by-group/{group}")]
-        public async Task<ActionResult<IEnumerable<AttributeDto>>> GetByGroup(string group)
-        {
-            var result = await _attributeService.GetByGroupAsync(group);
-            return Ok(result);
-        }
+    /// <summary>
+    /// دریافت Attributes فعال
+    /// </summary>
+    [HttpGet("active")]
+    public async Task<ActionResult<IEnumerable<AttributeDto>>> GetActive()
+    {
+        var result = await _attributeService.GetActiveAsync();
+        return Ok(result);
+    }
 
-        [HttpGet("active")]
-        public async Task<ActionResult<IEnumerable<AttributeDto>>> GetActive()
-        {
-            var result = await _attributeService.GetActiveAttributesAsync();
-            return Ok(result);
-        }
+    /// <summary>
+    /// دریافت مقادیر ممکن برای یک Attribute
+    /// </summary>
+    [HttpGet("{id:int}/values")]
+    public async Task<ActionResult<IEnumerable<string>>> GetPossibleValues(int id)
+    {
+        var result = await _attributeService.GetPossibleValuesAsync(id);
+        return Ok(result);
+    }
 
-        [HttpGet("searchable")]
-        public async Task<ActionResult<IEnumerable<AttributeDto>>> GetSearchable()
-        {
-            var result = await _attributeService.GetSearchableAttributesAsync();
-            return Ok(result);
-        }
-
-        [HttpGet("filterable")]
-        public async Task<ActionResult<IEnumerable<AttributeDto>>> GetFilterable()
-        {
-            var result = await _attributeService.GetFilterableAttributesAsync();
-            return Ok(result);
-        }
+    /// <summary>
+    /// بررسی اینکه یک مقدار برای Attribute معتبر است
+    /// </summary>
+    [HttpGet("{id:int}/validate")]
+    public async Task<ActionResult<bool>> ValidateValue(
+        int id,
+        [FromQuery] string value)
+    {
+        var result = await _attributeService.ValidateValueAsync(id, value);
+        return Ok(result);
     }
 }
-

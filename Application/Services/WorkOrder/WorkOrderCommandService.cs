@@ -1,8 +1,6 @@
 ﻿using Application.DTOs.WorkOrder;
-using Application.Interfaces.WorkOrder;
 using AutoMapper;
 using Core.Entities;
-using Core.Entities.WorkOrder;
 using Core.Exceptions;
 using Core.Interfaces;
 using Microsoft.Extensions.Logging;
@@ -10,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
+using Application.Interfaces.Maintenance;
 
 namespace Application.Services.WorkOrder
 {

@@ -1,9 +1,8 @@
-﻿using Core.Entities.Asset;
-using Core.Enums;
+﻿using Core.Enums;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
-namespace Core.Entities.ActivityReport
+namespace Core.Entities
 {
     public class ActivityReportAttributeEntity : BaseEntity
     {

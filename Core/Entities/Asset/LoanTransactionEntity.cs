@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Core.Entities.Asset
+namespace Core.Entities
 {
     // ============================================================
     //  LoanTransactionEntity.cs

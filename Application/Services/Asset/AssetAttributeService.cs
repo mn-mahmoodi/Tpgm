@@ -46,5 +46,29 @@ namespace Application.Services.Asset
 
             return _mapper.Map<IEnumerable<AssetAttributeDto>>(attributes);
         }
+
+        public override async Task<AssetAttributeDto> CreateAsync(AssetAttributeDto dto)
+        {
+            var entity = _mapper.Map<AssetAttributeEntity>(dto);
+            await _repository.AddAsync(entity);
+            await _repository.SaveChangesAsync();
+            return _mapper.Map<AssetAttributeDto>(entity);
+        }
+
+        public override async Task UpdateAsync(int id, AssetAttributeDto dto)
+        {
+            var entity = await _repository.GetByIdAsync(id);
+            if (entity == null)
+                throw new Core.Exceptions.NotFoundException($"ویژگی دارایی با شناسه {id} یافت نشد");
+
+            _mapper.Map(dto, entity);
+            await _repository.SaveChangesAsync();
+        }
+
+        public override async Task DeleteAsync(int id)
+        {
+            await _repository.SoftDeleteAsync(id);
+            await _repository.SaveChangesAsync();
+        }
     }
 }

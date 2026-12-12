@@ -1,109 +1,67 @@
-﻿using Api.Configurations;
+using Api.Configurations;
 using Application.DTOs.ActivityReport;
 using Application.Interfaces.ActivityReport;
-using Core.Entities.ActivityReport;
+using Core.Entities;
 using Core.Specifications;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Api.Controllers.ActivityReport
+namespace Api.Controllers.ActivityReport;
+
+[ApiController]
+[Route("api/activity-report-attributes")]
+[Authorize]
+[ApiResultFilter]
+public class ActivityReportAttributesController : BaseController<ActivityReportAttributeEntity, ActivityReportAttributeDto, ActivityReportAttributeDto, int>
 {
-    [ApiController]
-    [Route("api/activity-report-attributes")]
-    [Authorize]
-    [ApiResultFilter]
-    public class ActivityReportAttributesController : ControllerBase
+    private readonly IActivityReportAttributeService _attributeService;
+
+    public ActivityReportAttributesController(
+        IActivityReportAttributeService attributeService,
+        ILogger<ActivityReportAttributesController> logger)
+        : base(attributeService, logger)
     {
-        private readonly IActivityReportAttributeQueryService _queryService;
-        private readonly IActivityReportAttributeCommandService _commandService;
+        _attributeService = attributeService;
+    }
 
-        public ActivityReportAttributesController(
-            IActivityReportAttributeQueryService queryService,
-            IActivityReportAttributeCommandService commandService)
-        {
-            _queryService = queryService;
-            _commandService = commandService;
-        }
+    /// <summary>
+    /// دریافت Attributes یک نوع گزارش
+    /// </summary>
+    [HttpGet("by-report-type/{reportTypeId:int}")]
+    public async Task<ActionResult<IEnumerable<ActivityReportAttributeDto>>> GetByReportType(
+        int reportTypeId)
+    {
+        var result = await _attributeService.GetByReportTypeAsync(reportTypeId);
+        return Ok(result);
+    }
 
-        // ⭐ ۱. اضافه کردن متد GetAll برای رفع خطای 404 (آدرس پایه)
-        [HttpGet]
-        public async Task<IActionResult> GetAll([FromQuery] QueryParameters? parameters = null)
-        {
-            // اگر فرانت پارامتر می‌فرستد (صفحه‌بندی، فیلتر و...)
-            if (parameters != null && (!string.IsNullOrEmpty(parameters.Filter) || parameters.Page > 1))
-            {
-                var result = await _queryService.QueryAsync(parameters);
-                return Ok(new ApiListResult<ActivityReportAttributeDto>(result.Items, result.Page, result.PageSize, result.TotalCount));
-            }
+    /// <summary>
+    /// دریافت Attributes الزامی
+    /// </summary>
+    [HttpGet("required")]
+    public async Task<ActionResult<IEnumerable<ActivityReportAttributeDto>>> GetRequired()
+    {
+        var result = await _attributeService.GetRequiredAsync();
+        return Ok(result);
+    }
 
-            // اگر بدون پارامتر است، همه را برمی‌گرداند
-            var allItems = await _queryService.GetAllAsync();
-            var itemsList = allItems.ToList();
-            return Ok(new ApiListResult<ActivityReportAttributeDto>(itemsList, 1, itemsList.Count, itemsList.Count));
-        }
+    /// <summary>
+    /// دریافت Attributes فعال
+    /// </summary>
+    [HttpGet("active")]
+    public async Task<ActionResult<IEnumerable<ActivityReportAttributeDto>>> GetActive()
+    {
+        var result = await _attributeService.GetActiveAsync();
+        return Ok(result);
+    }
 
-        // ⭐ ۲. متدهایی که از قبل داشتیم
-        [HttpGet("by-report-type/{reportTypeId}")]
-        public async Task<IActionResult> GetByReportType(int reportTypeId)
-        {
-            return Ok(await _queryService.GetByReportTypeAsync(reportTypeId));
-        }
-
-        [HttpGet("filter")]
-        public async Task<IActionResult> GetByFilter([FromQuery] ActivityReportAttributeType? typeId, [FromQuery] string? scopeIds, [FromQuery] string? reportTypeIds)
-        {
-            return Ok(await _queryService.GetByFilterAsync(typeId, ParseIds(scopeIds), ParseIds(reportTypeIds)));
-        }
-
-        [HttpGet("{id}")]
-        public async Task<IActionResult> GetById(int id)
-        {
-            var result = await _queryService.GetByIdAsync(id);
-            if (result == null) return NotFound();
-            return Ok(result);
-        }
-
-        // ⭐ ۳. اضافه کردن متد برای آدرس /values (اگر فرانت به آن نیاز دارد)
-        [HttpGet("values")]
-        public async Task<IActionResult> GetValues([FromQuery] string? type)
-        {
-            // این متد معمولاً برای گرفتن مقادیر Enum یا لیست‌های ساده استفاده می‌شود.
-            // اگر کاربرد خاصی دارد، لطفاً منطق آن را پیاده‌سازی کنید.
-            // فعلاً یک لیست خالی برمی‌گردانیم تا خطای 404 برطرف شود.
-            return Ok(new List<object>());
-        }
-
-        // متدهای نوشتن (Create, Update, Delete)
-        [HttpPost]
-        public async Task<IActionResult> Create([FromBody] ActivityReportAttributeCreateDto dto)
-        {
-            return Ok(await _commandService.CreateAsync(dto));
-        }
-
-        [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, [FromBody] ActivityReportAttributeCreateDto dto)
-        {
-            await _commandService.UpdateAsync(id, dto);
-            return NoContent();
-        }
-
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id)
-        {
-            await _commandService.DeleteAsync(id);
-            return NoContent();
-        }
-
-        private static List<int>? ParseIds(string? value)
-        {
-            if (string.IsNullOrWhiteSpace(value)) return null;
-            var ids = value.Split(',', StringSplitOptions.RemoveEmptyEntries)
-                           .Select(x => x.Trim())
-                           .Where(x => int.TryParse(x, out _))
-                           .Select(int.Parse)
-                           .Distinct()
-                           .ToList();
-            return ids.Count == 0 ? null : ids;
-        }
+    /// <summary>
+    /// دریافت مقادیر ممکن برای یک Attribute
+    /// </summary>
+    [HttpGet("{id:int}/values")]
+    public async Task<ActionResult<IEnumerable<string>>> GetPossibleValues(int id)
+    {
+        var result = await _attributeService.GetPossibleValuesAsync(id);
+        return Ok(result);
     }
 }

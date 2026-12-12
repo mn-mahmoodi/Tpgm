@@ -1,18 +1,14 @@
-﻿using Api.Configurations;
+using Api.Configurations;
 using Application.DTOs;
 using Core.Entities;
-using Core.Exceptions;
 using Core.Interfaces;
 using Core.Specifications;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize]
-    [ApiResultFilter]
     public abstract class BaseController<TEntity, TDto, ListDto, TKey> : ControllerBase
         where TEntity : BaseEntity<TKey>
         where TDto : class
@@ -32,6 +28,8 @@ namespace Api.Controllers
         [HttpGet]
         public virtual async Task<ActionResult<ApiListResult<ListDto>>> GetAll([FromQuery] QueryParameters? parameters = null)
         {
+            PagedResult<ListDto> result;
+            
             bool usePagination = parameters != null && (
                 parameters.PageSize != 20 ||
                 parameters.Page != 1 ||
@@ -41,45 +39,46 @@ namespace Api.Controllers
                 !string.IsNullOrEmpty(parameters.Include)
             );
 
-            try
+            if (usePagination)
             {
-                PagedResult<ListDto> result;
-                if (usePagination)
-                {
-                    if (parameters!.Page <= 0) parameters.Page = 1;
-                    if (parameters.PageSize <= 0) parameters.PageSize = 20;
-                    result = await _service.QueryAsync(parameters);
-                }
-                else
-                {
-                    var allItems = await _service.GetAllAsync();
-                    var itemsList = allItems.ToList();
-                    result = new PagedResult<ListDto>
-                    {
-                        Items = itemsList,
-                        Page = 1,
-                        PageSize = itemsList.Count > 0 ? itemsList.Count : 1,
-                        TotalCount = itemsList.Count
-                    };
-                }
-
-                var listResult = new ApiListResult<ListDto>(
-                    result.Items,
-                    result.Page,
-                    result.PageSize,
-                    result.TotalCount
-                );
-
-                return Ok(listResult);
+                if (parameters!.Page <= 0) parameters.Page = 1;
+                if (parameters.PageSize <= 0) parameters.PageSize = 20;
+                result = await _service.QueryAsync(parameters);
             }
-            catch (Exception ex)
+            else
             {
-                _logger.LogError(ex, "Error in GetAll");
-                return StatusCode(500, ApiListResult<TDto>.Error(
-                    ApiResultStatusCode.ServerError,
-                    "خطا در دریافت اطلاعات"
-                ));
+                var allItems = await _service.GetAllAsync();
+                var itemsList = allItems.ToList();
+                result = new PagedResult<ListDto>
+                {
+                    Items = itemsList,
+                    Page = 1,
+                    PageSize = itemsList.Count > 0 ? itemsList.Count : 1,
+                    TotalCount = itemsList.Count
+                };
             }
+
+            var listResult = new ApiListResult<ListDto>(
+                result.Items,
+                result.Page,
+                result.PageSize,
+                result.TotalCount
+            );
+
+            return Ok(listResult);
+        }
+
+        [HttpGet("query")]
+        public virtual async Task<ActionResult<ApiListResult<ListDto>>> Query([FromQuery] QueryParameters parameters)
+        {
+            var result = await _service.QueryAsync(parameters);
+            var listResult = new ApiListResult<ListDto>(
+                result.Items,
+                result.Page,
+                result.PageSize,
+                result.TotalCount
+            );
+            return Ok(listResult);
         }
 
         [HttpGet("{id}")]
@@ -115,32 +114,6 @@ namespace Api.Controllers
         {
             await _service.SoftDeleteAsync(id);
             return NoContent();
-        }
-
-        [HttpGet("query")]
-        public virtual async Task<ActionResult<ApiListResult<ListDto>>> Query([FromQuery] QueryParameters parameters)
-        {
-            try
-            {
-                var result = await _service.QueryAsync(parameters);
-                var listResult = new ApiListResult<ListDto>(
-                    result.Items,
-                    result.Page,
-                    result.PageSize,
-                    result.TotalCount
-                );
-                return Ok(listResult);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error in Query");
-                return StatusCode(500, new ApiResult<object>(
-                    false,
-                    ApiResultStatusCode.ServerError,
-                    null,
-                    "خطا در دریافت اطلاعات"
-                ));
-            }
         }
 
         protected virtual TKey GetKeyValue(TDto dto)

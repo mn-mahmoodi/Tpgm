@@ -1,5 +1,4 @@
 using Core.Entities;
-using Core.Entities.Common;
 using Core.Enums;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;

@@ -7,6 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="DTOs\Checklist\ChecklistItemDto.cs" />
+    <Compile Remove="DTOs\Warehouse\InventoryLocationDto.cs" />
+    <Compile Remove="DTOs\Warehouse\StockMovementDto.cs" />
+    <Compile Remove="DTOs\Warehouse\StockMovementRecordDto.cs" />
     <Compile Remove="Services\OperationReport\OperationReportService.cs" />
   </ItemGroup>
 
@@ -14,6 +18,8 @@
     <PackageReference Include="AutoMapper" Version="16.3.0" />
 
 	<FrameworkReference Include="Microsoft.AspNetCore.App" />
+
+	<PackageReference Include="FluentValidation" Version="12.2.0" />
 	  
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.9" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.9" />

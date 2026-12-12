@@ -1,27 +1,59 @@
-﻿using Core.Enums;
+using Api.Configurations;
+using Application.DTOs.Common;
+using Application.Interfaces.Common;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Api.Controllers.Common
+namespace Api.Controllers.Common;
+
+[ApiController]
+[Route("api/enums")]
+[Authorize]
+[ApiResultFilter]
+public class EnumsController : ControllerBase
 {
-    /// <summary>فهرست enumها برای Dropdownهای فرانت (جایگزین getAssetStatuses / getConditions و ...)</summary>
-    [ApiController]
-    [Route("api/enums")]
-    [Authorize]
-    public class EnumsController : ControllerBase
+    private readonly IEnumLabelService _enumLabelService;
+    private readonly ILogger<EnumsController> _logger;
+
+    public EnumsController(
+        IEnumLabelService enumLabelService,
+        ILogger<EnumsController> logger)
     {
-        private readonly IEnumLabelProvider _labels;
-        public EnumsController(IEnumLabelProvider labels) => _labels = labels;
+        _enumLabelService = enumLabelService;
+        _logger = logger;
+    }
 
-        [HttpGet]
-        public IActionResult GetAll() => Ok(_labels.GetAll());
+    /// <summary>
+    /// دریافت لیست تمام Enum ها با برچسب‌های فارسی
+    /// </summary>
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<EnumItemDto>>> GetAll()
+    {
+        var result = await _enumLabelService.GetAllEnumsAsync();
+        return Ok(result);
+    }
 
-        [HttpGet("{family}")]
-        public IActionResult Get(string family)
-        {
-            var f = _labels.GetFamily(family);
-            return f == null ? NotFound() : Ok(f);
-        }
+    /// <summary>
+    /// دریافت مقادیر یک Enum خاص با برچسب‌های فارسی
+    /// </summary>
+    [HttpGet("{enumName}")]
+    public async Task<ActionResult<IEnumerable<EnumValueDto>>> GetByName(string enumName)
+    {
+        var result = await _enumLabelService.GetEnumValuesAsync(enumName);
+        if (result == null || !result.Any())
+            return NotFound();
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// دریافت برچسب فارسی برای یک مقدار Enum
+    /// </summary>
+    [HttpGet("{enumName}/{value}")]
+    public async Task<ActionResult<string>> GetLabel(string enumName, string value)
+    {
+        var result = await _enumLabelService.GetEnumLabelAsync(enumName, value);
+        if (string.IsNullOrEmpty(result))
+            return NotFound();
+        return Ok(result);
     }
 }

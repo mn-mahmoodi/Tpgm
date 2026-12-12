@@ -1,7 +1,6 @@
 ﻿using Application.DTOs.Asset;
 using AutoMapper;
 using Core.Entities;
-using Core.Entities.Asset;
 using Core.Enums;
 
 namespace Application.Mappings

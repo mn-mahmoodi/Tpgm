@@ -1,8 +1,4 @@
-﻿
-
-using Core.Entities.Asset;
-using Core.Entities.WorkOrder;
-using Core.Enums;
+﻿using Core.Enums;
 
 namespace Core.Entities
 {

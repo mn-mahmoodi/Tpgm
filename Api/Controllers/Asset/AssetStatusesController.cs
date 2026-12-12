@@ -1,42 +1,58 @@
 using Api.Configurations;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 using Application.DTOs.Asset;
 using Application.Services.Asset;
+using Core.Specifications;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
-namespace Api.Controllers.Asset
+namespace Api.Controllers.Asset;
+
+[ApiController]
+[Route("api/asset-status-history")]
+[Authorize]
+[ApiResultFilter]
+public class AssetStatusesController : ControllerBase
 {
-    [ApiController]
-    [Route("api/asset-statuses")]
-    [Authorize]
-    [ApiResultFilter]
-    public class AssetStatusesController : ControllerBase
+    private readonly IAssetStatusHistoryService _service;
+    private readonly ILogger<AssetStatusesController> _logger;
+
+    public AssetStatusesController(
+        IAssetStatusHistoryService service,
+        ILogger<AssetStatusesController> logger)
     {
-        private readonly IAssetStatusService _service;
+        _service = service;
+        _logger = logger;
+    }
 
-        public AssetStatusesController(IAssetStatusService service)
-        {
-            _service = service;
-        }
+    /// <summary>
+    /// دریافت تاریخچه وضعیت یک دارایی
+    /// </summary>
+    [HttpGet("by-asset/{assetId:int}")]
+    public async Task<ActionResult<IEnumerable<AssetStatusHistoryDto>>> GetHistoryByAsset(int assetId)
+    {
+        var result = await _service.GetHistoryAsync(assetId);
+        return Ok(result);
+    }
 
-        [HttpGet("by-asset/{assetId}")]
-        public async Task<IActionResult> GetByAsset(int assetId)
-        {
-            return Ok(await _service.GetHistoryAsync(assetId));
-        }
+    /// <summary>
+    /// دریافت یک رکورد تاریخچه وضعیت
+    /// </summary>
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<AssetStatusHistoryDto>> GetById(int id)
+    {
+        var result = await _service.GetByIdAsync(id);
+        if (result == null)
+            return NotFound();
+        return Ok(result);
+    }
 
-        [HttpGet("{id}")]
-        public async Task<IActionResult> GetById(int id)
-        {
-            var result = await _service.GetByIdAsync(id);
-            if (result == null) return NotFound();
-            return Ok(result);
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> Create([FromBody] CreateAssetStatusDto dto)
-        {
-            return Ok(await _service.CreateAsync(dto));
-        }
+    /// <summary>
+    /// ایجاد تغییر وضعیت جدید برای دارایی
+    /// </summary>
+    [HttpPost]
+    public async Task<ActionResult<AssetStatusHistoryDto>> Create([FromBody] CreateAssetStatusDto dto)
+    {
+        var result = await _service.CreateAsync(dto);
+        return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
     }
 }

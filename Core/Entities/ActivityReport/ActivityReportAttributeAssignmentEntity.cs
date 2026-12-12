@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
-namespace Core.Entities.ActivityReport
+namespace Core.Entities
 {
     public class ActivityReportAttributeAssignmentEntity : BaseEntity
     {

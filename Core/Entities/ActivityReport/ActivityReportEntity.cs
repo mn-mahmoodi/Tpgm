@@ -1,8 +1,7 @@
-﻿using Core.Entities.Asset;
-using Core.Enums;
+﻿using Core.Enums;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace Core.Entities.ActivityReport
+namespace Core.Entities
 {
     public class ActivityReportEntity : BaseEntity, IShareable
     {

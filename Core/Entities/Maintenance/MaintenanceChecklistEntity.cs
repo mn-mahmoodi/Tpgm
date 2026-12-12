@@ -1,5 +1,4 @@
-﻿using Core.Entities.ActivityReport;
-using Core.Enums;
+﻿using Core.Enums;
 using System.ComponentModel.DataAnnotations;
 
 namespace Core.Entities

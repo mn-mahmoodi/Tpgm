@@ -2,8 +2,6 @@
 using Application.DTOs.WorkOrder;
 using AutoMapper;
 using Core.Entities;
-using Core.Entities.Maintenance;
-using Core.Entities.WorkOrder;
 using Core.Enums;
 
 namespace Application.Mappings

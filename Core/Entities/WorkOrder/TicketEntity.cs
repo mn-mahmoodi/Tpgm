@@ -1,8 +1,7 @@
-﻿using Core.Entities.Common;
-using Core.Enums;
+﻿using Core.Enums;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace Core.Entities.WorkOrder
+namespace Core.Entities
 {
     public class TicketEntity : BaseEntity, IOwnedByUnit
     {

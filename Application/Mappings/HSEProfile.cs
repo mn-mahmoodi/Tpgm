@@ -21,9 +21,9 @@ namespace Application.Mappings
                 .ForMember(d => d.Status, o => o.Ignore());
 
             // HSEClearance — ClearanceType/Status are enums
-            CreateMap<HSEClearanceEntity, HSEClearanceDto>()
-                .ForMember(d => d.ClearanceTypeName, o => o.MapFrom(s => labels.GetTitle(s.ClearanceType)))
-                .ForMember(d => d.StatusName, o => o.MapFrom(s => labels.GetTitle(s.Status)));
+            //CreateMap<HSEClearanceEntity, HSEClearanceDto>()
+            //    .ForMember(d => d.ClearanceTypeName, o => o.MapFrom(s => labels.GetTitle(s.ClearanceType)))
+            //    .ForMember(d => d.StatusName, o => o.MapFrom(s => labels.GetTitle(s.Status)));
         }
     }
 }

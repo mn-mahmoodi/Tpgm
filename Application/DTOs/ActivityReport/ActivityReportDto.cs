@@ -1,7 +1,7 @@
 ﻿using Application.DTOs.Asset;
 using Application.DTOs.Checklist;
 using Application.DTOs.Maintenance;
-using Core.Entities.ActivityReport;
+using Core.Entities;
 using System.ComponentModel.DataAnnotations;
 
 namespace Application.DTOs.ActivityReport

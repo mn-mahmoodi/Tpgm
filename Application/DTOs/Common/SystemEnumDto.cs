@@ -1,94 +1,105 @@
 namespace Application.DTOs.Common
 {
+    /// <summary>
+    /// DTO کامل برای Enum‌های سیستمی
+    /// </summary>
     public class SystemEnumDto
     {
         public int Id { get; set; }
-        public int? ParentId { get; set; }
-        public string Code { get; set; } = string.Empty;
-        public string Name { get; set; } = string.Empty;
-        public string? Title { get; set; }
+        
+        /// <summary>
+        /// خانواده Enum (مثلاً AssetStatus, TicketPriority)
+        /// </summary>
+        public string Family { get; set; } = string.Empty;
+        
+        /// <summary>
+        /// کد عددی Enum
+        /// </summary>
+        public short Code { get; set; }
+        
+        /// <summary>
+        /// عنوان فارسی
+        /// </summary>
+        public string Label { get; set; } = string.Empty;
+        
+        /// <summary>
+        /// توضیحات
+        /// </summary>
         public string? Description { get; set; }
+        
+        /// <summary>
+        /// ترتیب نمایش
+        /// </summary>
         public int DisplayOrder { get; set; }
+        
+        /// <summary>
+        /// آیا فعال است؟
+        /// </summary>
         public bool IsActive { get; set; }
-        public bool IsSystem { get; set; }
-        public string? Icon { get; set; }
+        
+        /// <summary>
+        /// رنگ نمایش (اختیاری، برای UI)
+        /// </summary>
         public string? Color { get; set; }
-        public string? BadgeColor { get; set; }
+        
+        /// <summary>
+        /// آیکون (اختیاری، برای UI)
+        /// </summary>
+        public string? Icon { get; set; }
+        
+        /// <summary>
+        /// متادیتای اضافی (JSON)
+        /// </summary>
         public string? Metadata { get; set; }
-        public string? LocalizationKey { get; set; }
-        public List<SystemEnumDto>? Children { get; set; }
+        
+        public DateTime CreatedAt { get; set; }
+        public DateTime? UpdatedAt { get; set; }
+        public int? CreatedById { get; set; }
+        public int? UpdatedById { get; set; }
     }
 
-    public class SystemEnumTreeDto
+    /// <summary>
+    /// DTO سبک برای لیست Enum‌های سیستمی
+    /// </summary>
+    public class SystemEnumListDto
     {
         public int Id { get; set; }
-        public int? ParentId { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public string? Code { get; set; }
-        public string Title { get; set; } = string.Empty;
-        public string? Description { get; set; }
-        public int DisplayOrder { get; set; }
+        public string Family { get; set; } = string.Empty;
+        public short Code { get; set; }
+        public string Label { get; set; } = string.Empty;
         public bool IsActive { get; set; }
-        public bool IsSystem { get; set; }
-        public string? Icon { get; set; }
+        public int DisplayOrder { get; set; }
         public string? Color { get; set; }
-        public string? BadgeColor { get; set; }
-        public string? Metadata { get; set; }
-        public string? LocalizationKey { get; set; }
-        public List<SystemEnumTreeDto> Children { get; set; } = new();
+        public string? Icon { get; set; }
     }
 
-    public class SystemEnumDetailDto
+    /// <summary>
+    /// DTO برای ایجاد Enum سیستمی
+    /// </summary>
+    public class SystemEnumCreateDto
     {
-        public int Id { get; set; }
-        public int? ParentId { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public string? Code { get; set; }
-        public string Title { get; set; } = string.Empty;
-        public string? Description { get; set; }
-        public int DisplayOrder { get; set; }
-        public bool IsActive { get; set; }
-        public bool IsSystem { get; set; }
-        public string? Icon { get; set; }
-        public string? Color { get; set; }
-        public string? BadgeColor { get; set; }
-        public string? Metadata { get; set; }
-        public string? LocalizationKey { get; set; }
-    }
-
-    public class CreateSystemEnumDto
-    {
-        public int? Id { get; set; }
-        public int? ParentId { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public string? Code { get; set; }
-        public string Title { get; set; } = string.Empty;
+        public string Family { get; set; } = string.Empty;
+        public short Code { get; set; }
+        public string Label { get; set; } = string.Empty;
         public string? Description { get; set; }
         public int DisplayOrder { get; set; }
         public bool IsActive { get; set; } = true;
-        public bool IsSystem { get; set; }
-        public string? Icon { get; set; }
         public string? Color { get; set; }
-        public string? BadgeColor { get; set; }
+        public string? Icon { get; set; }
         public string? Metadata { get; set; }
-        public string? LocalizationKey { get; set; }
     }
 
-    public class UpdateSystemEnumDto
+    /// <summary>
+    /// DTO برای بروزرسانی Enum سیستمی
+    /// </summary>
+    public class SystemEnumUpdateDto
     {
-        public int Id { get; set; }
-        public int? ParentId { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public string? Code { get; set; }
-        public string Title { get; set; } = string.Empty;
+        public string Label { get; set; } = string.Empty;
         public string? Description { get; set; }
         public int DisplayOrder { get; set; }
-        public bool IsActive { get; set; } = true;
-        public bool IsSystem { get; set; }
-        public string? Icon { get; set; }
+        public bool IsActive { get; set; }
         public string? Color { get; set; }
-        public string? BadgeColor { get; set; }
+        public string? Icon { get; set; }
         public string? Metadata { get; set; }
-        public string? LocalizationKey { get; set; }
     }
 }

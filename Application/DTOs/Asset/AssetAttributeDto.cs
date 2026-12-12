@@ -25,4 +25,12 @@ namespace Application.DTOs.Asset
         public int DisplayOrder { get; set; } = 0;
     }
 
+    public class AssetAttributeUpdateDto
+    {
+        public int AttributeTypeId { get; set; }
+        public int AttributeValueId { get; set; }
+        public string? Remarks { get; set; }
+        public int DisplayOrder { get; set; }
+        public bool IsActive { get; set; }
+    }
 }

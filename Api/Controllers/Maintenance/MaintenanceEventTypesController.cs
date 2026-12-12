@@ -1,23 +1,48 @@
-﻿using Core.Entities.Maintenance;
-using Core.Interfaces;
+using Api.Configurations;
+using Application.DTOs.Maintenance;
+using Application.Interfaces.Maintenance;
+using Core.Entities;
+using Core.Specifications;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+
+namespace Api.Controllers.Maintenance;
 
 [ApiController]
 [Route("api/maintenance-event-types")]
-public class MaintenanceEventTypesController : ControllerBase
+[Authorize]
+[ApiResultFilter]
+public class MaintenanceEventTypesController : BaseController<MaintenanceEventTypeEntity, MaintenanceEventTypeDto, MaintenanceEventTypeDto, int>
 {
-    private readonly IRepository<MaintenanceEventTypeEntity, int> _repo;
+    private readonly IMaintenanceEventTypeService _eventTypeService;
 
-    public MaintenanceEventTypesController(IRepository<MaintenanceEventTypeEntity, int> repo)
+    public MaintenanceEventTypesController(
+        IMaintenanceEventTypeService eventTypeService,
+        ILogger<MaintenanceEventTypesController> logger)
+        : base(eventTypeService, logger)
     {
-        _repo = repo;
+        _eventTypeService = eventTypeService;
     }
 
-    [HttpGet]
-    public async Task<IActionResult> GetAll()
+    /// <summary>
+    /// دریافت انواع رویدادهای نگهداری فعال
+    /// </summary>
+    [HttpGet("active")]
+    public async Task<ActionResult<IEnumerable<MaintenanceEventTypeDto>>> GetActive()
     {
-        var items = await _repo.Query().Where(x => x.IsActive).ToListAsync();
-        return Ok(items);
+        var result = await _eventTypeService.GetActiveAsync();
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// دریافت نوع رویداد بر اساس کد
+    /// </summary>
+    [HttpGet("by-code/{code}")]
+    public async Task<ActionResult<MaintenanceEventTypeDto>> GetByCode(string code)
+    {
+        var result = await _eventTypeService.GetByCodeAsync(code);
+        if (result == null)
+            return NotFound();
+        return Ok(result);
     }
 }

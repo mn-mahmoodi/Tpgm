@@ -1,7 +1,7 @@
 ﻿using Application.DTOs.WorkOrder;
 using Application.Interfaces.WorkOrder;
 using AutoMapper;
-using Core.Entities.WorkOrder;
+using Core.Entities;
 using Core.Exceptions;
 using Core.Interfaces;
 using Microsoft.EntityFrameworkCore;

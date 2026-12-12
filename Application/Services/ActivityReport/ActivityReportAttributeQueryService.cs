@@ -3,7 +3,7 @@ using Application.Interfaces.ActivityReport;
 using Application.Services;
 using AutoMapper;
 using AutoMapper.QueryableExtensions;
-using Core.Entities.ActivityReport;
+using Core.Entities;
 using Core.Interfaces;
 using Core.Specifications;
 using Microsoft.EntityFrameworkCore;

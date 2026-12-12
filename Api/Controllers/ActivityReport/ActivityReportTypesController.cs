@@ -1,62 +1,59 @@
-﻿using Api.Configurations;
+using Api.Configurations;
+using Application.DTOs.ActivityReport;
+using Application.Interfaces.ActivityReport;
+using Application.Services.ActivityReport;
+using Core.Entities;
+using Core.Specifications;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Application.DTOs.ActivityReport;
-using Application.Services.ActivityReport;
-using Application.Interfaces.Common;
 
-namespace Api.Controllers.ActivityReport
+namespace Api.Controllers.ActivityReport;
+
+[ApiController]
+[Route("api/activity-report-types")]
+[Authorize]
+[ApiResultFilter]
+public class ActivityReportTypesController : BaseController<ActivityReportTypeEntity, ActivityReportTypeDto, ActivityReportTypeDto, int>
 {
-    [ApiController]
-    [Route("api/activity-report-types")]
-    [Authorize]
-    [ApiResultFilter]
-    public class ActivityReportTypesController : ControllerBase
+    private readonly IActivityReportTypeService _typeService;
+
+    public ActivityReportTypesController(
+        IActivityReportTypeService typeService,
+        ILogger<ActivityReportTypesController> logger)
+        : base(typeService, logger)
     {
-        private readonly IActivityReportTypeService _service;
-        private readonly ICurrentUserService _currentUser;
+        _typeService = typeService;
+    }
 
-        public ActivityReportTypesController(
-            IActivityReportTypeService service,
-            ICurrentUserService currentUser)
-        {
-            _service = service;
-            _currentUser = currentUser;
-        }
+    /// <summary>
+    /// دریافت انواع گزارش‌های فعالیت فعال
+    /// </summary>
+    [HttpGet("active")]
+    public async Task<ActionResult<IEnumerable<ActivityReportTypeDto>>> GetActive()
+    {
+        var result = await _typeService.GetActiveAsync();
+        return Ok(result);
+    }
 
-        [HttpGet]
-        public async Task<IActionResult> GetAll([FromQuery] bool onlyActive = true)
-        {
-            var userPermissions = _currentUser.Permissions?.ToList() ?? new List<string>();
-            var result = await _service.GetAllAsync(onlyActive, userPermissions, _currentUser.IsAdmin);
-            return Ok(result);
-        }
+    /// <summary>
+    /// دریافت نوع گزارش بر اساس کد
+    /// </summary>
+    [HttpGet("by-code/{code}")]
+    public async Task<ActionResult<ActivityReportTypeDto>> GetByCode(string code)
+    {
+        var result = await _typeService.GetByCodeAsync(code);
+        if (result == null)
+            return NotFound();
+        return Ok(result);
+    }
 
-        [HttpGet("{id}")]
-        public async Task<IActionResult> GetById(int id)
-        {
-            var result = await _service.GetByIdAsync(id);
-            if (result == null) return NotFound();
-            return Ok(result);
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> Create([FromBody] ActivityReportTypeCreateDto dto)
-        {
-            return Ok(await _service.CreateAsync(dto));
-        }
-
-        [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, [FromBody] ActivityReportTypeUpdateDto dto)
-        {
-            return Ok(await _service.UpdateAsync(id, dto));
-        }
-
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id)
-        {
-            await _service.DeleteAsync(id);
-            return Ok();
-        }
+    /// <summary>
+    /// دریافت Attributes یک نوع گزارش
+    /// </summary>
+    [HttpGet("{id:int}/attributes")]
+    public async Task<ActionResult<IEnumerable<ActivityReportAttributeDto>>> GetAttributes(int id)
+    {
+        var result = await _typeService.GetAttributesAsync(id);
+        return Ok(result);
     }
 }

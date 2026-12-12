@@ -25,17 +25,10 @@ namespace Application.Mappings
 
             // ===== StorageLocation =====
             CreateMap<LocationEntity, StorageLocationDto>()
-                .ForMember(d => d.LocationType, o => o.MapFrom(s => s.Type))
                 .ForMember(d => d.LocationTypeName, o => o.MapFrom(s => labels.GetTitle(s.Type)))
-                .ForMember(d => d.WarehouseName, o => o.MapFrom(s => s.Warehouse != null ? s.Warehouse.Name : null))
-                .ForMember(d => d.Capacity, o => o.MapFrom(s => s.Capacity ?? 0))
-                .ForMember(d => d.UsedCapacity, o => o.MapFrom(s => s.UsedCapacity ?? 0))
-                .ForMember(d => d.AvailableCapacity, o => o.MapFrom(s => (s.Capacity ?? 0) - (s.UsedCapacity ?? 0)));
+                .ForMember(d => d.WarehouseName, o => o.MapFrom(s => s.Warehouse != null ? s.Warehouse.Name : null));
 
             CreateMap<StorageLocationDto, LocationEntity>()
-                .ForMember(d => d.Type, o => o.MapFrom(s => s.LocationType))
-                .ForMember(d => d.Capacity, o => o.MapFrom(s => (decimal?)s.Capacity))
-                .ForMember(d => d.UsedCapacity, o => o.MapFrom(s => (decimal?)s.UsedCapacity))
                 .ForMember(d => d.Warehouse, o => o.Ignore())
                 .ForMember(d => d.Parent, o => o.Ignore())
                 .ForMember(d => d.ChildLocations, o => o.Ignore())

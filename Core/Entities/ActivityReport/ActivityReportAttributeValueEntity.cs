@@ -1,4 +1,4 @@
-﻿namespace Core.Entities.ActivityReport
+﻿namespace Core.Entities
 {
     public class ActivityReportAttributeValueEntity : BaseEntity
     {

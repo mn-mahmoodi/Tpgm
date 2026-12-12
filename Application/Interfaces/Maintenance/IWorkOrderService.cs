@@ -3,7 +3,7 @@ using Application.DTOs.WorkOrder;
 using Core.Entities;
 using Core.Interfaces;
 
-namespace Application.Interfaces.WorkOrder
+namespace Application.Interfaces.Maintenance
 {
     public interface IWorkOrderService
     {

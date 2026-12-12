@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Core.Entities.ActivityReport
+namespace Core.Entities
 {
     public class ActivityReportTypeEntity : BaseEntity
     {

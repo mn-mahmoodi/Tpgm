@@ -1,102 +1,173 @@
-using Api.Controllers;
+using Api.Configurations;
 using Application.DTOs.Warehouse;
 using Application.Interfaces.Warehouse;
-using Core.Entities;
-using Core.Enums;
 using Core.Specifications;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Api.Controllers.Warehouse
+namespace Api.Controllers.Warehouse;
+
+[ApiController]
+[Route("api/physical-inventories")]
+[Authorize]
+[ApiResultFilter]
+public class PhysicalInventoriesController : ControllerBase
 {
-    [Route("api/physical-inventories")]
-    public class PhysicalInventoriesController : BaseController<PhysicalInventoryEntity, PhysicalInventoryDto, PhysicalInventoryDto, int>
+    private readonly IPhysicalInventoryQueryService _queryService;
+    private readonly IPhysicalInventoryCommandService _commandService;
+    private readonly ILogger<PhysicalInventoriesController> _logger;
+
+    public PhysicalInventoriesController(
+        IPhysicalInventoryQueryService queryService,
+        IPhysicalInventoryCommandService commandService,
+        ILogger<PhysicalInventoriesController> logger)
     {
-        private readonly IPhysicalInventoryService _inventoryService;
-
-        public PhysicalInventoriesController(
-            IPhysicalInventoryService service,
-            ILogger<PhysicalInventoriesController> logger)
-            : base(service, logger)
-        {
-            _inventoryService = service;
-        }
-
-        [HttpGet("by-warehouse/{warehouseId}")]
-        public async Task<ActionResult<IEnumerable<PhysicalInventoryDto>>> GetByWarehouse(int warehouseId)
-        {
-            var result = await _inventoryService.GetByWarehouseAsync(warehouseId);
-            return Ok(result);
-        }
-
-        [HttpGet("by-status/{status}")]
-        public async Task<ActionResult<IEnumerable<PhysicalInventoryDto>>> GetByStatus(InventoryCountStatus status)
-        {
-            var result = await _inventoryService.GetByStatusAsync(status);
-            return Ok(result);
-        }
-
-        [HttpGet("by-number/{inventoryNumber}")]
-        public async Task<ActionResult<PhysicalInventoryDto>> GetByNumber(string inventoryNumber)
-        {
-            var result = await _inventoryService.GetByInventoryNumberAsync(inventoryNumber);
-            if (result == null)
-                return NotFound();
-            return Ok(result);
-        }
-
-        [HttpGet("in-progress")]
-        public async Task<ActionResult<IEnumerable<PhysicalInventoryDto>>> GetInProgress()
-        {
-            var result = await _inventoryService.GetInProgressAsync();
-            return Ok(result);
-        }
-
-        [HttpGet("generate-number")]
-        public async Task<ActionResult<string>> GenerateNumber()
-        {
-            var number = await _inventoryService.GenerateInventoryNumberAsync();
-            return Ok(number);
-        }
-
-        [HttpPost("{id}/start")]
-        public async Task<ActionResult<PhysicalInventoryDto>> Start(int id)
-        {
-            var result = await _inventoryService.StartAsync(id);
-            return Ok(result);
-        }
-
-        [HttpPost("{id}/complete")]
-        public async Task<ActionResult<PhysicalInventoryDto>> Complete(int id)
-        {
-            var result = await _inventoryService.CompleteAsync(id);
-            return Ok(result);
-        }
-
-        [HttpPost("{id}/approve")]
-        public async Task<ActionResult<PhysicalInventoryDto>> Approve(int id, [FromBody] ApproveInventoryRequest request)
-        {
-            var result = await _inventoryService.ApproveAsync(id, request.ApprovedById);
-            return Ok(result);
-        }
-
-        [HttpPost("{id}/cancel")]
-        public async Task<ActionResult<PhysicalInventoryDto>> Cancel(int id)
-        {
-            var result = await _inventoryService.CancelAsync(id);
-            return Ok(result);
-        }
-
-        [HttpPost("{id}/create-adjustments")]
-        public async Task<ActionResult> CreateAdjustments(int id)
-        {
-            await _inventoryService.CreateAdjustmentsFromVariancesAsync(id);
-            return NoContent();
-        }
+        _queryService = queryService;
+        _commandService = commandService;
+        _logger = logger;
     }
 
-    public class ApproveInventoryRequest
+    // ===== Query Operations =====
+
+    [HttpGet]
+    public async Task<ActionResult<ApiListResult<PhysicalInventoryListDto>>> GetAll(
+        [FromQuery] QueryParameters? parameters = null)
     {
-        public int ApprovedById { get; set; }
+        parameters ??= new QueryParameters { Page = 1, PageSize = 20 };
+        var result = await _queryService.QueryAsync(parameters);
+        
+        return Ok(new ApiListResult<PhysicalInventoryListDto>(
+            result.Items,
+            result.Page,
+            result.PageSize,
+            result.TotalCount));
+    }
+
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<PhysicalInventoryDto>> GetById(int id)
+    {
+        var result = await _queryService.GetByIdAsync(id);
+        if (result == null)
+            return NotFound();
+        return Ok(result);
+    }
+
+    [HttpGet("by-warehouse/{warehouseId:int}")]
+    public async Task<ActionResult<IEnumerable<PhysicalInventoryListDto>>> GetByWarehouse(
+        int warehouseId)
+    {
+        var result = await _queryService.GetByWarehouseAsync(warehouseId);
+        return Ok(result);
+    }
+
+    [HttpGet("by-status/{status}")]
+    public async Task<ActionResult<IEnumerable<PhysicalInventoryListDto>>> GetByStatus(
+        string status)
+    {
+        var result = await _queryService.GetByStatusAsync(status);
+        return Ok(result);
+    }
+
+    [HttpGet("active")]
+    public async Task<ActionResult<IEnumerable<PhysicalInventoryListDto>>> GetActive()
+    {
+        var result = await _queryService.GetActiveAsync();
+        return Ok(result);
+    }
+
+    [HttpGet("by-date-range")]
+    public async Task<ActionResult<IEnumerable<PhysicalInventoryListDto>>> GetByDateRange(
+        [FromQuery] DateTime startDate,
+        [FromQuery] DateTime endDate)
+    {
+        var result = await _queryService.GetByDateRangeAsync(startDate, endDate);
+        return Ok(result);
+    }
+
+    [HttpGet("{id:int}/items")]
+    public async Task<ActionResult<IEnumerable<PhysicalInventoryItemDto>>> GetItems(int id)
+    {
+        var result = await _queryService.GetItemsAsync(id);
+        return Ok(result);
+    }
+
+    [HttpGet("{id:int}/discrepancies")]
+    public async Task<ActionResult<IEnumerable<InventoryDiscrepancyDto>>> GetDiscrepancies(int id)
+    {
+        var result = await _queryService.GetDiscrepanciesAsync(id);
+        return Ok(result);
+    }
+
+    // ===== Command Operations =====
+
+    [HttpPost]
+    public async Task<ActionResult<PhysicalInventoryDto>> Create(
+        [FromBody] PhysicalInventoryCreateDto dto)
+    {
+        var result = await _commandService.CreateAsync(dto);
+        return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
+    }
+
+    [HttpPost("{id:int}/add-item")]
+    public async Task<IActionResult> AddItem(
+        int id,
+        [FromBody] AddPhysicalInventoryItemDto itemDto)
+    {
+        await _commandService.AddItemAsync(id, itemDto);
+        return NoContent();
+    }
+
+    [HttpPost("{id:int}/remove-item/{itemId:int}")]
+    public async Task<IActionResult> RemoveItem(int id, int itemId)
+    {
+        await _commandService.RemoveItemAsync(id, itemId);
+        return NoContent();
+    }
+
+    [HttpPatch("{id:int}/start")]
+    public async Task<IActionResult> Start(int id)
+    {
+        await _commandService.StartAsync(id);
+        return NoContent();
+    }
+
+    [HttpPatch("{id:int}/complete")]
+    public async Task<IActionResult> Complete(int id, [FromBody] CompleteInventoryDto completeDto)
+    {
+        await _commandService.CompleteAsync(id, completeDto.Notes);
+        return NoContent();
+    }
+
+    [HttpPatch("{id:int}/cancel")]
+    public async Task<IActionResult> Cancel(int id, [FromBody] CancelInventoryDto cancelDto)
+    {
+        await _commandService.CancelAsync(id, cancelDto.CancellationReason);
+        return NoContent();
+    }
+
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        await _commandService.DeleteAsync(id);
+        return NoContent();
     }
 }
 
+// ===== DTOs =====
+
+public class AddPhysicalInventoryItemDto
+{
+    public int CatalogItemId { get; set; }
+    public decimal CountedQuantity { get; set; }
+    public string? Notes { get; set; }
+}
+
+public class CompleteInventoryDto
+{
+    public string? Notes { get; set; }
+}
+
+public class CancelInventoryDto
+{
+    public string? CancellationReason { get; set; }
+}

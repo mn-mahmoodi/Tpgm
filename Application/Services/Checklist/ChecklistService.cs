@@ -4,7 +4,6 @@ using Application.Interfaces.ActivityReport;
 using Application.Services.ActivityReport;
 using AutoMapper;
 using Core.Entities;
-using Core.Entities.ActivityReport;
 using Core.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;

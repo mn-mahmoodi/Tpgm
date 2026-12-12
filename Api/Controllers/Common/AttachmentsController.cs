@@ -1,217 +1,224 @@
-using Api.Controllers;
+using Api.Configurations;
 using Application.DTOs.Common;
 using Application.Interfaces.Common;
-using Core.Entities;
-using Core.Enums;
-using Infrastructure.Configurations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
-using Microsoft.OpenApi;
 
+namespace Api.Controllers.Common;
 
-namespace Api.Controllers.Common
+[ApiController]
+[Route("api/attachments")]
+[Authorize]
+[ApiResultFilter]
+public class AttachmentsController : ControllerBase
 {
-    [Route("api/attachments")]
-    public class AttachmentsController : BaseController<AttachmentEntity, AttachmentDto, AttachmentDto, int>
+    private readonly IAttachmentService _attachmentService;
+    private readonly IVirusScanService _virusScanService;
+    private readonly ICurrentUserService _currentUserService;
+    private readonly ILogger<AttachmentsController> _logger;
+
+    public AttachmentsController(
+        IAttachmentService attachmentService,
+        IVirusScanService virusScanService,
+        ICurrentUserService currentUserService,
+        ILogger<AttachmentsController> logger)
     {
-        private readonly IAttachmentService _attachmentService;
-        private readonly FileStorageSettings _fileStorageSettings;
-        private readonly IWebHostEnvironment _environment;
+        _attachmentService = attachmentService;
+        _virusScanService = virusScanService;
+        _currentUserService = currentUserService;
+        _logger = logger;
+    }
 
-        public AttachmentsController(
-            IAttachmentService service,
-            ILogger<AttachmentsController> logger,
-            IOptions<FileStorageSettings> fileStorageSettings,
-            IWebHostEnvironment environment)
-            : base(service, logger)
+    /// <summary>
+    /// آپلود فایل
+    /// </summary>
+    [HttpPost("upload")]
+    [DisableRequestSizeLimit]
+    public async Task<ActionResult<AttachmentResponseDto>> Upload(
+        [FromForm] IFormFile file,
+        [FromForm] string? entityType = null,
+        [FromForm] int? entityId = null)
+    {
+        if (file == null || file.Length == 0)
+            return BadRequest(new { message = "فایل نمی‌تواند خالی باشد" });
+
+        // بررسی اندازه فایل (100 MB)
+        const long maxFileSize = 100 * 1024 * 1024;
+        if (file.Length > maxFileSize)
+            return BadRequest(new { message = "اندازه فایل بیش‌تر از 100 مگابایت است" });
+
+        // بررسی نوع فایل
+        var allowedExtensions = new[] { ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".jpg", ".jpeg", ".png", ".gif", ".txt", ".zip" };
+        var fileExtension = Path.GetExtension(file.FileName).ToLower();
+        if (!allowedExtensions.Contains(fileExtension))
+            return BadRequest(new { message = "نوع فایل مجاز نیست" });
+
+        // Virus Scan
+        using (var stream = file.OpenReadStream())
         {
-            _attachmentService = service;
-            _fileStorageSettings = fileStorageSettings.Value;
-            _environment = environment;
-        }
-
-
-
-        [HttpPost("Upload")]
-        [Consumes("multipart/form-data")]
-        public async Task<ActionResult<AttachmentDto>> UploadAttachment(
-            [FromForm] Core.Enums.ReferenceType referenceType,
-            [FromForm] int referenceId,
-            IFormFile file,
-            [FromForm] AttachmentType attachmentType,
-            [FromForm] string? title,
-            [FromForm] string? description,
-            [FromForm] string? altText,
-            [FromForm] bool isPrimary = false)
-        {
-            if (file == null)
+            var isSafe = await _virusScanService.ScanAsync(stream);
+            if (!isSafe)
             {
-                return BadRequest("No file provided");
+                _logger.LogWarning($"فایل شامل بدافزار: {file.FileName}");
+                return BadRequest(new { message = "فایل شامل بدافزار است" });
             }
+        }
 
-            var fileUrl = await SaveFileAsync(file, referenceType, attachmentType, referenceId);
+        var userId = _currentUserService.UserId;
+        var result = await _attachmentService.UploadAsync(
+            file,
+            entityType,
+            entityId,
+            userId);
 
-            var attachment = new AttachmentDto
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// آپلود چندین فایل
+    /// </summary>
+    [HttpPost("upload-multiple")]
+    [DisableRequestSizeLimit]
+    public async Task<ActionResult<IEnumerable<AttachmentResponseDto>>> UploadMultiple(
+        [FromForm] IFormFileCollection files,
+        [FromForm] string? entityType = null,
+        [FromForm] int? entityId = null)
+    {
+        if (files == null || files.Count == 0)
+            return BadRequest(new { message = "هیچ فایلی آپلود نشد" });
+
+        var results = new List<AttachmentResponseDto>();
+        const long maxFileSize = 100 * 1024 * 1024;
+        var allowedExtensions = new[] { ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".jpg", ".jpeg", ".png", ".gif", ".txt", ".zip" };
+        var userId = _currentUserService.UserId;
+
+        foreach (var file in files)
+        {
+            if (file.Length == 0 || file.Length > maxFileSize)
+                continue;
+
+            var fileExtension = Path.GetExtension(file.FileName).ToLower();
+            if (!allowedExtensions.Contains(fileExtension))
+                continue;
+
+            using (var stream = file.OpenReadStream())
             {
-                ReferenceType = referenceType,
-                ReferenceId = referenceId,
-                AttachmentType = attachmentType,
-                FileUrl = fileUrl,
-                FileName = file.FileName,
-                MimeType = file.ContentType,
-                FileSize = file.Length,
-                Title = title,
-                Description = description,
-                AltText = altText,
-                IsPrimary = isPrimary,
-                SortOrder = 0
-            };
-
-            var savedAttachments = await _attachmentService.AddAttachmentsAsync(referenceType, referenceId, new List<AttachmentDto> { attachment });
-
-            return Ok(savedAttachments.FirstOrDefault());
-        }
-
-
-        /// <summary>
-        /// Get all attachments for a referenceId
-        /// </summary>
-        [HttpGet("GetAttachments")]
-        public async Task<ActionResult<IEnumerable<AttachmentDto>>> GetAttachments(Core.Enums.ReferenceType referenceType, int referenceId)
-        {
-            var attachments = await _attachmentService.GetAttachmentsAsync(referenceType, referenceId);
-            return Ok(attachments);
-        }
-
-        /// <summary>
-        /// Delete an attachment
-        /// </summary>
-        [HttpDelete("DeleteAttachment")]
-        public async Task<IActionResult> DeleteAttachment(int attachmentId)
-        {
-            await _attachmentService.DeleteAttachmentAsync(attachmentId);
-            return NoContent();
-        }
-
-        /// <summary>
-        /// دریافت محتوای فایل پیوست (برای نمایش تصویر در Frontend)
-        /// </summary>
-        [HttpGet("{id}/content")]
-        [AllowAnonymous]
-        [ResponseCache(Duration = 3600, Location = ResponseCacheLocation.Any)]
-        public async Task<IActionResult> GetContent(int id)
-        {
-            var dto = await _service.GetByIdAsync(id);
-            if (dto == null) return NotFound();
-
-            var uploadPath = _fileStorageSettings.GetAttachmentsFullPath(_environment.ContentRootPath);
-            var fileName = Path.GetFileName(dto.FileUrl);
-            var filePath = Path.Combine(uploadPath, fileName);
-
-            if (!System.IO.File.Exists(filePath))
-                return NotFound(new { message = "File not found on disk" });
-
-            var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read);
-            return File(stream, dto.MimeType ?? "application/octet-stream", enableRangeProcessing: true);
-        }
-
-        /// <summary>
-        /// دریافت تصویر بندانگشتی (یا فایل اصلی اگر بندانگشتی نباشد)
-        /// </summary>
-        [HttpGet("{id}/thumbnail")]
-        [AllowAnonymous]
-        [ResponseCache(Duration = 3600, Location = ResponseCacheLocation.Any)]
-        public async Task<IActionResult> GetThumbnail(int id)
-        {
-            var dto = await _service.GetByIdAsync(id);
-            if (dto == null) return NotFound();
-
-            var uploadPath = _fileStorageSettings.GetAttachmentsFullPath(_environment.ContentRootPath);
-            var serveFile = !string.IsNullOrEmpty(dto.ThumbnailUrl) ? dto.ThumbnailUrl : dto.FileUrl;
-            var fileName = Path.GetFileName(serveFile);
-            var filePath = Path.Combine(uploadPath, fileName);
-
-            if (!System.IO.File.Exists(filePath))
-                return NotFound();
-
-            var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read);
-            return File(stream, dto.MimeType ?? "application/octet-stream");
-        }
-
-        /// <summary>
-        /// تنظیم یک پیوست به عنوان تصویر اصلی
-        /// </summary>
-        [HttpPatch("{id}/set-primary")]
-        public async Task<IActionResult> SetPrimary(int id)
-        {
-            var dto = await _service.GetByIdAsync(id);
-            if (dto == null) return NotFound();
-
-            await _attachmentService.SetPrimaryAttachmentAsync(dto.ReferenceType, dto.ReferenceId, id);
-            return Ok(new { success = true });
-        }
-
-        /// <summary>
-        /// دریافت لیست پیوست‌های یک موجودیت
-        /// </summary>
-        [HttpGet("by-reference")]
-        public async Task<IActionResult> GetByReference([FromQuery] Core.Enums.ReferenceType referenceType, [FromQuery] int referenceId)
-        {
-            var attachments = await _attachmentService.GetAttachmentsAsync(referenceType, referenceId);
-            return Ok(attachments);
-        }
-
-        /// <summary>
-        /// دریافت پیوست‌های دارایی (شامل ارث‌بری از کاتالوگ)
-        /// </summary>
-        [HttpGet("asset/{assetId}")]
-        public async Task<IActionResult> GetAssetAttachments(int assetId, [FromServices] IAttachmentInheritanceService inheritanceService)
-        {
-            var attachments = await inheritanceService.GetAssetAttachmentsAsync(assetId);
-            return Ok(attachments);
-        }
-
-        /// <summary>
-        /// تغییر وضعیت override یک پیوست ارث‌بری شده
-        /// </summary>
-        [HttpPatch("{id}/toggle-override")]
-        public async Task<IActionResult> ToggleOverride(int id, [FromServices] IAttachmentInheritanceService inheritanceService)
-        {
-            await inheritanceService.ToggleOverrideAsync(id);
-            return Ok(new { success = true });
-        }
-
-        private async Task<string> SaveFileAsync(IFormFile file, Core.Enums.ReferenceType referenceType, AttachmentType attachmentType, int referenceId)
-        {
-            try
-            {
-                var uploadPath = _fileStorageSettings.GetAttachmentsFullPath(_environment.ContentRootPath);
-
-                if (!Directory.Exists(uploadPath))
+                var isSafe = await _virusScanService.ScanAsync(stream);
+                if (!isSafe)
                 {
-                    Directory.CreateDirectory(uploadPath);
+                    _logger.LogWarning($"فایل شامل بدافزار: {file.FileName}");
+                    continue;
                 }
-
-                var extension = Path.GetExtension(file.FileName);
-                var uniqueFileName = $"{referenceType}_{attachmentType}_{referenceId}_{Guid.NewGuid()}{extension}";
-                
-                var filePath = Path.Combine(uploadPath, uniqueFileName);
-
-                using (var stream = new FileStream(filePath, FileMode.Create))
-                {
-                    await file.CopyToAsync(stream);
-                }
-
-                return $"/{_fileStorageSettings.BaseUploadPath}/{_fileStorageSettings.AttachmentsPath}/{uniqueFileName}";
             }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, $"Error saving file");
-                throw;
-            }
+
+            var result = await _attachmentService.UploadAsync(
+                file,
+                entityType,
+                entityId,
+                userId);
+
+            results.Add(result);
         }
+
+        return Ok(results);
+    }
+
+    /// <summary>
+    /// دانلود فایل
+    /// </summary>
+    [HttpGet("download/{attachmentId:int}")]
+    public async Task<IActionResult> Download(int attachmentId)
+    {
+        var attachment = await _attachmentService.GetByIdAsync(attachmentId);
+        if (attachment == null)
+            return NotFound(new { message = "فایل یافت نشد" });
+
+        var userId = _currentUserService.UserId;
+        var hasAccess = await _attachmentService.CheckAccessAsync(attachmentId, userId);
+        if (!hasAccess)
+            return Forbid();
+
+        var fileStream = await _attachmentService.DownloadAsync(attachmentId);
+        return File(fileStream, "application/octet-stream", attachment.FileName);
+    }
+
+    /// <summary>
+    /// دریافت فایل‌های یک موجودیت
+    /// </summary>
+    [HttpGet("by-entity")]
+    public async Task<ActionResult<IEnumerable<AttachmentDto>>> GetByEntity(
+        [FromQuery] string entityType,
+        [FromQuery] int entityId)
+    {
+        var result = await _attachmentService.GetByEntityAsync(entityType, entityId);
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// دریافت اطلاعات فایل
+    /// </summary>
+    [HttpGet("{attachmentId:int}")]
+    public async Task<ActionResult<AttachmentDto>> GetById(int attachmentId)
+    {
+        var result = await _attachmentService.GetByIdAsync(attachmentId);
+        if (result == null)
+            return NotFound();
+
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// حذف فایل
+    /// </summary>
+    [HttpDelete("{attachmentId:int}")]
+    public async Task<IActionResult> Delete(int attachmentId)
+    {
+        var userId = _currentUserService.UserId;
+        var hasAccess = await _attachmentService.CheckAccessAsync(attachmentId, userId);
+        if (!hasAccess)
+            return Forbid();
+
+        await _attachmentService.DeleteAsync(attachmentId);
+        return NoContent();
+    }
+
+    /// <summary>
+    /// دانلود چندین فایل به صورت ZIP
+    /// </summary>
+    [HttpPost("download-zip")]
+    public async Task<IActionResult> DownloadZip([FromBody] DownloadZipRequest request)
+    {
+        var userId = _currentUserService.UserId;
+        var zipStream = await _attachmentService.DownloadZipAsync(request.AttachmentIds, userId);
+        
+        return File(
+            zipStream,
+            "application/zip",
+            $"attachments_{DateTime.Now:yyyyMMdd_HHmmss}.zip");
+    }
+
+    /// <summary>
+    /// دریافت پیش‌نمایش فایل
+    /// </summary>
+    [HttpGet("{attachmentId:int}/preview")]
+    public async Task<IActionResult> GetPreview(int attachmentId)
+    {
+        var userId = _currentUserService.UserId;
+        var hasAccess = await _attachmentService.CheckAccessAsync(attachmentId, userId);
+        if (!hasAccess)
+            return Forbid();
+
+        var previewData = await _attachmentService.GetPreviewAsync(attachmentId);
+        if (previewData == null)
+            return NotFound();
+
+        return Ok(previewData);
     }
 }
 
+// ===== DTOs =====
+
+public class DownloadZipRequest
+{
+    public int[] AttachmentIds { get; set; } = Array.Empty<int>();
+}

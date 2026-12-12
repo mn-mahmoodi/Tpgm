@@ -1,88 +1,80 @@
-using Core.Entities;
-using Core.Enums;
-using System.ComponentModel.DataAnnotations;
-
 namespace Application.DTOs.Maintenance
 {
-    public class MaintenanceActivityDto : BaseDto
+    /// <summary>
+    /// DTO کامل برای فعالیت نگهداری
+    /// </summary>
+    public class MaintenanceActivityDto
     {
-        public string Name { get; set; } = string.Empty;
-        public string? Code { get; set; }
+        public int Id { get; set; }
         public string Title { get; set; } = string.Empty;
         public string? Description { get; set; }
-        public List<MaintenanceActivityAssignmentDto>? Assignments { get; set; }
-
-        public MaintenanceActivityType? Type { get; set; }
-        public string? TypeName { get; set; }
-
+        public short ActivityTypeCode { get; set; }
+        public string? ActivityTypeLabel { get; set; }
+        public int? AssetId { get; set; }
+        public string? AssetTitle { get; set; }
+        public string? AssetCode { get; set; }
+        public bool IsActive { get; set; }
+        public bool IsPreventive { get; set; }
+        public int? FrequencyDays { get; set; }
+        public DateTime? LastExecutionDate { get; set; }
+        public DateTime? NextExecutionDate { get; set; }
         public int? EstimatedDurationMinutes { get; set; }
-        public SkillLevel? RequiredSkillLevel { get; set; }
-        public string? RequiredSkillLevelName { get; set; }
-
-        public MaintenanceExecutionLevel? ExecutionLevel { get; set; }
-        public string? ExecutionLevelName { get; set; }
-
-        public MaintenanceCriticality? Criticality { get; set; }
-        public string? CriticalityName { get; set; }
-
-        public MaintenanceTriggerType? TriggerType { get; set; }
-        public string? TriggerTypeName { get; set; }
-
-        public int? IntervalHours { get; set; }
-        public int? IntervalDays { get; set; }
-        public int? IntervalMonths { get; set; }
-        public int? IntervalCycles { get; set; }
-
-        public string? RequiredTools { get; set; }
-        public string? RequiredPPE { get; set; }
-        public string? ProcedureSteps { get; set; }
-        public string? AcceptanceCriteria { get; set; }
-
-        public bool IsActive { get; set; }
+        public string? Instructions { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime? UpdatedAt { get; set; }
+        public int? CreatedById { get; set; }
+        public int? UpdatedById { get; set; }
+        public string? CreatedByName { get; set; }
+        public string? UpdatedByName { get; set; }
     }
 
-    public class MaintenanceActivityListDto : BaseDto
+    /// <summary>
+    /// DTO سبک برای لیست فعالیت‌های نگهداری
+    /// </summary>
+    public class MaintenanceActivityListDto
     {
-        public string Code { get; set; } = string.Empty;
+        public int Id { get; set; }
         public string Title { get; set; } = string.Empty;
-        public MaintenanceActivityType? Type { get; set; }
-        public string? TypeName { get; set; }
-        public MaintenanceCriticality? Criticality { get; set; }
-        public string? CriticalityName { get; set; }
+        public short ActivityTypeCode { get; set; }
+        public string? ActivityTypeLabel { get; set; }
+        public int? AssetId { get; set; }
+        public string? AssetTitle { get; set; }
         public bool IsActive { get; set; }
+        public bool IsPreventive { get; set; }
+        public DateTime? NextExecutionDate { get; set; }
     }
 
+    /// <summary>
+    /// DTO برای ایجاد فعالیت نگهداری
+    /// </summary>
     public class MaintenanceActivityCreateDto
     {
-        [Required, MaxLength(200)]
-        public string Name { get; set; } = string.Empty;
-
-        [MaxLength(50)]
-        public string? Code { get; set; }
-
-        [Required, MaxLength(200)]
         public string Title { get; set; } = string.Empty;
-
         public string? Description { get; set; }
-        public List<MaintenanceActivityAssignmentDto>? Assignments { get; set; }
-        public MaintenanceActivityType? Type { get; set; }
+        public short ActivityTypeCode { get; set; }
+        public int? AssetId { get; set; }
+        public bool IsActive { get; set; } = true;
+        public bool IsPreventive { get; set; }
+        public int? FrequencyDays { get; set; }
+        public DateTime? NextExecutionDate { get; set; }
         public int? EstimatedDurationMinutes { get; set; }
-        public SkillLevel? RequiredSkillLevel { get; set; }
-        public MaintenanceExecutionLevel? ExecutionLevel { get; set; }
-        public MaintenanceCriticality? Criticality { get; set; }
-        public MaintenanceTriggerType? TriggerType { get; set; }
-        public int? IntervalHours { get; set; }
-        public int? IntervalDays { get; set; }
-        public string? ProcedureSteps { get; set; }
-        public string? AcceptanceCriteria { get; set; }
+        public string? Instructions { get; set; }
     }
 
-    public class MaintenanceEventTypeDto : BaseDto<int>
+    /// <summary>
+    /// DTO برای بروزرسانی فعالیت نگهداری
+    /// </summary>
+    public class MaintenanceActivityUpdateDto
     {
-        public string Code { get; set; } = string.Empty;
         public string Title { get; set; } = string.Empty;
         public string? Description { get; set; }
-        public List<MaintenanceActivityAssignmentDto>? Assignments { get; set; }
+        public short ActivityTypeCode { get; set; }
+        public int? AssetId { get; set; }
         public bool IsActive { get; set; }
+        public bool IsPreventive { get; set; }
+        public int? FrequencyDays { get; set; }
+        public DateTime? NextExecutionDate { get; set; }
+        public int? EstimatedDurationMinutes { get; set; }
+        public string? Instructions { get; set; }
     }
 }

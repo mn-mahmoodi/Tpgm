@@ -1,78 +1,173 @@
-using Api.Controllers;
+using Api.Configurations;
 using Application.DTOs.Warehouse;
 using Application.Interfaces.Common;
 using Application.Interfaces.Warehouse;
+using Core.Specifications;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Api.Controllers.Warehouse
+namespace Api.Controllers.Warehouse;
+
+[ApiController]
+[Route("api/stock-documents")]
+[Authorize]
+[ApiResultFilter]
+public class StockDocumentsController : ControllerBase
 {
-    [ApiController]
-    [Route("api/stock-documents")]
-    [Authorize]
-    public class StockDocumentsController : ControllerBase
+    private readonly IStockDocumentService _stockDocumentService;
+    private readonly ICurrentUserService _currentUserService;
+    private readonly ILogger<StockDocumentsController> _logger;
+
+    public StockDocumentsController(
+        IStockDocumentService stockDocumentService,
+        ICurrentUserService currentUserService,
+        ILogger<StockDocumentsController> logger)
     {
-        private readonly IStockDocumentService _stockDocumentService;
-        private readonly ILogger<StockDocumentsController> _logger;
-
-        public StockDocumentsController(
-            IStockDocumentService stockDocumentService,
-            ILogger<StockDocumentsController> logger)
-        {
-            _stockDocumentService = stockDocumentService;
-            _logger = logger;
-        }
-
-        [HttpGet("items/by-catalog-item/{catalogItemId}")]
-        public async Task<ActionResult<IEnumerable<StockDocumentItemDto>>> GetItemsByCatalogItem(int catalogItemId)
-        {
-            try
-            {
-                var items = await _stockDocumentService.GetItemsByCatalogItemAsync(catalogItemId);
-
-                _logger.LogInformation($"Found {items.Count()} stock document items for catalog item {catalogItemId}");
-
-                return Ok(items);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, $"Error retrieving stock document items for catalog item {catalogItemId}");
-                return StatusCode(500, new { message = "Error retrieving stock document items", error = ex.Message });
-            }
-        }
-
-        [HttpGet("{id}")]
-        public async Task<ActionResult<StockDocumentDto>> GetById(int id)
-        {
-            var document = await _stockDocumentService.GetByIdWithDetailsAsync(id);
-
-            if (document == null)
-                return NotFound();
-
-            return Ok(document);
-        }
-
-        [HttpGet]
-        public async Task<ActionResult<IEnumerable<StockDocumentDto>>> GetAll()
-        {
-            var documents = await _stockDocumentService.GetAllWithDetailsAsync();
-            return Ok(documents);
-        }
-
-
-
-        [HttpPost]
-        public async Task<ActionResult<StockDocumentDto>> Create([FromBody] StockDocumentCreateDto dto, [FromServices] ICurrentUserService user)
-        {
-            var r = await _stockDocumentService.CreateFromAsync(dto, user.UserId);
-            return CreatedAtAction(nameof(GetById), new { id = r.Id }, r);
-        }
-        [HttpPost("{id}/submit")] public async Task<ActionResult<StockDocumentDto>> Submit(int id) => Ok(await _stockDocumentService.SubmitAsync(id));
-        [HttpPost("{id}/approve")] public async Task<ActionResult<StockDocumentDto>> Approve(int id, [FromServices] ICurrentUserService u) => Ok(await _stockDocumentService.ApproveAsync(id, u.UserId));
-        [HttpPost("{id}/reject")] public async Task<ActionResult<StockDocumentDto>> Reject(int id, [FromBody] RejectRequest r) => Ok(await _stockDocumentService.RejectAsync(id, r.Reason));
-        [HttpPost("{id}/post")] public async Task<ActionResult<StockDocumentDto>> Post(int id) => Ok(await _stockDocumentService.PostAsync(id));
-        [HttpPost("{id}/cancel")] public async Task<ActionResult<StockDocumentDto>> Cancel(int id) => Ok(await _stockDocumentService.CancelAsync(id));
-        public record RejectRequest(string Reason);
-
+        _stockDocumentService = stockDocumentService;
+        _currentUserService = currentUserService;
+        _logger = logger;
     }
+
+    /// <summary>
+    /// دریافت تمام اسناد موجودی
+    /// </summary>
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<StockDocumentDto>>> GetAll()
+    {
+        var result = await _stockDocumentService.GetAllWithDetailsAsync();
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// دریافت سند موجودی براساس شناسه
+    /// </summary>
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<StockDocumentDto>> GetById(int id)
+    {
+        var result = await _stockDocumentService.GetByIdWithDetailsAsync(id);
+        if (result == null)
+            return NotFound();
+
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// دریافت اقلام سند براساس کاتالوگ
+    /// </summary>
+    [HttpGet("items/by-catalog-item/{catalogItemId:int}")]
+    public async Task<ActionResult<IEnumerable<StockDocumentItemDto>>> GetItemsByCatalogItem(
+        int catalogItemId)
+    {
+        var result = await _stockDocumentService.GetItemsByCatalogItemAsync(catalogItemId);
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// ایجاد سند موجودی جدید
+    /// </summary>
+    [HttpPost]
+    public async Task<ActionResult<StockDocumentDto>> Create([FromBody] StockDocumentCreateDto createDto)
+    {
+        var userId = _currentUserService.UserId;
+        var result = await _stockDocumentService.CreateFromAsync(createDto, userId);
+        
+        return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
+    }
+
+    /// <summary>
+    /// ارسال سند برای تایید
+    /// </summary>
+    [HttpPost("{id:int}/submit")]
+    public async Task<IActionResult> Submit(int id)
+    {
+        var result = await _stockDocumentService.SubmitAsync(id);
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// تایید سند
+    /// </summary>
+    [HttpPost("{id:int}/approve")]
+    public async Task<IActionResult> Approve(int id)
+    {
+        var userId = _currentUserService.UserId;
+        var result = await _stockDocumentService.ApproveAsync(id, userId);
+        
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// رد کردن سند
+    /// </summary>
+    [HttpPost("{id:int}/reject")]
+    public async Task<IActionResult> Reject(int id, [FromBody] RejectDocumentDto rejectDto)
+    {
+        var result = await _stockDocumentService.RejectAsync(id, rejectDto.Reason);
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// انتشار سند (ثبت در سیستم)
+    /// </summary>
+    [HttpPost("{id:int}/post")]
+    public async Task<IActionResult> Post(int id)
+    {
+        var result = await _stockDocumentService.PostAsync(id);
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// لغو سند
+    /// </summary>
+    [HttpPost("{id:int}/cancel")]
+    public async Task<IActionResult> Cancel(int id, [FromBody] CancelDocumentDto cancelDto)
+    {
+        var result = await _stockDocumentService.CancelAsync(id);
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// بروزرسانی سند
+    /// </summary>
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Update(int id, [FromBody] StockDocumentUpdateDto updateDto)
+    {
+        var result = await _stockDocumentService.UpdateAsync(id, updateDto);
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// حذف سند
+    /// </summary>
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        await _stockDocumentService.DeleteAsync(id);
+        return NoContent();
+    }
+}
+
+// ===== Helper DTOs =====
+
+public class RejectDocumentDto
+{
+    public string? Reason { get; set; }
+}
+
+public class CancelDocumentDto
+{
+    public string? Reason { get; set; }
+}
+
+public class StockDocumentUpdateDto
+{
+    public string? Description { get; set; }
+    public List<StockDocumentItemUpdateDto>? Items { get; set; }
+}
+
+public class StockDocumentItemUpdateDto
+{
+    public int Id { get; set; }
+    public decimal Quantity { get; set; }
+    public string? Notes { get; set; }
 }

@@ -5,8 +5,6 @@ using Application.Interfaces.Common;
 using Application.Services;
 using AutoMapper;
 using Core.Entities;
-using Core.Entities.Asset;
-using Core.Entities.Maintenance;
 using Core.Enums;
 using Core.Exceptions;
 using Core.Interfaces;

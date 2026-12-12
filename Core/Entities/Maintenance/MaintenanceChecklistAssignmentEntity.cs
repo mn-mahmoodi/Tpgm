@@ -1,5 +1,4 @@
-﻿using Core.Entities.ActivityReport;
-
+﻿
 namespace Core.Entities
 {
     public class MaintenanceChecklistAssignmentEntity : BaseEntity

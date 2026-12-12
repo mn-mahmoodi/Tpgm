@@ -6,8 +6,6 @@ using Application.Interfaces.ActivityReport;
 using Application.Interfaces.Common;
 using AutoMapper;
 using Core.Entities;
-using Core.Entities.ActivityReport;
-using Core.Entities.Asset;
 using Core.Enums;
 using Core.Exceptions;
 using Core.Interfaces;

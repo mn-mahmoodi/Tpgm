@@ -1,14 +1,17 @@
-﻿using Api.Configuration;
+using Api.Configuration;
+using Api.Configurations;
+using Api.Filters;
 using Application.Interfaces.Common;
 using Application.Mappings;
 using Core.Enums;
+using FluentValidation;
 using Infrastructure.Configuration;
 using Infrastructure.Configurations;
 using Infrastructure.Data;
 using Infrastructure.Middleware;
 using Infrastructure.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.FileProviders;
 using NLog;
 using NLog.Extensions.Logging;
@@ -29,8 +32,23 @@ try
             logger.Info($"   {uri.Scheme.ToUpper()}: {url} (Port: {uri.Port})");
     logger.Info("═══════════════════════════════════════════════════════════");
 
-    // ========== 2. Register services using extension methods ==========
-    builder.Services.AddControllers();
+    // ========== Enable service validation in Development ==========
+    if (builder.Environment.IsDevelopment())
+    {
+        builder.Host.UseDefaultServiceProvider(options =>
+        {
+            options.ValidateScopes = true;
+            options.ValidateOnBuild = true;
+        });
+    }
+
+    // ========== Register services using extension methods ==========
+    builder.Services.AddControllers(options =>
+    {
+        options.Filters.Add<ApiResultFilterAttribute>();
+        options.Filters.Add<ValidationFilter>();
+    });
+    
     builder.Services.AddEndpointsApiExplorer();
     builder.Services.AddSwaggerGen(SwaggerConfiguration.Configure);
 
@@ -46,10 +64,21 @@ try
     builder.Services.AddCustomHealthChecks(builder.Configuration);
     builder.Services.AddFileUploadLimits();
 
-    // ⭐ استفاده از متد جدید AutoMapper با پشتیبانی از DI درون Profileها
+    // AutoMapper with DI support
     builder.Services.AddCustomAutoMapper(typeof(MappingProfile).Assembly);
 
-    // تنظیمات
+    // FluentValidation
+    builder.Services.AddValidatorsFromAssemblyContaining<MappingProfile>();
+
+    // Authorization with fallback policy (require authenticated user by default)
+    builder.Services.AddAuthorization(options =>
+    {
+        options.FallbackPolicy = new AuthorizationPolicyBuilder()
+            .RequireAuthenticatedUser()
+            .Build();
+    });
+
+    // Settings
     builder.Services.Configure<QuerySettings>(builder.Configuration.GetSection("QuerySettings"));
     builder.Services.Configure<FileStorageSettings>(builder.Configuration.GetSection("FileStorageSettings"));
     builder.Services.Configure<LdapSettings>(builder.Configuration.GetSection("LdapSettings"));
@@ -58,10 +87,10 @@ try
     builder.Logging.ClearProviders();
     builder.Logging.AddNLog();
 
-    // ========== 3. Build app ==========
+    // ========== Build app ==========
     var app = builder.Build();
 
-    // ========== 4. Middleware pipeline ==========
+    // ========== Middleware pipeline ==========
     app.UseMiddleware<ExceptionHandlingMiddleware>();
     app.UseMiddleware<RequestLoggingMiddleware>();
 
@@ -71,13 +100,10 @@ try
         app.UseSwaggerUI();
     }
 
-
     var storageSettings = app.Configuration.GetSection("FileStorageSettings").Get<FileStorageSettings>()
                           ?? new FileStorageSettings();
     var uploadsPath = Path.Combine(app.Environment.ContentRootPath, storageSettings.BaseUploadPath);
     EnsureUploadDirectoriesExist(uploadsPath, storageSettings, logger);
-
-    await app.Services.GetRequiredService<IEnumLabelProvider>().ReloadAsync();
 
     app.UseStaticFiles();
     app.UseStaticFiles(new StaticFileOptions
@@ -95,6 +121,9 @@ try
     app.UseCors("AllowSpecific");
     app.UseAuthentication();
     app.UseAuthorization();
+    
+    // Data scope middleware (must be after UseAuthorization)
+    app.UseMiddleware<DataScopeMiddleware>();
 
     app.MapHealthChecks("health", new HealthCheckOptions
     {
@@ -109,14 +138,19 @@ try
             };
             await context.Response.WriteAsync(System.Text.Json.JsonSerializer.Serialize(result));
         }
-    });
+    }).AllowAnonymous();
 
     app.MapControllers();
-    app.MapFallbackToFile("index.html");
+    app.MapFallbackToFile("index.html").AllowAnonymous();
 
+    // ========== Initialize database and load enums ==========
     if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Database:InitializeOnStartup"))
+    {
         await DbInitializer.InitializeAsync(app.Services);
+    }
 
+    // Load enum labels after database initialization
+    await app.Services.GetRequiredService<IEnumLabelProvider>().ReloadAsync();
 
     logger.Info("Application started successfully");
     app.Run();

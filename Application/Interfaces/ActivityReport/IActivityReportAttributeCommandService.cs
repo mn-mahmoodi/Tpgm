@@ -1,5 +1,5 @@
 ﻿using Application.DTOs.ActivityReport;
-using Core.Entities.ActivityReport;
+using Core.Entities;
 using Core.Specifications;
 
 namespace Application.Interfaces.ActivityReport

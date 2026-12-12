@@ -1,6 +1,5 @@
 ﻿
 using Core.Attributes;
-using Core.Entities.Asset;
 using Core.Enums;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;

@@ -2,7 +2,6 @@
 using Application.DTOs.Asset;
 using Application.DTOs.ActivityReport;
 using Core.Entities;
-using Core.Entities.ActivityReport;
 using Core.Interfaces;
 
 namespace Application.Interfaces.ActivityReport

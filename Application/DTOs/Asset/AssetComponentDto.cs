@@ -1,5 +1,4 @@
 ﻿using Core.Entities;
-using Core.Entities.Asset;
 
 namespace Application.DTOs.Asset
 {

@@ -2,7 +2,6 @@ using Application.DTOs.Asset;
 using Application.Interfaces.Common;
 using AutoMapper;
 using Core.Entities;
-using Core.Entities.Asset;
 using Core.Enums;
 using Core.Exceptions;
 using Core.Interfaces;
@@ -10,20 +9,20 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Application.Services.Asset
 {
-    public interface IAssetStatusService
+    public interface IAssetStatusHistoryService
     {
         Task<List<AssetStatusHistoryDto>> GetHistoryAsync(int assetId);
         Task<AssetStatusHistoryDto?> GetByIdAsync(int id);
         Task<AssetStatusHistoryDto> CreateAsync(CreateAssetStatusDto dto);
     }
 
-    public class AssetStatusService : IAssetStatusService
+    public class AssetStatusHistoryService : IAssetStatusHistoryService
     {
         private readonly IRepository<AssetStatusHistoryEntity, int> _repo;
         private readonly IRepository<AssetEntity, int> _assetRepo;
         private readonly IMapper _mapper;
 
-        public AssetStatusService(
+        public AssetStatusHistoryService(
             IRepository<AssetStatusHistoryEntity, int> repo,
             IRepository<AssetEntity, int> assetRepo,
             IMapper mapper)
@@ -54,9 +53,9 @@ namespace Application.Services.Asset
         public async Task<AssetStatusHistoryDto> CreateAsync(CreateAssetStatusDto dto)
         {
             var asset = await _assetRepo.GetByIdAsync(dto.AssetId)
-                ?? throw new NotFoundException("Asset not found");
+                ?? throw new NotFoundException("دارایی یافت نشد");
             if (asset.Status == dto.Status)
-                throw new BadRequestException("Asset already has this status");
+                throw new BadRequestException("دارایی از قبل این وضعیت را دارد");
 
             var now = DateTime.UtcNow;
             foreach (var open in await _repo.Query()
@@ -70,7 +69,7 @@ namespace Application.Services.Asset
             await _repo.AddAsync(entity);
             asset.Status = dto.Status;
             await _repo.SaveChangesAsync();
-            return await GetByIdAsync(entity.Id) ?? throw new Exception("Failed to reload");
+            return await GetByIdAsync(entity.Id) ?? throw new Exception("خطا در بارگذاری مجدد");
         }
     }
 }

@@ -1,8 +1,7 @@
 ﻿using Application.DTOs.ActivityReport;
 using Application.DTOs.Maintenance;
 using AutoMapper;
-using Core.Entities.ActivityReport;
-using Core.Entities.Maintenance;
+using Core.Entities;
 using Core.Enums;
 
 namespace Application.Mappings
@@ -99,9 +98,8 @@ namespace Application.Mappings
                     s.MaintenanceActivity != null ? s.MaintenanceActivity.Title : null))
                 .ForMember(d => d.StatusTypeName, o => o.MapFrom(s => s.StatusType != null ? s.StatusType.Title : null))
                 .ForMember(d => d.FieldTypeName, o => o.MapFrom(s =>
-                    s.FieldType.HasValue ? labels.GetTitle(s.FieldType.Value) : null))
-                .ForMember(d => d.Assignments, o => o.MapFrom(s =>
-                    s.Assignments.Where(a => !a.IsDeleted).OrderBy(a => a.DisplayOrder).ToList()));
+                    s.FieldType.HasValue ? labels.GetTitle(s.FieldType.Value) : null));
+                //.ForMember(d => d.Assignments, o => o.MapFrom(s => s.Assignments.Where(a => !a.IsDeleted).OrderBy(a => a.DisplayOrder).ToList()));
 
             CreateMap<ActivityReportAttributeEntity, ActivityReportAttributeListDto>()
                 .ForMember(d => d.TypeName, o => o.MapFrom(s => labels.GetTitle(s.Type)))

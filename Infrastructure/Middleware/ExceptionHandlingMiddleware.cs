@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using System.Text.Json;
 using Core.Exceptions;
 using Core.Specifications;
@@ -50,13 +50,12 @@ public class ExceptionHandlingMiddleware
                 apiStatusCode = ApiResultStatusCode.UnAuthorized;
 
                 message = context.Response.StatusCode == 401
-                    ? "You are not authorized to access this resource. Please login."
-                    : "You do not have permission to access this resource.";
+                    ? "شما برای دسترسی به این منبع مجاز نیستید. لطفاً وارد شوید."
+                    : "شما اجازه دسترسی به این منبع را ندارید.";
 
                 if (_env.IsDevelopment())
                     message = $"Status Code: {context.Response.StatusCode}. {message}";
 
-                // Log as Warning, not Error (since this is expected for missing authentication)
                 _logger.LogWarning(message);
 
                 context.Response.Clear();
@@ -126,7 +125,7 @@ public class ExceptionHandlingMiddleware
                     exception.StackTrace,
                     InnerException = exception.InnerException?.Message
                 })
-                : "An internal server error occurred. Please try again later.";
+                : "یک خطای داخلی سرور رخ داده است. لطفاً دوباره تلاش کنید.";
 
             await WriteToResponseAsync(context, httpStatusCode, apiStatusCode, message);
         }
@@ -136,19 +135,13 @@ public class ExceptionHandlingMiddleware
     {
         if (context.Response.HasStarted)
         {
-            // Response already started - cannot write error response
             return;
         }
 
-        var traceId = context.TraceIdentifier;
-        var result = new ApiResult(false, apiStatusCode, message)
-        {
-            // Add TraceId for debugging (if ApiResult supports it)
-        };
-
-        // You may extend ApiResult to include TraceId, e.g.:
-        // var response = new { IsSuccess = false, StatusCode = apiStatusCode, Message = message, TraceId = traceId };
-        var json = JsonSerializer.Serialize(result);
+        var result = new ApiResult(false, apiStatusCode, message);
+        
+        // Use JsonSerializerDefaults.Web for consistent serialization
+        var json = JsonSerializer.Serialize(result, new JsonSerializerOptions(JsonSerializerDefaults.Web));
 
         context.Response.Clear();
         context.Response.StatusCode = (int)httpStatusCode;
@@ -171,6 +164,12 @@ public class ExceptionHandlingMiddleware
 
             message = JsonSerializer.Serialize(details);
         }
+        else
+        {
+            message = tokenExpired 
+                ? "توکن شما منقضی شده است. لطفاً دوباره وارد شوید."
+                : "شما برای دسترسی به این منبع مجاز نیستید.";
+        }
 
         await WriteToResponseAsync(context, HttpStatusCode.Unauthorized, ApiResultStatusCode.UnAuthorized, message);
     }
@@ -180,11 +179,11 @@ public class ExceptionHandlingMiddleware
         return ex.Number switch
         {
             547 => ExtractForeignKeyErrorMessage(ex.Message),
-            2601 => "Cannot insert duplicate key. A record with this unique value already exists.",
-            2627 => "Cannot insert duplicate key. A record with this primary key already exists.",
-            -2 => "The database operation timed out. Please try again later.",
-            53 => "Cannot connect to the database. Please contact support.",
-            _ => isDevelopment ? $"Database error: {ex.Message}" : "A database error occurred. Please check your data and try again."
+            2601 => "امکان درج کلید تکراری وجود ندارد. رکوردی با این مقدار منحصر به فرد از قبل موجود است.",
+            2627 => "امکان درج کلید تکراری وجود ندارد. رکوردی با این کلید اصلی از قبل موجود است.",
+            -2 => "عملیات پایگاه داده به دلیل وقفه زمانی متوقف شد. لطفاً دوباره تلاش کنید.",
+            53 => "امکان اتصال به پایگاه داده وجود ندارد. لطفاً با پشتیبانی تماس بگیرید.",
+            _ => isDevelopment ? $"خطای پایگاه داده: {ex.Message}" : "یک خطای پایگاه داده رخ داده است. لطفاً داده‌های خود را بررسی کرده و دوباره تلاش کنید."
         };
     }
 
@@ -192,22 +191,20 @@ public class ExceptionHandlingMiddleware
     {
         try
         {
-            // Example: ... FOREIGN KEY constraint "FK_CatalogItems_Categories_CategoryId"
             var match = Regex.Match(sqlMessage, @"""FK_(\w+)_(\w+)_(\w+)""");
             if (match.Success)
             {
-                var tableName = match.Groups[1].Value;       // e.g., CatalogItems
-                var referencedTable = match.Groups[2].Value; // e.g., Categories
-                var columnName = match.Groups[3].Value;      // e.g., CategoryId
-                return $"Invalid {columnName}. The selected {Singularize(referencedTable)} does not exist. Please select a valid value.";
+                var tableName = match.Groups[1].Value;
+                var referencedTable = match.Groups[2].Value;
+                var columnName = match.Groups[3].Value;
+                return $"{columnName} نامعتبر است. {Singularize(referencedTable)} انتخاب شده وجود ندارد. لطفاً مقدار معتبری را انتخاب کنید.";
             }
 
-            // Fallback: extract table name from pattern "table \"dbo.TableName\""
             var tableMatch = Regex.Match(sqlMessage, @"table\s+""dbo\.(\w+)""");
             if (tableMatch.Success)
             {
                 var tableName = tableMatch.Groups[1].Value;
-                return $"Invalid reference. The selected {Singularize(tableName)} does not exist. Please select a valid value.";
+                return $"ارجاع نامعتبر. {Singularize(tableName)} انتخاب شده وجود ندارد. لطفاً مقدار معتبری را انتخاب کنید.";
             }
         }
         catch
@@ -215,12 +212,11 @@ public class ExceptionHandlingMiddleware
             // Parsing failure - return generic message
         }
 
-        return "Invalid reference. The selected item does not exist in the database. Please select a valid option.";
+        return "ارجاع نامعتبر. آیتم انتخاب شده در پایگاه داده وجود ندارد. لطفاً گزینه معتبری را انتخاب کنید.";
     }
 
     private static string Singularize(string word)
     {
-        // Very basic singularization (just for error messages)
         if (word.EndsWith("ies", StringComparison.OrdinalIgnoreCase))
             return word[..^3] + "y";
         if (word.EndsWith("s", StringComparison.OrdinalIgnoreCase) && !word.EndsWith("ss", StringComparison.OrdinalIgnoreCase))

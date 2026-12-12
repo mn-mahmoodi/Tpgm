@@ -1,42 +1,102 @@
-﻿namespace Application.DTOs.Checklist
+namespace Application.DTOs.Checklist
 {
-    public class ChecklistDto : BaseDto
+    /// <summary>
+    /// DTO کامل برای چک‌لیست
+    /// </summary>
+    public class ChecklistDto
     {
-        public string Text { get; set; } = string.Empty;
-        public int InputTypeId { get; set; }                 // FK SystemEnum
-        public string? Unit { get; set; }
-        public decimal? MinValue { get; set; }
-        public decimal? MaxValue { get; set; }
+        public int Id { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public bool IsActive { get; set; }
+        public int? MaintenanceActivityId { get; set; }
+        public string? MaintenanceActivityTitle { get; set; }
+        public List<ChecklistItemDto> Items { get; set; } = new();
+        public DateTime CreatedAt { get; set; }
+        public DateTime? UpdatedAt { get; set; }
+        public int? CreatedById { get; set; }
+        public int? UpdatedById { get; set; }
+        public string? CreatedByName { get; set; }
+        public string? UpdatedByName { get; set; }
+    }
+
+    /// <summary>
+    /// DTO سبک برای لیست چک‌لیست‌ها
+    /// </summary>
+    public class ChecklistListDto
+    {
+        public int Id { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public bool IsActive { get; set; }
+        public int? MaintenanceActivityId { get; set; }
+        public string? MaintenanceActivityTitle { get; set; }
+        public int ItemCount { get; set; }
+        public DateTime CreatedAt { get; set; }
+    }
+
+    /// <summary>
+    /// DTO برای ایجاد چک‌لیست
+    /// </summary>
+    public class ChecklistCreateDto
+    {
+        public string Title { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public bool IsActive { get; set; } = true;
+        public int? MaintenanceActivityId { get; set; }
+        public List<ChecklistItemCreateDto>? Items { get; set; }
+    }
+
+    /// <summary>
+    /// DTO برای بروزرسانی چک‌لیست
+    /// </summary>
+    public class ChecklistUpdateDto
+    {
+        public string Title { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public bool IsActive { get; set; }
+        public int? MaintenanceActivityId { get; set; }
+    }
+
+    /// <summary>
+    /// DTO برای آیتم‌های چک‌لیست
+    /// </summary>
+    public class ChecklistItemDto
+    {
+        public int Id { get; set; }
+        public int ChecklistId { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public int DisplayOrder { get; set; }
         public bool IsRequired { get; set; }
-        public int SortOrder { get; set; }
+        public bool IsCompleted { get; set; }
+        public string? CompletionNote { get; set; }
+        public DateTime? CompletedAt { get; set; }
+        public int? CompletedById { get; set; }
+        public string? CompletedByName { get; set; }
     }
 
-    public class ChecklistResultDto
+    /// <summary>
+    /// DTO برای ایجاد آیتم چک‌لیست
+    /// </summary>
+    public class ChecklistItemCreateDto
     {
-        public int MaintenanceChecklistItemId { get; set; }
-        public bool? BooleanValue { get; set; }
-        public decimal? NumericValue { get; set; }
-        public string? TextValue { get; set; }
-        public string? Note { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public int DisplayOrder { get; set; }
+        public bool IsRequired { get; set; } = false;
     }
 
-    public class ChecklistItemInputDto
+    /// <summary>
+    /// DTO برای بروزرسانی آیتم چک‌لیست
+    /// </summary>
+    public class ChecklistItemUpdateDto
     {
-        public int? Id { get; set; }
-        public string Text { get; set; } = string.Empty;
-        public int InputTypeId { get; set; }
-        public string? Unit { get; set; }
-        public decimal? MinValue { get; set; }
-        public decimal? MaxValue { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public int DisplayOrder { get; set; }
         public bool IsRequired { get; set; }
-        public int SortOrder { get; set; }
+        public bool IsCompleted { get; set; }
+        public string? CompletionNote { get; set; }
     }
-
-    public class BulkSaveChecklistDto
-    {
-        public string OwnerType { get; set; } = string.Empty;
-        public int OwnerId { get; set; }
-        public List<ChecklistItemInputDto> Items { get; set; } = new();
-    }
-
 }

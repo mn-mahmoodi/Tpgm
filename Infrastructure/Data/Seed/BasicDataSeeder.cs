@@ -1,5 +1,4 @@
 ﻿using Core.Entities;
-using Core.Entities.Maintenance;
 using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Data.Seed

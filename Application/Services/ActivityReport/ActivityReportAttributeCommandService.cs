@@ -3,7 +3,6 @@ using Application.Interfaces.ActivityReport;
 using Application.Services;
 using AutoMapper;
 using Core.Entities;
-using Core.Entities.ActivityReport;
 using Core.Exceptions;
 using Core.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -30,12 +29,12 @@ namespace Application.Services.ActivityReport
         public override async Task<ActivityReportAttributeDto> CreateAsync(ActivityReportAttributeCreateDto dto)
         {
             var entity = _mapper.Map<ActivityReportAttributeEntity>(dto);
-            entity.Assignments = BuildAssignments(dto.Assignments);
+            //entity.Assignments = BuildAssignments(dto.Assignments);
 
             await _repository.AddAsync(entity);
             await _repository.SaveChangesAsync();
 
-            await SaveChecklistAssignmentsAsync(entity.Id, dto.Checklists?.Where(c => c.Id > 0).Select(c => c.Id).ToList());  
+            //await SaveChecklistAssignmentsAsync(entity.Id, dto.Checklists?.Where(c => c.Id > 0).Select(c => c.Id).ToList());  
 
             // خواندن مجدد از دیتابیس برای برگرداندن DTO کامل
             return _mapper.Map<ActivityReportAttributeDto>(await _repository.Query()
@@ -72,13 +71,14 @@ namespace Application.Services.ActivityReport
             }
 
             // ۳. درج انتساب‌های جدید
+            /*
             foreach (var assignment in BuildAssignments(dto.Assignments))
             {
                 entity.Assignments.Add(assignment);
             }
 
             await SaveChecklistAssignmentsAsync(entity.Id, dto.Checklists?.Where(c => c.Id > 0).Select(c => c.Id).ToList());
-
+            */
             // ⭐️ ۳. اگر موجودیت از قبل Track شده است (چون از Query استفاده کردید)، 
             // نیازی به _repository.Update(entity) نیست، اما اگر در BaseRepository 
             // از AsNoTracking استفاده کرده‌اید، این خط را نگه دارید.
